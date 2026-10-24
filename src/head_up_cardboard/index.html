@@ -1,423 +1,160 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>complexity.zone - Head-Up Cardboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head-up Cardboard (2014)</title>
 <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
 <style>
-  body {
-    font-family: Calibri, Arial, helvetica, sans-serif;
-    font-size: 18px;
-    background-color: #222222;
-    color: #cccccc;
-    margin: 0px;
-    padding: 0px;
+  :root {
+    --paper: #fbf8ef; --edge: rgba(122, 96, 48, 0.32);
+    --ink: #24211c; --dim: #6f685b; --rule: rgba(110, 85, 35, 0.2);
+    --brass: #9c7426; --blue: #2446a4;
+    --serif: "Latin Modern Roman", "CMU Serif", Cambria, Georgia, "Times New Roman", serif;
   }
-  div
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    white-space: normal; 
-    text-align: left;
-  }
-  div span
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  a, a:link, a:visited, a:hover, a:active
-  {
-    text-decoration: inherit;
-    font-family: inherit;
-    font-size: inherit;
-    background-color: inherit;
-    color: inherit;
-  }
-  .panel
-  {
-    display: inline-block;
-    position: relative;
-    vertical-align:top;
-    margin-top: 16px;
-    margin-left: 16px;
-    width: 700px; 
-    background-color: #333333;
-  }
-  .panelHeader
-  {
-    padding: 10px;
-  }
-  .panelContent
-  {
-    padding: 10px;
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #221e1a; color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+  .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  main { max-width: 840px; margin: 16px auto 40px; padding: 18px 32px 24px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
+         box-shadow: 0 12px 34px rgba(0,0,0,.40); }
+  h1 { margin: 0; font-weight: normal; font-variant: small-caps; letter-spacing: 2.5px; font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--dim); font-style: italic; margin: 2px 0 14px; }
+  h2 { font-size: 19px; font-weight: normal; font-variant: small-caps; letter-spacing: 1.2px; color: #4d4535; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+  a { color: var(--blue); }
+  ol { padding-left: 24px; }
+  li { margin-bottom: 8px; padding-left: 4px; }
+  li::marker { color: var(--brass); }
+  figure { margin: 12px 0 18px; }
+  figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
+  h2 .date { float: right; font-variant: normal; letter-spacing: 0; font-style: italic; font-size: 15px; color: var(--dim); }
+  ul { padding-left: 22px; }
+  ul li::marker { color: var(--brass); }
+  h3 { font-size: 17px; font-weight: normal; font-variant: small-caps; letter-spacing: .8px; color: var(--brass); margin: 16px 0 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin: 12px 0 18px; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .strip img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .row img { flex: 1 1 0; min-width: 0; }
+  .dl { display: block; margin: 4px 0 10px; padding: 10px 16px; border-radius: 6px; text-align: center; text-decoration: none; font-size: 19px;
+        background: linear-gradient(#b48a35, #8d6820); color: #fff8e4; border: 1px solid #7a5a1c; }
+  .dl:hover { background: linear-gradient(#c09640, #9a7226); }
+  @media (max-width: 600px) {
+    main { margin: 0; border-radius: 0; padding: 14px 16px 20px; }
+    .banner .crumb { margin-left: 24px; }
+    .grid { grid-template-columns: 1fr; }
+    .strip { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
-    <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
-      <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
-    </div>
-    <div id="headerpanel" style="position: absolute; left: 240px; top: 0px; width: 500px; height: 40px;">
-      <span style="font-size: 24px; line-height: 40px; color: #cccccc;">Head-up Cardboard</span>
-    </div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Head-up Cardboard</span></div>
+<main>
+  <h1>Head-up Cardboard</h1>
+  <div class="sub">a see-through 3D display made with a phone, inspired by Google Cardboard · 2014</div>
+  <figure>
+    <img src="./images/head_up_cardboard.jpg" alt="Prototype 1 with a phone on top, showing a planet in its window" width="660" height="520">
+    <figcaption>Prototype 1, with the phone on top</figcaption>
+  </figure>
+  <p>In VR you are cut off from the real world. My <a href="https://complexity.zone/cardboard_solarsystem/">Solar System for Google Cardboard</a> mixed in the real world through the phone's camera, but with a single camera the real world looks flat. We already see the real world well without a camera, so why not project 3D content straight into our view of it? Like Google Glass, but with a phone, and in stereo.</p>
+  <p>The idea is simple: Google Cardboard, but with the stereo images reflected into your view by a semi-transparent mirror. You see the real world with hologram-like 3D content floating in it.</p>
+
+  <h2>Prototype 1 <span class="date">13 December 2014</span></h2>
+  <p>A proof of concept, to confirm that a phone can work as a stereoscopic head-up display. You need:</p>
+  <ul>
+    <li>a piece of cardboard,</li>
+    <li>two lenses (mine are from a ColorCross VR headset),</li>
+    <li>a thin semi-transparent material. I used a CD case: not perfect, but good enough for a proof of concept.</li>
+  </ul>
+  <figure><img src="./images/head_up_cardboard_step1.jpg" alt="Cardboard, two lenses and a CD case" width="955" height="623"></figure>
+  <ol>
+    <li>Make a box from the cardboard and tape, open on one side, with two holes for the lenses about 6 cm apart, centre to centre. The box's height is the distance from the lenses to the phone's screen, which depends on the focal length of the lenses: hold a lens above some text and measure the distance at which the text looks sharpest. For my lenses it is 4 cm.
+      <figure class="row"><img src="./images/head_up_cardboard_step2.jpg" alt="The open cardboard box with the lens holes" width="640" height="520"><img src="./images/head_up_cardboard_step3.jpg" alt="The box with the lenses fitted" width="670" height="560"></figure>
+    </li>
+    <li>Cut the CD case into the pieces shown.
+      <figure><img src="./images/head_up_cardboard_step4.jpg" alt="The CD case cut into a window and two side pieces" width="753" height="632"></figure>
+    </li>
+    <li>Assemble the pieces over the lenses, with the window at 45°. (In the photo the lenses are in the wrong way around.)
+      <figure><img src="./images/head_up_cardboard_step5.jpg" alt="The window assembled over the lenses" width="600" height="610"></figure>
+    </li>
+    <li>Turn the box over, lay the phone screen-down on its open side, and look straight ahead through the window.</li>
+  </ol>
+
+  <h2>Testing prototype 1 <span class="date">14 December 2014</span></h2>
+  <p>To test it, I made a 3D scene and a test image. Both are drawn upside down, to cancel the flip of the mirror.</p>
+  <a class="dl" href="./run/">Run the 3D test scene on your phone</a>
+  <figure>
+    <img src="./images/head_up_cardboard_prototype1_test_scene.jpg" alt="A planet floating above a desk, seen through prototype 1" width="864" height="648">
+    <figcaption>The test scene of orbiting planets, seen through prototype 1</figcaption>
+  </figure>
+  <p>Or open the static test image full screen on your phone:</p>
+  <figure>
+    <a href="./images/testimage_prototype1.png"><img src="./images/testimage_prototype1.png" alt="Stereo test image, upside down" width="300" style="width: 300px"></a>
+  </figure>
+  <figure>
+    <img src="./images/head_up_cardboard_prototype1_test.jpg" alt="The test image floating above a desk, seen through prototype 1" width="648" height="486">
+    <figcaption>The test image seen through prototype 1: the time and the text appear at slightly different distances.</figcaption>
+  </figure>
+
+  <h2>Findings <span class="date">14 December 2014</span></h2>
+  <ul>
+    <li>It sort of works. With the orbiting objects in the middle 20% of the screen, aligned and focused correctly, I saw them in stereoscopic 3D while still seeing the real world.</li>
+    <li>The lenses are not ideal; other lenses or curved surfaces may work better.</li>
+    <li>The field of view is much narrower than in Google Cardboard, which makes it hard to find content when looking around.</li>
+    <li>The CD case is not reflective enough: you need a dark background to see the content. Its back surface also adds a fainter ghost image.</li>
+    <li>A light floor washes out the image, because light from below reflects off the phone into view. A dark casing at the bottom would fix this.</li>
+    <li>The image is a mirror image of the screen, so apps must flip it, and Google Cardboard apps do not work. A second mirror could fix this.</li>
+    <li>The phone is held differently from Google Cardboard, so apps must interpret its movement differently.</li>
+    <li>The objects have stereoscopic depth, but not focal depth: your eyes focus at the same distance for everything, so the objects do not blend into the real world properly.</li>
+  </ul>
+
+  <h2>Improvements and variations <span class="date">17 December 2014</span></h2>
+  <p>The main needs are a wider field of view, compatibility with Google Cardboard, and a better image.</p>
+  <h3>Wider field of view</h3>
+  <ul>
+    <li><i>Eyes closer to the lens</i>: hardly possible, because the lens must stay out of the direct line of sight.</li>
+    <li><i>Bigger lenses</i>: finding the right size and shape will be a challenge.</li>
+    <li><i>No lens</i>: a longer optical path lets the eyes focus without a lens, but narrows the field of view. A curved mirror works like a lens, but is hard to make.</li>
+  </ul>
+  <h3>Compatibility with Google Cardboard</h3>
+  <p>Two mirrors, arranged like a periscope, cancel each other's flip. The bottom one, the combiner, is semi-transparent; the top one is fully reflective.</p>
+  <h3>Better image</h3>
+  <p>First-surface mirrors and very thin glass reduce the ghost image.</p>
+  <h3>Four concepts</h3>
+  <div class="grid">
+    <figure><img src="./images/head_up_cardboard_concept1.png" alt="Concept 1" width="598" height="458"><figcaption>1: prototype 1.</figcaption></figure>
+    <figure><img src="./images/head_up_cardboard_concept2.png" alt="Concept 2" width="598" height="458"><figcaption>2: a periscope of a semi-transparent and a fully reflective mirror. Works with Google Cardboard apps.</figcaption></figure>
+    <figure><img src="./images/head_up_cardboard_concept3.png" alt="Concept 3" width="598" height="458"><figcaption>3: concept 2 reversed: the phone is seen directly, and the real world through the mirrors, from above the normal line of sight. Works with Google Cardboard apps.</figcaption></figure>
+    <figure><img src="./images/head_up_cardboard_concept4.png" alt="Concept 4" width="598" height="458"><figcaption>4: a curved semi-transparent mirror that doubles as the lens.</figcaption></figure>
   </div>
-  <div id="content" style="background-color: #222222;">
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">Head-up Cardboard - A 3D head-up display inspired by Google Cardboard</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>DIY stereoscopic holography</i></span><br />
-        <br />
-        <img src="./images/head_up_cardboard.jpg" width="600" title="Head-up Cardboard" /><br />
-        <br />
-        <span style="font-size: 18px; color: #ffffff;"><i>OK Cardboard</i></span><br />
-        <br />
-        By design, in VR you are not connected with the real world - you cannot see the real world and the VR world at the same time.
-        I made <a href="https://complexity.zone/cardboard_solarsystem/"><u>Solar System for Google Cardboard</u></a> to explore the possibilities 
-        applying AR or MR in Google Cardboard, mixing real world content with simulated content. It worked, but the image of the real world has no perceived variation 
-        in depth (only one camera). This is not a bad thing if you want your primary focus to be the 3D simulated world, but if you want
-        a good view of the real world then you would need two cameras. We already see the real world quite well 
-        without the use of camera and screen, so I thought about projecting 3D content directly into our view of the real world. 
-        Similar to what Google Glass does, except I wanted to use a phone and apply stereoscopic 3D.<br />
-        The result is the <b>Head-up Cardboard</b>.<br />
-        <br />
-        The idea is simple: just like Google Cardboard, except the stereoscopic images are reflected via semi-reflective / semi-transparent glass 
-        into your field of vision. You see the real world, mixed with holographic-like 3D content.<br />
-        <br />
-      </div>
-    </div>
 
-    
-    
-    
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">13th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Head-up Cardboard Prototype 1</i></span><br />
-        <br />
-        The purpose of this prototype is to simply confirm that a phone can be used for a stereoscopic head-up 
-        display, a proof of concept.<br />
-        <br />
-        <b>Instructions for making Prototype 1:</b><br />
-        <ol>
-          <li>
-            Items needed:
-            <ul>
-              <li>
-                A piece of cardboard.<br />
-              </li>
-              <li>
-                Two lenses.<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;The lenses I use are from a ColorCross VR headset.<br />
-              </li>
-              <li>
-                Some semi-reflective / semi-transparent material.<br />
-                Preferably very thin material.<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;I did not have such material. I used a CD-cover instead.<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;It's not perfect, but good enough for proof-of-concept.
-              </li>
-            </ul>
-            <br />
-            <img src="./images/head_up_cardboard_step1.jpg" width="600" title="How to make a Head-up Cardboard" /><br />
-            <br />
-          </li>
-          <li>
-            <ul>
-              <li>
-                Cut up the cardboard and make a hollow box (using Sellotape).
-              </li>
-              <li>
-                Cut holes in the cardboard and position the lenses. The distance between the centers of the holes should be something like 6 cm.
-              </li>
-              <li>
-                The height of the box depends on the focal length of the lenses. For my lenses it is 4 cm.
-                To determine the box height for your lenses, simply position the lens above some text and measure 
-                the distance between the lenses and the text when the text appears most clear.
-              </li>
-            </ul>
-            <br />
-            <span><img src="./images/head_up_cardboard_step2.jpg" width="300" title="How to make a Head-up Cardboard" /></span>
-            <span><img src="./images/head_up_cardboard_step3.jpg" width="300" title="How to make a Head-up Cardboard" /></span><br />
-            <br />
-          </li>
-          <li>
-            <ul>
-              <li>
-                Cut up the semi-reflective / semi-transparent material into pieces as shown in the photo.
-              </li>
-            </ul>
-            <br />
-            <img src="./images/head_up_cardboard_step4.jpg" width="600" title="How to make a Head-up Cardboard" /><br />
-            <br />
-          </li>
-          <li>
-            <ul>
-              <li>
-                Assemble the pieces as shown in the photo.
-              </li>
-              <li>
-                The angle of the 'window' should be 45 degrees.
-              </li>
-              <li>
-                Note: the photo shows the lenses inserted wrong way around.
-              </li>
-            </ul>
-            <br />
-            <img src="./images/head_up_cardboard_step5.jpg" width="600" title="How to make a Head-up Cardboard" /><br />
-            <br />
-          </li>
-        </ol>
-        <br />
-        <br />
-      </div>
+  <h2>Mirrors for concept 2 <span class="date">20 December 2014</span></h2>
+  <p>Made with Tatjana J. van Vark's vacuum coating machine:</p>
+  <ul>
+    <li><i>A fully reflective first-surface mirror</i>: thin glass coated with aluminium.</li>
+    <li><i>The combiner, a semi-transparent mirror</i>: thin glass with a very thin layer of aluminium on one side, and an anti-reflective layer of magnesium fluoride on the other. The aim was 50% transmission; the result is 44%.</li>
+  </ul>
+  <figure>
+    <div class="strip">
+      <img src="./images/head_up_cardboard_mirrors1.jpg" alt="The vacuum coating machine with its cage" width="640" height="896">
+      <img src="./images/head_up_cardboard_mirrors2.jpg" alt="The vacuum coating machine's bell jar" width="639" height="863">
+      <img src="./images/head_up_cardboard_mirrors3.jpg" alt="Inside the bell jar" width="432" height="768">
+      <img src="./images/head_up_cardboard_mirrors4.jpg" alt="The vacuum coating machine opened" width="644" height="803">
     </div>
-    
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">14th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Testing Prototype 1</i></span><br />
-        <br />
-        To test the proof-of-concept Prototype I made some apps with stereoscopic scenes and images. You can use this to test your own Head-up Cardboard.
-        Note that the scenes and images are flipped, reflected through the horizontal axis. This is necessary to correct for the reflected image.
-        <br />
-        <br />
-        Here is a web app showing a simple 3D scene (some orbiting planets) to test your Head-up Cardboard with your phone:<br />
-        <br />
-        <div style="margin-left: 20px;"><a href="./run/"><button style="width: 400px; height: 60px; font-size: 18px; cursor: pointer;">Run 3D test scene for Head-up Cardboard</button></a></div>
-        <br />
-        Looking through the Head-up Cardboard, with the app running on your phone, you should see something like this:<br />
-        <br />
-        <img src="./images/head_up_cardboard_prototype1_test_scene.jpg" width="480" title="Head-up Cardboard prototype test" /><br />
-        <br />
-        Here a static test image to test your prototype (click and maximize image):<br />
-        <br />
-        <a href="./images/testimage_prototype1.png"><img src="./images/testimage_prototype1.png" width="300" title="Head-up Cardboard prototype 1 test image" /></a><br />
-        <br />
-        Looking through the Head-up Cardboard, with the test-image full screen on your phone's display, you should see something like this:<br />
-        <br />
-        <img src="./images/head_up_cardboard_prototype1_test.jpg" width="640" title="Head-up Cardboard prototype test" /><br />
-        <br />
-        Through the Head-up Cardboard you will see the time and text to appear at slightly different distances, giving a 3D impression.<br />
-        <br />
-        <br />
-      </div>
-    </div>
-
-
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">14th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Evaluation of prototype 1 - the proof of concept</i></span><br />
-        <br />
-        My findings so far:<br />
-        <ul>
-          <li>
-            It sort of works! Using Three.js I made some orbiting objects, positioned in the center 20% of the screen. When aligned and 
-            focussed correctly, I got the stereoscopic 3D experience, while still being able to see the real world.
-          </li>
-          <li>
-            The lens choice is not quite ideal. I am looking into using different types of lenses / curved surfaces.
-          </li>
-          <li>
-            Compared to Google Cardboard, the FOV of the Head-up Cardboard is much narrower. This makes it difficult to find simulated content 
-            in 3D space when looking around. I am looking into different ways of increasing the FOV, possibly using a curved reflective surface.
-          </li>
-          <li>
-            The CD-cover that was used (see below) is not ideal. First of all it is not quite reflective enough for a good experience.
-            You need a dark background to see the content. A more suitable material would have a slightly higher degree of reflectivity.
-            Furthermore, the internal reflection creates a second slightly fainter ghost image.<br />
-          </li>
-          <li>
-            A light floor or ground will make the image fade, because light from the bottom reflects back off the phone into sight.
-            A dark casing on the bottom of the device will solve this.
-          </li>
-          <li>
-            The image seen through the device is a flipped version of what is on the phone's screen. So the app needs to flip the 
-            intended image. This is one of the disadvantages of this prototype, because it is not compatible with Google Cardboard apps.
-            I am also looking into possibilities of creating a double mirror setup such that the image is not a mirror image, so 
-            that the apps for this device can also be viewed with standard Google Cardboard.
-          </li>
-          <li>
-            The orientation of the device is different from Google Cardboard. So the app needs to interpret the phone's movement differently.
-            The ideal orientation would be to have the same orientation as with Google Cardboard.
-          </li>
-          <li>
-            The projected 3D objects give a sensation of depth due to the stereoscopic effect, but misses the differences in focal depth.
-            The objects therefore do not properly mix well into the real world. For a true AR experience we will have to wait for 
-            Magic Leap's promising new technology.
-          </li>
-        </ul>
-        <br />
-      </div>
-    </div>
-    
-    
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">17th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Improvements and variations</i></span><br />
-        <br />
-        The main needs for improvement seem to be: a wider FOV, compatible with Google Cardboard, and better image quality.<br />
-        <br />
-        <ul>
-          <li>
-            <span style="font-size: 20px; color: #ffffff;">Increasing FOV</span><br />
-            3 possible ways to increase the FOV:<br/>
-            <ol>
-              <li>
-                <b>Get our eyes closer to the lens.</b><br/>
-                 We cannot get our eyes much closer to the lens, because the lens itself needs to be out of our direct line of sight.
-              </li>
-              <li>
-                <b>Increase the size of the lens.</b><br/>
-                It will be a challenge to find the right size and shape of lens.
-              </li>
-              <li>
-                <b>Eliminate the need for a lens.</b><br/>
-                For the eyes to comfortably be able to focus on the phone's screen without the use of lenses, there are two possibilities:
-                <ol>
-                  <li>
-                    <b>Increase the optical distance between eyes and phone.</b><br/>
-                    Increasing the optical distance will result in a decrease of FOV.
-                  </li>
-                  <li>
-                    <b>Use a curved reflective surface.</b><br/>
-                    This is functionally equivalent to a lens, so this would seem a good choice, although probably a challenge to make. 
-                  </li>
-                </ol>
-              </li>
-            </ol>
-            <br />
-          </li>
-          <li>
-            <span style="font-size: 20px; color: #ffffff;">Compatible with Google Cardboard</span><br />
-            Apps for prototype 1 must mirror the image horizontally, because the image is reflected. This is not compatible with Google Cardboard.
-            The only way I could think of to be compatible with Google Cardboard is to use two reflectors, put together
-            like a periscope. The bottom mirror (the "combiner") is semi-reflective, and the top mirror is fully reflective.<br/>
-            <br />
-          </li>
-          <li>
-            <span style="font-size: 20px; color: #ffffff;">Better image quality</span><br />
-            To reduce the ghost image we need first-surface mirrors and very thin glass.<br/>
-          </li>
-        </ul>
-        <br />
-        <br />
-        <span style="font-size: 22px; color: #ffffff;">Variations of the Head-up Cardboard</span><br />
-        There are several variations of the Head-up Cardboard, some of them are listed here. Each has their own set of advantages and disadvantages.<br />
-        <br />
-        
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px; margin-bottom: 40px;">
-          <span style="font-size: 18px; color: #ffffff;">Concept 1</span><br />
-          <img src="./images/head_up_cardboard_concept1.png" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - concept 1" />
-          <br />
-          Concept 1 is prototype 1.<br />
-        </div>
-        
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px; margin-bottom: 40px;">
-          <span style="font-size: 18px; color: #ffffff;">Concept 2</span><br />
-          <img src="./images/head_up_cardboard_concept2.png" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - concept 2" />
-          <br />
-          Concept 2 is constructed like a periscope, using a semi-reflective mirror and a fully-reflective mirror.<br />
-          Compatible with Google Cardboard.<br />
-        </div>
-        
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px; margin-bottom: 40px;">
-          <span style="font-size: 18px; color: #ffffff;">Concept 3</span><br />
-          <img src="./images/head_up_cardboard_concept3.png" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - concept 3" />
-          <br />
-          Concept 3 is a reversed version of concept 2, places the FOV of the real world above the normal line of sight.<br />
-          Compatible with Google Cardboard.<br />
-        </div>
-        
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px; margin-bottom: 40px;">
-          <span style="font-size: 18px; color: #ffffff;">Concept 4</span><br />
-          <img src="./images/head_up_cardboard_concept4.png" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - concept 4" />
-          <br />
-          Concept 4 uses a curved semi-transparent mirror, doubling as a lens, possibly eliminating the need for a lens.<br />
-        </div>
-        <br />
-      </div>
-    </div>
-    
-    
-    
-    
-
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">20th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Constructing mirrors for concept 2</i></span><br />
-        <br />
-        With Tatjana J. van Vark's vacuum coating machine, the following 2 mirrors were made:
-        <br />
-        <ul>
-          <li>
-            <b>A 100% fully reflective vacuum coated first surface mirror.</b><br />
-            Thin glass plate vacuum-coated with aluminium.
-          </li>
-          <li>
-            <b>The combiner: a semi-reflective mirror (beam-splitter).</b><br />
-            Thin glass plate vacuum-coated with an extreme thin layer of aluminium for the semi-reflective side, and a thin layer of Magnesium Fluoride for the non-reflective side (anti-reflective coating, destructive thin-film interference).<br />
-            Target: 50% transmission<br />
-            Result: 44% transmission<br />
-          </li>
-        </ul>
-        <br />
-        The vacuum coating machine made by Tatjana J. van Vark:
-        <br />
-        <img src="./images/head_up_cardboard_mirrors1.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - Constructing the mirrors" />
-        <img src="./images/head_up_cardboard_mirrors2.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - Constructing the mirrors" />
-        <img src="./images/head_up_cardboard_mirrors3.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - Constructing the mirrors" />
-        <img src="./images/head_up_cardboard_mirrors4.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - Constructing the mirrors" />
-        <br />
-      </div>
-    </div>
-    
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 24px; color: #ffffff;">20th December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>The mirrors</i></span><br />
-        <br />
-        The resulting mirrors:
-        <br />
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px;">
-          <img src="./images/head_up_cardboard_mirrors_combiner.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - vacuum coated beam-splitter" /><br />
-          <b>Semi-reflective mirror</b><br />
-          The beam splitter or combiner.
-          A thin glass plate, vacuum-coated with an extreme thin layer of aluminium for the semi-reflective side, and a 
-          thin layer of Magnesium Fluoride for the non-reflective side (anti-reflective coating, destructive thin-film interference).
-        </div>
-        <div style="display: inline-block; vertical-align:top; width: 300px; margin: 10px;">
-          <img src="./images/head_up_cardboard_mirrors_vacuumcoatedmirror.jpg" width="300" style="margin: 10px; vertical-align:top;" title="Head-up Cardboard - vacuum coated mirror" /><br />
-          <b>Fully reflective first surface mirror</b><br />
-          Thin glass plate vacuum-coated with aluminium.
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panelContent">
-        <span style="font-size: 22px; color: #ffffff;">21st December 2014</span><br />
-        <span style="font-size: 18px; color: #ffffff;"><i>Testing the mirrors</i></span><br />
-        <br />
-        The mirrors were tested in a simple proof-of-concept Lego model of concept 2.
-        It is a flimsy construction, but it works well enough to test the mirrors.
-        First impressions are that the mirrors work great, they blend the real image with the augmented image very well. 
-        <br />
-        <br />
-        The project was put on hold from this point on, because I was working on other projects.
-        <br />
-        <br />
-      </div>
-    </div>
-
+    <figcaption>The vacuum coating machine, made by Tatjana J. van Vark</figcaption>
+  </figure>
+  <div class="grid">
+    <figure><img src="./images/head_up_cardboard_mirrors_combiner.jpg" alt="The semi-transparent mirror" width="711" height="609"><figcaption>The combiner</figcaption></figure>
+    <figure><img src="./images/head_up_cardboard_mirrors_vacuumcoatedmirror.jpg" alt="The fully reflective mirror" width="956" height="717"><figcaption>The first-surface mirror</figcaption></figure>
   </div>
-  <br />
-  <br />
-  <br />
-  <br />
+
+  <h2>Testing the mirrors <span class="date">21 December 2014</span></h2>
+  <p>I tested the mirrors in a flimsy Lego model of concept 2. First impressions are good: they blend the real world and the 3D content very well.</p>
+  <p>After this, the project was put on hold while I worked on other things.</p>
+</main>
 </body>
 </html>
