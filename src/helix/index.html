@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Helix Harmonic Analyser</title>
+<title>Helix Harmonic Analyzer</title>
 <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
@@ -159,14 +159,14 @@
 </style>
 </head>
 <body>
-<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Helix Harmonic Analyser</span></div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Helix Harmonic Analyzer</span></div>
 <div id="loading">building the helix…</div>
 <div id="app"></div>
 
 <div id="leftCol">
   <div id="title" class="panel">
-    <h1>Helix Harmonic Analyser</h1>
-    <div class="subrow"><div class="sub">a mechanical Fourier analyser — gravity does the summing</div><button id="bHelp" class="mini" title="How it works, the formulas, and the controls">?</button></div>
+    <h1>Helix Harmonic Analyzer</h1>
+    <div class="subrow"><div class="sub">a mechanical Fourier analyzer — gravity does the summing</div><button id="bHelp" class="mini" title="How it works, the formulas, and the controls">?</button></div>
     <div class="row grid4" id="viewBtns">
       <button data-view="overview" title="O">Overview</button><button data-view="top" title="V">Top</button><button data-view="end" title="E">End</button><button data-view="dial" title="D">Dial</button>
     </div>
@@ -195,8 +195,8 @@
   <div class="slider"><label>offset</label><input type="range" id="rOff" min="-0.6" max="0.6" step="0.01" value="0"><output id="oOff"></output></div>
 
   <h2>Helix</h2>
-  <div class="slider"><label>rods <i>N</i></label><input type="range" id="rN" min="32" max="128" step="1" value="128"><output id="oN"></output></div>
-  <div class="stepper"><label>harmonic <i>n</i> <span style="font-size:12px">(turns of the twist)</span></label><button id="bnm">−</button><output id="on"></output><button id="bnp">+</button></div>
+  <div class="slider"><label>rods <i>N</i></label><input type="range" id="rN" min="32" max="128" step="1" value="100"><output id="oN"></output></div>
+  <div class="stepper"><label>harmonic <i>n</i></label><button id="bnm">−</button><output id="on"></output><button id="bnp">+</button></div>
 
   <h2>Procedure</h2>
   <div class="tabs" id="modeTabs">
@@ -347,7 +347,7 @@ const G = 9.81, RHO_STEEL = 7.85e-6, RHO_BRASS = 8.5e-6;   // kg / mm^3
    State
    ===================================================================== */
 const S = {
-  N: 128, n: 1, nCur: 1,
+  N: 100, n: 1, nCur: 1,
   alpha: 0, omega: 0, locked: true, hand: false, leverT: 0,
   red: [], blue: [], circle: null, active: 0, mode: 'record',   // active: the selected rod, always one
   sig: { preset: 'square', amp: 1, phase: 0, offset: 0 },
@@ -541,7 +541,7 @@ function plaqueTexture() {
     g.strokeStyle = '#3b2a0c'; g.lineWidth = 5; g.strokeRect(14, 14, w - 28, h - 28);
     g.fillStyle = '#2e2008'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '64px "Times New Roman", Times, serif';
-    g.fillText('H E L I X   H A R M O N I C   A N A L Y S E R', w / 2, h / 2 + 3);
+    g.fillText('H E L I X   H A R M O N I C   A N A L Y Z E R', w / 2, h / 2 + 3);
   });
 }
 
@@ -679,7 +679,7 @@ function drawPaper() {
   for (const [txt, y, col] of labels) { g.fillStyle = col; g.fillText(txt, px(L / 2 + 2.5), y); }
   // header and footer
   g.fillStyle = '#11131a'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.font = `italic ${6.2 * k}px "Times New Roman", serif`; g.fillText('Helix Harmonic Analyser', px(-200), pz(-124));
+  g.font = `italic ${6.2 * k}px "Times New Roman", serif`; g.fillText('Helix Harmonic Analyzer', px(-200), pz(-124));
   g.font = `${3.5 * k}px "Times New Roman", serif`;
   g.fillText('record sheet · 1 unit = 60 mm', px(-200), pz(-118));
   g.textAlign = 'right'; g.font = `italic ${4.6 * k}px "Times New Roman", serif`;
@@ -1965,7 +1965,7 @@ function frame(now) {
 
 custom.set(Array.from({ length: CUST_N }, (_, i) => Math.sin(TAU * i / CUST_N)));
 buildHelix(); computeExact(); syncSignalUI(); refreshMath(); setMode('record');
-say('This helix of brass rods on a steel axis is a Fourier analyser. Follow the three steps by hand with the panel on the right, or press <button class="play" data-act="demo">▶ Whole procedure</button>.');
+say('This helix of brass rods on a steel axis is a Fourier analyzer. Follow the three steps by hand with the panel on the right, or press <button class="play" data-act="demo">▶ Whole procedure</button>.');
 layout();
 { const { pos, tgt } = viewPose('overview'); camera.position.copy(pos); controls.target.copy(tgt); controls.update(); }
 requestAnimationFrame(frame);
