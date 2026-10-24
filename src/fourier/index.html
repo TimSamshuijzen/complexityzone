@@ -1,136 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>complexity.zone - Sixty wheels</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sixty Wheels (2002)</title>
 <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
 <style>
-  body {
-    font-family: Calibri, Arial, helvetica, sans-serif;
-    font-size: 18px;
-    background-color: #222222;
-    color: #cccccc;
-    margin: 0px;
-    padding: 0px;
+  :root {
+    --paper: #fbf8ef; --edge: rgba(122, 96, 48, 0.32);
+    --ink: #24211c; --dim: #6f685b; --rule: rgba(110, 85, 35, 0.2);
+    --brass: #9c7426; --blue: #2446a4;
+    --serif: "Latin Modern Roman", "CMU Serif", Cambria, Georgia, "Times New Roman", serif;
   }
-  div
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    white-space: normal; 
-    text-align: left;
-  }
-  div span
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  a, a:link, a:visited, a:hover, a:active
-  {
-    text-decoration: inherit;
-    font-family: inherit;
-    font-size: inherit;
-    background-color: inherit;
-    color: inherit;
-  }
-  .panel
-  {
-    display: block;
-    margin: 16px;
-    margin-left: auto; 
-    margin-right: auto;
-    width: 900px; 
-    background-color: #333333;
-  }
-  .panelHeader
-  {
-    padding: 10px;
-  }
-  .panelContent
-  {
-    padding: 10px;
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #221e1a; color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+  .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  main { max-width: 840px; margin: 16px auto 40px; padding: 18px 32px 24px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
+         box-shadow: 0 12px 34px rgba(0,0,0,.40); }
+  h1 { margin: 0; font-weight: normal; font-variant: small-caps; letter-spacing: 2.5px; font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--dim); font-style: italic; margin: 2px 0 14px; }
+  h2 { font-size: 19px; font-weight: normal; font-variant: small-caps; letter-spacing: 1.2px; color: #4d4535; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+  a { color: var(--blue); }
+  ol { padding-left: 24px; }
+  li { margin-bottom: 8px; padding-left: 4px; }
+  li::marker { color: var(--brass); }
+  figure { margin: 12px 0 18px; }
+  figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
+  .dl { display: block; margin: 4px 0 10px; padding: 10px 16px; border-radius: 6px; text-align: center; text-decoration: none; font-size: 19px;
+        background: linear-gradient(#b48a35, #8d6820); color: #fff8e4; border: 1px solid #7a5a1c; }
+  .dl:hover { background: linear-gradient(#c09640, #9a7226); }
+  @media (max-width: 600px) {
+    main { margin: 0; border-radius: 0; padding: 14px 16px 20px; }
+    .banner .crumb { margin-left: 24px; }
   }
 </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
-    <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
-      <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
-    </div>
-    <div id="headerpanel" style="position: absolute; left: 240px; top: 0px; width: 600px; height: 40px;">
-      <span style="font-size: 20px; line-height: 40px; color: #cccccc;">Sixty wheels</span>
-    </div>
-  </div>
-  <div id="content" style="background-color: #222222;">
-    <div class="panel">
-      <div class="panelHeader">
-      </div>
-      <div class="panelContent">
-        <h2>Sixty wheels</h2>
-        2002<br />
-        <br />
-        <img src="./img/60wheels.gif" title="60 Wheels - Fourier Series and Harmonic Analysis" /><br />
-        <br />
-        <b>Sixty Wheels</b> is a Windows application for demonstrating concept of Fourier Series and Harmonic Analysis. 
-        The application simulates 60 turning wheels, which can be connected to each other at any point on their perimeter.
-        The radius, phase and turning speed can be set for each wheel. 
-        The program shows the front and side view of the turning wheels. 
-        The path followed by the side view is plotted against time on a graph.
-        <br />
-        <br />
-        When enabling the "I draw graph" option, you can draw a periodic waveform directly on the graph. 
-        You can then click the "Fourier" button and the application will calculate the sizes, phases and speeds of the wheels to reproduce the waveform.
-        <br />
-        <br />
-        There is no user manual, just feel free to experiment. 
-        <br />
-        <br />
-        The downloadable file is a zip file containing a Windows executable program. 
-        Just download the zip file, extract the contents, and start up the program.<br>
-        <br />
-        <div style="margin-left: 20px;"><a href="./download/sixtywheels.zip"><button style="width: 600px; height: 60px; font-size: 20px; cursor: pointer;">Click here to download <b>Sixty Wheels</b> for Windows</button></a></div>
-        <br />
-        To get started:<br />
-        <ol>
-          <li>
-            Start up the program (sixtywheels.exe).
-          </li>
-          <li>
-            Click the "Turn" button.
-          </li>
-          <li>
-            Click the "60" button.<br />
-            You should now see 60 wheels turning.
-          </li>
-          <li>
-            Click one of the 4 preset buttons (the buttons with signal shapes under the "Fourier" tab).<br />
-            This will load preset wave forms and the wheels to reproduce them.
-          </li>
-          <li>
-            When the "I draw graph" option is checked, you can draw a wave form on the graph. Click the "Fourier" button to calculate the wheels required to reproduce the graph.
-          </li>
-        </ol>
-        <br />
-        Included in the program is a simulation of a hypothetical mechanical harmonic analyzer (incomplete, first harmonic only), inspired by T.J. van Vark's account of the history of mechanical harmonic analyzers, and her fantastic collection of mechanical integrators, for both human use (such as in early computing) and machine use (such as in early aviation, navigation and bombing).<br />
-        <br />
-        <br />
-        Email address shown in the program title bar is incorrect.<br />
-        My email address: <a href="mailto:timsamshuijzen@gmail.com"><u>timsamshuijzen@gmail.com</u></a><br />
-        <br />
-        <br />
-        <img src="./img/60wheels_1.png" /><br />
-        <br />
-        <img src="./img/60wheels_2.png" /><br />
-        <br />
-        <img src="./img/60wheels_3.png" /><br />
-        <br />
-        <br />
-        <br />
-      </div>
-    </div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Sixty Wheels</span></div>
+<main>
+  <h1>Sixty Wheels</h1>
+  <div class="sub">a tool for visualizing Fourier series · 2002</div>
+  <figure><img src="./img/60wheels.gif" alt="Sixty Wheels drawing a square wave with a chain of turning wheels" width="850" height="592"></figure>
+  <p>Sixty Wheels is a Windows program that demonstrates Fourier series and harmonic analysis. It simulates up to 60 turning wheels, each attached to the rim of the one before. You can set each wheel's radius, phase and speed. The program shows the wheels from the front and from the side, and plots the side view against time.</p>
+  <p>With <i>I draw graph</i> checked, you can draw a periodic waveform on the graph. The <i>Fourier</i> button then works out the size, phase and speed of each wheel needed to reproduce it.</p>
+  <p>Sixty Wheels also includes a simulation of a hypothetical mechanical harmonic analyzer (first harmonic only, unfinished), inspired by Tatjana J. van Vark's account of the history of mechanical harmonic analyzers and her collection of mechanical integrators. See also the <a href="../helix_harmonic_analyzer/">Helix Harmonic Analyzer</a>.</p>
 
-  </div>
+  <h2>Download</h2>
+  <a class="dl" href="./download/sixtywheels.zip">Download Sixty Wheels for Windows</a>
+  <p>The ZIP file (150 kB) contains a single program, <i>sixtywheels.exe</i>: extract it and run it. There is no manual; feel free to experiment. To get started:</p>
+  <ol>
+    <li>Click <i>Turn</i>.</li>
+    <li>Click <i>60</i>. You now see 60 wheels turning.</li>
+    <li>Click one of the four buttons with waveform shapes under <i>Fourier</i>. Each loads a preset waveform and the wheels that reproduce it.</li>
+    <li>Check <i>I draw graph</i>, draw a waveform on the graph, and click <i>Fourier</i> to work out the wheels that reproduce it.</li>
+  </ol>
+  <figure>
+    <img src="./img/60wheels_1.png" alt="Sixty Wheels reproducing a square wave" width="862" height="640">
+    <figcaption>A square wave, drawn by a chain of wheels</figcaption>
+  </figure>
+  <figure>
+    <img src="./img/60wheels_2.png" alt="Sixty Wheels in line mode, zoomed in to 10000%" width="862" height="640">
+    <figcaption>Line mode, zoomed in to 10000%</figcaption>
+  </figure>
+  <figure>
+    <img src="./img/60wheels_3.png" alt="The mechanical harmonic analyzer simulation analysing a square wave" width="851" height="637">
+    <figcaption>The mechanical harmonic analyzer</figcaption>
+  </figure>
+</main>
 </body>
 </html>
