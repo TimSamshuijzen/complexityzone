@@ -1,132 +1,81 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>complexity.zone - Autostereogram</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autostereograms (1993)</title>
 <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
 <style>
-  body {
-    font-family: Calibri, Arial, helvetica, sans-serif;
-    font-size: 18px;
-    background-color: #222222;
-    color: #cccccc;
-    margin: 0px;
-    padding: 0px;
+  :root {
+    --paper: #fbf8ef; --edge: rgba(122, 96, 48, 0.32);
+    --ink: #24211c; --dim: #6f685b; --rule: rgba(110, 85, 35, 0.2);
+    --brass: #9c7426;
+    --serif: "Latin Modern Roman", "CMU Serif", Cambria, Georgia, "Times New Roman", serif;
   }
-  div
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    white-space: normal; 
-    text-align: left;
-  }
-  div span
-  {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  a, a:link, a:visited, a:hover, a:active
-  {
-    text-decoration: inherit;
-    font-family: inherit;
-    font-size: inherit;
-    background-color: inherit;
-    color: inherit;
-  }
-  .panel
-  {
-    display: block;
-    position: relative;
-    margin-top: 16px;
-    margin-left: auto; 
-    margin-right: auto;
-    width: 1040px; 
-    height: auto; 
-    background-color: #333333;
-  }
-  .panelHeader
-  {
-    padding: 10px;
-  }
-  .panelContent
-  {
-    padding: 10px;
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #221e1a; color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+  .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  main { max-width: 840px; margin: 16px auto 40px; padding: 18px 32px 24px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
+         box-shadow: 0 12px 34px rgba(0,0,0,.40); }
+  h1 { margin: 0; font-weight: normal; font-variant: small-caps; letter-spacing: 2.5px; font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--dim); font-style: italic; margin: 2px 0 14px; }
+  h2 { font-size: 19px; font-weight: normal; font-variant: small-caps; letter-spacing: 1.2px; color: #4d4535; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+  ol { padding-left: 24px; }
+  li { margin-bottom: 6px; padding-left: 4px; }
+  li::marker { color: var(--brass); }
+  figure { margin: 22px 0; }
+  figure svg { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
+  @media (max-width: 600px) {
+    main { margin: 0; border-radius: 0; padding: 14px 16px 20px; }
+    .banner .crumb { margin-left: 24px; }
   }
 </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
-    <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
-      <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
-    </div>
-    <div id="headerpanel" style="position: absolute; left: 240px; top: 0px; width: 600px; height: 40px;">
-      <span style="font-size: 20px; line-height: 40px; color: #cccccc;">Autostereograms</span>
-    </div>
-  </div>
-  <div id="content" style="background-color: #222222;">
-    <div class="panel">
-      <div class="panelHeader">
-      </div>
-      <div class="panelContent">
-        <div style="width: 800px; margin-left: auto; margin-right: auto;">
-          <div style="width: 700px;">
-            <b>How to view the autostereograms</b><br />
-            <ol>
-              <li>Scale your browser so that the distance between the white squares is about 3cm.</li>
-              <li>Look "through the screen" such that the two white squares become four white squares. This is similar to the effect of double vision when looking cross-eyed, except that you need to look "too far" instead of "too close".</li>
-              <li>While looking through the screen and seeing four squares, try to match up two of the squares such that you see just three squares. In particular, focus on the combined square in the middle. This requires some practice.</li>
-              <li>Focus on this center square until you can comfortably reproduce the focus at will.</li>
-              <li>When having the center square in focus, slowly glance down into the image below. You will see an image appear, a 3D image!</li>
-            </ol>
-          </div>
-        </div>
-        <br />
-        <br />
-        <br />
-        <div style="width: 800px; height: 20px; margin-left: auto; margin-right: auto;">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 20" style="width: 800px; height: 20px;">
-            <rect x="330" y="0" width="20" height="20" style="fill:#ffffff; stroke:#ffffff; stroke-width:2" />
-            <rect x="450" y="0" width="20" height="20" style="fill:#ffffff; stroke:#ffffff; stroke-width:2" />
-          </svg>
-        </div>
-        <br />
-        <div style="width: 800px; margin-left: auto; margin-right: auto;">
-          <img src="./img/yinyang3d.png" style="width: 800px;">
-          <br />
-          <br />
-          <img src="./img/bird3d.png" style="width: 800px;">
-          <br />
-          <br />
-          <img src="./img/motor3d.png" style="width: 800px;">
-          <br />
-          <br />
-          <img src="./img/motorman3d.png" style="width: 800px;">
-          <br />
-          <br />
-          Unfinished work:<br />
-          <br />
-          <img src="./img/electro3d.png" style="width: 800px;">
-          <br />
-          <br />
-        </div>
-        <br />
-        <br />
-        <div style="width: 800px; margin-left: auto; margin-right: auto;">
-          1993<br />
-          Shortly before the wonderful Magic Eye books came out<br />
-          <br />
-          Generated with Turbo Pascal 6.0<br />
-          Original image format: PCX<br />
-          <br />
-          <br />
-        </div>
-        <br />
-        <br />
-        &nbsp;
-      </div>
-    </div>
-  </div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Autostereograms</span></div>
+<main>
+  <h1>Autostereograms</h1>
+  <div class="sub">3D images hidden in 2D patterns · 1993</div>
+  <p>Made in 1993, shortly before the Magic Eye books came out, with a program written in Turbo Pascal 6.0. The originals were PCX images.</p>
+
+  <h2>How to view them</h2>
+  <ol>
+    <li>Each image has two squares above it. At 100% zoom they are about 3 cm apart; if not, zoom the page until they are.</li>
+    <li>Look through the screen, as if at something far behind it, until the two squares double into four.</li>
+    <li>Let the middle two drift together until you see three squares, and hold the middle one steady. This takes some practice.</li>
+    <li>Keeping that focus, slowly lower your gaze into the image. The 3D picture appears.</li>
+  </ol>
+  <p>Crossing your eyes instead also works, but shows the depth inside out.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 12"><rect x="268" width="12" height="12" fill="#24211c"/><rect x="360" width="12" height="12" fill="#24211c"/></svg>
+    <img src="./img/yinyang3d.png" width="640" height="480">
+    <figcaption>Yin and yang</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 640 12"><rect x="268" width="12" height="12" fill="#24211c"/><rect x="360" width="12" height="12" fill="#24211c"/></svg>
+    <img src="./img/bird3d.png" width="640" height="480">
+    <figcaption>Bird on a branch</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 640 12"><rect x="268" width="12" height="12" fill="#24211c"/><rect x="360" width="12" height="12" fill="#24211c"/></svg>
+    <img src="./img/motor3d.png" width="640" height="480">
+    <figcaption>Motorcycle</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 640 12"><rect x="268" width="12" height="12" fill="#24211c"/><rect x="360" width="12" height="12" fill="#24211c"/></svg>
+    <img src="./img/motorman3d.png" width="640" height="480">
+    <figcaption>Motorcyclist</figcaption>
+  </figure>
+  <figure>
+    <svg viewBox="0 0 640 12"><rect x="257.5" width="12" height="12" fill="#24211c"/><rect x="370.5" width="12" height="12" fill="#24211c"/></svg>
+    <img src="./img/electro3d.png" width="640" height="480">
+    <figcaption>Unfinished, on a circuit-board pattern</figcaption>
+  </figure>
+</main>
 </body>
 </html>
