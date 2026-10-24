@@ -1,222 +1,101 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>complexity.zone - Helix harmonic analyzer</title>
-  <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
-  <style>
-    body {
-      font-family: Calibri, Arial, helvetica, sans-serif;
-      font-size: 18px;
-      background-color: #222222;
-      color: #cccccc;
-      margin: 0px;
-      padding: 0px;
-    }
-    div {
-      margin: 0;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      white-space: normal; 
-      text-align: left;
-    }
-    div span {
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
-    a, a:link, a:visited, a:hover, a:active {
-      text-decoration: inherit;
-      font-family: inherit;
-      font-size: inherit;
-      background-color: inherit;
-      color: inherit;
-    }
-    .panel {
-      display: block;
-      position: relative;
-      margin-top: 16px;
-      margin-left: auto; 
-      margin-right: auto;
-      width: 800px; 
-      height: 3800px; 
-      background-color: #333333;
-    }
-    .panelHeader {
-      padding: 10px;
-    }
-    .panelContent {
-      padding: 10px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helix Harmonic Analyzer (2006)</title>
+<link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+<style>
+  :root {
+    --paper: #fbf8ef; --edge: rgba(122, 96, 48, 0.32);
+    --ink: #24211c; --dim: #6f685b; --rule: rgba(110, 85, 35, 0.2);
+    --brass: #9c7426; --red: #b0222b; --blue: #2446a4;
+    --serif: "Latin Modern Roman", "CMU Serif", Cambria, Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #221e1a; color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+  .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  main { max-width: 840px; margin: 16px auto 40px; padding: 18px 32px 24px; background: var(--paper); border: 1px solid var(--edge); border-radius: 8px;
+         box-shadow: 0 12px 34px rgba(0,0,0,.40); }
+  h1 { margin: 0; font-weight: normal; font-variant: small-caps; letter-spacing: 2.5px; font-size: 30px; line-height: 1.15; }
+  .sub { color: var(--dim); font-style: italic; margin: 2px 0 14px; }
+  h2 { font-size: 19px; font-weight: normal; font-variant: small-caps; letter-spacing: 1.2px; color: #4d4535; margin: 26px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
+  b { font-weight: normal; font-variant: small-caps; letter-spacing: .5px; color: var(--brass); }
+  a { color: var(--blue); }
+  .r { color: var(--red); } .bl { color: var(--blue); }
+  .sim { display: block; margin: 0 0 16px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 6px; background: rgba(227,192,108,.18); text-decoration: none; color: var(--ink); }
+  .sim:hover { background: rgba(227,192,108,.32); }
+  figure { margin: 12px 0 16px; }
+  figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .pair { display: flex; gap: 12px; }
+  .pair img { flex: 1 1 0; min-width: 0; }
+  figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
+  ol.steps { padding-left: 24px; }
+  ol.steps > li { margin-bottom: 12px; padding-left: 4px; }
+  ol.steps > li::marker { color: var(--brass); }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .nw { white-space: nowrap; }
+  .eq { text-align: center; margin: 8px 0; }
+  @media (max-width: 600px) {
+    main { margin: 0; border-radius: 0; padding: 14px 16px 20px; }
+    .pair { flex-direction: column; }
+    .banner .crumb { margin-left: 24px; }
+  }
+</style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
-    <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
-      <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
-    </div>
-    <div id="headerpanel" style="position: absolute; left: 240px; top: 0px; width: 600px; height: 40px;">
-      <span style="font-size: 20px; line-height: 40px; color: #cccccc;">Helix Harmonic Analyzer</span>
-    </div>
-  </div>
-  <div style="background-color: #222222;">
-    <div class="panel">
-      <div class="panelHeader">
-        <img src="./helix_harmonic_analyzer.jpg" title="Helix Harmonic Analyzer" />
-      </div>
-      <div class="panelContent">
-        The <i>Helix Harmonic Analyzer</i> is the most simple mechanical device for estimating the harmonic amplitudes and phases of periodic signals.
-        The Helix is a cylindrical <b>axis</b> with a number of perpendicular <b>rods</b> sticking through, in such a way that the rods spiral a full rotation across the axis' length.
-        The photograph shown above are of a proof-of-concept model on the left, and on the right a model made by Tatjana J. van Vark.
-        <br />
-        <br />
-        Just like Lord Kelvin's Harmonic Analyzer, Michelson's Harmonic Analyzer, and Henrici's Harmonic Analyzer, the Helix is a tool for determining the Fourier coefficients of a periodic signal.
-        <br />
-        <br />
-        <b>Procedure for estimating the first harmonic</b><br/>
-        <ol>
-          <li>
-            Print the signal of interest onto a sheet of paper where the period of the signal is the same width as the length of the Helix's axis.
-            On the same paper, print a horizontal x-axis, such that the positive area of the signal is equal to the negative area of the signal.
-          </li>
-          <li>
-            Each rod of the Helix can hold one or more <i>sliders</i>. A slider is a red or blue spherical weight.
-            <br />
-            Start off with an empty Helix, i.e. all sliders removed.
-          </li>
-          <li>
-            Position the Helix above the paper so that the Helix's axis is above and along the x-axis.
-          </li>
-          <li>
-            Record the signal onto the Helix as follows:
-            <br />
-            For each rod on the Helix, from left to right along its axis:
-            <br />
-            <div style="margin-left: 20px;">
-              - Twist the Helix's axis to the angle where the rod is parallel to the graph's plane.<br />
-              - While looking down from above the Helix, locate the position on the rod where it intersects with the signal.<br />
-              - Add a red slider to the rod and slide it to this position.
-            </div>
-            The result will be a helix with a red slider on each rod.
-            <br />
-            <br />
-            The photo below shows the result after recording a square wave.
-            <br />
-            Notice that the red sliders are all on one side of the Helix, all with equal distances from the axis.
-            <br />
-            <br />
-            <img src="./samshuijzen_helix_harmonic_analyzer_recording_squarewave.jpg" title="Samshuijzen Helix harmonic analyzer - recording of a square wave" width="300" />
-            <br />
-            <br />
-          </li>
-          <li>
-            Next, hold the Helix at each end of its axis and let it rotate freely, allowing gravity to do its work and let the heavier side point down.
-            <br />
-            <br />
-            <b>Phase</b>
-            <br />
-            The angle between the resulting heavier bottom side and the bottom side of the starting position is the <b>phase</b> of the first harmonic (phase added to the sine).
-            <br />
-            <br />
-            Note that the phase of the first harmonic of the square wave is zero, which is what we would expect because the first harmonic is a pure sine.
-            <br />
-            <br />
-          </li>
-          <li>
-            Now the tricky part:<br />
-            <div style="margin-left: 20px;">
-              - Pick up the Helix and let gravity do its work by orienting the heavier side at the bottom<br />
-              - Lift to eye-height and look along the Helix's axis.<br />
-              - Position a blue slider on each rod such that it forms a circle (when looking down the axis) on the top side (the lighter side), making sure the edge of the circle crosses the axis.<br />
-              - Resize the blue circle in such a way that it balances exactly the rest-weight of the red sliders on the other side, such that the Helix can rotate freely without weight-bias.<br />
-            </div>
-            <br />
-            <b>Amplitude</b><br />
-            The diameter of the resulting circle is the <b><u>amplitude</u></b> of the first harmonic.<br />
-            <br />
-            The photographs below show the result after estimating the first harmonic of a square wave.<br />
-            <br />
-            <table border="0" cellpadding="10">
-              <tr>
-                <td> 
-                  <img src="./samshuijzen_helix_harmonic_analyzer_analysis_squarewave.jpg" title="Samshuijzen Helix harmonic analyzer - analysis of a square wave" width="300" />
-                </td> 
-                <td> 
-                  <img src="./samshuijzen_helix_harmonic_analyzer.jpg" title="Samshuijzen Helix harmonic analyzer - analysis of a square wave" width="300" />
-                </td> 
-              </tr>
-            </table>
-            <br />
-            Note that the amplitude of the first harmonic (the diameter of the circle of blue sliders) is slightly larger than the amplitude of the square wave.
-            This is as we would expect, because the theoretical ratio is 4 / &#960; = 1.2732...
-            <br />
-            <br />
-          </li>
-        </ol>
-        <br />
-        <b>Synthesis</b>
-        <br/>
-        <br />
-        While twisting the Helix above the x-axis (one full turn for the first harmonic), record the harmonic onto the graph paper by marking where the blue markers (from left to right) are above the graph when the rod is flat above the paper.
-        <br />
-        Then join the marked dots on the graph using some spline to obtain the first harmonic.
-        <br />
-        (The result is shown on the left side of the photograph at the top of this page).
-        <br />
-        <br />
-        <b>Estimating the second harmonic</b>
-        <br/>
-        <br />
-        <div style="margin-left: 20px;">
-          <b>Method 1</b>
-          <br/>
-          This method is as described above, except in step 4: twist with twice the rate while crossing the graph, twisting 720 degrees for one period.
-          Note that you will need twice as many sliders (red and blue), and that it may be difficult to position the sliders without overlapping issues.
-          <br/>
-          <br/>
-          <b>Method 2</b>
-          <br/>
-          Use two Helix constructions, joined at the axes. Then proceed as described above, except in step 4: twist a full 720 degrees for one period. 
-          While doing so you will need to shift the Helix half a slide-distance towards the left after adding each slider.
-          <br/>
-          <br/>
-          <b>Method 3</b>
-          <br/>
-          In step 6, use variable weights instead of blue sliders to more simply determine the amplitude and phase for each half of the period (separate measurements), and then combine the resulting weights for estimating the resulting amplitude and phase. 
-          The latter alternative is useful if you just want to know the amplitude and phase, without the need for synthesis.
-          <br />
-          <br/>
-          <b>Method 4</b>
-          <br/>
-          Construct a more flexible Helix, where all the rods can be turned freely around the axis. For determining the second harmonic, simply evenly arrange all the rods so that it turns a full 720 degrees over the axis. 
-          With this construction it is desired to have a  large number of rods, for accuracy. 
-          The advantage of this construction is that it is a more general construction, and can even be used to determine the constant term.
-        </div>
-        <br />
-        <br />
-        The current design is not very accurate, especially when needing to determine the higher order harmonics. 
-        A more accurate design would have a larger number of rods, or would consist of multiple Helix constructions (one for each harmonic).
-        <br />
-        <br />
-        <span style="font-size: 20px; color: #ffffff;">Improved design: the Variable Helix Harmonic Analyzer</span>
-        <br />
-        The <i>Variable Helix Harmonic Analyzer</i> has many freely rotating rods. 
-        Recording is done in a single rotation pass for any frequency.
-        Starting with all rods' angles set to 0, creating flat set of rods, like an abacus.
-        For any frequency to analyze, apply as many full 360 degree rotations, evenly spread across the axis, record the positions, and then determine the rest-weight vector in each case.
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        2006<br />
-        <br />
-        <br />
-        <br />
-      </div>
-    </div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Helix Harmonic Analyzer</span></div>
+<main>
+  <h1>Helix Harmonic Analyzer</h1>
+  <div class="sub">a mechanical harmonic analyzer — gravity does the summing · 2006</div>
+  <a class="sim" href="../helix/">Try it in the interactive 3D simulation (2026) →</a>
 
-  </div>
+  <figure>
+    <img src="./helix_harmonic_analyzer.jpg" alt="Two helix models standing on sheets of paper with a square wave drawn on them" width="632" height="423">
+    <figcaption>Left: the proof-of-concept model; the dots on its paper are the synthesised first harmonic of a square wave. Right: a model made by Tatjana J. van Vark.</figcaption>
+  </figure>
+
+  <p>The Helix is a simple mechanical device for measuring the amplitude and phase of the harmonics of a periodic signal. Like the harmonic analyzers of Lord Kelvin, Henrici, and Michelson and Stratton, it finds the Fourier coefficients of the signal, but here gravity does the summing.</p>
+  <p>It is an <b>axis</b> with a row of perpendicular <b>rods</b> through it, spiralling one full turn along the axis' length. Each rod passes through the axis at its middle, so the bare helix is balanced in any position. The rods carry <b>sliders</b>: beads that slide along a rod, <span class="r">red</span> ones and <span class="bl">blue</span> ones (black in the photos).</p>
+
+  <h2>Measuring the first harmonic</h2>
+  <ol class="steps">
+    <li><b>Prepare</b> — Draw one period of the signal as wide as the helix is long, with a horizontal line at the signal's mean (equal area above and below). Remove all sliders and hold the helix with its axis directly above that line.</li>
+    <li><b>Record</b> — Turn the helix one full turn in one direction while working from left to right, so that the rods lie flat one after another, each pointing away from you. Looking straight down, put a red slider on each flat rod where it crosses the curve. Call the half of a rod that pointed away from you its positive half.
+      <figure>
+        <img src="./samshuijzen_helix_harmonic_analyzer_recording_squarewave.jpg" alt="Helix with one red slider on each rod" width="300" height="311" style="width: 300px">
+        <figcaption>A recorded square wave: the red sliders lie on one side of the axis, all at the same distance from it.</figcaption>
+      </figure>
+    </li>
+    <li><b>Phase</b> — Hold the helix by the ends of its axis and let it turn freely. Gravity turns its heavy side down. The rod whose positive half now hangs straight down marks the peak of the first harmonic <span class="nw"><i>A</i> sin(2π<i>t</i> + φ)</span>: if that rod sits at <i>t</i> along the period (0 ≤ <i>t</i> &lt; 1), then <span class="nw">φ = 90° − 360°·<i>t</i></span>. For the square wave it is the rod a quarter of the way along, so φ = 0: its first harmonic is a pure sine.</li>
+    <li><b>Amplitude</b> — Keep the helix in its rest position and look along the axis. Put a blue slider on each rod so that the blue sliders form a circle above the axis that passes through the axis. Resize the circle until the helix is balanced and stays put at any angle. The diameter of the circle is the amplitude <i>A</i>.
+      <figure>
+        <div class="pair">
+          <img src="./samshuijzen_helix_harmonic_analyzer_analysis_squarewave.jpg" alt="Helix seen along its axis, red sliders below and a circle of blue sliders above" width="975" height="897">
+          <img src="./samshuijzen_helix_harmonic_analyzer.jpg" alt="The same helix seen from the side" width="821" height="779">
+        </div>
+        <figcaption>The square wave analysed, seen along the axis and from the side. The circle is slightly wider than the square wave's amplitude, as expected: the first harmonic of a square wave has 4/π ≈ 1.273 times its amplitude.</figcaption>
+      </figure>
+    </li>
+    <li><b>Synthesise</b> — Place the helix above the paper again and lay each rod flat as in step 2, but half a turn further, with its positive half pointing towards you: the blue sliders sit opposite the red weight. Mark the paper below each blue slider and join the marks with a smooth curve. This is the first harmonic.</li>
+  </ol>
+
+  <h2>Why it works</h2>
+  <p>Rod <i>k</i> of <i>N</i> sits at <i>t<sub>k</sub></i> = (<i>k</i> − ½)/<i>N</i> and points at angle φ<sub><i>k</i></sub> = 360°·<i>t<sub>k</sub></i>. Its red slider lies at distance <i>f</i>(<i>t<sub>k</sub></i>) along it, so the centre of mass of the red sliders is</p>
+  <p class="eq">(1/<i>N</i>) Σ<sub><i>k</i></sub> <i>f</i>(<i>t<sub>k</sub></i>) (cos φ<sub><i>k</i></sub>, sin φ<sub><i>k</i></sub>) ≈ ½ (<i>a</i><sub>1</sub>, <i>b</i><sub>1</sub>),</p>
+  <p>half the first Fourier coefficients: a point at distance <i>A</i>/2 from the axis, in the direction of the harmonic's peak. Blue sliders on a circle of diameter <i>D</i> through the axis have their centre of mass at the circle's centre, <i>D</i>/2 from the axis on the other side, so they balance the red sliders exactly when <i>D</i> = <i>A</i>. A constant offset in the signal adds equal distances on rods spread evenly around the axis, which cancel; drawing the line at the mean only keeps the sliders close to the axis.</p>
+
+  <h2>Higher harmonics</h2>
+  <p>For harmonic <i>n</i>, the sample at <i>t</i> has to sit at angle <i>n</i>·360°·<i>t</i>. There are several ways to do this:</p>
+  <ul>
+    <li><b>Wider drawing</b> — Draw one period <i>n</i> times as wide as the helix and record it in <i>n</i> passes, so each rod gets <i>n</i> red sliders. With one blue slider per rod, the circle balances at diameter <i>n</i>·<i>A</i>.</li>
+    <li><b>More turns</b> — Use a helix whose rods make <i>n</i> full turns over one period, for example two helices joined end to end for <i>n</i> = 2, with one period drawn over their full length.</li>
+    <li><b>Variable helix</b> — Let the rods turn freely on the axis. Record once with all rods flat in one plane, like an abacus, without turning anything. Then spread the rods evenly over <i>n</i> full turns and measure as above. One recording serves every harmonic; left flat (<i>n</i> = 0), the helix's imbalance gives the constant term.</li>
+  </ul>
+  <p>With <i>N</i> rods the helix samples the signal at <i>N</i> points, so more rods give more accurate results. Harmonics <span class="nw"><i>N</i> ± <i>n</i></span> of the signal turn up as harmonic <i>n</i> (aliasing), so <i>n</i> should stay well below <i>N</i>/2.</p>
+</main>
 </body>
 </html>
