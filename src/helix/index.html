@@ -84,9 +84,10 @@
   .row.grid3 > * { flex: 1 1 30%; }
   .row.tight { flex-wrap: nowrap; }
   .row.tight > * { flex: 1 1 auto; min-width: 0; font-size: 12.5px; padding-left: 5px; padding-right: 5px; }
-  #bDemo { background: linear-gradient(#5aa766, #357f42); color: #f2fff3; border-color: #2c6d37; }
-  #bDemo:hover { background: linear-gradient(#66b872, #3c8c4a); }
-  #bDemo.running { background: linear-gradient(#a6ff9f, #3fe25a); color: #0b3a15; border-color: #2fd152;
+  .play { background: linear-gradient(#5aa766, #357f42); color: #f2fff3; border-color: #2c6d37; }
+  .play:hover { background: linear-gradient(#66b872, #3c8c4a); }
+  #caption .play { font-size: 14px; padding: 1px 9px; margin: 0 1px; vertical-align: 1px; }
+  .play.running { background: linear-gradient(#a6ff9f, #3fe25a); color: #0b3a15; border-color: #2fd152;
                    box-shadow: 0 0 12px rgba(70, 235, 100, .85), inset 0 1px 0 rgba(255, 255, 255, .7); }
   .row.grid4 > * { flex: 1 1 22%; padding-left: 4px; padding-right: 4px; }
   .slider { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
@@ -203,7 +204,7 @@
     <button data-mode="analyse" title="Key 2"><span class="num">ii</span> Analyse<span class="tick">✓</span></button>
     <button data-mode="synth" title="Key 3"><span class="num">iii</span> Synthesise<span class="tick">✓</span></button>
   </div>
-  <div class="row tight" style="margin-top:6px"><button id="bDemo">▶ Whole procedure</button><button id="bStop" title="Esc" disabled>■ Stop</button><button id="bReset" title="Reset the procedure; the signal, N and n are kept">↺ Reset</button></div>
+  <div class="row tight" style="margin-top:6px"><button id="bDemo" class="play">▶ Whole procedure</button><button id="bStop" title="Esc" disabled>■ Stop</button><button id="bReset" title="Reset the procedure; the signal, N and n are kept">↺ Reset</button></div>
   <div class="slider"><label>speed</label><input type="range" id="rSpeed" min="0.5" max="4" step="0.1" value="1"><output id="oSpeed"></output></div>
   <div class="row grid3" style="margin-top:6px"><button id="bPrev" title="←">◀ rod</button><output id="oRod" class="rodout"></output><button id="bNext" title="→">rod ▶</button></div>
 
@@ -1893,6 +1894,7 @@ $('rDamp').addEventListener('input', e => { S.damping = +e.target.value; $('oDam
 $('rSpeed').addEventListener('input', e => { S.speed = +e.target.value; $('oSpeed').textContent = '×' + S.speed.toFixed(1); });
 for (const b of document.querySelectorAll('#viewBtns [data-view]')) b.addEventListener('click', () => goView(b.dataset.view));
 bind('bDemo', () => run(demoAll));
+$('caption').addEventListener('click', e => { if (e.target.closest('[data-act=demo]')) $('bDemo').click(); });
 bind('bStop', () => { stopTask(); say('Stopped.'); });
 // start the procedure over: the signal, N and n are kept; sliders, marks, bearing, paper options and camera are not
 bind('bReset', () => {
@@ -1959,7 +1961,7 @@ function frame(now) {
 
 custom.set(Array.from({ length: CUST_N }, (_, i) => Math.sin(TAU * i / CUST_N)));
 buildHelix(); computeExact(); syncSignalUI(); refreshMath(); setMode('record');
-say('This helix of brass rods on a steel axis is a Fourier analyser. Follow the three steps by hand with the panel on the right, or press <b>▶ Whole procedure</b>.');
+say('This helix of brass rods on a steel axis is a Fourier analyser. Follow the three steps by hand with the panel on the right, or press <button class="play" data-act="demo">▶ Whole procedure</button>.');
 layout();
 { const { pos, tgt } = viewPose('overview'); camera.position.copy(pos); controls.target.copy(tgt); controls.update(); }
 requestAnimationFrame(frame);
