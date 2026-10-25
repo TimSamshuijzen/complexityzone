@@ -802,9 +802,13 @@
         width: 440px;
         display: grid;
         grid-template-columns: 184px minmax(0, 1fr) 66px;
-        grid-template-rows: 64px minmax(0, 1fr);
+        grid-template-rows: 64px minmax(0, 1fr) auto;
         column-gap: 8px;
         row-gap: 10px;
+      }
+
+      .command-unit {
+        grid-row: 2 / 4;
       }
 
       .program-oled {
@@ -898,8 +902,10 @@
       }
 
       .selector.sequence {
-        width: 138px;
-        height: 138px;
+        width: 128px;
+        height: 128px;
+        /* The 210° sweep leaves the bottom of the dial empty, so the presets tuck under it */
+        margin-bottom: -22px;
       }
 
       .selector-number {
@@ -1088,6 +1094,80 @@
       .program.playing .big-button.stop i {
         background: #45130f;
         box-shadow: inset 0 1px 2px #000;
+      }
+
+      .presets {
+        grid-column: 2 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 4px;
+      }
+
+      .preset-button {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        font-family: var(--font-panel);
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--silk);
+        white-space: nowrap;
+      }
+
+      /* Colors from the cabinet's control panel: red start buttons, white player buttons */
+
+      .preset-button i {
+        --edge: #570813;
+        position: relative;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid var(--edge);
+        background: #b61925;
+        box-shadow:
+          0 0 0 2px #090909,
+          0 2px 4px #0009,
+          inset 0 0 0 2px #f44955;
+      }
+
+      .preset-button i::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid #f45460;
+        background: radial-gradient(circle at 38% 30%, #ff6a70, #dd2033 62%, #9b091b);
+        box-shadow:
+          0 3px 0 var(--edge),
+          0 4px 3px #000a;
+        transition:
+          transform 0.06s,
+          box-shadow 0.06s;
+      }
+
+      .preset-button.white i {
+        --edge: #958e81;
+        background: #ddd6c6;
+        box-shadow:
+          0 0 0 2px #090909,
+          0 2px 4px #0009,
+          inset 0 0 0 2px #fff7e8;
+      }
+
+      .preset-button.white i::before {
+        border-color: #fff8e9;
+        background: radial-gradient(circle at 38% 30%, #fffef2, #e9e2d2 62%, #beb5a5);
+      }
+
+      .preset-button:active i::before {
+        transform: translateY(2px);
+        box-shadow:
+          0 1px 0 var(--edge),
+          0 1px 2px #000a;
       }
 
       /* Output section */
@@ -2000,7 +2080,7 @@
               <div class="program-state" id="program-state">■ STOPPED</div>
               <div class="program-detail" id="program-detail"></div>
             </div>
-            <div class="selector-unit">
+            <div class="selector-unit command-unit">
               <div class="selector-title"><span class="led" id="command-led"></span>SOUND COMMAND</div>
               <div class="selector command" id="command-dial"></div>
             </div>
@@ -2011,6 +2091,11 @@
             <div class="transport">
               <button class="big-button play" id="play-button" type="button" title="Play (Space)"><i></i>PLAY</button>
               <button class="big-button stop" id="stop-button" type="button" title="Stop (Esc)"><i></i>STOP</button>
+            </div>
+            <div class="presets">
+              <button class="preset-button" type="button" data-command="10"><i></i>1 PLAYER</button>
+              <button class="preset-button white" type="button" data-command="20"><i></i>FIRE</button>
+              <button class="preset-button white" type="button" data-command="22"><i></i>THRUST</button>
             </div>
           </section>
 
@@ -5370,6 +5455,11 @@
         ui.playButton = $("#play-button");
         ui.playButton.addEventListener("click", playSelected);
         $("#stop-button").addEventListener("click", stopAll);
+        for (const button of $$(".preset-button")) {
+          const number = Number(button.dataset.command);
+          button.title = commandLabel(number);
+          button.addEventListener("click", () => playCommand(number));
+        }
         ui.programNumber = $("#program-number");
         ui.programName = $("#program-name");
         ui.programDetail = $("#program-detail");
