@@ -12,7 +12,7 @@
     />
     <meta
       name="description"
-      content="Eugene Jarvis's G-Wave and Sam Dicker's Defender sound routines as a 1980 analog-style synthesizer."
+      content="Emulation of Eugene Jarvis's G-Wave synthesizer and Sam Dicker's Defender sound routines."
     />
     <style>
       :root {
@@ -2205,12 +2205,6 @@
 
           <section class="board-window" aria-label="The D-8224 sound board, live">
             <svg class="pcb" id="pcb" viewBox="0 0 1714 316" role="img" aria-labelledby="pcb-title pcb-desc">
-              <title id="pcb-title">Defender D-8224 sound board emulator</title>
-              <desc id="pcb-desc">
-                Six command lines from the game board pass a 4050 buffer to the 6821 PIA; a 4068 NAND gate raises its
-                CB1 interrupt. The 6808 CPU runs one of the sound routines in the 2716 ROM and writes 8-bit samples to
-                PIA port A. The MC1408 DAC, the 2N4401 stage and the TDA2002 amplifier drive the speaker.
-              </desc>
             </svg>
           </section>
         </div>
