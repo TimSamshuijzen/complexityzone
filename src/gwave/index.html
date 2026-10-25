@@ -1377,6 +1377,11 @@
         justify-content: end;
       }
 
+      /* The live progress line is the longest readout */
+      .module[data-engine="gWave"] .module-readout {
+        letter-spacing: 0;
+      }
+
       /* Compact modules */
 
       .module.compact {
@@ -1404,6 +1409,7 @@
 
       .mini-side {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 22px 1fr;
         gap: 8px;
         padding-top: 3px;
@@ -1411,12 +1417,12 @@
 
       .module.mini .module-bar {
         margin: 0;
-        gap: 6px;
+        gap: 4px;
       }
 
       .module.mini .module-bar .oled-chip {
         font-size: 10px;
-        padding: 0 4px;
+        padding: 0 3px;
       }
 
       .module.mini .push.play {
@@ -1432,6 +1438,7 @@
         top: 3px;
         left: 5px;
         font-size: 9px;
+        letter-spacing: 0;
       }
 
       .mini-oled .oled-label.right {
@@ -4681,7 +4688,11 @@
       const preDecayedWave = (patch) =>
         WAVES[patch.wave].samples.map((sample) => (sample - patch.preDecay * (sample >> 4)) & 0xff);
 
-      const progress = (total, counter) => `${(total || 256) - (counter || 256) + 1}/${total || 256}`;
+      // A counter of 0 means a 256-pass loop is starting, or, when the total is set, that the loop has finished
+      const progress = (total, counter) => {
+        const passes = total || 256;
+        return `${counter ? passes - counter + 1 : total ? passes : 1}/${passes}`;
+      };
 
       const describeGWaveProgress = (voice) =>
         `ECHO <b>${progress(voice.echoes, voice.echoCounter)}</b> · STEP <b>${voice.step - voice.patternStart + 1}</b> · ` +
@@ -4981,7 +4992,8 @@
               drawDots(context, width, height, 4, 3);
               stepsPath(context, Array.from(RADIO_WAVE), width, 18, height - 6);
               glowStroke(context, OLED.bright, 1.4);
-              setText(display.note, `${Math.round(((CPU_CLOCK / 60) * frequency) / 4096)} Hz`);
+              const hertz = Math.round(((CPU_CLOCK / 60) * frequency) / 4096);
+              setText(display.note, hertz < 10000 ? `${hertz} Hz` : `${Math.round(hertz / 1000)} kHz`);
             },
           };
         },
