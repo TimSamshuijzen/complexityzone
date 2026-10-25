@@ -5307,7 +5307,7 @@
           silk(1098, rowY + 3, `PA${bit}`);
           trace([[1116, rowY], [dac.left, rowY]], "thin port-trace");
         }
-        silk(560, 12, "PORT A · PA0–PA7 · ONE SAMPLE PER WRITE");
+        silk(560, 12, "PORT A · PA0–PA7");
 
         const busChips = [pia, cpu, ram, rom];
         for (let line = 0; line < 4; line++) {
@@ -5410,7 +5410,7 @@
         add(cone, "ellipse", { cx: speakerX - 6, cy: speakerY - 8, rx: 10, ry: 6, fill: "#ffffff14" });
         silk(speakerX, 280, "8 Ω SPEAKER · CABINET", "silk", "middle");
 
-        silk(830, 304, "COMMAND LINES PULLED LOW → THE 6821 INTERRUPTS THE 6808 → A ROUTINE IN THE 2716 WRITES SAMPLES TO PORT A → MC1408 DAC → TDA2002 → SPEAKER");
+        silk(830, 304, "COMMAND LINES PULLED LOW → 6821 INTERRUPTS 6808 → ROUTINE IN 2716 WRITES SAMPLES TO PORT A → MC1408 DAC → TDA2002 → SPEAKER");
 
         [
           ["COMMAND LINES", "#ffffff"],
