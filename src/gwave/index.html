@@ -1143,7 +1143,7 @@
       .presets {
         grid-column: 2 / -1;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         column-gap: 4px;
       }
 
@@ -1159,7 +1159,7 @@
         white-space: nowrap;
       }
 
-      /* Colors from the cabinet's control panel: red start buttons, white player buttons */
+      /* Colors from the cabinet's control panel: red start buttons, white player buttons, green hyperspace */
 
       .preset-button i {
         --edge: #570813;
@@ -1205,6 +1205,20 @@
       .preset-button.white i::before {
         border-color: #fff8e9;
         background: radial-gradient(circle at 38% 30%, #fffef2, #e9e2d2 62%, #beb5a5);
+      }
+
+      .preset-button.green i {
+        --edge: #075b3d;
+        background: #089d6c;
+        box-shadow:
+          0 0 0 2px #090909,
+          0 2px 4px #0009,
+          inset 0 0 0 2px #35ca99;
+      }
+
+      .preset-button.green i::before {
+        border-color: #3ac58e;
+        background: radial-gradient(circle at 38% 30%, #5cd3a3, #089b66 62%, #09603f);
       }
 
       .preset-button:active i::before {
@@ -2154,6 +2168,7 @@
                 <button class="preset-button" type="button" data-command="10"><i></i>1 PLAYER</button>
                 <button class="preset-button white" type="button" data-command="20"><i></i>FIRE</button>
                 <button class="preset-button white" type="button" data-command="22"><i></i>THRUST</button>
+                <button class="preset-button green" type="button" data-sequence="2"><i></i>SMART BOMB</button>
               </div>
             </section>
 
@@ -5637,9 +5652,15 @@
         ui.playButton.addEventListener("click", playSelected);
         $("#stop-button").addEventListener("click", stopAll);
         for (const button of $$(".preset-button")) {
-          const number = Number(button.dataset.command);
-          button.title = commandLabel(number);
-          button.addEventListener("click", () => playCommand(number));
+          if (button.dataset.sequence) {
+            const index = Number(button.dataset.sequence) - 1;
+            button.title = `S${index + 1} ${GAME_SOUNDS[index].name}`;
+            button.addEventListener("click", () => playSequence(index));
+          } else {
+            const number = Number(button.dataset.command);
+            button.title = commandLabel(number);
+            button.addEventListener("click", () => playCommand(number));
+          }
         }
         ui.programNumber = $("#program-number");
         ui.programName = $("#program-name");
@@ -5689,12 +5710,17 @@
         sendCommand(number);
       }
 
+      function playSequence(index) {
+        selectSequence(index);
+        const sequence = GAME_SOUNDS[state.sequence];
+        scheduleSteps(sequence.steps, { kind: "sequence", name: sequence.name });
+      }
+
       function playSelected() {
         ui.playButton.classList.add("pressed");
         setTimeout(() => ui.playButton.classList.remove("pressed"), 140);
         if (state.source === "command") return playCommand(state.selected);
-        const sequence = GAME_SOUNDS[state.sequence];
-        scheduleSteps(sequence.steps, { kind: "sequence", name: sequence.name });
+        playSequence(state.sequence);
       }
 
       function describeAction() {
