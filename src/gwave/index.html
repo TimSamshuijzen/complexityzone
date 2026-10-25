@@ -2135,7 +2135,7 @@
             </h1>
             <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="oled status-oled" aria-live="polite">
-              <div class="status-main" id="display-main">READY · TURN A DIAL, PRESS PLAY</div>
+              <div class="status-main" id="display-main">READY</div>
               <div class="status-sub" id="display-sub">6808 IDLE · WAITING FOR A COMMAND</div>
             </div>
             <div class="flags" id="flags"></div>
@@ -5725,9 +5725,9 @@
 
       function describeAction() {
         const action = state.lastAction;
-        if (!action) return "READY · TURN A DIAL, PRESS PLAY";
+        if (!action) return "READY";
         if (action.kind === "command") return `CMD ${twoDigits(action.command)} · ${COMMANDS[action.command - 1].name}`;
-        if (action.kind === "module") return `${ENGINES[action.engine].label} · YOUR KNOBS`;
+        if (action.kind === "module") return `${ENGINES[action.engine].label}`;
         if (action.kind === "sequence") return `GAME · ${action.name}`;
         if (action.kind === "tune") return `ORGAN · ${ORGAN_TUNES[action.tune].name}`;
         return `ORGAN NOTE · ${ORGAN_NOTES[action.note].name}`;
