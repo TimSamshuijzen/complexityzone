@@ -1954,6 +1954,32 @@
         fill: #0b0b0b;
       }
 
+      .pcb .diag-switch {
+        cursor: pointer;
+      }
+
+      .pcb .switch-body {
+        fill: #1b1b1b;
+        stroke: #000;
+      }
+
+      .pcb .switch-cap {
+        fill: #d9d6cc;
+        stroke: #4a4a4a;
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.06s;
+      }
+
+      .pcb .diag-switch:hover .switch-cap,
+      .pcb .diag-switch:focus-visible .switch-cap {
+        stroke: #ffffff;
+      }
+
+      .pcb .diag-switch:active .switch-cap {
+        transform: scale(0.85);
+      }
+
       .pcb .seg {
         fill: #2a0d0a;
       }
@@ -2760,6 +2786,7 @@
             this.interruptMask = null;
             this.interruptPending = false;
             this.interrupts = 0;
+            this.diagnosing = false;
             this.voices = createVoices();
             this.status = { engine: null, routine: "SETUP", command: 0, state: "idle" };
             this.scheduled = [];
@@ -2785,7 +2812,14 @@
           startInterrupt(patch = null) {
             this.interruptMask = null;
             this.interruptPending = false;
+            this.diagnosing = false;
             this.program = this.interrupt(patch);
+            this.time = Math.ceil(this.position);
+          }
+
+          // SW1 pulls NMI low. NMI cannot be masked, so it also cuts into a sound that is playing.
+          nmi() {
+            this.program = this.diagnostic();
             this.time = Math.ceil(this.position);
           }
 
@@ -2799,6 +2833,7 @@
             this.flags = { background1: 0, background2: 0, spinner: 0, bonus: 0, organ: 0 };
             this.interruptMask = null;
             this.interruptPending = false;
+            this.diagnosing = false;
             this.program = this.idle();
             this.time = Math.ceil(this.position);
           }
@@ -2931,6 +2966,23 @@
               }
             }
             yield* this.backgroundOrIdle();
+          }
+
+          // NMI at $FD2F: add up the ROM from $FFFF down to $F801, compare with the checksum byte at $F800 (a good
+          // ROM matches), play the FOSHIT VARI sound, and start again. SEI keeps commands out until a reset.
+          *diagnostic() {
+            this.interruptMask = "masked";
+            this.interruptPending = false;
+            this.diagnosing = true;
+            yield 12;
+            for (;;) {
+              this.begin(null, "NMI");
+              yield 10 + 2047 * 16 + 9;
+              yield 2 + 9 + this.loadVari(variPreset(1), 1);
+              yield 9;
+              yield* this.vari(this.voices.vari);
+              yield 10;
+            }
           }
 
           *specialRoutine(number, patch) {
@@ -3629,7 +3681,11 @@
           }
         }
 
-        const DC_BLOCK_HZ = 20;
+        // C14 (800 µF) couples the TDA2002 to the 8 Ω speaker. That high-pass at about 25 Hz is the board's only
+        // filter in the audio band: C15 just blocks DC at the amplifier's inverting input.
+        const C14_FARADS = 800e-6;
+        const SPEAKER_OHMS = 8;
+        const OUTPUT_HIGH_PASS_HZ = 1 / (2 * Math.PI * SPEAKER_OHMS * C14_FARADS);
         const SCOPE_LENGTH = 2048;
         const REPORTS_PER_SECOND = 30;
 
@@ -3650,7 +3706,7 @@
             this.board = new SoundBoard();
             this.renderer = new DacRenderer(this.board, sampleRate);
             this.report = report;
-            this.pole = Math.exp((-2 * Math.PI * DC_BLOCK_HZ) / sampleRate);
+            this.pole = Math.exp((-2 * Math.PI * OUTPUT_HIGH_PASS_HZ) / sampleRate);
             this.previousInput = 0;
             this.previousOutput = 0;
             this.scope = new Float32Array(SCOPE_LENGTH);
@@ -3669,7 +3725,8 @@
             } else if (message.type === "play") {
               board.scheduled = [];
               board.play(message.engine, message.patch);
-            } else if (message.type === "schedule") board.schedule(message.steps);
+            } else if (message.type === "nmi") board.nmi();
+            else if (message.type === "schedule") board.schedule(message.steps);
             else if (message.type === "adjust") board.adjust(message.engine, message.key, message.value);
             else if (message.type === "stop") board.reset();
           }
@@ -3708,6 +3765,7 @@
               dac: board.dac,
               latch: board.latch,
               interrupts: board.interrupts,
+              diagnostic: board.diagnosing,
               level,
               voices: snapshotVoices(board.voices),
               scope,
@@ -4581,6 +4639,11 @@
         sound.send({ type: "stop" });
       }
 
+      function pressDiagnostic() {
+        state.lastAction = { kind: "diagnostic" };
+        sound.send({ type: "nmi" });
+      }
+
       function buildControl(engine, param) {
         const { key, label, register, min, max, toggle } = param;
         if (toggle)
@@ -5341,6 +5404,15 @@
         trace([[cpu.right, cpu.pinY(1)], [512, cpu.pinY(1)], [512, 82]], "thin");
         silk(506, 96, "Y1 3.58 MHz ÷ 4");
 
+        trace([[cpu.right, cpu.pinY(9)], [522, cpu.pinY(9)]], "thin nmi-trace");
+        silk(502, cpu.pinY(9) - 4, "NMI");
+        const diagSwitch = add(parts, "g", { class: "diag-switch", tabindex: 0, role: "button", "aria-label": "Press SW1, the diagnostic switch on the NMI line" });
+        for (const [x, y] of [[520, 140], [548, 140], [520, 164], [548, 164]]) add(diagSwitch, "rect", { class: "chip-pin", x: x - 2, y: y - 1, width: 4, height: 2 });
+        add(diagSwitch, "rect", { class: "switch-body", x: 522, y: 140, width: 24, height: 24, rx: 2 });
+        add(diagSwitch, "circle", { class: "switch-cap", cx: 534, cy: 152, r: 7.5 });
+        silk(534, 178, "SW1", "silk-small", "middle");
+        silk(534, 188, "DIAGNOSTIC", "silk-small", "middle");
+
         FLAG_LABELS.forEach(([key, label], index) => {
           const y = 114 + 18 * index;
           trace([[ram.right, ram.pinY(1 + 2 * index)], [648, y]], "thin");
@@ -5487,19 +5559,21 @@
         add(parts, "rect", { x: 1560, y: 18, width: 12, height: 8, rx: 1.5, class: "smd-led", id: "board-power" });
         silk(1580, 25, "+5V");
 
-        for (const cell of $$(".routine", svg)) {
-          const reveal = () => highlightModule(cell.dataset.routine);
-          cell.addEventListener("click", reveal);
-          cell.addEventListener("keydown", (event) => {
+        const onPress = (element, action) => {
+          element.addEventListener("click", action);
+          element.addEventListener("keydown", (event) => {
             if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();
-            reveal();
+            action();
           });
-        }
+        };
+        for (const cell of $$(".routine", svg)) onPress(cell, () => highlightModule(cell.dataset.routine));
+        onPress(diagSwitch, pressDiagnostic);
 
         ui.board = {
           commandParts: $$("[data-line]", svg),
           irqTraces: $$(".irq-trace", svg),
+          nmiTraces: $$(".nmi-trace", svg),
           busTraces: $$(".bus-trace", svg),
           portTraces: $$(".port-trace", svg),
           audioTraces: $$(".audio-trace", svg),
@@ -5766,6 +5840,7 @@
         if (action.kind === "module") return `${ENGINES[action.engine].label}`;
         if (action.kind === "sequence") return `GAME · ${action.name}`;
         if (action.kind === "tune") return `ORGAN · ${ORGAN_TUNES[action.tune].name}`;
+        if (action.kind === "diagnostic") return "SW1 · DIAGNOSTIC";
         return `ORGAN NOTE · ${ORGAN_NOTES[action.note].name}`;
       }
 
@@ -5773,6 +5848,8 @@
         if (state.audioError) return `NO SOUND · ${state.audioError.message || state.audioError}`;
         if (!snapshot) return "6808 IDLE · WAITING FOR A COMMAND";
         const { status, flags } = snapshot;
+        if (snapshot.diagnostic)
+          return status.routine === "NMI" ? "NMI · ROM CHECKSUM" : `${status.routine} · NMI SELF-TEST · STOP RESETS`;
         if (status.state === "waiting") return "ORGNN1 · WAITING FOR THE NEXT DIGIT";
         if (status.state === "idle" && flags.organ & 0x80) return "ORGAN ARMED · NEXT COMMAND PICKS THE TUNE";
         if (status.state === "idle")
@@ -5861,6 +5938,7 @@
           routine.classList.toggle("on", key === "irq" ? dispatching : key === engine);
         }
         for (const line of board.irqTraces) line.classList.toggle("active-irq", dispatching);
+        for (const line of board.nmiTraces) line.classList.toggle("active-irq", Boolean(snapshot?.diagnostic));
         const command = snapshot?.latch ?? 0;
         const lit = dispatching || now < state.commandFlashUntil;
         for (const part of board.commandParts) {
