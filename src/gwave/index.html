@@ -5386,6 +5386,7 @@
         add(parts, "circle", { cx: 1306, cy: 130, r: 9, fill: "#f2efe8", stroke: "#555" });
         const potRotor = add(parts, "rect", { x: 1305, y: 122, width: 2, height: 16, fill: "#333", style: "transform-origin: 1306px 130px" });
         silk(1306, 156, "VOLUME", "silk-small", "middle");
+        silk(1306, 166, "10J4", "silk-small", "middle");
         trace([[1319, 130], [1336, 130], [1336, 176], [1356, 176], [1356, 166]], "wide audio-trace");
 
         for (let fin = 0; fin < 7; fin++) add(parts, "rect", { class: "heatsink-fin", x: 1340 + 9 * fin, y: 58, width: 5, height: 46, rx: 1 });
@@ -5402,7 +5403,7 @@
         silk(1440, 160, "C14", "silk-small", "middle");
         trace([[1454, 130], [1478, 130]], "wide audio-trace");
         add(parts, "rect", { x: 1478, y: 120, width: 12, height: 20, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
-        silk(1484, 152, "J1", "silk-small", "middle");
+        silk(1484, 152, "10J2", "silk-small", "middle");
         add(traces, "path", { class: "trace wide audio-trace", d: "M1490,130 C1502,130 1504,158 1516,158" });
 
         const speakerX = 1600;
@@ -5444,16 +5445,18 @@
         };
         for (const [x, y] of [[150, 102], [234, 196], [312, 50], [442, 50], [592, 90], [712, 90], [1152, 80]]) ceramic(x, y);
 
-        const resistor = (x, y, name) => {
+        const bandColors = { black: "#1a1a1a", brown: "#8a4b1f", red: "#d23c2a", orange: "#e0782a", green: "#3c8c3c", blue: "#2f62c0", gold: "#c9a24a" };
+        const resistor = (x, y, name, bands) => {
           add(parts, "rect", { class: "chip-pin", x: x - 13, y: y - 0.8, width: 26, height: 1.6 });
           add(parts, "rect", { class: "resistor", x: x - 8, y: y - 3.5, width: 16, height: 7, rx: 3 });
-          for (const [offset, color] of [[-5, "#8a4b1f"], [-2, "#1a1a1a"], [1, "#d23c2a"], [4.5, "#c9a24a"]])
-            add(parts, "rect", { x: x + offset, y: y - 3.5, width: 1.6, height: 7, fill: color });
+          bands.forEach((band, index) =>
+            add(parts, "rect", { x: x + [-5, -2, 1, 4.5][index], y: y - 3.5, width: 1.6, height: 7, fill: bandColors[band] }),
+          );
           silk(x, y + 14, name, "silk-small", "middle");
         };
-        resistor(1222, 186, "R38");
-        resistor(1262, 186, "R39");
-        resistor(1306, 186, "R40");
+        resistor(1222, 186, "R26", ["orange", "orange", "red", "gold"]); // 3.3K, Q2 load
+        resistor(1262, 186, "R11", ["green", "blue", "red", "gold"]); // 5.6K, to the volume pot
+        resistor(1306, 186, "R12", ["brown", "black", "red", "gold"]); // 1K, from the volume pot
 
         silk(790, 204, "JUMPERS · DEFENDER");
         ["W1", "W2", "W5", "W7", "W9", "W10", "W15"].forEach((name, index) => {
@@ -5468,17 +5471,16 @@
         silk(1232, 226, "POWER");
         add(parts, "rect", { x: 1234, y: 234, width: 24, height: 12, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
         for (let pin = 0; pin < 3; pin++) add(parts, "rect", { class: "pad", x: 1237 + 7 * pin, y: 238, width: 4, height: 4 });
-        silk(1246, 260, "J2", "silk-small", "middle");
+        silk(1246, 260, "10J1", "silk-small", "middle");
         add(parts, "rect", { class: "metal", x: 1276, y: 228, width: 30, height: 14, rx: 1.5 });
         add(parts, "rect", { class: "chip-body", x: 1276, y: 240, width: 30, height: 18, rx: 1.5 });
         add(parts, "text", { class: "chip-mark", x: 1291, y: 252, "text-anchor": "middle" }, "7805");
-        silk(1316, 236, "IC2 · +5V");
+        silk(1316, 236, "IC8 · +5V");
         add(parts, "circle", { class: "cap-body", cx: 1384, cy: 246, r: 16 });
         add(parts, "path", { class: "cap-stripe", d: "M1384,230 a16,16 0 0 1 13,7 l-13,9 z" });
-        silk(1384, 268, "C1", "silk-small", "middle");
-        add(parts, "circle", { class: "cap-body", cx: 1426, cy: 248, r: 10 });
-        add(parts, "path", { class: "cap-stripe", d: "M1426,238 a10,10 0 0 1 8,4.5 l-8,5.5 z" });
-        silk(1426, 266, "C2", "silk-small", "middle");
+        silk(1384, 268, "C25", "silk-small", "middle");
+        ceramic(1426, 246);
+        silk(1426, 266, "C24", "silk-small", "middle");
         trace([[1258, 240], [1276, 250]], "thin");
         trace([[1306, 250], [1368, 250]], "thin");
 
