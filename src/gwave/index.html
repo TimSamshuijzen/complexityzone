@@ -1878,9 +1878,7 @@
 
       .pcb .active-bus {
         stroke: #ffb347;
-        stroke-dasharray: 4 6;
-        animation: flow 0.5s linear infinite;
-        filter: drop-shadow(0 0 1.5px #ff9a1f);
+        filter: drop-shadow(0 0 3px #ff9a1f);
       }
 
       .pcb .active-port {
@@ -1891,12 +1889,6 @@
       .pcb .active-audio {
         stroke: #9cff8a;
         filter: drop-shadow(0 0 3px #5bff4a);
-      }
-
-      @keyframes flow {
-        to {
-          stroke-dashoffset: -11;
-        }
       }
 
       .pcb .smd-led {
