@@ -1,0 +1,2818 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="An offline arcade logo workshop. Turn your words into Defender-inspired, extruded SVG lettering."
+    />
+    <meta name="theme-color" content="#f3f2ed" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%23bb2c1b' d='M14 8h18l6 22v7H4v-7Z'/%3E%3Cpath fill='%23f3ed57' fill-rule='evenodd' d='M14 5h14q4 0 5 4l5 21H4Zm4 6-6 13h17l-4-13Z'/%3E%3C/svg%3E"
+    />
+    <title>Defender SVG Maker</title>
+    <style>
+      /* Theme and shared elements */
+      :root {
+        --page-background: #f3f2ed;
+        --panel-background: #fcfbf7;
+        --text-color: #202821;
+        --muted-text-color: #74796f;
+        --border-color: #dcded5;
+        --accent-color: #526649;
+        --border-radius: 10px;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: var(--text-color);
+        background: var(--page-background);
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        touch-action: manipulation;
+      }
+      button {
+        border: 0;
+        cursor: pointer;
+        color: inherit;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 4px;
+      }
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+      }
+      svg.icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      .icon-sprite {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .visually-hidden {
+        position: absolute;
+        clip: rect(0, 0, 0, 0);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      /* Editor layout */
+      main {
+        max-width: 1500px;
+        margin: auto;
+        padding: 24px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 306px;
+        gap: 20px;
+        align-items: start;
+      }
+      .editor-column {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+      /* Text input */
+      .text-card {
+        background: var(--panel-background);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 12px 20px;
+      }
+      .text-card textarea {
+        display: block;
+        resize: vertical;
+        width: 100%;
+        height: 61px;
+        min-height: 58px;
+        max-height: 180px;
+        margin: 0;
+        padding: 9px 0;
+        border: 0;
+        background: transparent;
+        color: var(--text-color);
+        font-size: 27px;
+        font-weight: 650;
+        letter-spacing: 1.5px;
+        line-height: 1.3;
+        border-radius: 3px;
+      }
+      .text-card textarea::placeholder {
+        color: #b4baae;
+        letter-spacing: 0;
+      }
+      .character-notice {
+        font-size: 11px;
+        line-height: 1.5;
+        color: #b1412d;
+        margin: 6px 0 0;
+      }
+      .character-notice:empty {
+        display: none;
+      }
+      /* Preview toolbar and canvas */
+      .preview-card {
+        border: 1px solid #252d2a;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        background: #101513;
+      }
+      .preview-toolbar {
+        height: 43px;
+        background: #191e1b;
+        color: #8f9a88;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        border-bottom: 1px solid #2b322d;
+        font:
+          10px Consolas,
+          monospace;
+      }
+      .preview-controls {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .preview-controls button {
+        width: 26px;
+        height: 26px;
+        border-radius: 4px;
+        background: transparent;
+        padding: 5px;
+        border: 1px solid transparent;
+        color: #a7aea5;
+      }
+      .preview-controls button[aria-pressed="true"] {
+        border-color: #6f796b;
+        background: #30382e;
+      }
+      .preview-controls button:hover {
+        background: #30382e;
+      }
+      .preview-controls .control-separator {
+        height: 15px;
+        width: 1px;
+        background: #3e463c;
+        margin: 0 7px;
+      }
+      .background-swatch {
+        display: block;
+        width: 14px;
+        height: 14px;
+        border: 1px solid #7a8275;
+        border-radius: 2px;
+      }
+      .background-swatch.dark {
+        background: #121714;
+      }
+      .background-swatch.light {
+        background: #e8e8dd;
+      }
+      .background-swatch.checkerboard {
+        background: conic-gradient(
+            #aaa 25%,
+            #e7e7e7 0 50%,
+            #aaa 0 75%,
+            #e7e7e7 0
+          )
+          0 0/6px 6px;
+      }
+      .preview-stage {
+        height: clamp(330px, 53vh, 570px);
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 34px 28px;
+        overflow: hidden;
+        background-color: #101513;
+        background-image:
+          linear-gradient(#69755b09 1px, transparent 1px),
+          linear-gradient(90deg, #69755b09 1px, transparent 1px);
+        background-size: 32px 32px;
+        transition: background-color 0.15s;
+      }
+      .preview-stage[data-background="light"] {
+        background-color: #e7e8df;
+        background-image:
+          linear-gradient(#40503b0d 1px, transparent 1px),
+          linear-gradient(90deg, #40503b0d 1px, transparent 1px);
+      }
+      .preview-stage[data-background="checkerboard"] {
+        background-color: #cdd1c8;
+        background-image: conic-gradient(
+          #e5e7e0 25%,
+          transparent 0 50%,
+          #e5e7e0 0 75%,
+          transparent 0
+        );
+        background-size: 20px 20px;
+      }
+      .preview-stage.has-export-background {
+        background-image: none !important;
+      }
+      .preview-content {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .preview-content > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .preview-stage .empty-preview-message {
+        color: #8e9888;
+        font-size: 14px;
+      }
+      .preview-stage:fullscreen {
+        height: 100vh;
+        width: 100vw;
+        padding: 8vw;
+      }
+      /* Shape controls */
+      .settings-panel {
+        background: var(--panel-background);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        overflow: hidden;
+      }
+      .settings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .settings-header h2 {
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .reset-button {
+        background: none;
+        color: var(--muted-text-color);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        padding: 0;
+      }
+      .reset-button svg.icon {
+        width: 13px;
+        height: 13px;
+      }
+      .reset-button:hover {
+        color: var(--text-color);
+      }
+      .settings-section {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .slider-field {
+        margin-bottom: 19px;
+      }
+      .slider-field:last-child {
+        margin-bottom: 0;
+      }
+      .slider-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        margin-bottom: 9px;
+      }
+      .slider-value {
+        font:
+          11px Consolas,
+          monospace;
+        color: #69745f;
+        min-width: 45px;
+        text-align: right;
+      }
+      .slider-track {
+        height: 12px;
+        display: flex;
+        align-items: center;
+      }
+      input[type="range"] {
+        --slider-progress: 40%;
+        width: 100%;
+        height: 3px;
+        appearance: none;
+        background: linear-gradient(
+          to right,
+          var(--accent-color) var(--slider-progress),
+          #dedfd5 var(--slider-progress)
+        );
+        border: 0;
+        outline-offset: 7px;
+        border-radius: 2px;
+        margin: 0;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--panel-background);
+        border: 3px solid var(--accent-color);
+        box-shadow: 0 0 0 3px var(--panel-background);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--panel-background);
+        border: 3px solid var(--accent-color);
+      }
+      details {
+        margin-top: 18px;
+      }
+      summary {
+        font-size: 11px;
+        color: var(--muted-text-color);
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      summary::before {
+        content: "+";
+        font:
+          14px Consolas,
+          monospace;
+      }
+      details[open] summary::before {
+        content: "−";
+      }
+      details[open] summary {
+        margin-bottom: 18px;
+      }
+      /* Palette and color inputs */
+      .palette-options {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+        margin-bottom: 16px;
+      }
+      .palette-button {
+        border: 1px solid var(--border-color);
+        background: #f4f4ed;
+        border-radius: 5px;
+        padding: 4px;
+        height: 30px;
+      }
+      .palette-button .palette-swatch {
+        height: 100%;
+        border-radius: 2px;
+        display: block;
+        background: linear-gradient(
+          135deg,
+          var(--face-color) 0 53%,
+          var(--extrusion-color) 53%
+        );
+      }
+      .palette-button[aria-pressed="true"] {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 1px var(--accent-color);
+      }
+      .palette-button:hover {
+        border-color: var(--accent-color);
+      }
+      .color-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .color-control > label {
+        font-size: 10px;
+        color: var(--muted-text-color);
+        display: block;
+        margin-bottom: 7px;
+      }
+      .color-input-group {
+        height: 31px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 4px;
+        background: #fff;
+      }
+      input[type="color"] {
+        appearance: none;
+        border: 0;
+        background: none;
+        padding: 0;
+        width: 17px;
+        height: 20px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 2px 0;
+      }
+      input[type="color"]::-webkit-color-swatch {
+        border: 0;
+        border-radius: 2px;
+      }
+      input[type="color"]::-moz-color-swatch {
+        border: 0;
+        border-radius: 2px;
+      }
+      .hex-color-input {
+        width: 100%;
+        min-width: 0;
+        background: none;
+        border: 0;
+        font:
+          10px Consolas,
+          monospace;
+        color: #64705d;
+        padding: 0;
+        text-transform: uppercase;
+      }
+      /* Export controls */
+      .export-section {
+        padding: 18px 20px 20px;
+      }
+      .export-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        gap: 8px;
+        margin-bottom: 15px;
+      }
+      .switch-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent-color);
+        width: 13px;
+        height: 13px;
+        margin: 0;
+      }
+      .background-color-input {
+        width: 24px !important;
+        height: 24px !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 4px;
+      }
+      .export-width-control {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font:
+          10px Consolas,
+          monospace;
+        color: var(--muted-text-color);
+      }
+      .export-width-control select {
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        font:
+          10px Consolas,
+          monospace;
+        background: transparent;
+        padding: 3px 2px;
+        color: var(--text-color);
+        width: 67px;
+      }
+      .primary-button {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 5px;
+        background: var(--accent-color);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .primary-button:hover {
+        background: #3f5337;
+      }
+      .primary-button svg {
+        width: 16px;
+        height: 16px;
+      }
+      .secondary-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .secondary-actions button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 2px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        background: transparent;
+        font-size: 10px;
+      }
+      .secondary-actions button:hover {
+        background: #eeeee5;
+      }
+      .secondary-actions svg {
+        width: 13px;
+        height: 13px;
+      }
+      /* Feedback and clipboard fallback */
+      .status-message {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 16px);
+        background: var(--text-color);
+        color: #fff;
+        padding: 11px 18px;
+        border-radius: 6px;
+        font-size: 12px;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.15s;
+        z-index: 10;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+      .status-message.is-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      dialog {
+        max-width: 560px;
+        width: calc(100% - 32px);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--panel-background);
+        color: var(--text-color);
+        padding: 24px;
+        box-shadow: 0 20px 80px #0003;
+      }
+      dialog::backdrop {
+        background: #10181399;
+      }
+      dialog h2 {
+        margin: 0 0 16px;
+        font-size: 18px;
+      }
+      dialog .dialog-close-button {
+        float: right;
+        background: transparent;
+        padding: 0 0 8px 12px;
+        font-size: 20px;
+      }
+      dialog .svg-source-input {
+        font:
+          11px Consolas,
+          monospace;
+        width: 100%;
+        height: 180px;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        resize: vertical;
+      }
+      /* Responsive layout */
+      @media (max-width: 1050px) {
+        main {
+          padding: 20px;
+        }
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) 288px;
+          gap: 16px;
+        }
+        .settings-section,
+        .settings-header,
+        .export-section {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+        .preview-stage {
+          padding: 26px 20px;
+        }
+      }
+      @media (max-width: 780px) {
+        main {
+          padding: 16px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .editor-column {
+          gap: 12px;
+        }
+        .preview-stage {
+          height: 330px;
+        }
+        .settings-panel {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .settings-header {
+          grid-column: 1/-1;
+        }
+        .settings-section {
+          border-bottom: 0;
+          border-right: 1px solid var(--border-color);
+        }
+        .settings-section + .settings-section {
+          border-right: 0;
+        }
+        .export-section {
+          grid-column: 1/-1;
+          border-top: 1px solid var(--border-color);
+        }
+        .primary-button {
+          justify-content: center;
+          gap: 12px;
+        }
+        .text-card {
+          padding: 10px 18px;
+        }
+      }
+      @media (max-width: 430px) {
+        main {
+          padding: 12px;
+        }
+        .preview-stage {
+          height: 260px;
+          padding: 24px 16px;
+        }
+        .text-card {
+          padding: 8px 16px;
+        }
+        .text-card textarea {
+          font-size: 24px;
+        }
+        .preview-toolbar {
+          padding: 0 12px;
+        }
+        .settings-panel {
+          display: block;
+        }
+        .settings-section {
+          border-bottom: 1px solid var(--border-color);
+          border-right: 0;
+        }
+        .export-section {
+          border-top: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <defs>
+        <symbol id="icon-download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M16 8V3H3v13h5" />
+        </symbol>
+        <symbol id="icon-fullscreen" viewBox="0 0 24 24">
+          <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" />
+        </symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24">
+          <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+        </symbol>
+        <symbol id="icon-image" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8" cy="8" r="1" />
+          <path d="m3 17 5-5 4 4 3-3 6 6" />
+        </symbol>
+      </defs>
+    </svg>
+    <main aria-label="Defender SVG maker">
+      <div class="workspace">
+        <!-- Text editor and preview -->
+        <div class="editor-column">
+          <section class="text-card" aria-label="Logo text">
+            <label class="visually-hidden" for="logo-text">Text</label
+            ><textarea
+              id="logo-text"
+              maxlength="200"
+              spellcheck="false"
+              placeholder="Text"
+              aria-describedby="unsupported-character-notice"
+            >
+DEFENDER</textarea
+            >
+            <p
+              class="character-notice"
+              id="unsupported-character-notice"
+              role="status"
+            ></p>
+          </section>
+          <section class="preview-card" aria-label="Logo preview">
+            <div class="preview-toolbar">
+              <span
+                id="export-dimensions"
+                aria-label="Export dimensions"
+              ></span>
+              <div
+                class="preview-controls"
+                role="group"
+                aria-label="Preview background"
+              >
+                <button
+                  data-preview-background="dark"
+                  aria-label="Dark preview"
+                  aria-pressed="true"
+                  title="Dark preview"
+                >
+                  <span class="background-swatch dark"></span></button
+                ><button
+                  data-preview-background="light"
+                  aria-label="Light preview"
+                  aria-pressed="false"
+                  title="Light preview"
+                >
+                  <span class="background-swatch light"></span></button
+                ><button
+                  data-preview-background="checkerboard"
+                  aria-label="Transparency preview"
+                  aria-pressed="false"
+                  title="Transparency checkerboard"
+                >
+                  <span class="background-swatch checkerboard"></span></button
+                ><span class="control-separator"></span
+                ><button
+                  id="fullscreen-button"
+                  title="Fullscreen preview"
+                  aria-label="Fullscreen preview"
+                >
+                  <svg class="icon" style="width: 15px; height: 15px">
+                    <use href="#icon-fullscreen" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div
+              class="preview-stage"
+              id="preview-stage"
+              data-background="dark"
+            >
+              <div class="preview-content" id="preview-content"></div>
+            </div>
+          </section>
+        </div>
+        <!-- Shape, color, and export controls -->
+        <aside class="settings-panel" aria-label="Logo controls">
+          <div class="settings-header">
+            <h2>Shape</h2>
+            <button class="reset-button" id="reset-button">
+              <svg class="icon"><use href="#icon-reset" /></svg> Reset
+            </button>
+          </div>
+          <section class="settings-section">
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="extrusion-depth">Depth</label
+                ><output
+                  class="slider-value"
+                  for="extrusion-depth"
+                  id="extrusion-depth-value"
+                ></output>
+              </div>
+              <div class="slider-track">
+                <input
+                  type="range"
+                  id="extrusion-depth"
+                  min="0"
+                  max="65"
+                  value="37"
+                />
+              </div>
+            </div>
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="perspective-flare">Perspective</label
+                ><output
+                  class="slider-value"
+                  for="perspective-flare"
+                  id="perspective-flare-value"
+                ></output>
+              </div>
+              <div class="slider-track">
+                <input
+                  type="range"
+                  id="perspective-flare"
+                  min="0"
+                  max="100"
+                  value="38"
+                />
+              </div>
+            </div>
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label for="letter-spacing">Spacing</label
+                ><output
+                  class="slider-value"
+                  for="letter-spacing"
+                  id="letter-spacing-value"
+                ></output>
+              </div>
+              <div class="slider-track">
+                <input
+                  type="range"
+                  id="letter-spacing"
+                  min="0"
+                  max="24"
+                  value="7"
+                />
+              </div>
+            </div>
+            <details>
+              <summary>Advanced</summary>
+              <div class="slider-field">
+                <div class="slider-label-row">
+                  <label for="letter-width-percent">Letter width</label
+                  ><output
+                    class="slider-value"
+                    for="letter-width-percent"
+                    id="letter-width-percent-value"
+                  ></output>
+                </div>
+                <div class="slider-track">
+                  <input
+                    type="range"
+                    id="letter-width-percent"
+                    min="60"
+                    max="160"
+                    value="100"
+                  />
+                </div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label-row">
+                  <label for="outline-width">Outline weight</label
+                  ><output
+                    class="slider-value"
+                    for="outline-width"
+                    id="outline-width-value"
+                  ></output>
+                </div>
+                <div class="slider-track">
+                  <input
+                    type="range"
+                    id="outline-width"
+                    min="0"
+                    max="4"
+                    step="0.1"
+                    value="1.5"
+                  />
+                </div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label-row">
+                  <label for="canvas-padding">Canvas padding</label
+                  ><output
+                    class="slider-value"
+                    for="canvas-padding"
+                    id="canvas-padding-value"
+                  ></output>
+                </div>
+                <div class="slider-track">
+                  <input
+                    type="range"
+                    id="canvas-padding"
+                    min="2"
+                    max="60"
+                    value="20"
+                  />
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="settings-section">
+            <div
+              class="palette-options"
+              role="group"
+              aria-label="Color presets"
+            >
+              <button
+                class="palette-button"
+                data-palette-key="original"
+                aria-label="Original palette"
+                aria-pressed="true"
+                title="Original"
+                style="--face-color: #f3ed57; --extrusion-color: #bb2c1b"
+              >
+                <span class="palette-swatch"></span></button
+              ><button
+                class="palette-button"
+                data-palette-key="afterHours"
+                aria-label="After hours palette"
+                aria-pressed="false"
+                title="After hours"
+                style="--face-color: #c4f5b0; --extrusion-color: #7755ba"
+              >
+                <span class="palette-swatch"></span></button
+              ><button
+                class="palette-button"
+                data-palette-key="blueShift"
+                aria-label="Blue shift palette"
+                aria-pressed="false"
+                title="Blue shift"
+                style="--face-color: #aff1f6; --extrusion-color: #2764b9"
+              >
+                <span class="palette-swatch"></span></button
+              ><button
+                class="palette-button"
+                data-palette-key="monochrome"
+                aria-label="Monochrome palette"
+                aria-pressed="false"
+                title="Monochrome"
+                style="--face-color: #f6f3e9; --extrusion-color: #717970"
+              >
+                <span class="palette-swatch"></span>
+              </button>
+            </div>
+            <div class="color-row">
+              <div class="color-control">
+                <label for="face-color">Face</label>
+                <div class="color-input-group">
+                  <input
+                    type="color"
+                    id="face-color"
+                    value="#f3ed57"
+                    aria-label="Face color"
+                  /><input
+                    class="hex-color-input"
+                    id="face-color-hex"
+                    value="F3ED57"
+                    maxlength="7"
+                    aria-label="Face hex color"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+              <div class="color-control">
+                <label for="extrusion-color">Depth</label>
+                <div class="color-input-group">
+                  <input
+                    type="color"
+                    id="extrusion-color"
+                    value="#bb2c1b"
+                    aria-label="Depth color"
+                  /><input
+                    class="hex-color-input"
+                    id="extrusion-color-hex"
+                    value="BB2C1B"
+                    maxlength="7"
+                    aria-label="Depth hex color"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+              <div class="color-control">
+                <label for="outline-color">Outline</label>
+                <div class="color-input-group">
+                  <input
+                    type="color"
+                    id="outline-color"
+                    value="#121712"
+                    aria-label="Outline color"
+                  /><input
+                    class="hex-color-input"
+                    id="outline-color-hex"
+                    value="121712"
+                    maxlength="7"
+                    aria-label="Outline hex color"
+                    spellcheck="false"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="export-section" aria-label="Export">
+            <div class="export-option">
+              <label class="switch-label"
+                ><input type="checkbox" id="include-background" /> Include
+                background</label
+              ><input
+                class="background-color-input"
+                type="color"
+                id="background-color"
+                value="#101513"
+                aria-label="Export background color"
+                title="Export background color"
+                hidden
+              />
+            </div>
+            <div class="export-option">
+              <span style="color: var(--muted-text-color)">Width</span
+              ><label class="export-width-control"
+                ><select id="export-width" aria-label="Export width">
+                  <option value="800">800</option>
+                  <option value="1600" selected>1600</option>
+                  <option value="2400">2400</option>
+                  <option value="3840">3840</option>
+                </select>
+                px</label
+              >
+            </div>
+            <button class="primary-button" id="download-svg-button">
+              Download SVG <svg class="icon"><use href="#icon-download" /></svg>
+            </button>
+            <div class="secondary-actions">
+              <button id="copy-svg-button">
+                <svg class="icon"><use href="#icon-copy" /></svg> Copy SVG</button
+              ><button id="download-png-button">
+                <svg class="icon"><use href="#icon-image" /></svg> Download PNG
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <div
+      class="status-message"
+      id="status-message"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <dialog id="copy-svg-dialog">
+      <button
+        class="dialog-close-button"
+        id="close-copy-dialog-button"
+        aria-label="Close copy dialog"
+      >
+        ×
+      </button>
+      <h2>Copy SVG</h2>
+      <textarea
+        class="svg-source-input"
+        id="svg-source"
+        readonly
+        aria-label="SVG source"
+      ></textarea>
+    </dialog>
+
+    <!-- Application logic: rendering, controls, and exports. -->
+    <script id="application-script">
+      "use strict";
+
+      // Everything runs locally. Embedded glyph data follows this script.
+
+      // Settings and control definitions
+      const LETTER_HEIGHT = 105;
+      const ACCENT_REFERENCE_WIDTH = 62;
+      const BASE_LINE_SPACING = 153;
+      const EXTRUSION_LINE_SPACING_FACTOR = 0.85;
+      const MINIMUM_EXTRUSION_SCALE = 0.7;
+      const EXTRUSION_SCALE_GROWTH = 0.3;
+      const EXTRUSION_SEAM_STROKE_WIDTH = 0.35;
+      const MAX_PNG_PIXEL_COUNT = 48_000_000;
+      const MAX_PNG_HEIGHT = 24_000;
+
+      const DEFAULT_SETTINGS = {
+        logoText: "DEFENDER",
+        extrusionDepth: 37,
+        perspectiveFlare: 38,
+        letterSpacing: 7,
+        letterWidthPercent: 100,
+        outlineWidth: 1.5,
+        canvasPadding: 20,
+        faceColor: "#f3ed57",
+        extrusionColor: "#bb2c1b",
+        outlineColor: "#121712",
+        backgroundColor: "#101513",
+        includeBackground: false,
+        exportWidth: 1600,
+        previewBackground: "dark",
+      };
+
+      const SLIDER_DEFINITIONS = {
+        extrusionDepth: {
+          inputId: "extrusion-depth",
+          outputId: "extrusion-depth-value",
+          minimum: 0,
+          maximum: 65,
+        },
+        perspectiveFlare: {
+          inputId: "perspective-flare",
+          outputId: "perspective-flare-value",
+          minimum: 0,
+          maximum: 100,
+          displayFormat: "percentage",
+        },
+        letterSpacing: {
+          inputId: "letter-spacing",
+          outputId: "letter-spacing-value",
+          minimum: 0,
+          maximum: 24,
+        },
+        letterWidthPercent: {
+          inputId: "letter-width-percent",
+          outputId: "letter-width-percent-value",
+          minimum: 60,
+          maximum: 160,
+          displayFormat: "percentage",
+        },
+        outlineWidth: {
+          inputId: "outline-width",
+          outputId: "outline-width-value",
+          minimum: 0,
+          maximum: 4,
+          displayFormat: "decimal",
+        },
+        canvasPadding: {
+          inputId: "canvas-padding",
+          outputId: "canvas-padding-value",
+          minimum: 2,
+          maximum: 60,
+        },
+      };
+
+      const COLOR_CONTROL_DEFINITIONS = {
+        faceColor: { colorInputId: "face-color", hexInputId: "face-color-hex" },
+        extrusionColor: {
+          colorInputId: "extrusion-color",
+          hexInputId: "extrusion-color-hex",
+        },
+        outlineColor: {
+          colorInputId: "outline-color",
+          hexInputId: "outline-color-hex",
+        },
+      };
+
+      const COLOR_PALETTES = {
+        original: {
+          faceColor: "#f3ed57",
+          extrusionColor: "#bb2c1b",
+          outlineColor: "#121712",
+        },
+        afterHours: {
+          faceColor: "#c4f5b0",
+          extrusionColor: "#7755ba",
+          outlineColor: "#242238",
+        },
+        blueShift: {
+          faceColor: "#aff1f6",
+          extrusionColor: "#2764b9",
+          outlineColor: "#11243d",
+        },
+        monochrome: {
+          faceColor: "#f6f3e9",
+          extrusionColor: "#717970",
+          outlineColor: "#252b26",
+        },
+      };
+
+      const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+
+      const MISSING_GLYPH_PATH =
+        "M0 0H60V105H0ZM9 9V96H51V9ZM23 25H37V60H23ZM23 73H37V87H23Z";
+
+      let settings = { ...DEFAULT_SETTINGS };
+      let uiElements;
+      let arcadeGlyphDefinitions = {};
+      let accentPathDefinitions = {};
+      let currentLogoGeometry = null;
+      let pendingRenderFrameId = null;
+      let statusMessageTimeoutId = null;
+      const parsedGlyphCache = new Map();
+
+      // Glyph outlines
+      // A contour is a closed outline made of [x, y] points in letter-height units.
+      // advanceWidth is the horizontal space a glyph occupies before letter spacing.
+      function sampleQuadraticCurve(startPoint, controlPoint, endPoint) {
+        const [startX, startY] = startPoint;
+        const [controlX, controlY] = controlPoint;
+        const [endX, endY] = endPoint;
+        const approximateLength =
+          Math.hypot(controlX - startX, controlY - startY) +
+          Math.hypot(endX - controlX, endY - controlY);
+        const segmentCount = Math.max(4, Math.ceil(approximateLength / 7));
+        const sampledPoints = [];
+
+        for (
+          let segmentIndex = 1;
+          segmentIndex <= segmentCount;
+          segmentIndex++
+        ) {
+          const progress = segmentIndex / segmentCount;
+          const remaining = 1 - progress;
+          sampledPoints.push([
+            remaining * remaining * startX +
+              2 * remaining * progress * controlX +
+              progress * progress * endX,
+            remaining * remaining * startY +
+              2 * remaining * progress * controlY +
+              progress * progress * endY,
+          ]);
+        }
+
+        return sampledPoints;
+      }
+
+      function sampleCubicCurve(
+        startPoint,
+        firstControlPoint,
+        secondControlPoint,
+        endPoint,
+      ) {
+        const [startX, startY] = startPoint;
+        const [firstControlX, firstControlY] = firstControlPoint;
+        const [secondControlX, secondControlY] = secondControlPoint;
+        const [endX, endY] = endPoint;
+        const segmentCount = 12;
+        const sampledPoints = [];
+
+        for (
+          let segmentIndex = 1;
+          segmentIndex <= segmentCount;
+          segmentIndex++
+        ) {
+          const progress = segmentIndex / segmentCount;
+          const remaining = 1 - progress;
+          sampledPoints.push([
+            remaining * remaining * remaining * startX +
+              3 * remaining * remaining * progress * firstControlX +
+              3 * remaining * progress * progress * secondControlX +
+              progress * progress * progress * endX,
+            remaining * remaining * remaining * startY +
+              3 * remaining * remaining * progress * firstControlY +
+              3 * remaining * progress * progress * secondControlY +
+              progress * progress * progress * endY,
+          ]);
+        }
+
+        return sampledPoints;
+      }
+
+      function parseSvgPathToContours(svgPathData) {
+        const tokens =
+          svgPathData.match(/[a-zA-Z]|[-+]?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi) ??
+          [];
+        const contours = [];
+        let currentContour = [];
+        let tokenIndex = 0;
+        let currentCommand = "";
+        let currentX = 0;
+        let currentY = 0;
+        let contourStartX = 0;
+        let contourStartY = 0;
+
+        function readNumber() {
+          return Number(tokens[tokenIndex++]);
+        }
+
+        function appendPoint(pointX, pointY) {
+          currentX = pointX;
+          currentY = pointY;
+          currentContour.push([pointX, pointY]);
+        }
+
+        function finishContour() {
+          if (currentContour.length > 0) contours.push(currentContour);
+          currentContour = [];
+        }
+
+        while (tokenIndex < tokens.length) {
+          if (/[a-z]/i.test(tokens[tokenIndex])) {
+            currentCommand = tokens[tokenIndex++];
+          }
+
+          const isRelativeCommand =
+            currentCommand === currentCommand.toLowerCase();
+          const commandType = currentCommand.toUpperCase();
+          const offsetX = isRelativeCommand ? currentX : 0;
+          const offsetY = isRelativeCommand ? currentY : 0;
+
+          switch (commandType) {
+            case "M": {
+              finishContour();
+              appendPoint(readNumber() + offsetX, readNumber() + offsetY);
+              contourStartX = currentX;
+              contourStartY = currentY;
+              currentCommand = isRelativeCommand ? "l" : "L";
+              break;
+            }
+            case "L":
+              appendPoint(readNumber() + offsetX, readNumber() + offsetY);
+              break;
+            case "H":
+              appendPoint(readNumber() + offsetX, currentY);
+              break;
+            case "V":
+              appendPoint(currentX, readNumber() + offsetY);
+              break;
+            case "Q": {
+              const controlPoint = [
+                readNumber() + offsetX,
+                readNumber() + offsetY,
+              ];
+              const endPoint = [readNumber() + offsetX, readNumber() + offsetY];
+              const sampledPoints = sampleQuadraticCurve(
+                [currentX, currentY],
+                controlPoint,
+                endPoint,
+              );
+              for (const [pointX, pointY] of sampledPoints)
+                appendPoint(pointX, pointY);
+              break;
+            }
+            case "C": {
+              const firstControlPoint = [
+                readNumber() + offsetX,
+                readNumber() + offsetY,
+              ];
+              const secondControlPoint = [
+                readNumber() + offsetX,
+                readNumber() + offsetY,
+              ];
+              const endPoint = [readNumber() + offsetX, readNumber() + offsetY];
+              const sampledPoints = sampleCubicCurve(
+                [currentX, currentY],
+                firstControlPoint,
+                secondControlPoint,
+                endPoint,
+              );
+              for (const [pointX, pointY] of sampledPoints)
+                appendPoint(pointX, pointY);
+              break;
+            }
+            case "Z":
+              finishContour();
+              currentX = contourStartX;
+              currentY = contourStartY;
+              currentCommand = "";
+              break;
+            default:
+              throw new Error(`Unsupported outline command ${currentCommand}`);
+          }
+        }
+
+        finishContour();
+        return contours;
+      }
+
+      function createAccentedGlyph(
+        baseCharacter,
+        accentCharacters,
+        unsupportedCharacters,
+      ) {
+        const baseGlyph = getCharacterGlyph(
+          baseCharacter,
+          unsupportedCharacters,
+        );
+        const contours = baseGlyph.contours.map((contour) =>
+          contour.map((point) => [...point]),
+        );
+        const accentOffsetX =
+          (baseGlyph.advanceWidth - ACCENT_REFERENCE_WIDTH) / 2;
+
+        for (const accentCharacter of accentCharacters) {
+          const accentContours = parseSvgPathToContours(
+            accentPathDefinitions[accentCharacter],
+          );
+          for (const accentContour of accentContours) {
+            contours.push(
+              accentContour.map(([pointX, pointY]) => [
+                pointX + accentOffsetX,
+                pointY,
+              ]),
+            );
+          }
+        }
+
+        return { advanceWidth: baseGlyph.advanceWidth, contours };
+      }
+
+      function getCharacterGlyph(character, unsupportedCharacters) {
+        if (parsedGlyphCache.has(character))
+          return parsedGlyphCache.get(character);
+
+        const arcadeDefinition = arcadeGlyphDefinitions[character];
+        let glyph;
+
+        if (arcadeDefinition) {
+          glyph = {
+            advanceWidth: arcadeDefinition.advanceWidth,
+            contours:
+              typeof arcadeDefinition.pathData === "string"
+                ? parseSvgPathToContours(arcadeDefinition.pathData)
+                : arcadeDefinition.contours,
+          };
+        } else {
+          const decomposedCharacters = Array.from(character.normalize("NFD"));
+          const [baseCharacter, ...accentCharacters] = decomposedCharacters;
+          const canUseArcadeAccents =
+            accentCharacters.length > 0 &&
+            arcadeGlyphDefinitions[baseCharacter] &&
+            accentCharacters.every((accent) => accentPathDefinitions[accent]);
+
+          if (canUseArcadeAccents) {
+            glyph = createAccentedGlyph(
+              baseCharacter,
+              accentCharacters,
+              unsupportedCharacters,
+            );
+          } else {
+            unsupportedCharacters.add(character);
+            // Report unsupported characters on every render instead of caching them.
+            return {
+              advanceWidth: 60,
+              contours: parseSvgPathToContours(MISSING_GLYPH_PATH),
+            };
+          }
+        }
+
+        parsedGlyphCache.set(character, glyph);
+        return glyph;
+      }
+
+      // Text layout and perspective projection
+      function projectGlyphContours(
+        contours,
+        glyphOffsetX,
+        lineOffsetY,
+        logoSettings,
+        isBackFace,
+      ) {
+        const letterWidthScale = logoSettings.letterWidthPercent / 100;
+        const perspectiveRatio = logoSettings.perspectiveFlare / 100;
+
+        return contours.map((contour) =>
+          contour.map(([localX, localY]) => {
+            // Letters spread away from the line center as their height approaches the baseline.
+            const projectedX =
+              (glyphOffsetX + localX * letterWidthScale) *
+              (1 + (perspectiveRatio * localY) / LETTER_HEIGHT);
+            const extrusionOffsetY = isBackFace
+              ? logoSettings.extrusionDepth *
+                (MINIMUM_EXTRUSION_SCALE +
+                  (EXTRUSION_SCALE_GROWTH * localY) / LETTER_HEIGHT)
+              : 0;
+            return [projectedX, localY + lineOffsetY + extrusionOffsetY];
+          }),
+        );
+      }
+
+      function layoutLogoGlyphs(logoSettings) {
+        const logoText = logoSettings.logoText
+          .toUpperCase()
+          .replace(/\t/g, "  ");
+        const textLines = logoText.split(/\r?\n/);
+        const unsupportedCharacters = new Set();
+        const positionedGlyphs = [];
+        const letterWidthScale = logoSettings.letterWidthPercent / 100;
+
+        for (let lineIndex = 0; lineIndex < textLines.length; lineIndex++) {
+          const lineGlyphs = Array.from(textLines[lineIndex], (character) =>
+            getCharacterGlyph(character, unsupportedCharacters),
+          );
+          const totalGlyphWidth = lineGlyphs.reduce(
+            (totalWidth, glyph) => totalWidth + glyph.advanceWidth,
+            0,
+          );
+          const totalLetterSpacing =
+            Math.max(0, lineGlyphs.length - 1) * logoSettings.letterSpacing;
+          const lineWidth =
+            (totalGlyphWidth + totalLetterSpacing) * letterWidthScale;
+          const lineOffsetY =
+            lineIndex *
+            (BASE_LINE_SPACING +
+              logoSettings.extrusionDepth * EXTRUSION_LINE_SPACING_FACTOR);
+          let glyphOffsetX = -lineWidth / 2;
+
+          for (const glyph of lineGlyphs) {
+            const frontContours = projectGlyphContours(
+              glyph.contours,
+              glyphOffsetX,
+              lineOffsetY,
+              logoSettings,
+              false,
+            );
+            const backContours = projectGlyphContours(
+              glyph.contours,
+              glyphOffsetX,
+              lineOffsetY,
+              logoSettings,
+              true,
+            );
+            if (frontContours.length > 0)
+              positionedGlyphs.push({ frontContours, backContours });
+            glyphOffsetX +=
+              (glyph.advanceWidth + logoSettings.letterSpacing) *
+              letterWidthScale;
+          }
+        }
+
+        return {
+          text: logoText,
+          positionedGlyphs,
+          unsupportedCharacters: [...unsupportedCharacters],
+        };
+      }
+
+      function calculateLogoBounds(positionedGlyphs, logoSettings) {
+        let minimumX = Infinity;
+        let minimumY = Infinity;
+        let maximumX = -Infinity;
+        let maximumY = -Infinity;
+
+        for (const glyph of positionedGlyphs) {
+          for (const contour of [
+            ...glyph.frontContours,
+            ...glyph.backContours,
+          ]) {
+            for (const [pointX, pointY] of contour) {
+              minimumX = Math.min(minimumX, pointX);
+              maximumX = Math.max(maximumX, pointX);
+              minimumY = Math.min(minimumY, pointY);
+              maximumY = Math.max(maximumY, pointY);
+            }
+          }
+        }
+
+        // Include half the outline stroke and a small allowance for extrusion seams.
+        const padding =
+          logoSettings.canvasPadding + logoSettings.outlineWidth / 2 + 1;
+        return {
+          x: minimumX - padding,
+          y: minimumY - padding,
+          width: maximumX - minimumX + padding * 2,
+          height: maximumY - minimumY + padding * 2,
+        };
+      }
+
+      // SVG generation
+      function roundSvgCoordinate(coordinate) {
+        return Number(coordinate.toFixed(2));
+      }
+
+      function escapeXmlText(text) {
+        const xmlEntities = {
+          "<": "&lt;",
+          ">": "&gt;",
+          "&": "&amp;",
+          '"': "&quot;",
+          "'": "&apos;",
+        };
+        return text.replace(/[<>&"']/g, (character) => xmlEntities[character]);
+      }
+
+      function createSvgPathData(contours) {
+        return contours
+          .filter((contour) => contour.length > 0)
+          .map((contour) => {
+            const coordinates = contour.map(
+              ([pointX, pointY]) =>
+                `${roundSvgCoordinate(pointX)},${roundSvgCoordinate(pointY)}`,
+            );
+            return `M${coordinates.join("L")}Z`;
+          })
+          .join("");
+      }
+
+      function createSvgPathElement(contours) {
+        return `<path d="${createSvgPathData(contours)}"/>`;
+      }
+
+      function createExtrusionWallPaths(frontContours, backContours) {
+        let wallPaths = "";
+
+        for (
+          let contourIndex = 0;
+          contourIndex < frontContours.length;
+          contourIndex++
+        ) {
+          const frontContour = frontContours[contourIndex];
+          const backContour = backContours[contourIndex];
+          for (
+            let pointIndex = 0;
+            pointIndex < frontContour.length;
+            pointIndex++
+          ) {
+            const nextPointIndex = (pointIndex + 1) % frontContour.length;
+            const wallContour = [
+              frontContour[pointIndex],
+              frontContour[nextPointIndex],
+              backContour[nextPointIndex],
+              backContour[pointIndex],
+            ];
+            wallPaths += createSvgPathElement([wallContour]);
+          }
+        }
+
+        return wallPaths;
+      }
+
+      function createLogoLayerMarkup(positionedGlyphs, bounds, logoSettings) {
+        let backFacePaths = "";
+        let extrusionWallPaths = "";
+        let frontFacePaths = "";
+
+        for (const { frontContours, backContours } of positionedGlyphs) {
+          if (logoSettings.extrusionDepth > 0) {
+            backFacePaths += createSvgPathElement(backContours);
+            extrusionWallPaths += createExtrusionWallPaths(
+              frontContours,
+              backContours,
+            );
+          }
+          frontFacePaths += createSvgPathElement(frontContours);
+        }
+
+        const backgroundRectangle = logoSettings.includeBackground
+          ? `<rect x="${roundSvgCoordinate(bounds.x)}" y="${roundSvgCoordinate(bounds.y)}" ` +
+            `width="${roundSvgCoordinate(bounds.width)}" height="${roundSvgCoordinate(bounds.height)}" ` +
+            `fill="${logoSettings.backgroundColor}"/>`
+          : "";
+
+        // Draw backs and connecting walls before the front faces, including their cutouts.
+        return [
+          backgroundRectangle,
+          `<g id="extrusion" fill="${logoSettings.extrusionColor}" fill-rule="evenodd">`,
+          backFacePaths,
+          `<g stroke="${logoSettings.extrusionColor}" stroke-width="${EXTRUSION_SEAM_STROKE_WIDTH}" stroke-linejoin="round">`,
+          extrusionWallPaths,
+          "</g></g>",
+          `<g id="letter-faces" fill="${logoSettings.faceColor}" stroke="${logoSettings.outlineColor}" ` +
+            `stroke-width="${logoSettings.outlineWidth}" stroke-linejoin="round" fill-rule="evenodd">`,
+          frontFacePaths,
+          "</g>",
+        ].join("");
+      }
+
+      function createLogoGeometry(logoSettings) {
+        const layout = layoutLogoGlyphs(logoSettings);
+        if (layout.positionedGlyphs.length === 0) return null;
+
+        const bounds = calculateLogoBounds(
+          layout.positionedGlyphs,
+          logoSettings,
+        );
+        return {
+          text: layout.text,
+          width: bounds.width,
+          height: bounds.height,
+          viewBox: [bounds.x, bounds.y, bounds.width, bounds.height]
+            .map(roundSvgCoordinate)
+            .join(" "),
+          svgContent: createLogoLayerMarkup(
+            layout.positionedGlyphs,
+            bounds,
+            logoSettings,
+          ),
+          unsupportedCharacters: layout.unsupportedCharacters,
+        };
+      }
+
+      function calculateExportHeight(logoGeometry, exportWidth) {
+        return Math.max(
+          1,
+          Math.round((exportWidth * logoGeometry.height) / logoGeometry.width),
+        );
+      }
+
+      function buildSvgDocument(
+        logoGeometry,
+        logoSettings,
+        { forPreview = false } = {},
+      ) {
+        const exportHeight = calculateExportHeight(
+          logoGeometry,
+          logoSettings.exportWidth,
+        );
+        const xmlDeclaration = forPreview
+          ? ""
+          : '<?xml version="1.0" encoding="UTF-8"?>\n';
+        const backgroundStyle = logoSettings.includeBackground
+          ? ` style="background-color:${logoSettings.backgroundColor}"`
+          : "";
+
+        return [
+          xmlDeclaration,
+          '<svg xmlns="http://www.w3.org/2000/svg" ',
+          `width="${logoSettings.exportWidth}" height="${exportHeight}" viewBox="${logoGeometry.viewBox}"`,
+          backgroundStyle,
+          ' role="img" aria-labelledby="logo-title logo-desc">',
+          `<title id="logo-title">${escapeXmlText(logoGeometry.text)} — arcade logo</title>`,
+          '<desc id="logo-desc">Defender-inspired extruded lettering. Created with Defender Logo Lab. All lettering is outlined as vector paths.</desc>',
+          logoGeometry.svgContent,
+          "</svg>",
+        ].join("");
+      }
+
+      // Interface synchronization and rendering
+      function collectInterfaceElements() {
+        const elements = {
+          textInput: document.getElementById("logo-text"),
+          previewStage: document.getElementById("preview-stage"),
+          previewContent: document.getElementById("preview-content"),
+          exportDimensions: document.getElementById("export-dimensions"),
+          unsupportedCharacterNotice: document.getElementById(
+            "unsupported-character-notice",
+          ),
+          backgroundCheckbox: document.getElementById("include-background"),
+          backgroundColorInput: document.getElementById("background-color"),
+          exportWidthSelect: document.getElementById("export-width"),
+          resetButton: document.getElementById("reset-button"),
+          downloadSvgButton: document.getElementById("download-svg-button"),
+          copySvgButton: document.getElementById("copy-svg-button"),
+          downloadPngButton: document.getElementById("download-png-button"),
+          fullscreenButton: document.getElementById("fullscreen-button"),
+          statusMessage: document.getElementById("status-message"),
+          copyDialog: document.getElementById("copy-svg-dialog"),
+          copySourceInput: document.getElementById("svg-source"),
+          closeCopyDialogButton: document.getElementById(
+            "close-copy-dialog-button",
+          ),
+          paletteButtons: Array.from(
+            document.querySelectorAll("[data-palette-key]"),
+          ),
+          previewBackgroundButtons: Array.from(
+            document.querySelectorAll("[data-preview-background]"),
+          ),
+          sliderControls: {},
+          colorControls: {},
+        };
+
+        for (const [settingName, definition] of Object.entries(
+          SLIDER_DEFINITIONS,
+        )) {
+          elements.sliderControls[settingName] = {
+            input: document.getElementById(definition.inputId),
+            valueOutput: document.getElementById(definition.outputId),
+          };
+        }
+
+        for (const [settingName, definition] of Object.entries(
+          COLOR_CONTROL_DEFINITIONS,
+        )) {
+          elements.colorControls[settingName] = {
+            colorInput: document.getElementById(definition.colorInputId),
+            hexInput: document.getElementById(definition.hexInputId),
+          };
+        }
+
+        return elements;
+      }
+
+      function resizeTextInput() {
+        const textInput = uiElements.textInput;
+        textInput.style.height = "0px";
+        textInput.style.height = `${Math.max(61, Math.min(180, textInput.scrollHeight + 2))}px`;
+      }
+
+      function formatSliderValue(settingName, value) {
+        switch (SLIDER_DEFINITIONS[settingName].displayFormat) {
+          case "percentage":
+            return `${value}%`;
+          case "decimal":
+            return value.toFixed(1);
+          default:
+            return String(value);
+        }
+      }
+
+      function syncSliderControl(settingName) {
+        const { input, valueOutput } = uiElements.sliderControls[settingName];
+        const { minimum, maximum } = SLIDER_DEFINITIONS[settingName];
+        const value = settings[settingName];
+        const progressPercent = ((value - minimum) / (maximum - minimum)) * 100;
+
+        input.value = value;
+        input.style.setProperty("--slider-progress", `${progressPercent}%`);
+        valueOutput.textContent = formatSliderValue(settingName, value);
+      }
+
+      function syncPaletteSelection() {
+        for (const button of uiElements.paletteButtons) {
+          const palette = COLOR_PALETTES[button.dataset.paletteKey];
+          const isSelected = Object.entries(palette).every(
+            ([settingName, color]) =>
+              color.toLowerCase() === settings[settingName].toLowerCase(),
+          );
+          button.setAttribute("aria-pressed", String(isSelected));
+        }
+      }
+
+      function syncPreviewBackground() {
+        uiElements.previewStage.dataset.background = settings.previewBackground;
+        uiElements.previewStage.classList.toggle(
+          "has-export-background",
+          settings.includeBackground,
+        );
+        uiElements.previewStage.style.backgroundColor =
+          settings.includeBackground ? settings.backgroundColor : "";
+
+        for (const button of uiElements.previewBackgroundButtons) {
+          button.setAttribute(
+            "aria-pressed",
+            String(
+              button.dataset.previewBackground === settings.previewBackground,
+            ),
+          );
+        }
+      }
+
+      function syncInterfaceWithSettings() {
+        uiElements.textInput.value = settings.logoText;
+        resizeTextInput();
+
+        for (const settingName of Object.keys(SLIDER_DEFINITIONS)) {
+          syncSliderControl(settingName);
+        }
+        for (const [settingName, controls] of Object.entries(
+          uiElements.colorControls,
+        )) {
+          controls.colorInput.value = settings[settingName];
+          controls.hexInput.value = settings[settingName]
+            .slice(1)
+            .toUpperCase();
+        }
+
+        uiElements.backgroundCheckbox.checked = settings.includeBackground;
+        uiElements.backgroundColorInput.value = settings.backgroundColor;
+        uiElements.backgroundColorInput.hidden = !settings.includeBackground;
+        uiElements.exportWidthSelect.value = String(settings.exportWidth);
+        syncPreviewBackground();
+        syncPaletteSelection();
+      }
+
+      function setExportButtonsEnabled(isEnabled) {
+        uiElements.downloadSvgButton.disabled = !isEnabled;
+        uiElements.copySvgButton.disabled = !isEnabled;
+        uiElements.downloadPngButton.disabled = !isEnabled;
+      }
+
+      function renderLogoPreview() {
+        pendingRenderFrameId = null;
+        currentLogoGeometry = createLogoGeometry(settings);
+        setExportButtonsEnabled(currentLogoGeometry !== null);
+
+        if (currentLogoGeometry) {
+          uiElements.previewContent.innerHTML = buildSvgDocument(
+            currentLogoGeometry,
+            settings,
+            { forPreview: true },
+          );
+          const exportHeight = calculateExportHeight(
+            currentLogoGeometry,
+            settings.exportWidth,
+          );
+          uiElements.exportDimensions.textContent = `${settings.exportWidth} × ${exportHeight} px`;
+          uiElements.unsupportedCharacterNotice.textContent =
+            currentLogoGeometry.unsupportedCharacters.length
+              ? `Unavailable characters: ${currentLogoGeometry.unsupportedCharacters.join(" ")}`
+              : "";
+        } else {
+          uiElements.previewContent.innerHTML =
+            '<span class="empty-preview-message">Enter text</span>';
+          uiElements.exportDimensions.textContent = "";
+          uiElements.unsupportedCharacterNotice.textContent = "";
+        }
+      }
+
+      function schedulePreviewRender() {
+        if (pendingRenderFrameId === null) {
+          pendingRenderFrameId = requestAnimationFrame(renderLogoPreview);
+        }
+      }
+
+      function showStatusMessage(message) {
+        uiElements.statusMessage.textContent = message;
+        uiElements.statusMessage.classList.add("is-visible");
+        clearTimeout(statusMessageTimeoutId);
+        statusMessageTimeoutId = setTimeout(() => {
+          uiElements.statusMessage.classList.remove("is-visible");
+        }, 3500);
+      }
+
+      // SVG and PNG exports
+      function createExportFilename(logoText) {
+        return (
+          logoText
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "")
+            .slice(0, 70) || "arcade-logo"
+        );
+      }
+
+      function downloadFile(fileBlob, filename) {
+        const downloadUrl = URL.createObjectURL(fileBlob);
+        const downloadLink = document.createElement("a");
+        downloadLink.href = downloadUrl;
+        downloadLink.download = filename;
+        document.body.append(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 10000);
+      }
+
+      function getCurrentSvgMarkup() {
+        // Flush a queued change so downloads always include the latest input.
+        if (pendingRenderFrameId !== null) {
+          cancelAnimationFrame(pendingRenderFrameId);
+          renderLogoPreview();
+        }
+        return currentLogoGeometry
+          ? buildSvgDocument(currentLogoGeometry, settings)
+          : null;
+      }
+
+      function downloadSvgFile() {
+        const svgMarkup = getCurrentSvgMarkup();
+        if (!svgMarkup) return;
+        const svgBlob = new Blob([svgMarkup], {
+          type: "image/svg+xml;charset=utf-8",
+        });
+        downloadFile(svgBlob, `${createExportFilename(settings.logoText)}.svg`);
+        showStatusMessage("SVG downloaded");
+      }
+
+      async function copySvgMarkup() {
+        const svgMarkup = getCurrentSvgMarkup();
+        if (!svgMarkup) return;
+
+        try {
+          await navigator.clipboard.writeText(svgMarkup);
+          showStatusMessage("SVG copied");
+        } catch {
+          uiElements.copySourceInput.value = svgMarkup;
+          uiElements.copyDialog.showModal();
+          uiElements.copySourceInput.focus();
+          uiElements.copySourceInput.select();
+        }
+      }
+
+      function loadImageFromUrl(imageUrl) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = imageUrl;
+        });
+      }
+
+      async function rasterizeSvgToPng(
+        svgMarkup,
+        width,
+        height,
+        backgroundColor,
+      ) {
+        const svgBlob = new Blob([svgMarkup], {
+          type: "image/svg+xml;charset=utf-8",
+        });
+        const imageUrl = URL.createObjectURL(svgBlob);
+
+        try {
+          const image = await loadImageFromUrl(imageUrl);
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const drawingContext = canvas.getContext("2d");
+          if (!drawingContext) throw new Error("Canvas unavailable");
+
+          // Fill the entire canvas to avoid transparent pixels at rounded SVG edges.
+          if (backgroundColor) {
+            drawingContext.fillStyle = backgroundColor;
+            drawingContext.fillRect(0, 0, width, height);
+          }
+          drawingContext.drawImage(image, 0, 0, width, height);
+          const pngBlob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, "image/png"),
+          );
+          if (!pngBlob) throw new Error("PNG rendering failed");
+          return pngBlob;
+        } finally {
+          URL.revokeObjectURL(imageUrl);
+        }
+      }
+
+      async function downloadPngFile() {
+        const svgMarkup = getCurrentSvgMarkup();
+        if (!svgMarkup) return;
+        const exportWidth = settings.exportWidth;
+        const exportHeight = calculateExportHeight(
+          currentLogoGeometry,
+          exportWidth,
+        );
+
+        if (
+          exportWidth * exportHeight > MAX_PNG_PIXEL_COUNT ||
+          exportHeight > MAX_PNG_HEIGHT
+        ) {
+          showStatusMessage(
+            "This logo is very tall. Choose a smaller export width for PNG.",
+          );
+          return;
+        }
+
+        // Capture the design before awaiting rasterization; the user can keep editing.
+        const filename = `${createExportFilename(settings.logoText)}.png`;
+        const backgroundColor = settings.includeBackground
+          ? settings.backgroundColor
+          : null;
+        const originalButtonMarkup = uiElements.downloadPngButton.innerHTML;
+        uiElements.downloadPngButton.disabled = true;
+        uiElements.downloadPngButton.textContent = "Rendering…";
+
+        try {
+          const pngBlob = await rasterizeSvgToPng(
+            svgMarkup,
+            exportWidth,
+            exportHeight,
+            backgroundColor,
+          );
+          downloadFile(pngBlob, filename);
+          showStatusMessage("PNG downloaded");
+        } catch {
+          showStatusMessage(
+            "PNG could not be rendered. Try a smaller width or download SVG.",
+          );
+        } finally {
+          uiElements.downloadPngButton.innerHTML = originalButtonMarkup;
+          uiElements.downloadPngButton.disabled = currentLogoGeometry === null;
+        }
+      }
+
+      // Input handling
+      function handleSliderInput(settingName, event) {
+        settings[settingName] = Number(event.target.value);
+        syncSliderControl(settingName);
+        schedulePreviewRender();
+      }
+
+      function handleHexColorInput(settingName, event) {
+        const hexInput = event.target;
+        const hexDigits = hexInput.value.replace(/^#/, "");
+        const color = `#${hexDigits}`;
+
+        if (HEX_COLOR_PATTERN.test(color)) {
+          settings[settingName] = color.toLowerCase();
+          uiElements.colorControls[settingName].colorInput.value =
+            settings[settingName];
+          hexInput.removeAttribute("aria-invalid");
+          schedulePreviewRender();
+        } else {
+          hexInput.setAttribute("aria-invalid", "true");
+        }
+      }
+
+      function applyColorPalette(paletteKey) {
+        Object.assign(settings, COLOR_PALETTES[paletteKey]);
+        syncInterfaceWithSettings();
+        schedulePreviewRender();
+      }
+
+      function resetLogoSettings() {
+        settings = { ...DEFAULT_SETTINGS };
+        syncInterfaceWithSettings();
+        schedulePreviewRender();
+      }
+
+      async function toggleFullscreenPreview() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await uiElements.previewStage.requestFullscreen();
+        } catch {
+          showStatusMessage("Fullscreen is unavailable in this browser.");
+        }
+      }
+
+      function closeCopyDialogOnBackdropClick(event) {
+        const dialog = uiElements.copyDialog;
+        if (event.target !== dialog) return;
+        const bounds = dialog.getBoundingClientRect();
+        const clickedOutsideDialog =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+        if (clickedOutsideDialog) dialog.close();
+      }
+
+      function handleExportShortcut(event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          downloadSvgFile();
+        }
+      }
+
+      function registerEventHandlers() {
+        for (const [settingName, controls] of Object.entries(
+          uiElements.sliderControls,
+        )) {
+          controls.input.addEventListener("input", (event) =>
+            handleSliderInput(settingName, event),
+          );
+        }
+
+        uiElements.textInput.addEventListener("input", (event) => {
+          settings.logoText = event.target.value;
+          resizeTextInput();
+          schedulePreviewRender();
+        });
+
+        for (const [settingName, controls] of Object.entries(
+          uiElements.colorControls,
+        )) {
+          controls.colorInput.addEventListener("input", (event) => {
+            settings[settingName] = event.target.value;
+            syncInterfaceWithSettings();
+            schedulePreviewRender();
+          });
+          controls.hexInput.addEventListener("input", (event) =>
+            handleHexColorInput(settingName, event),
+          );
+          controls.hexInput.addEventListener("change", () => {
+            syncInterfaceWithSettings();
+            controls.hexInput.removeAttribute("aria-invalid");
+          });
+        }
+
+        for (const button of uiElements.paletteButtons) {
+          button.addEventListener("click", () =>
+            applyColorPalette(button.dataset.paletteKey),
+          );
+        }
+        for (const button of uiElements.previewBackgroundButtons) {
+          button.addEventListener("click", () => {
+            settings.previewBackground = button.dataset.previewBackground;
+            syncInterfaceWithSettings();
+            schedulePreviewRender();
+          });
+        }
+
+        uiElements.resetButton.addEventListener("click", resetLogoSettings);
+        uiElements.backgroundCheckbox.addEventListener("change", (event) => {
+          settings.includeBackground = event.target.checked;
+          syncInterfaceWithSettings();
+          schedulePreviewRender();
+        });
+        uiElements.backgroundColorInput.addEventListener("input", (event) => {
+          settings.backgroundColor = event.target.value;
+          syncInterfaceWithSettings();
+          schedulePreviewRender();
+        });
+        uiElements.exportWidthSelect.addEventListener("change", (event) => {
+          settings.exportWidth = Number(event.target.value);
+          schedulePreviewRender();
+        });
+        uiElements.downloadSvgButton.addEventListener("click", downloadSvgFile);
+        uiElements.copySvgButton.addEventListener("click", copySvgMarkup);
+        uiElements.downloadPngButton.addEventListener("click", downloadPngFile);
+        uiElements.fullscreenButton.addEventListener(
+          "click",
+          toggleFullscreenPreview,
+        );
+        uiElements.closeCopyDialogButton.addEventListener("click", () =>
+          uiElements.copyDialog.close(),
+        );
+        uiElements.copyDialog.addEventListener(
+          "click",
+          closeCopyDialogOnBackdropClick,
+        );
+        document.addEventListener("keydown", handleExportShortcut);
+      }
+
+      // Embedded assets and application startup
+      function initializeApplication() {
+        const arcadeGlyphData = JSON.parse(
+          document.getElementById("arcade-glyph-data").textContent,
+        );
+        arcadeGlyphDefinitions = arcadeGlyphData.glyphs;
+        accentPathDefinitions = arcadeGlyphData.accentPaths;
+        settings = { ...DEFAULT_SETTINGS };
+        uiElements = collectInterfaceElements();
+        registerEventHandlers();
+        syncInterfaceWithSettings();
+        renderLogoPreview();
+      }
+
+      // Wait until the embedded glyph data below has been parsed as well as the UI.
+      document.addEventListener("DOMContentLoaded", initializeApplication);
+    </script>
+    <!-- Editable arcade outlines. Each glyph has an advanceWidth and pathData or contours. -->
+    <script id="arcade-glyph-data" type="application/json">
+      {
+        "glyphs": {
+          "0": {
+            "advanceWidth": 58,
+            "pathData": "M19 0H39Q58 0 58 20V85Q58 105 39 105H19Q0 105 0 85V20Q0 0 19 0ZM25 19Q20 19 20 26V79Q20 86 25 86H33Q38 86 38 79V26Q38 19 33 19Z"
+          },
+          "1": {
+            "advanceWidth": 38,
+            "pathData": "M0 14L17 0H34V105H13V26L0 34Z"
+          },
+          "2": {
+            "advanceWidth": 57,
+            "pathData": "M0 0H37Q57 0 57 20V35Q57 47 47 58L22 84H57V105H0V85L31 50Q37 43 37 36V26Q37 20 31 20H0Z"
+          },
+          "3": {
+            "advanceWidth": 57,
+            "pathData": "M0 0H38Q57 0 57 19V35Q57 46 48 51Q57 57 57 70V85Q57 105 38 105H0V84H31Q37 84 37 78V69Q37 63 31 63H13V41H31Q37 41 37 35V26Q37 20 31 20H0Z"
+          },
+          "4": {
+            "advanceWidth": 61,
+            "pathData": "M29 0H51V60H61V82H51V105H31V82H0V62ZM31 27L16 60H31Z"
+          },
+          "5": {
+            "advanceWidth": 57,
+            "pathData": "M0 0H57V21H20V38H37Q57 38 57 59V85Q57 105 37 105H0V84H30Q37 84 37 77V66Q37 59 30 59H0Z"
+          },
+          "6": {
+            "advanceWidth": 58,
+            "pathData": "M58 0V20H28Q20 20 20 28V39H40Q58 39 58 58V85Q58 105 39 105H19Q0 105 0 85V21Q0 0 21 0ZM20 59V79Q20 85 25 85H33Q38 85 38 79V65Q38 59 33 59Z"
+          },
+          "7": {
+            "advanceWidth": 57,
+            "pathData": "M0 0H57V20L29 105H7L35 21H0Z"
+          },
+          "8": {
+            "advanceWidth": 58,
+            "pathData": "M19 0H39Q58 0 58 19V34Q58 46 49 51Q58 57 58 70V86Q58 105 39 105H19Q0 105 0 86V70Q0 57 9 51Q0 46 0 34V19Q0 0 19 0ZM25 19Q20 19 20 25V35Q20 41 25 41H33Q38 41 38 35V25Q38 19 33 19ZM25 62Q20 62 20 68V79Q20 85 25 85H33Q38 85 38 79V68Q38 62 33 62Z"
+          },
+          "9": {
+            "advanceWidth": 58,
+            "pathData": "M19 0H39Q58 0 58 20V84Q58 105 37 105H0V85H30Q38 85 38 77V66H18Q0 66 0 47V20Q0 0 19 0ZM25 20Q20 20 20 26V40Q20 46 25 46H38V26Q38 20 33 20Z"
+          },
+          "A": {
+            "advanceWidth": 62,
+            "pathData": "M0 105L19 0H43L62 105H42L38 80H23L19 105ZM26 61H35L30.5 26Z"
+          },
+          "B": {
+            "advanceWidth": 58,
+            "pathData": "M0 0H40Q57 0 57 17V34Q57 44 48 49Q59 53 59 66V87Q59 105 41 105H0ZM20 18V40H34Q39 40 39 34V24Q39 18 34 18ZM20 59V85H35Q40 85 40 79V65Q40 59 35 59Z"
+          },
+          "C": {
+            "advanceWidth": 58,
+            "pathData": "M58 0V19H27Q20 19 20 26V78Q20 85 27 85H58V105H19Q0 105 0 86V19Q0 0 19 0Z"
+          },
+          "D": {
+            "advanceWidth": 59.47,
+            "contours": [
+              [
+                [0, 0],
+                [1.3, 104.98],
+                [51.79, 105.12],
+                [52.59, 105.05],
+                [53.36, 104.86],
+                [54.1, 104.54],
+                [54.81, 104.1],
+                [55.49, 103.56],
+                [56.12, 102.91],
+                [56.71, 102.16],
+                [57.26, 101.33],
+                [57.75, 100.41],
+                [58.19, 99.42],
+                [58.58, 98.36],
+                [58.9, 97.23],
+                [59.15, 96.06],
+                [59.33, 94.83],
+                [59.44, 93.56],
+                [59.47, 92.26],
+                [58.22, 7.1],
+                [58.17, 6.37],
+                [58.04, 5.65],
+                [57.83, 4.97],
+                [57.56, 4.31],
+                [57.23, 3.69],
+                [56.83, 3.1],
+                [56.37, 2.56],
+                [55.86, 2.06],
+                [55.3, 1.6],
+                [54.69, 1.2],
+                [54.04, 0.85],
+                [53.35, 0.55],
+                [52.62, 0.31],
+                [51.87, 0.14],
+                [51.09, 0.04],
+                [50.29, 0],
+                [0, 0]
+              ],
+              [
+                [19.47, 16.52],
+                [30.89, 16.53],
+                [31.69, 16.57],
+                [32.47, 16.69],
+                [33.22, 16.88],
+                [33.95, 17.15],
+                [34.64, 17.48],
+                [35.29, 17.88],
+                [35.9, 18.34],
+                [36.46, 18.86],
+                [36.97, 19.42],
+                [37.43, 20.04],
+                [37.82, 20.7],
+                [38.16, 21.4],
+                [38.43, 22.14],
+                [38.63, 22.92],
+                [38.76, 23.72],
+                [38.81, 24.55],
+                [39.33, 60.32],
+                [39.3, 61.4],
+                [39.19, 62.46],
+                [39.01, 63.47],
+                [38.75, 64.45],
+                [38.43, 65.38],
+                [38.05, 66.26],
+                [37.61, 67.09],
+                [37.12, 67.85],
+                [36.57, 68.54],
+                [35.98, 69.16],
+                [35.35, 69.7],
+                [34.67, 70.15],
+                [33.96, 70.51],
+                [33.22, 70.78],
+                [32.45, 70.94],
+                [31.65, 70.99],
+                [20.21, 70.97],
+                [19.47, 16.52]
+              ]
+            ]
+          },
+          "E": {
+            "advanceWidth": 57.55,
+            "contours": [
+              [
+                [0, 0],
+                [0.31, 16.28],
+                [1.16, 72.05],
+                [1.43, 94.29],
+                [1.55, 105.15],
+                [57.55, 105.31],
+                [57.11, 72.14],
+                [22.26, 72.08],
+                [21.4, 71.9],
+                [20.65, 71.4],
+                [20.01, 70.61],
+                [19.48, 69.59],
+                [19.05, 68.39],
+                [18.74, 67.04],
+                [18.53, 65.6],
+                [18.44, 64.12],
+                [18.47, 62.63],
+                [18.61, 61.2],
+                [18.88, 59.85],
+                [19.26, 58.65],
+                [19.77, 57.63],
+                [20.4, 56.85],
+                [21.16, 56.34],
+                [22.04, 56.17],
+                [49.34, 56.2],
+                [48.86, 27.99],
+                [21.58, 27.98],
+                [20.77, 27.84],
+                [20.05, 27.47],
+                [19.45, 26.9],
+                [18.95, 26.15],
+                [18.55, 25.26],
+                [18.26, 24.28],
+                [18.07, 23.22],
+                [17.99, 22.13],
+                [18.02, 21.04],
+                [18.16, 19.99],
+                [18.41, 19],
+                [18.78, 18.11],
+                [19.26, 17.37],
+                [19.85, 16.79],
+                [20.55, 16.42],
+                [21.37, 16.29],
+                [56.14, 16.3],
+                [55.96, 7.63],
+                [55.9, 6.87],
+                [55.76, 6.12],
+                [55.54, 5.4],
+                [55.24, 4.7],
+                [54.88, 4.03],
+                [54.45, 3.4],
+                [53.96, 2.81],
+                [53.41, 2.27],
+                [52.82, 1.77],
+                [52.17, 1.33],
+                [51.48, 0.94],
+                [50.76, 0.61],
+                [50, 0.35],
+                [49.22, 0.16],
+                [48.42, 0.04],
+                [47.6, 0],
+                [0, 0]
+              ]
+            ]
+          },
+          "F": {
+            "advanceWidth": 56.33,
+            "contours": [
+              [
+                [0, 0],
+                [0.36, 16.3],
+                [1.35, 72.16],
+                [1.66, 94.45],
+                [1.8, 105.33],
+                [20.89, 105.39],
+                [20.17, 56.25],
+                [49.61, 56.29],
+                [49.06, 28.03],
+                [21.72, 28.02],
+                [20.9, 27.88],
+                [20.19, 27.51],
+                [19.58, 26.93],
+                [19.07, 26.19],
+                [18.67, 25.3],
+                [18.38, 24.31],
+                [18.19, 23.25],
+                [18.1, 22.16],
+                [18.13, 21.07],
+                [18.27, 20.01],
+                [18.52, 19.03],
+                [18.88, 18.14],
+                [19.36, 17.39],
+                [19.95, 16.82],
+                [20.65, 16.44],
+                [21.47, 16.31],
+                [56.33, 16.32],
+                [56.11, 7.4],
+                [56.06, 6.62],
+                [55.93, 5.86],
+                [55.72, 5.14],
+                [55.45, 4.45],
+                [55.12, 3.8],
+                [54.73, 3.19],
+                [54.27, 2.63],
+                [53.77, 2.11],
+                [53.21, 1.64],
+                [52.61, 1.22],
+                [51.96, 0.86],
+                [51.27, 0.56],
+                [50.54, 0.32],
+                [49.79, 0.15],
+                [49, 0.04],
+                [48.2, 0],
+                [0, 0]
+              ]
+            ]
+          },
+          "G": {
+            "advanceWidth": 60,
+            "pathData": "M60 0V19H28Q20 19 20 27V78Q20 85 28 85H40V64H30V45H60V105H19Q0 105 0 85V20Q0 0 20 0Z"
+          },
+          "H": {
+            "advanceWidth": 60,
+            "pathData": "M0 0H20V36H40V0H60V105H40V65H20V105H0Z"
+          },
+          "I": {
+            "advanceWidth": 27,
+            "pathData": "M3 0H24V105H3Z"
+          },
+          "J": {
+            "advanceWidth": 50,
+            "pathData": "M30 0H50V85Q50 105 30 105H0V84H23Q30 84 30 76Z"
+          },
+          "K": {
+            "advanceWidth": 61,
+            "pathData": "M0 0H20V39L39 0H61L35 49L63 105H39L20 65V105H0Z"
+          },
+          "L": {
+            "advanceWidth": 53,
+            "pathData": "M0 0H20V82H53V105H0Z"
+          },
+          "M": {
+            "advanceWidth": 74,
+            "pathData": "M0 105V0H24L37 44L50 0H74V105H54V39L43 80H31L20 39V105Z"
+          },
+          "N": {
+            "advanceWidth": 58.28,
+            "contours": [
+              [
+                [7.43, 0],
+                [6.65, 0.04],
+                [5.89, 0.14],
+                [5.16, 0.31],
+                [4.46, 0.54],
+                [3.8, 0.83],
+                [3.18, 1.18],
+                [2.6, 1.57],
+                [2.07, 2.02],
+                [1.59, 2.51],
+                [1.17, 3.04],
+                [0.81, 3.62],
+                [0.51, 4.23],
+                [0.27, 4.87],
+                [0.11, 5.54],
+                [0.01, 6.23],
+                [0, 6.95],
+                [1.88, 93.2],
+                [1.94, 94.47],
+                [2.08, 95.72],
+                [2.29, 96.92],
+                [2.57, 98.07],
+                [2.92, 99.17],
+                [3.32, 100.21],
+                [3.78, 101.18],
+                [4.29, 102.08],
+                [4.84, 102.9],
+                [5.44, 103.63],
+                [6.08, 104.27],
+                [6.76, 104.8],
+                [7.46, 105.23],
+                [8.2, 105.55],
+                [8.96, 105.74],
+                [9.75, 105.81],
+                [21.87, 105.84],
+                [20.53, 37.92],
+                [43.59, 105.9],
+                [50.83, 105.93],
+                [51.61, 105.86],
+                [52.37, 105.67],
+                [53.1, 105.36],
+                [53.79, 104.93],
+                [54.45, 104.4],
+                [55.07, 103.76],
+                [55.65, 103.04],
+                [56.18, 102.22],
+                [56.66, 101.32],
+                [57.08, 100.35],
+                [57.45, 99.31],
+                [57.76, 98.21],
+                [58, 97.06],
+                [58.17, 95.85],
+                [58.27, 94.61],
+                [58.28, 93.33],
+                [56.22, 6.96],
+                [56.16, 6.24],
+                [56.02, 5.55],
+                [55.82, 4.87],
+                [55.54, 4.23],
+                [55.21, 3.62],
+                [54.81, 3.05],
+                [54.35, 2.52],
+                [53.84, 2.02],
+                [53.29, 1.58],
+                [52.68, 1.18],
+                [52.04, 0.83],
+                [51.36, 0.54],
+                [50.64, 0.31],
+                [49.9, 0.14],
+                [49.14, 0.04],
+                [48.35, 0],
+                [38.88, 0],
+                [39.99, 39.93],
+                [21.33, 0],
+                [7.43, 0]
+              ]
+            ]
+          },
+          "O": {
+            "advanceWidth": 60,
+            "pathData": "M20 0H40Q60 0 60 20V85Q60 105 40 105H20Q0 105 0 85V20Q0 0 20 0ZM25 19Q20 19 20 25V80Q20 86 25 86H35Q40 86 40 80V25Q40 19 35 19Z"
+          },
+          "P": {
+            "advanceWidth": 58,
+            "pathData": "M0 105V0H40Q58 0 58 19V44Q58 63 40 63H20V105ZM20 19V44H33Q38 44 38 38V25Q38 19 33 19Z"
+          },
+          "Q": {
+            "advanceWidth": 62,
+            "pathData": "M20 0H40Q60 0 60 20V85Q60 92 57 97L66 109H43L40 105H20Q0 105 0 85V20Q0 0 20 0ZM25 19Q20 19 20 25V80Q20 86 25 86H35Q40 86 40 80V25Q40 19 35 19Z"
+          },
+          "R": {
+            "advanceWidth": 63.28,
+            "contours": [
+              [
+                [0, 0.02],
+                [1.71, 51.52],
+                [1.71, 51.69],
+                [3.03, 106.35],
+                [24.06, 106.41],
+                [22.79, 54.33],
+                [39.92, 106.45],
+                [63.28, 106.51],
+                [43.96, 51.73],
+                [48.45, 51.74],
+                [49.24, 51.69],
+                [50, 51.55],
+                [50.73, 51.32],
+                [51.43, 51],
+                [52.08, 50.6],
+                [52.7, 50.13],
+                [53.28, 49.59],
+                [53.81, 48.98],
+                [54.29, 48.32],
+                [54.71, 47.59],
+                [55.07, 46.82],
+                [55.38, 46.01],
+                [55.61, 45.15],
+                [55.78, 44.26],
+                [55.87, 43.34],
+                [55.88, 42.39],
+                [54.33, 0.02],
+                [0, 0.02]
+              ],
+              [
+                [18.42, 15.77],
+                [33.1, 15.78],
+                [33.69, 15.81],
+                [34.25, 15.89],
+                [34.81, 16.03],
+                [35.34, 16.23],
+                [35.84, 16.46],
+                [36.32, 16.75],
+                [36.77, 17.08],
+                [37.19, 17.45],
+                [37.57, 17.85],
+                [37.91, 18.3],
+                [38.21, 18.77],
+                [38.46, 19.27],
+                [38.67, 19.8],
+                [38.82, 20.35],
+                [38.93, 20.93],
+                [38.98, 21.52],
+                [38.97, 22.13],
+                [38.9, 22.71],
+                [38.78, 23.28],
+                [38.61, 23.83],
+                [38.39, 24.35],
+                [38.12, 24.84],
+                [37.81, 25.3],
+                [37.46, 25.72],
+                [37.07, 26.1],
+                [36.65, 26.45],
+                [36.19, 26.75],
+                [35.71, 27],
+                [35.19, 27.2],
+                [34.66, 27.34],
+                [34.1, 27.43],
+                [33.51, 27.46],
+                [18.82, 27.46],
+                [18.42, 15.77]
+              ]
+            ]
+          },
+          "S": {
+            "advanceWidth": 58,
+            "pathData": "M58 0V20H25Q20 20 20 25V31Q20 35 26 38L44 48Q58 56 58 70V86Q58 105 39 105H0V84H32Q38 84 38 78V73Q38 68 32 65L14 55Q0 47 0 33V19Q0 0 19 0Z"
+          },
+          "T": {
+            "advanceWidth": 62,
+            "pathData": "M0 0H62V21H41V105H21V21H0Z"
+          },
+          "U": {
+            "advanceWidth": 60,
+            "pathData": "M0 0H20V78Q20 85 26 85H34Q40 85 40 78V0H60V85Q60 105 40 105H20Q0 105 0 85Z"
+          },
+          "V": {
+            "advanceWidth": 62,
+            "pathData": "M0 0H21L31 76L41 0H62L43 105H19Z"
+          },
+          "W": {
+            "advanceWidth": 84,
+            "pathData": "M0 0H20L27 75L34 15H50L57 75L64 0H84L69 105H48L42 62L36 105H15Z"
+          },
+          "X": {
+            "advanceWidth": 62,
+            "pathData": "M0 0H23L32 29L41 0H63L44 50L65 105H42L32 73L22 105H0L20 50Z"
+          },
+          "Y": {
+            "advanceWidth": 62,
+            "pathData": "M0 0H22L31 36L40 0H62L41 62V105H21V62Z"
+          },
+          "Z": {
+            "advanceWidth": 58,
+            "pathData": "M0 0H58V19L23 83H58V105H0V85L35 21H0Z"
+          },
+          " ": {
+            "advanceWidth": 29,
+            "pathData": ""
+          },
+          "-": {
+            "advanceWidth": 34,
+            "pathData": "M0 44H34V63H0Z"
+          },
+          "_": {
+            "advanceWidth": 54,
+            "pathData": "M0 86H54V105H0Z"
+          },
+          ".": {
+            "advanceWidth": 20,
+            "pathData": "M0 83H20V105H0Z"
+          },
+          ",": {
+            "advanceWidth": 21,
+            "pathData": "M0 83H21V103L8 120H0L8 103H0Z"
+          },
+          ":": {
+            "advanceWidth": 20,
+            "pathData": "M0 24H20V46H0ZM0 83H20V105H0Z"
+          },
+          "!": {
+            "advanceWidth": 22,
+            "pathData": "M0 0H22L19 70H3ZM0 83H22V105H0Z"
+          },
+          "?": {
+            "advanceWidth": 55,
+            "pathData": "M0 0H36Q55 0 55 20V36Q55 45 46 52L34 62V72H14V54L29 41Q35 36 35 30V26Q35 20 29 20H0ZM14 83H35V105H14Z"
+          },
+          "'": {
+            "advanceWidth": 16,
+            "pathData": "M0 0H16L13 29H3Z"
+          },
+          "\"": {
+            "advanceWidth": 37,
+            "pathData": "M0 0H15L13 29H2ZM22 0H37L35 29H24Z"
+          },
+          "/": {
+            "advanceWidth": 44,
+            "pathData": "M26 0H45L18 105H0Z"
+          },
+          "+": {
+            "advanceWidth": 52,
+            "pathData": "M16 24H36V44H52V64H36V84H16V64H0V44H16Z"
+          },
+          "=": {
+            "advanceWidth": 50,
+            "pathData": "M0 30H50V49H0ZM0 63H50V82H0Z"
+          },
+          "(": {
+            "advanceWidth": 30,
+            "pathData": "M16 0H32L21 27V78L32 105H16L0 79V26Z"
+          },
+          ")": {
+            "advanceWidth": 30,
+            "pathData": "M0 0H16L32 26V79L16 105H0L11 78V27Z"
+          }
+        },
+        "accentPaths": {
+          "́": "M22 -10L34 -27H49L34 -10Z",
+          "̀": "M12 -27H27L39 -10H24Z",
+          "̂": "M11 -10L24 -28H38L51 -10H39L31 -19L23 -10Z",
+          "̃": "M9 -12Q13 -31 27 -23L34 -19Q40 -16 44 -25H53Q49 -5 34 -13L27 -17Q20 -21 18 -12Z",
+          "̈": "M12 -25H26V-11H12ZM36 -25H50V-11H36Z",
+          "̊": "M31 -34Q43 -34 43 -22Q43 -10 31 -10Q19 -10 19 -22Q19 -34 31 -34ZM31 -27Q26 -27 26 -22Q26 -17 31 -17Q36 -17 36 -22Q36 -27 31 -27Z",
+          "̧": "M24 102H37L33 112Q46 113 41 125Q36 135 18 129L21 121Q33 126 33 119Q33 116 23 117Z",
+          "̄": "M12 -24H50V-13H12Z",
+          "̌": "M11 -28H23L31 -19L39 -28H51L38 -10H24Z",
+          "̆": "M10 -28H21Q21 -19 31 -19Q41 -19 41 -28H52Q51 -8 31 -8Q11 -8 10 -28Z",
+          "̇": "M24 -26H39V-11H24Z",
+          "̋": "M11 -10L23 -28H35L24 -10ZM32 -10L44 -28H56L45 -10Z",
+          "̨": "M31 102H43Q26 117 40 122L35 131Q11 127 23 112Z"
+        }
+      }
+    </script>
+  </body>
+</html>
