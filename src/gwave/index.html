@@ -2170,7 +2170,7 @@
             <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="oled status-oled" aria-live="polite">
               <div class="status-main" id="display-main">READY</div>
-              <div class="status-sub" id="display-sub">6808 IDLE · WAITING FOR A COMMAND</div>
+              <div class="status-sub" id="display-sub">6808 IDLE</div>
             </div>
             <div class="flags" id="flags"></div>
             <div class="lamp" title="Lights once the sound board is running">
@@ -5849,7 +5849,7 @@
 
       function describeState(snapshot) {
         if (state.audioError) return `NO SOUND · ${state.audioError.message || state.audioError}`;
-        if (!snapshot) return "6808 IDLE · WAITING FOR A COMMAND";
+        if (!snapshot) return "6808 IDLE";
         const { status, flags } = snapshot;
         if (snapshot.diagnostic)
           return status.routine === "NMI" ? "NMI · ROM CHECKSUM" : `${status.routine} · NMI SELF-TEST · STOP RESETS`;
