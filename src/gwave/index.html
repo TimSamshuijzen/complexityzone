@@ -4453,15 +4453,19 @@
 
         async loadWorklet(context) {
           const source = `${$("#sound-board-core").textContent}\n${$("#sound-board-processor").textContent}`;
-          const blobUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
-          try {
-            await context.audioWorklet
-              .addModule(blobUrl)
-              .catch(() =>
-                context.audioWorklet.addModule(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`),
-              );
-          } finally {
-            URL.revokeObjectURL(blobUrl);
+          const addDataModule = () =>
+            context.audioWorklet.addModule(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`);
+          // A file:// page has an opaque origin, where Chrome refuses blob:null worklet modules and logs errors
+          // even when the failure is caught, so go straight to the data: URL there.
+          if (self.origin === "null") {
+            await addDataModule();
+          } else {
+            const blobUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+            try {
+              await context.audioWorklet.addModule(blobUrl).catch(addDataModule);
+            } finally {
+              URL.revokeObjectURL(blobUrl);
+            }
           }
           return new AudioWorkletNode(context, "sound-board", { numberOfInputs: 0, outputChannelCount: [1] });
         }
