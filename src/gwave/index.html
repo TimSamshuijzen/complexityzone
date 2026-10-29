@@ -4727,7 +4727,7 @@
         return { context, width, height };
       }
 
-      const OLED = { bright: "#cdf2ff", mid: "#6fb9d2", dim: "#1d3a44", faint: "#10232a" };
+      const OLED = { bright: "#cdf2ff", dim: "#1d3a44", faint: "#10232a" };
 
       function drawDots(context, width, height, columns, rows) {
         context.fillStyle = OLED.dim;
@@ -5870,16 +5870,6 @@
         drawDots(context, width, height, 16, 6);
         context.fillStyle = OLED.dim;
         context.fillRect(0, Math.round(height / 2), width, 1);
-        if (snapshot?.status.state !== "playing") {
-          context.fillStyle = OLED.mid;
-          context.font = "12px ui-monospace, Consolas, monospace";
-          context.textAlign = "center";
-          context.fillText(
-            snapshot ? "DAC HOLDING ITS LAST VALUE" : "TURN A DIAL OR PRESS PLAY",
-            width / 2,
-            height / 2 - 14,
-          );
-        }
         if (!snapshot) return setText(ui.scopeNote, "");
         const { scope } = snapshot;
         const shown = 960;
