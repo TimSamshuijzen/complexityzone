@@ -5499,7 +5499,7 @@
         add(cone, "ellipse", { cx: speakerX - 6, cy: speakerY - 8, rx: 10, ry: 6, fill: "#ffffff14" });
         silk(speakerX, 280, "8 Ω SPEAKER · CABINET", "silk", "middle");
 
-        silk(830, 304, "COMMAND LINES PULLED LOW → 6821 INTERRUPTS 6808 → ROUTINE IN 2716 WRITES SAMPLES TO PORT A → MC1408 DAC → TDA2002 → SPEAKER");
+        silk(830, 304, "COMMAND LINES LOW → 6821 INTERRUPTS 6808 → ROUTINE IN 2716 → SAMPLES TO PORT A → MC1408 DAC → TDA2002 → SPEAKER");
 
         [
           ["COMMAND LINES", "#ffffff"],
@@ -5533,7 +5533,7 @@
         resistor(1262, 186, "R11", ["green", "blue", "red", "gold"]); // 5.6K, to the volume pot
         resistor(1306, 186, "R12", ["brown", "black", "red", "gold"]); // 1K, from the volume pot
 
-        silk(790, 204, "JUMPERS · DEFENDER");
+        silk(790, 204, "JUMPERS");
         ["W1", "W2", "W5", "W7", "W9", "W10", "W15"].forEach((name, index) => {
           const x = 798 + 30 * index;
           add(parts, "rect", { class: "pad", x: x - 5, y: 212, width: 4, height: 4 });
