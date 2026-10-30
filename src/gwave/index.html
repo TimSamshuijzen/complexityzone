@@ -5303,10 +5303,8 @@
 
         silk(18, 30, "D8224 SOUND BOARD", "silk-title");
 
-        silk(18, 98, "10J3 · FROM GAME BOARD");
         add(parts, "rect", { x: 18, y: 106, width: 26, height: 88, rx: 2, fill: "#e6e1d3", stroke: "#000" });
         for (let pin = 0; pin < 8; pin++) add(parts, "rect", { class: "pad", x: 24, y: 112 + 10 * pin, width: 14, height: 5, rx: 1 });
-        silk(18, 210, "$CC02 · SENT INVERTED");
 
         const buffer = dip(104, 110, 36, 8, [
           ["4050", "chip-name", 36],
