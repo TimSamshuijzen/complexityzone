@@ -7,7 +7,7 @@
     <title>GWAVE Source Map</title>
     <meta
       name="description"
-      content="Sam Dicker's Defender sound ROM, VSNDRM1.SRC, routine by routine beside the JavaScript in GWAVE."
+      content="Side by side comparison of Sam Dicker's Defender sound ROM, beside the JavaScript in GWAVE."
     />
     <style>
       /* Layout: cabinet stripes over a masthead, then one section per ROM routine. Each row pairs the 6800
@@ -81,8 +81,6 @@
         padding: 0.12em 0.35em;
         border-radius: 3px;
       }
-
-      /* Banner: the complexity.zone bar shared with the other pages */
 
       .banner {
         height: 40px;
@@ -473,7 +471,7 @@
       <header class="masthead">
         <h1>VSNDRM1.SRC <span class="vs">↔</span> GWAVE</h1>
         <p class="lede">
-          <strong>Sam Dicker's Defender sound ROM</strong> (Williams, October 1980), routine by routine beside the
+          Sam Dicker's Defender sound ROM (Williams, October 1980), routine by routine beside the
           JavaScript in GWAVE's sound-board core. GWAVE does not emulate the 6808. Each ROM routine is rewritten as a
           generator that writes the same DAC values at the same CPU cycles.
         </p>
@@ -4124,7 +4122,7 @@
             renderPane(pre, (number) => lines[number - 1], asmLine, false);
           status.dataset.state = "ready";
           const count = lines.at(-1) === "" ? lines.length - 1 : lines.length;
-          statusText.innerHTML = `VSNDRM1.SRC · ${count.toLocaleString("en")} lines from
+          statusText.innerHTML = `VSNDRM1.SRC · ${count.toLocaleString("en")} lines loaded at startup from
             <a href="${ASM_PAGE}" target="_blank" rel="noopener">historicalsource/williams-soundroms</a> @ cb573e1`;
         },
         (error) => {
