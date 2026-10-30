@@ -2172,7 +2172,7 @@
 
           <section class="row row-1">
             <section class="section program" aria-label="Program select">
-              <h2 class="legend">PROGRAM <small>COMMAND LINES → SOUND BOARD</small></h2>
+              <h2 class="legend">PROGRAM <small>SOUND BOARD COMMAND LINES</small></h2>
               <div class="oled program-oled">
                 <div class="program-number" id="program-number">10</div>
                 <div class="program-name" id="program-name"></div>
@@ -2202,7 +2202,7 @@
             <div class="slot" data-slot="gWave"></div>
 
             <section class="section output" aria-label="Output">
-              <h2 class="legend">OUTPUT <small>MC1408 DAC · 894,886 CYCLES A SECOND</small></h2>
+              <h2 class="legend">OUTPUT <small>MC1408 DAC · 894,886 Hz</small></h2>
               <div class="oled scope-oled">
                 <span class="oled-label">DAC · PA0–PA7</span>
                 <span class="oled-label right" id="scope-note"></span>
@@ -5338,7 +5338,7 @@
         add(parts, "rect", { class: "rom-label", x: 704, y: 140, width: 52, height: 40, rx: 2 });
         for (const [text, y] of [["VIDEO", 152], ["SOUND", 162], ["ROM 1", 172]])
           add(parts, "text", { class: "rom-label-text", x: 730, y, "text-anchor": "middle" }, text);
-        const dac = dip(1140, 90, 50, 8, [
+        const dac = dip(1140, 60, 50, 8, [
           ["1408", "chip-name", 36],
           ["IC13", "chip-mark", 50],
           ["DAC", "chip-mark", 62],
@@ -5431,45 +5431,45 @@
           add(cell, "text", { x: x + 20, y: y + 28, style: "font-weight: 400; font-size: 7.5px" }, address);
         });
 
-        silk(1132, 190, "DAC LATCH");
+        silk(1132, 160, "DAC LATCH");
         const digits = [0, 1].map((digit) => {
-          const group = add(parts, "g", { transform: `translate(${1134 + 28 * digit}, 196)` });
+          const group = add(parts, "g", { transform: `translate(${1134 + 28 * digit}, 166)` });
           add(group, "rect", { x: -3, y: -3, width: 26, height: 40, rx: 2, fill: "#120605", stroke: "#000" });
           return Object.fromEntries(Object.entries(SEGMENTS).map(([name, polygon]) => [name, add(group, "polygon", { class: "seg", points: polygon })]));
         });
 
-        trace([[dac.right, dac.pinY(3) + 5], [1212, 130]], "wide audio-trace");
-        add(parts, "path", { d: "M1213,123 h18 v5 a9,9 0 0 1 -18,0 z", fill: "#111", stroke: "#000" });
-        silk(1222, 152, "Q2", "silk-small", "middle");
-        silk(1222, 162, "2N4401", "silk-small", "middle");
-        trace([[1231, 130], [1251, 130]], "wide audio-trace");
-        add(parts, "circle", { class: "cap-body", cx: 1262, cy: 130, r: 11 });
-        add(parts, "path", { class: "cap-stripe", d: "M1262,119 a11,11 0 0 1 9,5 l-9,6 z" });
-        silk(1262, 156, "C29", "silk-small", "middle");
-        trace([[1273, 130], [1293, 130]], "wide audio-trace");
-        add(parts, "rect", { x: 1293, y: 117, width: 26, height: 26, rx: 2, fill: "#1f4f8f", stroke: "#06121f" });
-        add(parts, "circle", { cx: 1306, cy: 130, r: 9, fill: "#f2efe8", stroke: "#555" });
-        const potRotor = add(parts, "rect", { x: 1305, y: 122, width: 2, height: 16, fill: "#333", style: "transform-origin: 1306px 130px" });
-        silk(1306, 156, "VOLUME", "silk-small", "middle");
-        silk(1306, 166, "10J4", "silk-small", "middle");
-        trace([[1319, 130], [1336, 130], [1336, 176], [1356, 176], [1356, 166]], "wide audio-trace");
+        trace([[dac.right, dac.pinY(3) + 5], [1212, 100]], "wide audio-trace");
+        add(parts, "path", { d: "M1213,93 h18 v5 a9,9 0 0 1 -18,0 z", fill: "#111", stroke: "#000" });
+        silk(1222, 122, "Q2", "silk-small", "middle");
+        silk(1222, 132, "2N4401", "silk-small", "middle");
+        trace([[1231, 100], [1251, 100]], "wide audio-trace");
+        add(parts, "circle", { class: "cap-body", cx: 1262, cy: 100, r: 11 });
+        add(parts, "path", { class: "cap-stripe", d: "M1262,89 a11,11 0 0 1 9,5 l-9,6 z" });
+        silk(1262, 126, "C29", "silk-small", "middle");
+        trace([[1273, 100], [1293, 100]], "wide audio-trace");
+        add(parts, "rect", { x: 1293, y: 87, width: 26, height: 26, rx: 2, fill: "#1f4f8f", stroke: "#06121f" });
+        add(parts, "circle", { cx: 1306, cy: 100, r: 9, fill: "#f2efe8", stroke: "#555" });
+        const potRotor = add(parts, "rect", { x: 1305, y: 92, width: 2, height: 16, fill: "#333", style: "transform-origin: 1306px 100px" });
+        silk(1306, 126, "VOLUME", "silk-small", "middle");
+        silk(1306, 136, "10J4", "silk-small", "middle");
+        trace([[1319, 100], [1336, 100], [1336, 146], [1356, 146], [1356, 136]], "wide audio-trace");
 
-        for (let fin = 0; fin < 7; fin++) add(parts, "rect", { class: "heatsink-fin", x: 1340 + 9 * fin, y: 58, width: 5, height: 46, rx: 1 });
-        add(parts, "rect", { class: "metal", x: 1338, y: 96, width: 62, height: 22, rx: 2 });
-        add(parts, "circle", { cx: 1369, cy: 106, r: 4, fill: "#2b2b2b" });
-        for (let leg = 0; leg < 5; leg++) add(parts, "rect", { class: "chip-pin", x: 1354 + 7 * leg, y: 146, width: 3, height: 20 });
-        add(parts, "rect", { class: "chip-body", x: 1350, y: 116, width: 38, height: 32, rx: 2 });
-        add(parts, "text", { class: "chip-mark", x: 1369, y: 130, "text-anchor": "middle" }, "TDA");
-        add(parts, "text", { class: "chip-mark", x: 1369, y: 140, "text-anchor": "middle" }, "2002");
-        silk(1369, 50, "IC1 · AMPLIFIER", "silk-small", "middle");
-        trace([[1384, 166], [1384, 176], [1420, 176], [1420, 130], [1426, 130]], "wide audio-trace");
-        add(parts, "circle", { class: "cap-body", cx: 1440, cy: 130, r: 14 });
-        add(parts, "path", { class: "cap-stripe", d: "M1440,116 a14,14 0 0 1 11,6 l-11,8 z" });
-        silk(1440, 160, "C14", "silk-small", "middle");
-        trace([[1454, 130], [1478, 130]], "wide audio-trace");
-        add(parts, "rect", { x: 1478, y: 120, width: 12, height: 20, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
-        silk(1484, 152, "10J2", "silk-small", "middle");
-        add(traces, "path", { class: "trace wide audio-trace", d: "M1490,130 C1502,130 1504,158 1516,158" });
+        for (let fin = 0; fin < 7; fin++) add(parts, "rect", { class: "heatsink-fin", x: 1340 + 9 * fin, y: 28, width: 5, height: 46, rx: 1 });
+        add(parts, "rect", { class: "metal", x: 1338, y: 66, width: 62, height: 22, rx: 2 });
+        add(parts, "circle", { cx: 1369, cy: 76, r: 4, fill: "#2b2b2b" });
+        for (let leg = 0; leg < 5; leg++) add(parts, "rect", { class: "chip-pin", x: 1354 + 7 * leg, y: 116, width: 3, height: 20 });
+        add(parts, "rect", { class: "chip-body", x: 1350, y: 86, width: 38, height: 32, rx: 2 });
+        add(parts, "text", { class: "chip-mark", x: 1369, y: 100, "text-anchor": "middle" }, "TDA");
+        add(parts, "text", { class: "chip-mark", x: 1369, y: 110, "text-anchor": "middle" }, "2002");
+        silk(1369, 20, "IC1 · AMPLIFIER", "silk-small", "middle");
+        trace([[1384, 136], [1384, 146], [1420, 146], [1420, 100], [1426, 100]], "wide audio-trace");
+        add(parts, "circle", { class: "cap-body", cx: 1440, cy: 100, r: 14 });
+        add(parts, "path", { class: "cap-stripe", d: "M1440,86 a14,14 0 0 1 11,6 l-11,8 z" });
+        silk(1440, 130, "C14", "silk-small", "middle");
+        trace([[1454, 100], [1478, 100]], "wide audio-trace");
+        add(parts, "rect", { x: 1478, y: 90, width: 12, height: 20, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
+        silk(1484, 122, "10J2", "silk-small", "middle");
+        trace([[1490, 100], [1530, 100]], "wide audio-trace");
 
         const speakerX = 1600;
         const speakerY = 158;
@@ -5508,7 +5508,7 @@
           add(parts, "rect", { class: "chip-pin", x: x + 1.6, y: y + 2, width: 1.4, height: 6 });
           add(parts, "circle", { cx: x, cy: y, r: 5, fill: "#d9a52b", stroke: "#6b4a10" });
         };
-        for (const [x, y] of [[150, 102], [234, 196], [312, 50], [442, 50], [592, 90], [712, 90], [1152, 80]]) ceramic(x, y);
+        for (const [x, y] of [[150, 102], [234, 196], [312, 50], [442, 50], [592, 90], [712, 90], [1152, 50]]) ceramic(x, y);
 
         const bandColors = { black: "#1a1a1a", brown: "#8a4b1f", red: "#d23c2a", orange: "#e0782a", green: "#3c8c3c", blue: "#2f62c0", gold: "#c9a24a" };
         const resistor = (x, y, name, bands) => {
@@ -5519,9 +5519,9 @@
           );
           silk(x, y + 14, name, "silk-small", "middle");
         };
-        resistor(1222, 186, "R26", ["orange", "orange", "red", "gold"]); // 3.3K, Q2 load
-        resistor(1262, 186, "R11", ["green", "blue", "red", "gold"]); // 5.6K, to the volume pot
-        resistor(1306, 186, "R12", ["brown", "black", "red", "gold"]); // 1K, from the volume pot
+        resistor(1222, 156, "R26", ["orange", "orange", "red", "gold"]); // 3.3K, Q2 load
+        resistor(1262, 156, "R11", ["green", "blue", "red", "gold"]); // 5.6K, to the volume pot
+        resistor(1306, 156, "R12", ["brown", "black", "red", "gold"]); // 1K, from the volume pot
 
         silk(790, 204, "JUMPERS");
         ["W1", "W2", "W5", "W7", "W9", "W10", "W15"].forEach((name, index) => {
@@ -5532,22 +5532,25 @@
           silk(x, 230, name, "silk-small", "middle");
         });
 
-        add(labels, "rect", { class: "silk-line", x: 1224, y: 214, width: 236, height: 56, rx: 3, "stroke-dasharray": "4 3" });
-        silk(1232, 226, "POWER");
-        add(parts, "rect", { x: 1234, y: 234, width: 24, height: 12, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
-        for (let pin = 0; pin < 3; pin++) add(parts, "rect", { class: "pad", x: 1237 + 7 * pin, y: 238, width: 4, height: 4 });
-        silk(1246, 260, "10J1", "silk-small", "middle");
-        add(parts, "rect", { class: "metal", x: 1276, y: 228, width: 30, height: 14, rx: 1.5 });
-        add(parts, "rect", { class: "chip-body", x: 1276, y: 240, width: 30, height: 18, rx: 1.5 });
-        add(parts, "text", { class: "chip-mark", x: 1291, y: 252, "text-anchor": "middle" }, "7805");
-        silk(1316, 236, "IC8 · +5V");
-        add(parts, "circle", { class: "cap-body", cx: 1384, cy: 246, r: 16 });
-        add(parts, "path", { class: "cap-stripe", d: "M1384,230 a16,16 0 0 1 13,7 l-13,9 z" });
-        silk(1384, 268, "C25", "silk-small", "middle");
-        ceramic(1426, 246);
-        silk(1426, 266, "C24", "silk-small", "middle");
-        trace([[1258, 240], [1276, 250]], "thin");
-        trace([[1306, 250], [1368, 250]], "thin");
+        add(labels, "rect", { class: "silk-line", x: 1212, y: 184, width: 234, height: 94, rx: 3, "stroke-dasharray": "4 3" });
+        silk(1220, 200, "POWER");
+        add(parts, "rect", { x: 1228, y: 232, width: 26, height: 12, rx: 1.5, fill: "#f2efe8", stroke: "#000" });
+        for (let pin = 0; pin < 3; pin++) add(parts, "rect", { class: "pad", x: 1232 + 7 * pin, y: 236, width: 4, height: 4 });
+        silk(1241, 268, "10J1", "silk-small", "middle");
+        trace([[1254, 238], [1278, 238], [1278, 264], [1300, 264], [1300, 258]], "thin");
+        add(parts, "rect", { class: "metal", x: 1293, y: 208, width: 30, height: 18, rx: 1.5 });
+        add(parts, "circle", { cx: 1308, cy: 216, r: 3.5, fill: "#2b2b2b" });
+        for (let leg = 0; leg < 3; leg++) add(parts, "rect", { class: "chip-pin", x: 1298.5 + 8 * leg, y: 244, width: 3, height: 14 });
+        add(parts, "rect", { class: "chip-body", x: 1293, y: 224, width: 30, height: 22, rx: 1.5 });
+        add(parts, "text", { class: "chip-mark", x: 1308, y: 238, "text-anchor": "middle" }, "7805");
+        silk(1308, 200, "IC8 · +5V", "silk-small", "middle");
+        trace([[1316, 258], [1316, 264], [1340, 264], [1340, 238], [1354, 238]], "thin");
+        add(parts, "circle", { class: "cap-body", cx: 1370, cy: 238, r: 16 });
+        add(parts, "path", { class: "cap-stripe", d: "M1370,222 a16,16 0 0 1 13,7 l-13,9 z" });
+        silk(1370, 268, "C25", "silk-small", "middle");
+        trace([[1386, 238], [1421, 238]], "thin");
+        ceramic(1426, 238);
+        silk(1426, 268, "C24", "silk-small", "middle");
 
         add(parts, "rect", { x: 1560, y: 18, width: 12, height: 8, rx: 1.5, class: "smd-led", id: "board-power" });
         silk(1580, 25, "+5V");
