@@ -113,6 +113,22 @@
           sans-serif;
       }
 
+      .banner a.crumb {
+        color: #80cccc;
+        letter-spacing: normal;
+      }
+
+      .banner .crumb + .crumb {
+        margin-left: 0;
+        white-space: nowrap;
+      }
+
+      .banner .crumb + .crumb::before {
+        content: "›";
+        padding-inline: 10px;
+        color: #888888;
+      }
+
       .stripes {
         display: grid;
         grid-template-rows: repeat(4, 5px);
@@ -144,18 +160,6 @@
         display: grid;
         gap: 14px;
         padding-block: 28px 32px;
-      }
-
-      .kicker {
-        margin: 0;
-        font: 600 12px/1.2 var(--font-label);
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--silk-dim);
-      }
-
-      .kicker a {
-        text-decoration: none;
       }
 
       h1 {
@@ -451,16 +455,22 @@
           grid-template-columns: minmax(0, 1fr);
         }
       }
+
+      @media (max-width: 480px) {
+        .banner .crumb {
+          margin-left: 24px;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="banner">
-      <a href="https://complexity.zone">complexity.zone</a><span class="crumb">GWAVE Source Map</span>
+      <a href="https://complexity.zone">complexity.zone</a><a class="crumb" href="index.html">GWAVE</a
+      ><span class="crumb">GWAVE Source Map</span>
     </div>
     <div class="stripes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap">
       <header class="masthead">
-        <p class="kicker"><a href="index.html">GWAVE</a> · source map</p>
         <h1>VSNDRM1.SRC <span class="vs">↔</span> GWAVE</h1>
         <p class="lede">
           <strong>Sam Dicker's Defender sound ROM</strong> (Williams, October 1980), routine by routine beside the
