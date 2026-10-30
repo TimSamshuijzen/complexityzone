@@ -1,0 +1,4109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0b0a" />
+    <title>GWAVE Source Map</title>
+    <meta
+      name="description"
+      content="Sam Dicker's Defender sound ROM, VSNDRM1.SRC, routine by routine beside the JavaScript in GWAVE."
+    />
+    <style>
+      /* Layout: cabinet stripes over a masthead, then one section per ROM routine. Each row pairs the 6800
+         source (left, amber) with GWAVE's JavaScript (right, OLED blue); DAC writes are red on both sides. */
+      :root {
+        --room: #0c0b0a;
+        --panel: #171615;
+        --panel-high: #201e1c;
+        --panel-low: #100f0e;
+        --silk: #ede4cc;
+        --silk-dim: #a89f8b;
+        --silk-faint: #6b655a;
+        --rule: #2e2b27;
+        --rule-strong: #4a463f;
+        --stripe-1: #f6b31b;
+        --stripe-2: #f2801f;
+        --stripe-3: #e2492a;
+        --stripe-4: #b8282d;
+        --led: #ff3a2a;
+        --led-wash: #ff3a2a14;
+        --oled: #cdf2ff;
+        --oled-mid: #6fb9d2;
+        --oled-dim: #3c6876;
+        --amber-dim: #9a7428;
+        --focus: #ffdf76;
+        --font-panel:
+          "Eurostile", "Microgramma D Extended", "Michroma", "Bank Gothic", "Arial Narrow", "Helvetica Neue", Arial,
+          sans-serif;
+        --font-label: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        --font-mono: "SF Mono", ui-monospace, Consolas, "DejaVu Sans Mono", Menlo, monospace;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--room);
+        scroll-padding-top: 16px;
+      }
+
+      body {
+        margin: 0;
+        background: var(--room);
+        color: var(--silk);
+        font: 15px/1.55 var(--font-label);
+        -webkit-text-size-adjust: 100%;
+      }
+
+      a {
+        color: inherit;
+        text-decoration-color: var(--rule-strong);
+        text-underline-offset: 3px;
+      }
+
+      a:hover {
+        text-decoration-color: currentColor;
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+
+      code {
+        font: 0.88em/1 var(--font-mono);
+        color: var(--silk);
+        background: var(--panel-high);
+        padding: 0.12em 0.35em;
+        border-radius: 3px;
+      }
+
+      .stripes {
+        display: grid;
+        grid-template-rows: repeat(4, 5px);
+        gap: 3px;
+        padding-top: 12px;
+      }
+
+      .stripes span:nth-child(1) {
+        background: var(--stripe-1);
+      }
+      .stripes span:nth-child(2) {
+        background: var(--stripe-2);
+      }
+      .stripes span:nth-child(3) {
+        background: var(--stripe-3);
+      }
+      .stripes span:nth-child(4) {
+        background: var(--stripe-4);
+      }
+
+      .wrap {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+      }
+
+      .masthead {
+        display: grid;
+        gap: 14px;
+        padding-block: 28px 32px;
+      }
+
+      .kicker {
+        margin: 0;
+        font: 600 12px/1.2 var(--font-label);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--silk-dim);
+      }
+
+      .kicker a {
+        text-decoration: none;
+      }
+
+      h1 {
+        margin: 0;
+        font: 400 clamp(30px, 5vw, 52px) / 1.05 var(--font-panel);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+
+      h1 .vs {
+        color: var(--silk-faint);
+        padding-inline: 0.2em;
+      }
+
+      .lede {
+        margin: 0;
+        max-width: 72ch;
+        color: var(--silk-dim);
+        font-size: 16px;
+      }
+
+      .lede strong {
+        color: var(--silk);
+        font-weight: 600;
+      }
+
+      .source {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin: 0;
+        font: 12px/1.4 var(--font-mono);
+        color: var(--silk-dim);
+      }
+
+      .lamp {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--stripe-2);
+        box-shadow: 0 0 8px var(--stripe-2);
+        flex: none;
+      }
+
+      .source[data-state="ready"] .lamp {
+        background: var(--oled-mid);
+        box-shadow: 0 0 8px var(--oled-mid);
+      }
+
+      .source[data-state="failed"] .lamp {
+        background: var(--led);
+        box-shadow: 0 0 8px var(--led);
+      }
+
+      .source[data-state="failed"] {
+        color: var(--silk);
+      }
+
+      .contents h2 {
+        margin: 0 0 12px;
+        font: 600 12px/1.2 var(--font-label);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--silk-dim);
+      }
+
+      .contents {
+        padding-block: 28px;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .contents ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: routine;
+      }
+
+      .contents li a {
+        display: block;
+        padding: 6px 12px;
+        border: 1px solid var(--rule-strong);
+        border-radius: 3px;
+        background: var(--panel);
+        text-decoration: none;
+        font-size: 13px;
+        color: var(--silk);
+      }
+
+      .contents li a:hover {
+        border-color: var(--stripe-1);
+      }
+
+      .routine {
+        padding-block: 40px 8px;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .routine-head {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+
+      .routine h2 {
+        margin: 0;
+        font: 400 clamp(20px, 2.6vw, 28px) / 1.15 var(--font-panel);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+
+      .labels {
+        margin: 0;
+        font: 12.5px/1.4 var(--font-mono);
+        color: var(--stripe-1);
+        letter-spacing: 0.04em;
+      }
+
+      .intro {
+        margin: 4px 0 0;
+        max-width: 78ch;
+        color: var(--silk-dim);
+      }
+
+      .pair {
+        display: grid;
+        gap: 10px;
+        padding-block: 18px 22px;
+        border-top: 1px solid var(--rule);
+      }
+
+      .note {
+        margin: 0;
+        max-width: 96ch;
+        font-size: 14.5px;
+      }
+
+      .panes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+
+      .pane {
+        min-width: 0;
+        margin: 0;
+        background: var(--panel-low);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .pane figcaption {
+        padding: 6px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--rule);
+        font: 600 10.5px/1.3 var(--font-label);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .pane figcaption span {
+        font-family: var(--font-mono);
+        letter-spacing: 0.02em;
+        font-weight: 400;
+        margin-left: 6px;
+      }
+
+      .pane.asm figcaption,
+      .pane.asm figcaption a {
+        color: var(--stripe-1);
+        text-decoration: none;
+      }
+
+      .pane.asm figcaption a:hover span {
+        text-decoration: underline;
+      }
+
+      .pane.js figcaption {
+        color: var(--oled-mid);
+      }
+
+      .pane.none p {
+        margin: 0;
+        padding: 12px;
+        color: var(--silk-dim);
+        font-size: 13.5px;
+      }
+
+      .code {
+        margin: 0;
+        padding: 8px 0;
+        overflow-x: auto;
+        font: 12.5px/1.55 var(--font-mono);
+        tab-size: 8;
+        color: var(--silk);
+      }
+
+      .code:empty::before {
+        content: "Loading…";
+        display: block;
+        padding: 0 12px;
+        color: var(--silk-faint);
+      }
+
+      .code .line {
+        display: block;
+        min-width: max-content;
+        padding-right: 14px;
+        white-space: pre;
+      }
+
+      .code .ln {
+        display: inline-block;
+        width: 4.5ch;
+        margin-right: 1.6ch;
+        text-align: right;
+        color: var(--silk-faint);
+        user-select: none;
+      }
+
+      .code .line.dac {
+        background: var(--led-wash);
+        box-shadow: inset 3px 0 var(--led);
+      }
+
+      .code .line.skip {
+        color: var(--silk-faint);
+      }
+
+      .code .missing {
+        display: block;
+        padding: 0 12px;
+        color: var(--silk-dim);
+        white-space: normal;
+      }
+
+      .asm .ln {
+        color: var(--amber-dim);
+      }
+      .asm .lbl {
+        color: var(--stripe-1);
+      }
+      .asm .arg {
+        color: var(--oled-mid);
+      }
+      .asm .cmt {
+        color: var(--silk-faint);
+      }
+      .asm .snd {
+        color: var(--led);
+        font-weight: 700;
+      }
+
+      .js .ln {
+        color: var(--oled-dim);
+      }
+      .js .kw {
+        color: var(--silk-dim);
+      }
+      .js .yd {
+        color: var(--stripe-2);
+        font-weight: 700;
+      }
+      .js .num {
+        color: var(--oled-mid);
+      }
+      .js .str {
+        color: var(--stripe-1);
+      }
+      .js .cmt {
+        color: var(--silk-faint);
+      }
+      .js .wr {
+        color: var(--led);
+        font-weight: 700;
+      }
+
+      footer {
+        padding-block: 32px 48px;
+        color: var(--silk-faint);
+        font-size: 13px;
+      }
+
+      footer p {
+        margin: 0 0 6px;
+        max-width: 90ch;
+      }
+
+      @media (max-width: 900px) {
+        .panes {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stripes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="wrap">
+      <header class="masthead">
+        <p class="kicker"><a href="../index.html">GWAVE</a> · source map</p>
+        <h1>VSNDRM1.SRC <span class="vs">↔</span> GWAVE</h1>
+        <p class="lede">
+          <strong>Sam Dicker's Defender sound ROM</strong> (Williams, October 1980), routine by routine beside the
+          JavaScript in GWAVE's sound-board core. GWAVE does not emulate the 6808. Each ROM routine is rewritten as a
+          generator that writes the same DAC values at the same CPU cycles.
+        </p>
+        <p class="source" id="source" data-state="loading" role="status">
+          <span class="lamp" aria-hidden="true"></span>
+          <span id="source-text">Loading VSNDRM1.SRC from GitHub…</span>
+        </p>
+      </header>
+
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title">Routines</h2>
+        <ol>
+          <li><a href="#clock">Clock, time and the DAC</a></li>
+          <li><a href="#reset">Reset</a></li>
+          <li><a href="#irq">Interrupt: reading a command</a></li>
+          <li><a href="#gwld">GWAVE: loading a sound</a></li>
+          <li><a href="#gwave">GWAVE: playing</a></li>
+          <li><a href="#sweep">GWAVE: frequency sweep</a></li>
+          <li><a href="#background">Background sounds</a></li>
+          <li><a href="#bonus">Laser-ball bonus</a></li>
+          <li><a href="#vari">VARI: variable duty-cycle square wave</a></li>
+          <li><a href="#spinner">Spinner</a></li>
+          <li><a href="#random">Random bits</a></li>
+          <li><a href="#lightning">Lightning and appear</a></li>
+          <li><a href="#noise">White noise</a></li>
+          <li><a href="#fnoise">Filtered noise</a></li>
+          <li><a href="#radio">Radio</a></li>
+          <li><a href="#hyper">Hyperspace</a></li>
+          <li><a href="#scream">Scream</a></li>
+          <li><a href="#organ">Organ</a></li>
+          <li><a href="#nmi">Diagnostic</a></li>
+          <li><a href="#output">From DAC to speaker</a></li>
+        </ol>
+      </nav>
+
+      <section class="routine" id="clock" aria-labelledby="clock-title">
+        <header class="routine-head">
+          <h2 id="clock-title">Clock, time and the DAC</h2>
+          <p class="labels">SOUND</p>
+          <p class="intro">
+            The ROM makes sound only by storing bytes at <code>SOUND</code>, the PIA port that drives the DAC. GWAVE
+            keeps that one effect and replaces the CPU with arithmetic: it counts time in 6800 cycles and writes each
+            byte at the cycle the ROM would have.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The 6808's clock is the 3.579545 MHz crystal divided by 4 on the chip: 894,886 cycles a second.
+            <code>CPU_CLOCK</code> is that rate. <code>FRAME_CYCLES</code> is one 60 Hz game frame, used only to space
+            out GWAVE's game-sound sequences.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>The 6808 runs from a 3.579545 MHz crystal, divided by 4 on the chip.</p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2248–2249</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2248-2249"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            <code>SOUND</code> is port A of the PIA at $0400, wired to the MC1408 DAC. Every <code>STAA SOUND</code>,
+            <code>STAB SOUND</code> and <code>COM SOUND</code> in the ROM is a <code>this.write()</code> in GWAVE. Both
+            are marked red throughout this page.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L11-L11"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>11</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="11-11"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2834–2837</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2834-2837"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Each routine is a generator. It yields the number of cycles until its next event and
+            <code>resume()</code> adds them to <code>this.time</code>. The cycle counts were worked out from the source;
+            no instruction is decoded at run time.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>
+                The 6800 runs instruction after instruction. Between two writes to SOUND, only the number of cycles
+                matters for the sound.
+              </p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2839–2849</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2839-2849"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            <code>byte()</code> and <code>word()</code> keep the 8- and 16-bit wraparound of the registers.
+            <code>timesLooped()</code> and <code>timesLoopedWord()</code> turn a loaded count of 0 into 256 or 65,536
+            passes.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>
+                8-bit counters wrap: a DECA/BNE loop that starts at 0 runs 256 times, and a DEX loop from 0 runs 65,536
+                times.
+              </p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2251–2260</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2251-2260"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="reset" aria-labelledby="reset-title">
+        <header class="routine-head">
+          <h2 id="reset-title">Reset</h2>
+          <p class="labels">SETUP · vectors</p>
+          <p class="intro">
+            At power-up the ROM sets up the PIA, seeds the random generator, clears its flags and waits for an
+            interrupt.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            SETUP masks interrupts, puts the stack at $7F and programs the PIA: port A (the DAC) as outputs, port B (the
+            command) as inputs, and an interrupt on a rising CB1 edge. The first byte at $F800 is the checksum the
+            diagnostic compares against.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L168-L181"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>168–181</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="168-181"></pre>
+            </figure>
+            <figure class="pane js none">
+              <figcaption>GWAVE</figcaption>
+              <p>GWAVE has no PIA. Commands reach the board through send().</p>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            A still holds $3C from the control-register write, so <code>STAA HI</code> seeds the random generator with
+            $3C. That is why GWAVE starts with <code>random = { high: 0x3c, low: 0 }</code>. The five flags start at
+            zero in the constructor and in <code>reset()</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L182-L189"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>182–189</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="182-189"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2770–2788, 2824–2832</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2770-2788,2824-2832"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            <code>BRA *</code> loops until an interrupt. <code>idle()</code> holds the DAC level and yields 1,024 cycles
+            at a time.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L190-L190"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>190</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="190-190"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2868–2871</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2868-2871"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            An interrupt abandons whatever the CPU was doing: the IRQ handler resets the stack and never returns.
+            <code>startInterrupt()</code> and <code>nmi()</code> do the same by replacing the running generator.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1155-L1162"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1155–1162</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1155-1162"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2805–2817</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2805-2817"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="irq" aria-labelledby="irq-title">
+        <header class="routine-head">
+          <h2 id="irq-title">Interrupt: reading a command</h2>
+          <p class="labels">IRQ · ADDX · JMPTBL</p>
+          <p class="intro">
+            A command from the game raises an interrupt. The handler decodes the 5-bit number and dispatches: 1–13 to
+            GWAVE, 14–28 through a jump table, 29–31 to VARI. When the sound ends it falls through to the background
+            sounds or idles.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            19 cycles pass before the command is read: the interrupt entry (12), <code>LDS</code> (3) and
+            <code>LDAA SOUND+2</code> (4). A command sent in that window only replaces the latch (<code
+              >interruptMask</code
+            >
+            &quot;masked&quot;). During <code>CLI</code>'s 2 cycles a new command is held as pending and restarts the
+            handler. The game sends the number inverted and <code>COMA</code> turns it back, so GWAVE's
+            <code>send()</code> takes the plain number and keeps 5 bits.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L909-L913"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>909–913</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="909-913"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2790–2798, 2902–2916</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2790-2798,2902-2916"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            A set organ flag means the command belongs to an organ sequence. Negative ($FF, set by ORGANT) means the
+            number picks a tune. Positive (set by ORGANN) means it is one of the three numbers that give the oscillator
+            mask and the note.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L914-L919"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>914–919</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="914-919"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2917–2926</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2917-2926"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Any command other than 14 resets the spinner step, and any other than 18 clears the bonus flag. Repeating 14
+            or 18 therefore continues the sound instead of restarting it.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L920-L926"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>920–926</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="920-926"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2927–2936</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2927-2936"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The speech check (<code>LDAB TALK</code>, <code>CMPB #$7E</code>) costs 10 cycles and never finds the
+            <code>JMP</code> opcode, because Defender has no speech ROM. Command 0 goes straight to IRQ3.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L927-L935"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>927–935</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="927-935"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2937–2938</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2937-2938"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Commands 1–13 load a GWAVE vector and play it. GWAVE adds two options for its own front panel: a loop (the
+            turbine) and a starting frequency offset. A ROM command always starts at offset 0.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L936-L941"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>936–941</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="936-941"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2939–2947</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2939-2947"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Commands 14–28 index JMPTBL. The yield is the instruction sum: CMPA and BHI 6, SUBA 2, ASLA 2, LDX 3, BSR 8,
+            ADDX 25 or 31, <code>LDX 0,X</code> 6, <code>JSR 0,X</code> 8. X now holds the routine's own address, kept
+            in <code>this.index</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L942-L950"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>942–950</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="942-950"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2948–2952</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2948-2952"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Commands 29–31 load VARI vector 0–2 (SAW, FOSHIT, QUASAR) and play it.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L951-L953"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>951–953</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="951-953"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2953–2960</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2953-2960"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            After every sound: with a background flag set, clear the bonus flag and restart BG1 or BG2; otherwise
+            <code>BEQ *</code> idles. BG1 runs with whatever X holds, so its length is <code>this.index</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L954-L962"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>954–962</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="954-962"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3028–3041</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3028-3041"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            ADDX adds A to X through memory. It takes 25 cycles, or 31 when the low byte carries and
+            <code>INC XPLAY</code> runs. <code>indexingCycles()</code> gives that count for a table address and offset.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L964-L972"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>964–972</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="964-972"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2279</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2279-2279"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            GWAVE keeps the routine addresses only for a side effect: BG1 and THRUST never load X, so they use their own
+            address as the sample count ($F913 = 63,763 for BG1, $F91C = 63,772 for THRUST).
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L996-L1001"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>996–1001</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="996-1001"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2274–2277, 2981–3026</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2274-2277,2981-3026"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="gwld" aria-labelledby="gwld-title">
+        <header class="routine-head">
+          <h2 id="gwld-title">GWAVE: loading a sound</h2>
+          <p class="labels">GWLD · WVTRAN · TRANS · WVDECA · SVTAB · GWVTAB · GFRTAB</p>
+          <p class="intro">
+            Each GWAVE sound is a 7-byte vector: a waveform, a pattern of periods to play it at, and settings for
+            repeats, echoes, decay and sweep. GWLD copies the waveform into RAM, decays it, and sets up the pattern.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The vectors in command order. <code>decodeGWaveVector()</code> splits the nibbles: echoes and cycles, echo
+            decay and wave number, then pre-decay, sweep step, sweep count, pattern length and pattern offset.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1091-L1116"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1091–1116</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1091-1116"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2350–2368, 2446–2458</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2350-2368,2446-2458"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            GWLD multiplies the vector number by 7, finds the vector with ADDX and unpacks the first two bytes into RAM.
+            GWAVE copies the whole decoded patch into the voice at once, then yields the 72 cycles up to
+            <code>STAA TEMPA</code> plus ADDX.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L726-L750"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>726–750</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="726-750"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3054–3066</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3054-3066"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The waveform's address is found by skipping waves one at a time, each length byte plus one.
+            <code>DEC TEMPA</code> is 6 cycles; each skipped wave costs 49 (BMI 4, LDAA 5, INCA 2, JSR 9, ADDX 25, BRA
+            4).
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L751-L758"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>751–758</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="751-758"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3067–3074</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3067-3074"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            WVTRAN copies the waveform into GWTAB in RAM through TRANS: 43 cycles a byte in the TRANS1 loop, 57 around
+            it. <code>transferWave()</code> copies the samples and returns that count.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L759-L760"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>759–760, 867–875, 643–655</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="759-760,867-875,643-655"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3075, 3080–3085</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3075-3075,3080-3085"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">The pre-decay is applied once, right after the copy.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L761-L764"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>761–764</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="761-764"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3076</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3076-3076"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The remaining four bytes: sweep step, sweep count, pattern length and pattern offset, which give the
+            pattern's start and end addresses. FOFSET is cleared. GWAVE set these fields at the top of
+            <code>loadGWave()</code> and counts the 128 cycles here.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L765-L780"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>765–780</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="765-780"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3077</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3077-3077"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Each wave byte loses one sixteenth of the original ROM sample per unit of decay. The step comes from the ROM
+            copy, so every decay subtracts the same amount. X ends at the end of the wave, recorded in
+            <code>this.index</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L877-L905"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>877–905</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="877-905"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3087–3109</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3087-3109"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Seven waveforms. The first byte of each is its length, which GWAVE takes from <code>samples.length</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1068-L1089"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1068–1089</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1068-1089"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2281–2315</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2281-2315"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The period patterns, one table with offsets into it. GWAVE keeps the table as bytes and names each pattern
+            with its offset and length. The zeros marked &quot;MATCH THE PROMS&quot; are kept.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1118-L1153"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1118–1153</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1118-1153"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2317–2348</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2317-2348"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="gwave" aria-labelledby="gwave-title">
+        <header class="routine-head">
+          <h2 id="gwave-title">GWAVE: playing</h2>
+          <p class="labels">GWAVE · GPLAY · GOUT · GEND</p>
+          <p class="intro">
+            The player steps through the period pattern. For each period it plays the wave in RAM a number of times,
+            waiting the period between samples. Each echo replays the pattern with the wave decayed further.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">GECNT counts the echoes. Each echo starts again at the first period, GWFRQ.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L785-L788"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>785–788</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="785-788"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3111–3115</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3111-3115"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The next period is the pattern byte plus FOFSET. At FRQEND the echo is over. GCCNT is how many times the
+            wave plays at this period.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L789-L797"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>789–797</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="789-797"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3131–3135</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3131-3135"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The inner loop. Wait GPER × 6 cycles (DECA 2, BNE 4), output one wave byte, move to the next. The 13 is LDAA
+            GPER 3, <code>LDAA ,X</code> 5 and <code>STAA SOUND</code> 5; the 12 between samples is INX, CPX and BNE.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L798-L806"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>798–806</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="798-806"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3136–3141</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3136-3141"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            After a full wave, DECB counts the repeats. Before the next one, INX/DEX pairs and two NOPs add 36 cycles
+            (&quot;SYNC 36&quot;), which with BRA and LDX make the 43-cycle gap.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L807-L819"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>807–819</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="807-819"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3142–3146</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3142-3146"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            At the end of the pattern the wave is decayed by GECDEC and the pattern plays again until the echoes run
+            out.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L820-L823"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>820–823</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="820-823"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3116–3122, 3148–3149</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3116-3122,3148-3149"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            A laser-ball bonus stops here after each pass; the next command 18 takes the next sweep step.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L824-L825"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>824–825</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="824-825"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3123–3124</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3123-3124"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="sweep" aria-labelledby="sweep-title">
+        <header class="routine-head">
+          <h2 id="sweep-title">GWAVE: frequency sweep</h2>
+          <p class="labels">GEND50 · GEND60 · GEND61 · GW0–GW3</p>
+          <p class="intro">
+            After the echoes, a sound with a sweep step shifts every period by the step and plays again, for as many
+            steps as GDCNT allows. Periods that would overflow are cut from the pattern.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">GDFINC is the step and GDCNT the number of steps. Each step adds GDFINC to FOFSET.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L826-L831"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>826–831</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="826-831"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3152–3167</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3152-3167"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            GEND61 finds the run of pattern bytes that stay valid after adding FOFSET. Rising: the sum must not carry.
+            Falling (GDFINC negative): the sum must carry and must not be zero. The run becomes the new GWFRQ to FRQEND.
+            If none is valid, the sound ends.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L832-L855"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>832–855</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="832-855"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3169–3195</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3169-3195"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            With a new range, the wave is copied and pre-decayed again if the echoes decay it, and
+            <code>JMP GWAVE</code> plays the sound again.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L856-L863"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>856–863</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="856-863"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3196–3204, 3125</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3196-3204,3125-3125"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="background" aria-labelledby="background-title">
+        <header class="routine-head">
+          <h2 id="background-title">Background sounds</h2>
+          <p class="labels">BG1 · BG2INC · BG2 · BGEND</p>
+          <p class="intro">
+            Two sounds keep playing after a command finishes: BG1, a quiet filtered noise, and BG2, the turbine, a GWAVE
+            sound that sweeps forever. Commands 15, 16 and 19 switch them.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            BG1 sets its flag and runs filtered noise with FMAX 1, no distortion and no decay. X still holds BG1's own
+            address, which becomes the sample count.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L336-L342"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>336–342</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="336-342"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2986–2989</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2986-2989"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">BG2INC stops BG1 and raises the turbine level BG2FLG from 1 to 29, then back to 1.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L664-L674"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>664–674</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="664-674"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3043–3052, 2990–2991</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3043-3052,2990-2991"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            BG2 loads the TRBV vector and sets FOFSET to the complement of BG2FLG × 4, so a higher level gives shorter
+            periods and a higher pitch. It enters the sweep code at GEND60, and BG2LP counts GDCNT up so the sweep never
+            runs out.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L676-L687"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>676–687</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="676-687"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3036–3039, 3206–3217</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3036-3039,3206-3217"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            BGEND clears both flags. The sound playing now ends at the next command, after which the board idles.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L657-L662"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>657–662</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="657-662"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2996–3001</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2996-3001"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="bonus" aria-labelledby="bonus-title">
+        <header class="routine-head">
+          <h2 id="bonus-title">Laser-ball bonus</h2>
+          <p class="labels">BON2</p>
+          <p class="intro">Command 18 plays the BONV sweep one step per command.</p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The first 18 sets B2FLG and plays BONV. While the flag stays set, each further 18 enters GEND50 to take one
+            more sweep step, which plays once and stops at the B2FLG test.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L714-L722"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>714–722</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="714-722"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3219–3234</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3219-3234"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="vari" aria-labelledby="vari-title">
+        <header class="routine-head">
+          <h2 id="vari-title">VARI: variable duty-cycle square wave</h2>
+          <p class="labels">VARILD · VARI · VVECT</p>
+          <p class="intro">
+            VARI plays a square wave whose low and high halves have separate lengths. Both lengths change step by step,
+            and a 16-bit timer decides how long each step lasts.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">Nine-byte vectors: LOPER, HIPER, LODT, HIDT, HIEN, SWPDT (two bytes), LOMOD and VAMP.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1003-L1009"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1003–1009</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1003-1009"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2370–2376, 2460–2480</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2370-2376,2460-2480"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            VARILD multiplies the number by 9 and copies the vector to RAM through TRANS.
+            <code>loadVari()</code> decodes the patch and returns 435 cycles plus ADDX.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L192-L204"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>192–204</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="192-204"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3236–3239</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3236-3239"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Output the amplitude VAMP, then load the two half-period counters.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L206-L213"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>206–213</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="206-213"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3264–3271</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3264-3271"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Complement SOUND, count LOCNT; complement, count HICNT. X counts SWPDT down through both halves at 14 cycles
+            a count (DEX 4, BEQ 4, DECA 2, BNE 4) and ends the step wherever it reaches zero, even in the middle of a
+            half.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L214-L227"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>214–227</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="214-227"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3273–3294</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3273-3294"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            VSWEEP leaves the output on the level with bit 7 set: if SOUND is below $80 it is complemented, which costs
+            2 more cycles.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L228-L232"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>228–232</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="228-232"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3295–3298</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3295-3298"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Both half-periods change by LODT and HIDT until HICNT equals HIEN.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L233-L240"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>233–240</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="233-240"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3299–3302</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3299-3302"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            LOMOD changes LOPER and the whole sweep repeats, until LOPER wraps to 0. With LOMOD 0 the sound ends after
+            one sweep.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L241-L246"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>241–246</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="241-246"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3303–3308</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3303-3308"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="spinner" aria-labelledby="spinner-title">
+        <header class="routine-head">
+          <h2 id="spinner-title">Spinner</h2>
+          <p class="labels">SP1</p>
+          <p class="intro">
+            Command 14 plays the CABSHK VARI sound. Each repeat of the command raises a step that shortens the low half,
+            so the pitch climbs while the game keeps sending 14.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">Load CABSHK, VARI vector 3.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L689-L692"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>689–692</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="689-692"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3241–3242</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3241-3242"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            SP1FLG counts 1 to 31 and wraps. The interrupt handler clears it when any other command arrives.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L693-L698"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>693–698</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="693-698"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3243–3248</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3243-3248"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            LOPER comes from 32 minus the step: 14 for each count above 20 and 5 for each count from 20 down.
+            <code>spinnerLowPeriod()</code> is the same sum; the yield is the cost of the two loops.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L699-L710"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>699–710</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="699-710"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3249–3252, 2482–2488</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3249-3252,2482-2488"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">SP1LP plays VARI again and again until the next command.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L711-L712"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>711–712</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="711-712"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3256–3262</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3256-3262"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="random" aria-labelledby="random-title">
+        <header class="routine-head">
+          <h2 id="random-title">Random bits</h2>
+          <p class="labels">HI · LO</p>
+          <p class="intro">
+            The noise routines share a 16-bit shift register in HI and LO. Each routine has its own copy of the shift
+            code; GWAVE has one function.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The new top bit is bit 3 XOR bit 0 of LO. HI and LO shift right together, and the bit that falls out of LO
+            is the random bit (the carry). The function yields before and after the 6-cycle <code>ROR LO</code>, so HI
+            and LO change at their own cycles.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L270-L277"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>270–277</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="270-277"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3311–3319</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3311-3319"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            FNOISE copies the current output level into B (<code>TAB</code>) and taps its bit 3 instead of LO's. That is
+            the <code>source</code> argument: <code>shiftRandom(cycles, level)</code>.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L370-L377"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>370–377</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="370-377"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3311, 3379</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3311-3311,3379-3379"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="lightning" aria-labelledby="lightning-title">
+        <header class="routine-head">
+          <h2 id="lightning-title">Lightning and appear</h2>
+          <p class="labels">LITE · APPEAR · LITEN</p>
+          <p class="intro">
+            Random clicks: each random 1 flips the output, then a delay. After a number of bits the delay changes, which
+            moves the pitch of the crackle.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The two entries only set parameters, which GWAVE stores as patches. LITE: period 1, step +1, 3 bits per
+            period. APPEAR: period $C0, step −2, 16 bits per period.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L248-L261"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>248–261</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="248-261"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2624–2630, 2647–2653</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2624-2630,2647-2653"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Store the period, put the output at $FF, set the bit count.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L263-L268"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>263–268</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="263-268"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3347–3352</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3347-3352"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">For each bit: shift the generator; on a 1, complement SOUND. Then wait LFREQ × 6 cycles.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L269-L284"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>269–284</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="269-284"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3353–3362</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3353-3362"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            LFREQ moves by DFREQ until it reaches 0. LITE's period grows from 1 to 255, so the crackle falls in pitch.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L285-L289"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>285–289</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="285-289"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3363–3366</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3363-3366"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="noise" aria-labelledby="noise-title">
+        <header class="routine-head">
+          <h2 id="noise-title">White noise</h2>
+          <p class="labels">TURBO · NOISE</p>
+          <p class="intro">
+            Random bits sent straight to the DAC at full or zero level, with an amplitude that decays.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">TURBO, the laser: amplitude $FF, decay 1, 32 bits per step, period 1, period growing.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L291-L299"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>291–299</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="291-299"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2640–2646</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2640-2646"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Store decay, period, amplitude and bit count.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L301-L308"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>301–308</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="301-308"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3321–3325</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3321-3325"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Shift the generator. Output 0 for a 0 bit and NAMP for a 1 bit.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L309-L320"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>309–320</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="309-320"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3326–3329</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3326-3329"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Wait NFRQ1 × 8 cycles (DEX 4, BNE 4), then the next bit.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L321-L325"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>321–325</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="321-325"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3330</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3330-3330"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            After CYCNT bits the amplitude drops by DECAY; the sound ends when it reaches 0. With NFFLG set the period
+            grows by one each time, so the noise falls in pitch.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L326-L334"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>326–334</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="326-334"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3332–3344</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3332-3344"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="fnoise" aria-labelledby="fnoise-title">
+        <header class="routine-head">
+          <h2 id="fnoise-title">Filtered noise</h2>
+          <p class="labels">THRUST · CANNON · FNOISE</p>
+          <p class="intro">
+            Instead of jumping to each random level, the output slides toward it at a set rate. The slope limits how
+            fast the output can change, which acts as a low-pass filter on the noise.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            THRUST: slope 3, no decay, and X (THRUST's own address) as the sample count. CANNON, the explosion: slope
+            $FF, 1,000 samples per stretch, decay and distortion on. BG1 is the same routine with slope 1.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L344-L358"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>344–358</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="344-358"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2654–2667, 2609–2615</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2654-2667,2609-2615"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Store the parameters and clear FLO, the fraction of the slope. Each stretch starts from the current output
+            level.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L360-L369"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>360–369</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="360-369"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3369–3377</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3369-3377"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The new random LO is the target level. The slope is FMAX, or FMAX AND HI with distortion, which makes the
+            slope random too.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L370-L382"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>370–382</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="370-382"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3378–3382</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3378-3382"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Rising: write the level, add the slope (FHI.FLO as a 16-bit step), and stop on overflow or once past the
+            target. X counts the samples of the stretch.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L383-L394"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>383–394</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="383-394"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3383–3408</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3383-3408"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Falling: the same with subtraction.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L395-L402"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>395–402</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="395-402"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3409–3421</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3409-3421"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Snap to the target level and pick the next one.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L403-L405"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>403–405</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="403-405"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3422–3428</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3422-3428"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            When the stretch's sample count runs out: with decay on, FMAX.FLO loses one eighth (three shifts, negate,
+            add). The sound ends when FMAX is 0 and FLO is 7; otherwise the next stretch starts.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L406-L426"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>406–426</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="406-426"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3429–3442</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3429-3442"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="radio" aria-labelledby="radio-title">
+        <header class="routine-head">
+          <h2 id="radio-title">Radio</h2>
+          <p class="labels">RADIO · RADSND</p>
+          <p class="intro">
+            A 16-step wavetable read by a phase accumulator whose speed rises each time the phase wraps.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">The 16-byte waveform.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1011-L1014"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1011–1014</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1011-1014"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2378–2380</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2378-2380"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The frequency starts at 100. RADIO never sets the phase itself. GWAVE starts its low byte, B, at $FF
+            (<code>RADIO_PHASE_LOW_AT_ENTRY</code>); the last load into B before RADIO is the interrupt handler's
+            <code>LDAB TALK</code>. The high byte, TEMPA, keeps what the previous sound left, as
+            <code>this.temp.a</code> does.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L428-L433"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>428–433</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="428-433"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3447–3451, 2381</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3447-3451,2381-2381"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Add the frequency to the 16-bit phase TEMPA:B. When the phase carries out, the frequency goes up by one;
+            when the frequency wraps to 0 the sound ends. <code>BRA *+2</code> evens out the two paths.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L434-L444"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>434–444</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="434-444"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3452–3466</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3452-3466"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">The low 4 bits of TEMPA, the phase's high byte, pick the waveform byte to output.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L445-L452"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>445–452</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="445-452"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3467–3470</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3467-3470"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="hyper" aria-labelledby="hyper-title">
+        <header class="routine-head">
+          <h2 id="hyper-title">Hyperspace</h2>
+          <p class="labels">HYPER</p>
+          <p class="intro">A square wave whose duty cycle steps through 128 phases.</p>
+        </header>
+
+        <div class="pair">
+          <p class="note">Output 0 and start at phase 0.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L454-L458"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>454–458</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="454-458"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3473–3479</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3473-3479"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            A time counter runs from 0 to 127 with a delay of 18 counts of DECB/BNE between steps. When it equals the
+            phase, the output flips.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L459-L467"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>459–467</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="459-467"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3480–3491</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3480-3491"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            At the end of each cycle the output flips again and the phase advances. The sound ends after phase 127.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L468-L471"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>468–471</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="468-471"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3492–3498</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3492-3498"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="scream" aria-labelledby="scream-title">
+        <header class="routine-head">
+          <h2 id="scream-title">Scream</h2>
+          <p class="labels">SCREAM · STABLE</p>
+          <p class="intro">
+            Four echoes, each a frequency and a timer. Each sample adds 128, 64, 32 and 16 for the echoes whose timers
+            are in their upper half. The frequencies fall, and each echo starts the next one partway down.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            Clear the table and start the first echo at frequency $40. ECHOS is 4 in the ROM; GWAVE lets its front panel
+            choose 1 to 8.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L475-L481"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>475–481</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="475-481"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3501–3508</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3501-3508"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            For each echo: add its frequency to its timer; if the timer's bit 7 is set, add the echo's amplitude. Each
+            echo has half the amplitude of the one before.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L482-L495"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>482–495</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="482-495"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3509–3526</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3509-3526"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Output the sum. TEMPB counts 256 samples before the frequencies change.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L496-L498"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>496–498</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="496-498"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3527–3532</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3527-3532"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Every non-zero frequency drops by 1. When one reaches $37, the next echo starts at $41. The scream ends when
+            all frequencies are 0.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L499-L514"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>499–514</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="499-514"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3533–3547</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3533-3547"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">Return, with X at the end of the table.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L515-L515"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>515</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="515-515"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3548–3549</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3548-3549"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="organ" aria-labelledby="organ-title">
+        <header class="routine-head">
+          <h2 id="organ-title">Organ</h2>
+          <p class="labels">ORGANT · ORGANN · ORGANL · ORGAN · ORGTAB · NOTTAB</p>
+          <p class="intro">
+            Eight square waves an octave apart, added together. A mask chooses which octaves sound, and a delay built as
+            code in RAM sets the pitch. Command 27 followed by a tune number plays a tune. Command 28 followed by three
+            more commands, the two halves of the oscillator mask and a note number, plays a single note.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            The assembler computes each duration from a note time, a tempo and a length. For example
+            <code>TD/PHANC/2*1</code> is (49096 shifted right once) ÷ 3 ÷ 2 = 4091. GWAVE stores the results. The
+            Phantom's last note is 20,618 ($508A), as in the source; the released Red Label ROM has $508B.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L20-L33"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>20–33, 1016–1060</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="20-33,1016-1060"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2399–2444</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2399-2444"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">The delay for each note of the scale.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L1062-L1066"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>1062–1066</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="1062-1066"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2383–2397</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2383-2397"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">ORGANT only sets the flag negative. The next command is the tune number.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L517-L520"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>517–520</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="517-520"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3016–3019</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3016-3019"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Find the tune: each entry starts with its length, and a length of 0 ends the table. An invalid number
+            returns through IRQ3.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L521-L535"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>521–535</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="521-535"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3578–3602</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3578-3602"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            For each 4-byte note: the oscillator mask, the delay and the duration go to ORGANL, which builds the delay
+            and plays the note.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L536-L550"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>536–550</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="536-550"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3603–3614</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3603-3614"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">ORGANN sets the flag to 3 for the three commands that follow.</p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L552-L556"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>552–556</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="552-556"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3020–3024</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3020-3024"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Each of the next two commands, minus 1, is half of the oscillator mask: the mask shifts left 4 bits and the
+            value is added. Then <code>BRA *</code> waits for the next command.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L557-L567"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>557–567</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="557-567"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3616–3626, 2873–2876</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3616-3626,2873-2876"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            The third command picks the note from NOTTAB (the first note for numbers past the table). The note plays
+            with duration $FFFF, again and again, until the next command.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L568-L579"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>568–579</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="568-579"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3627–3640</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3627-3640"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            ORGANL writes code into RAM at RDELAY: one NOP (2 cycles) for every 2 counts of delay, a
+            <code>CMPA 0</code> (3 cycles) for an odd delay, then <code>JMP ORGAN1</code>. The pitch is set by that
+            code's run time, which <code>organDelayCycles()</code> computes; <code>organLoadCycles()</code> is the time
+            ORGANL takes to write it.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L581-L604"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>581–604</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="581-604"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2754–2767</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2754-2767"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            One sample per pass. TEMPB counts up, so its bit n is a square wave 2ⁿ⁺¹ samples long. The output is 16 ×
+            the number of set bits in TEMPB AND OSCIL; <code>popCount()</code> replaces the seven LSRB/ADCA pairs. A
+            pass is 72 cycles plus the delay. <code>LDAB TEMPB</code> is written as bytes ($F6 and an address), the
+            extended form, one cycle longer than the direct form the assembler would choose.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L606-L639"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>606–639</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="606-639"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3552–3568</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3552-3568"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="nmi" aria-labelledby="nmi-title">
+        <header class="routine-head">
+          <h2 id="nmi-title">Diagnostic</h2>
+          <p class="labels">NMI</p>
+          <p class="intro">
+            The diagnostic switch on the board pulls NMI. The ROM checks itself and plays a sound in a loop.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            Sum the ROM from $FFFF down to $F801 and compare with the checksum byte at $F800: 16 cycles a byte (ADCB 5,
+            DEX 4, CPX 3, BNE 4) for 2,047 bytes. A bad ROM stops at WAI; GWAVE's ROM is always good.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L974-L986"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>974–986</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="974-986"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2964–2973</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2964-2973"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            Play FOSHIT (VARI vector 1), check for speech, and start again. SEI keeps commands out until a reset.
+          </p>
+          <div class="panes">
+            <figure class="pane asm">
+              <figcaption>
+                <a
+                  href="https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC#L987-L994"
+                  target="_blank"
+                  rel="noopener"
+                  >VSNDRM1.SRC <span>987–994</span></a
+                >
+              </figcaption>
+              <pre class="code" data-side="asm" data-ranges="987-994"></pre>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2974–2978</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2974-2978"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="routine" id="output" aria-labelledby="output-title">
+        <header class="routine-head">
+          <h2 id="output-title">From DAC to speaker</h2>
+          <p class="labels">board hardware</p>
+          <p class="intro">
+            The ROM ends at the DAC. GWAVE also models what happens to the voltage: it averages the DAC level over each
+            audio sample and applies the board's output filter.
+          </p>
+        </header>
+
+        <div class="pair">
+          <p class="note">
+            <code>integrate()</code> returns the area under that staircase for one audio sample: each DAC value times
+            the cycles it was held. Scheduled commands are applied at their exact cycle along the way.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>
+                The DAC holds each value until the next write. Its output is a staircase that changes at exact CPU
+                cycles.
+              </p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>2851–2866</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="2851-2866"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            <code>DacRenderer</code> divides by the cycles per sample (894,886 ÷ the sample rate) to get the average
+            level, then centres it on 128.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>SOUND ($0400) → PIA port A → MC1408 DAC → TDA2002 amplifier → C14 (800 µF) → 8 Ω speaker</p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3665–3675</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3665-3675"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">The runtime applies that high-pass as a one-pole filter after rendering.</p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>C14 and the speaker form a high-pass filter at 1 / (2π × 8 Ω × 800 µF), about 25 Hz.</p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3677–3681, 3727–3738</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3677-3681,3727-3738"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            An AudioWorklet runs the board on the audio thread and posts snapshots to the page for the meters and
+            displays.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>The board's sound goes to the cabinet speaker.</p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>3792–3808</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="3792-3808"></pre>
+            </figure>
+          </div>
+        </div>
+        <div class="pair">
+          <p class="note">
+            With the CABINET switch on, GWAVE adds a 110 Hz high-pass and a 4.8 kHz low-pass after the board.
+          </p>
+          <div class="panes">
+            <figure class="pane asm none">
+              <figcaption>Sound board</figcaption>
+              <p>The cabinet's speaker and enclosure shape the sound further.</p>
+            </figure>
+            <figure class="pane js">
+              <figcaption>index.html <span>4424–4436, 4481–4484</span></figcaption>
+              <pre class="code" data-side="js" data-ranges="4424-4436,4481-4484"></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Left: VSNDRM1.SRC from
+          <a href="https://github.com/historicalsource/williams-soundroms/tree/cb573e1c11004b68608baa35581f9b29e1437d5f"
+            >historicalsource/williams-soundroms</a
+          >
+          at commit cb573e1, loaded from GitHub when this page opens. Copyright Williams Electronics 1980; programmer
+          Sam Dicker.
+        </p>
+        <p>Right: <a href="../index.html">src/gwave/index.html</a> as of commit 7d41b2b, with its line numbers.</p>
+      </footer>
+    </div>
+
+    <script type="application/json" id="js-lines">
+      {
+        "2248": "        const CPU_CLOCK = 3579545 / 4;",
+        "2249": "        const FRAME_CYCLES = CPU_CLOCK / 60;",
+        "2251": "        const byte = (value) => value & 0xff;",
+        "2252": "        const word = (value) => value & 0xffff;",
+        "2253": "        const signedByte = (value) => (byte(value) ^ 0x80) - 0x80;",
+        "2254": "        const timesLooped = (count) => count || 256;",
+        "2255": "        const timesLoopedWord = (count) => count || 65536;",
+        "2256": "        const popCount = (value) => {",
+        "2257": "          let count = 0;",
+        "2258": "          for (; value; value &= value - 1) count++;",
+        "2259": "          return count;",
+        "2260": "        };",
+        "2274": "        const JUMP_TABLE = [",
+        "2275": "          0xfb49, 0xf913, 0xfb24, 0xf88c, 0xfb71, 0xfb1e, 0xf8cd, 0xf894, 0xf91c, 0xf923, 0xf9a6, 0xf9d4, 0xf9f3,",
+        "2276": "          0xfa44, 0xfa84,",
+        "2277": "        ];",
+        "2279": "        const indexingCycles = (address, offset) => (byte(address) + offset > 0xff ? 31 : 25);",
+        "2281": "        const WAVES = [",
+        "2282": "          { name: \"GS2\", label: \"SINE ×2\", samples: [127, 217, 255, 217, 127, 36, 0, 36] },",
+        "2283": "          { name: \"GSSQ2\", label: \"STEP ×2\", samples: [0, 64, 128, 0, 255, 0, 128, 64] },",
+        "2284": "          {",
+        "2285": "            name: \"GS1\",",
+        "2286": "            label: \"SINE\",",
+        "2287": "            samples: [127, 176, 217, 245, 255, 245, 217, 176, 127, 78, 36, 9, 0, 9, 36, 78],",
+        "2288": "          },",
+        "2289": "          {",
+        "2290": "            name: \"GS12\",",
+        "2291": "            label: \"SINE + OCTAVE\",",
+        "2292": "            samples: [127, 197, 236, 231, 191, 141, 109, 106, 127, 148, 146, 113, 64, 23, 18, 57],",
+        "2293": "          },",
+        "2294": "          {",
+        "2295": "            name: \"GSQ22\",",
+        "2296": "            label: \"SQUARE ×2\",",
+        "2297": "            samples: [255, 255, 255, 255, 0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0],",
+        "2298": "          },",
+        "2299": "          {",
+        "2300": "            name: \"GS72\",",
+        "2301": "            label: \"SINE 72\",",
+        "2302": "            samples: [",
+        "2303": "              138, 149, 160, 171, 181, 191, 200, 209, 218, 225, 232, 238, 243, 247, 251, 253, 254, 255, 254, 253, 251,",
+        "2304": "              247, 243, 238, 232, 225, 218, 209, 200, 191, 181, 171, 160, 149, 138, 127, 117, 106, 95, 84, 74, 64, 55,",
+        "2305": "              46, 37, 30, 23, 17, 12, 8, 4, 2, 1, 0, 1, 2, 4, 8, 12, 17, 23, 30, 37, 46, 55, 64, 74, 84, 95, 106, 117,",
+        "2306": "              127,",
+        "2307": "            ],",
+        "2308": "          },",
+        "2309": "          {",
+        "2310": "            name: \"GS1.7\",",
+        "2311": "            label: \"SOFT SINE\",",
+        "2312": "            samples: [89, 123, 152, 172, 179, 172, 152, 123, 89, 55, 25, 6, 0, 6, 25, 55],",
+        "2313": "          },",
+        "2314": "        ];",
+        "2315": "        const WAVE_RAM_SIZE = 72;",
+        "2317": "        // Laid out by pattern, as listed in PERIOD_PATTERNS",
+        "2318": "        const PERIOD_TABLE = Uint8Array.of(",
+        "2319": "          0xa0, 0x98, 0x90, 0x88, 0x80, 0x78, 0x70, 0x68, 0x60, 0x58, 0x50, 0x44, 0x40,",
+        "2320": "          1, 1, 2, 2, 4, 4, 8, 8, 0x10, 0x10, 0x30, 0x60, 0xc0, 0xe0,",
+        "2321": "          1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 0x0a, 0x0c,",
+        "2322": "          0x80, 0x7c, 0x78, 0x74, 0x70, 0x74, 0x78, 0x7c, 0x80,",
+        "2323": "          1, 1, 2, 2, 4, 4, 8, 8, 0x10, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50, 0x60, 0x70, 0x80,",
+        "2324": "          0xa0, 0xb0, 0xc0,",
+        "2325": "          8, 64, 8, 64, 8, 64, 8, 64, 8, 64, 8, 64, 8, 64, 8, 64, 8, 64, 8, 64,",
+        "2326": "          1, 2, 4, 8, 9, 0x0a, 0x0b, 0x0c, 0x0e, 0x0f, 0x10, 0x12, 0x14, 0x16,",
+        "2327": "          0x40,",
+        "2328": "          0x10, 8, 1,",
+        "2329": "          1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 8, 0x0a, 0x0c, 0x10, 0x14, 0x18, 0x20, 0x30, 0x40, 0x50,",
+        "2330": "          0x40, 0x30, 0x20, 0x10, 0x0c, 0x0a, 8, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1,",
+        "2331": "          7, 8, 9, 0x0a, 0x0c, 8,",
+        "2332": "          0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0, 0, 0,",
+        "2333": "        );",
+        "2334": "",
+        "2335": "        const PERIOD_PATTERNS = [",
+        "2336": "          { name: \"BONSND\", label: \"BONUS\", offset: 0, length: 13 },",
+        "2337": "          { name: \"HBTSND\", label: \"HUNDRED POINT\", offset: 13, length: 14 },",
+        "2338": "          { name: \"SPNSND\", label: \"SPINNER\", offset: 27, length: 13 },",
+        "2339": "          { name: \"TRBPAT\", label: \"TURBINE START UP\", offset: 40, length: 9 },",
+        "2340": "          { name: \"HBDSND\", label: \"HEARTBEAT DISTORTO\", offset: 49, length: 22 },",
+        "2341": "          { name: \"BBSND\", label: \"BIG BEN / SWEEP\", offset: 71, length: 20 },",
+        "2342": "          { name: \"HBESND\", label: \"HEARTBEAT ECHO\", offset: 91, length: 14 },",
+        "2343": "          { name: \"SPNR\", label: \"DRIP\", offset: 105, length: 1 },",
+        "2344": "          { name: \"COOLDN\", label: \"COOL DOWNER\", offset: 106, length: 3 },",
+        "2345": "          { name: \"STDSND\", label: \"START DISTORTO\", offset: 109, length: 39 },",
+        "2346": "          { name: \"ED10FP\", label: \"ED'S SOUND 10\", offset: 148, length: 6 },",
+        "2347": "          { name: \"ED13FP\", label: \"ED'S SOUND 13\", offset: 154, length: 9 },",
+        "2348": "        ];",
+        "2350": "        const GWAVE_VECTORS = [",
+        "2351": "          { name: \"HBDV\", bytes: [0x81, 0x24, 0x00, 0x00, 0x00, 22, 49] },",
+        "2352": "          { name: \"STDV\", bytes: [0x12, 0x05, 0x1a, 0xff, 0x00, 39, 109] },",
+        "2353": "          { name: \"DP1V\", bytes: [0x11, 0x05, 0x11, 0x01, 0x0f, 1, 71] },",
+        "2354": "          { name: \"XBV\", bytes: [0x11, 0x31, 0x00, 0x01, 0x00, 13, 27] },",
+        "2355": "          { name: \"BBSV\", bytes: [0xf4, 0x12, 0x00, 0x00, 0x00, 20, 71] },",
+        "2356": "          { name: \"HBEV\", bytes: [0x41, 0x45, 0x00, 0x00, 0x00, 15, 91] },",
+        "2357": "          { name: \"PROTV\", bytes: [0x21, 0x35, 0x11, 0xff, 0x00, 13, 27] },",
+        "2358": "          { name: \"SPNRV\", bytes: [0x15, 0x00, 0x00, 0xfd, 0x00, 1, 105] },",
+        "2359": "          { name: \"CLDWNV\", bytes: [0x31, 0x11, 0x00, 0x01, 0x00, 3, 106] },",
+        "2360": "          { name: \"SV3\", bytes: [0x01, 0x15, 0x01, 0x01, 0x01, 1, 71] },",
+        "2361": "          { name: \"ED10\", bytes: [0xf6, 0x53, 0x03, 0x00, 0x02, 6, 148] },",
+        "2362": "          { name: \"ED12\", bytes: [0x6a, 0x10, 0x02, 0x00, 0x02, 6, 154] },",
+        "2363": "          { name: \"ED17\", bytes: [0x1f, 0x12, 0x00, 0xff, 0x10, 4, 105] },",
+        "2364": "          { name: \"BONV\", bytes: [0x31, 0x11, 0x00, 0xff, 0x00, 13, 0] },",
+        "2365": "          { name: \"TRBV\", bytes: [0x12, 0x06, 0x00, 0xff, 0x01, 9, 40] },",
+        "2366": "        ];",
+        "2367": "        const BONUS_VECTOR = 13;",
+        "2368": "        const TURBINE_VECTOR = 14;",
+        "2370": "        const VARI_VECTORS = [",
+        "2371": "          { name: \"SAW\", bytes: [0x40, 0x01, 0x00, 0x10, 0xe1, 0x00, 0x80, 0xff, 0xff] },",
+        "2372": "          { name: \"FOSHIT\", bytes: [0x28, 0x01, 0x00, 0x08, 0x81, 0x02, 0x00, 0xff, 0xff] },",
+        "2373": "          { name: \"QUASAR\", bytes: [0x28, 0x81, 0x00, 0xfc, 0x01, 0x02, 0x00, 0xfc, 0xff] },",
+        "2374": "          { name: \"CABSHK\", bytes: [0xff, 0x01, 0x00, 0x18, 0x41, 0x04, 0x80, 0x00, 0xff] },",
+        "2375": "        ];",
+        "2376": "        const SPINNER_VECTOR = 3;",
+        "2378": "        const RADIO_WAVE = Uint8Array.of(",
+        "2379": "          0x8c, 0x5b, 0xb6, 0x40, 0xbf, 0x49, 0xa4, 0x73, 0x73, 0xa4, 0x49, 0xbf, 0x40, 0xb6, 0x5b, 0x8c,",
+        "2380": "        );",
+        "2381": "        const RADIO_PHASE_LOW_AT_ENTRY = 0xff;",
+        "2383": "        const ORGAN_NOTES = [",
+        "2384": "          { name: \"A♭\", delay: 0x47 },",
+        "2385": "          { name: \"A\", delay: 0x3f },",
+        "2386": "          { name: \"B♭\", delay: 0x37 },",
+        "2387": "          { name: \"B\", delay: 0x30 },",
+        "2388": "          { name: \"C\", delay: 0x29 },",
+        "2389": "          { name: \"C♯\", delay: 0x23 },",
+        "2390": "          { name: \"D\", delay: 0x1d },",
+        "2391": "          { name: \"E♭\", delay: 0x17 },",
+        "2392": "          { name: \"E\", delay: 0x12 },",
+        "2393": "          { name: \"F\", delay: 0x0d },",
+        "2394": "          { name: \"F♯\", delay: 0x08 },",
+        "2395": "          { name: \"G\", delay: 0x04 },",
+        "2396": "        ];",
+        "2397": "        const ORGAN_MAX_DELAY = 114;",
+        "2399": "        const note = (stops, delay, duration, name) => ({ stops, delay, duration, name });",
+        "2400": "        const ORGAN_TUNES = [",
+        "2401": "          {",
+        "2402": "            name: \"PHANTOM\",",
+        "2403": "            notes: [note(0x7f, 0x1d, 4091, \"D2\"), note(0x7f, 0x23, 3861, \"C♯2\"), note(0xfe, 0x08, 20618, \"F♯1\")],",
+        "2404": "          },",
+        "2405": "          {",
+        "2406": "            name: \"TOCCATA\",",
+        "2407": "            notes: [",
+        "2408": "              note(0x3e, 0x3f, 574, \"A3\"),",
+        "2409": "              note(0x7c, 0x04, 1023, \"G2\"),",
+        "2410": "              note(0x3e, 0x3f, 11490, \"A3\"),",
+        "2411": "              note(0x7c, 0x12, 3444, \"E2\"),",
+        "2412": "              note(0x7c, 0x0d, 3649, \"F2\"),",
+        "2413": "              note(0x7c, 0x23, 2896, \"C♯2\"),",
+        "2414": "              note(0x7c, 0x1d, 10738, \"D2\"),",
+        "2415": "              note(0x7c, 0x3f, 574, \"A2\"),",
+        "2416": "              note(0xf8, 0x04, 1023, \"G1\"),",
+        "2417": "              note(0x7c, 0x3f, 11490, \"A2\"),",
+        "2418": "              note(0xf8, 0x12, 3444, \"E1\"),",
+        "2419": "              note(0xf8, 0x0d, 3649, \"F1\"),",
+        "2420": "              note(0xf8, 0x23, 2896, \"C♯1\"),",
+        "2421": "              note(0xf8, 0x1d, 12274, \"D1\"),",
+        "2422": "              note(0xf8, 0x23, 1448, \"C♯1\"),",
+        "2423": "              note(0xf8, 0x12, 1722, \"E1\"),",
+        "2424": "              note(0xf8, 0x04, 2047, \"G1\"),",
+        "2425": "              note(0x7c, 0x37, 1217, \"B♭2\"),",
+        "2426": "              note(0x7c, 0x23, 1448, \"C♯2\"),",
+        "2427": "              note(0x7c, 0x12, 1722, \"E2\"),",
+        "2428": "              note(0x3e, 0x04, 2047, \"G3\"),",
+        "2429": "              note(0x3e, 0x37, 1217, \"B♭3\"),",
+        "2430": "              note(0x3e, 0x23, 1448, \"C♯3\"),",
+        "2431": "              note(0x1f, 0x12, 1722, \"E4\"),",
+        "2432": "              note(0x1f, 0x04, 2047, \"G4\"),",
+        "2433": "              note(0x1f, 0x37, 1217, \"B♭4\"),",
+        "2434": "              note(0x1f, 0x23, 5792, \"C♯4\"),",
+        "2435": "              note(0xfe, 0x1d, 6137, \"D1\"),",
+        "2436": "              note(0x7f, 0x37, 4870, \"B♭2\"),",
+        "2437": "              note(0x7f, 0x3f, 2298, \"A2\"),",
+        "2438": "              note(0xfe, 0x04, 4095, \"G1\"),",
+        "2439": "              note(0xfe, 0x0d, 3649, \"F1\"),",
+        "2440": "              note(0xfe, 0x23, 2896, \"C♯1\"),",
+        "2441": "              note(0xfe, 0x1d, 24548, \"D1\"),",
+        "2442": "            ],",
+        "2443": "          },",
+        "2444": "        ];",
+        "2446": "        const decodeGWaveVector = ([timing, decayAndWave, preDecay, sweep, sweepCount, length, offset]) => ({",
+        "2447": "          echoes: timing >> 4,",
+        "2448": "          cycles: timing & 15,",
+        "2449": "          echoDecay: decayAndWave >> 4,",
+        "2450": "          wave: decayAndWave & 15,",
+        "2451": "          preDecay,",
+        "2452": "          sweep: signedByte(sweep),",
+        "2453": "          sweepCount,",
+        "2454": "          patternOffset: offset,",
+        "2455": "          patternLength: length,",
+        "2456": "          frequencyOffset: 0,",
+        "2457": "          loop: false,",
+        "2458": "        });",
+        "2460": "        const decodeVariVector = ([",
+        "2461": "          lowPeriod,",
+        "2462": "          highPeriod,",
+        "2463": "          lowStep,",
+        "2464": "          highStep,",
+        "2465": "          highEnd,",
+        "2466": "          sweepHigh,",
+        "2467": "          sweepLow,",
+        "2468": "          lowModulation,",
+        "2469": "          amplitude,",
+        "2470": "        ]) => ({",
+        "2471": "          lowPeriod,",
+        "2472": "          highPeriod,",
+        "2473": "          lowStep,",
+        "2474": "          highStep,",
+        "2475": "          highEnd,",
+        "2476": "          sweepTime: (sweepHigh \u003c\u003c 8) | sweepLow,",
+        "2477": "          lowModulation,",
+        "2478": "          amplitude,",
+        "2479": "          loop: false,",
+        "2480": "        });",
+        "2482": "        const spinnerLowPeriod = (step) => {",
+        "2483": "          let count = 32 - step;",
+        "2484": "          let period = 0;",
+        "2485": "          for (; count > 20; count--) period += 14;",
+        "2486": "          for (; count > 0; count--) period += 5;",
+        "2487": "          return byte(period);",
+        "2488": "        };",
+        "2609": "          {",
+        "2610": "            number: 15,",
+        "2611": "            routine: \"BG1\",",
+        "2612": "            name: \"BACKGROUND\",",
+        "2613": "            engine: \"filteredNoise\",",
+        "2614": "            patch: { cutoff: 1, samples: routineAddress(15), decay: 0, distortion: 0 },",
+        "2615": "          },",
+        "2624": "          {",
+        "2625": "            number: 17,",
+        "2626": "            routine: \"LITE\",",
+        "2627": "            name: \"LIGHTNING\",",
+        "2628": "            engine: \"lightning\",",
+        "2629": "            patch: { period: 1, periodStep: 1, cycles: 3 },",
+        "2630": "          },",
+        "2640": "          {",
+        "2641": "            number: 20,",
+        "2642": "            routine: \"TURBO\",",
+        "2643": "            name: \"LASER\",",
+        "2644": "            engine: \"whiteNoise\",",
+        "2645": "            patch: { amplitude: 0xff, decay: 1, cycles: 0x20, period: 1, periodSweep: 1 },",
+        "2646": "          },",
+        "2647": "          {",
+        "2648": "            number: 21,",
+        "2649": "            routine: \"APPEAR\",",
+        "2650": "            name: \"APPEAR\",",
+        "2651": "            engine: \"lightning\",",
+        "2652": "            patch: { period: 0xc0, periodStep: -2, cycles: 0x10 },",
+        "2653": "          },",
+        "2654": "          {",
+        "2655": "            number: 22,",
+        "2656": "            routine: \"THRUST\",",
+        "2657": "            name: \"THRUST\",",
+        "2658": "            engine: \"filteredNoise\",",
+        "2659": "            patch: { cutoff: 3, samples: routineAddress(22), decay: 0, distortion: 0 },",
+        "2660": "          },",
+        "2661": "          {",
+        "2662": "            number: 23,",
+        "2663": "            routine: \"CANNON\",",
+        "2664": "            name: \"EXPLOSION\",",
+        "2665": "            engine: \"filteredNoise\",",
+        "2666": "            patch: { cutoff: 0xff, samples: 1000, decay: 1, distortion: 1 },",
+        "2667": "          },",
+        "2754": "        const organDelayCode = (delay) => {",
+        "2755": "          const odd = delay & 1;",
+        "2756": "          return { odd, nops: odd ? byte(delay - 3) >> 1 : delay >> 1 };",
+        "2757": "        };",
+        "2758": "",
+        "2759": "        const organLoadCycles = (delay) => {",
+        "2760": "          const { odd, nops } = organDelayCode(delay);",
+        "2761": "          return 3 + 30 * nops + (odd ? 35 : 6) + 24;",
+        "2762": "        };",
+        "2763": "",
+        "2764": "        const organDelayCycles = (delay) => {",
+        "2765": "          const { odd, nops } = organDelayCode(delay);",
+        "2766": "          return 2 * nops + (odd ? 3 : 0);",
+        "2767": "        };",
+        "2770": "          constructor() {",
+        "2771": "            this.dac = 0;",
+        "2772": "            this.time = 0;",
+        "2773": "            this.position = 0;",
+        "2774": "            this.flags = { background1: 0, background2: 0, spinner: 0, bonus: 0, organ: 0 };",
+        "2775": "            this.random = { high: 0x3c, low: 0 };",
+        "2776": "            this.temp = { a: 0, b: 0 };",
+        "2777": "            this.index = 0;",
+        "2778": "            this.latch = 0;",
+        "2779": "            this.interruptMask = null;",
+        "2780": "            this.interruptPending = false;",
+        "2781": "            this.interrupts = 0;",
+        "2782": "            this.diagnosing = false;",
+        "2783": "            this.voices = createVoices();",
+        "2784": "            this.status = { engine: null, routine: \"SETUP\", command: 0, state: \"idle\" };",
+        "2785": "            this.scheduled = [];",
+        "2786": "            this.onWrite = null;",
+        "2787": "            this.program = this.idle();",
+        "2788": "          }",
+        "2790": "          send(command) {",
+        "2791": "            this.latch = command & 0x1f;",
+        "2792": "            if (this.interruptMask === \"masked\") return;",
+        "2793": "            if (this.interruptMask === \"latched\") {",
+        "2794": "              this.interruptPending = this.latch !== 0;",
+        "2795": "              return;",
+        "2796": "            }",
+        "2797": "            if (this.latch) this.startInterrupt();",
+        "2798": "          }",
+        "2805": "          startInterrupt(patch = null) {",
+        "2806": "            this.interruptMask = null;",
+        "2807": "            this.interruptPending = false;",
+        "2808": "            this.diagnosing = false;",
+        "2809": "            this.program = this.interrupt(patch);",
+        "2810": "            this.time = Math.ceil(this.position);",
+        "2811": "          }",
+        "2812": "",
+        "2813": "          // SW1 pulls NMI low. NMI cannot be masked, so it also cuts into a sound that is playing.",
+        "2814": "          nmi() {",
+        "2815": "            this.program = this.diagnostic();",
+        "2816": "            this.time = Math.ceil(this.position);",
+        "2817": "          }",
+        "2824": "          reset() {",
+        "2825": "            this.scheduled = [];",
+        "2826": "            this.flags = { background1: 0, background2: 0, spinner: 0, bonus: 0, organ: 0 };",
+        "2827": "            this.interruptMask = null;",
+        "2828": "            this.interruptPending = false;",
+        "2829": "            this.diagnosing = false;",
+        "2830": "            this.program = this.idle();",
+        "2831": "            this.time = Math.ceil(this.position);",
+        "2832": "          }",
+        "2834": "          write(value) {",
+        "2835": "            this.dac = value;",
+        "2836": "            this.onWrite?.(this.time, value);",
+        "2837": "          }",
+        "2839": "          resume() {",
+        "2840": "            this.time += this.program.next().value;",
+        "2841": "          }",
+        "2842": "",
+        "2843": "          runUntil(cycle) {",
+        "2844": "            while (this.time \u003c= cycle) {",
+        "2845": "              this.position = this.time;",
+        "2846": "              this.resume();",
+        "2847": "            }",
+        "2848": "            this.position = cycle;",
+        "2849": "          }",
+        "2851": "          integrate(cycles) {",
+        "2852": "            const end = this.position + cycles;",
+        "2853": "            let sum = 0;",
+        "2854": "            for (;;) {",
+        "2855": "              const sendsFirst = this.scheduled.length > 0 && this.scheduled[0].at \u003c this.time;",
+        "2856": "              const next = sendsFirst ? this.scheduled[0].at : this.time;",
+        "2857": "              if (next > end) break;",
+        "2858": "              sum += (next - this.position) * this.dac;",
+        "2859": "              this.position = next;",
+        "2860": "              if (sendsFirst) this.send(this.scheduled.shift().command);",
+        "2861": "              else this.resume();",
+        "2862": "            }",
+        "2863": "            sum += (end - this.position) * this.dac;",
+        "2864": "            this.position = end;",
+        "2865": "            return sum;",
+        "2866": "          }",
+        "2868": "          *idle() {",
+        "2869": "            this.status = { ...this.status, engine: null, routine: \"IDLE\", state: \"idle\" };",
+        "2870": "            for (;;) yield 1024;",
+        "2871": "          }",
+        "2873": "          *waitForNextCommand() {",
+        "2874": "            this.status = { ...this.status, engine: \"organ\", routine: \"ORGNN1\", state: \"waiting\" };",
+        "2875": "            for (;;) yield 1024;",
+        "2876": "          }",
+        "2902": "          *interrupt(patch = null) {",
+        "2903": "            this.status = { engine: null, routine: \"IRQ\", command: this.latch, state: \"playing\" };",
+        "2904": "            this.interrupts++;",
+        "2905": "            this.interruptMask = \"masked\";",
+        "2906": "            yield 19;",
+        "2907": "            const number = this.latch;",
+        "2908": "            this.interruptMask = \"latched\";",
+        "2909": "            yield 2;",
+        "2910": "            this.interruptMask = null;",
+        "2911": "            if (this.interruptPending) {",
+        "2912": "              this.interruptPending = false;",
+        "2913": "              return yield* this.interrupt();",
+        "2914": "            }",
+        "2915": "            this.status = { ...this.status, command: number };",
+        "2916": "            yield 11;",
+        "2917": "            if (this.flags.organ) {",
+        "2918": "              yield 4;",
+        "2919": "              if (this.flags.organ & 0x80) {",
+        "2920": "                yield 9;",
+        "2921": "                yield* this.organTune(number);",
+        "2922": "              } else {",
+        "2923": "                yield* this.organNoteDigit(byte(number - 1));",
+        "2924": "              }",
+        "2925": "              return;",
+        "2926": "            }",
+        "2927": "            yield 8;",
+        "2928": "            if (number !== SPINNER_COMMAND) {",
+        "2929": "              yield 4;",
+        "2930": "              this.flags.spinner = 0;",
+        "2931": "            }",
+        "2932": "            yield 6;",
+        "2933": "            if (number !== BONUS_COMMAND) {",
+        "2934": "              yield 4;",
+        "2935": "              this.flags.bonus = 0;",
+        "2936": "            }",
+        "2937": "            yield 16;",
+        "2938": "            if (!number) return yield* this.backgroundOrIdle();",
+        "2939": "            yield 8;",
+        "2940": "            if (number \u003c= 13) {",
+        "2941": "              yield 9;",
+        "2942": "              yield* this.loadGWave(patch ?? gWavePreset(number - 1), number - 1);",
+        "2943": "              if (patch?.loop) return yield* this.turbine(patch.frequencyOffset);",
+        "2944": "              this.voices.gWave.frequencyOffset = byte(patch?.frequencyOffset ?? 0);",
+        "2945": "              yield 9;",
+        "2946": "              yield* this.gWave(this.voices.gWave);",
+        "2947": "              yield 4;",
+        "2948": "            } else if (number \u003c= 28) {",
+        "2949": "              yield 6 + 2 + 2 + 3 + 8 + indexingCycles(ROM_ADDRESS.jumpTable, 2 * (number - 14)) + 6 + 8;",
+        "2950": "              this.index = routineAddress(number);",
+        "2951": "              yield* this.specialRoutine(number, patch);",
+        "2952": "              yield 4;",
+        "2953": "            } else {",
+        "2954": "              yield 6 + 2 + 9 + this.loadVari(patch ?? variPreset(number - 29), number - 29);",
+        "2955": "              if (patch?.loop) yield* this.variLoop();",
+        "2956": "              else {",
+        "2957": "                yield 9;",
+        "2958": "                yield* this.vari(this.voices.vari);",
+        "2959": "              }",
+        "2960": "            }",
+        "2964": "          // NMI at $FD2F: add up the ROM from $FFFF down to $F801, compare with the checksum byte at $F800 (a good",
+        "2965": "          // ROM matches), play the FOSHIT VARI sound, and start again. SEI keeps commands out until a reset.",
+        "2966": "          *diagnostic() {",
+        "2967": "            this.interruptMask = \"masked\";",
+        "2968": "            this.interruptPending = false;",
+        "2969": "            this.diagnosing = true;",
+        "2970": "            yield 12;",
+        "2971": "            for (;;) {",
+        "2972": "              this.begin(null, \"NMI\");",
+        "2973": "              yield 10 + 2047 * 16 + 9;",
+        "2974": "              yield 2 + 9 + this.loadVari(variPreset(1), 1);",
+        "2975": "              yield 9;",
+        "2976": "              yield* this.vari(this.voices.vari);",
+        "2977": "              yield 10;",
+        "2978": "            }",
+        "2981": "          *specialRoutine(number, patch) {",
+        "2982": "            const preset = COMMANDS[number - 1].patch;",
+        "2983": "            switch (number) {",
+        "2984": "              case 14:",
+        "2985": "                return yield* this.spinner(patch);",
+        "2986": "              case 15:",
+        "2987": "                yield 6;",
+        "2988": "                this.flags.background1 = 1;",
+        "2989": "                return yield* this.filteredNoise(10, patch ?? preset);",
+        "2990": "              case 16:",
+        "2991": "                return yield* this.backgroundStep();",
+        "2992": "              case 17:",
+        "2993": "                return yield* this.lightning(12, patch ?? preset);",
+        "2994": "              case 18:",
+        "2995": "                return yield* this.bonus(patch);",
+        "2996": "              case 19:",
+        "2997": "                yield 6;",
+        "2998": "                this.flags.background1 = 0;",
+        "2999": "                yield 4;",
+        "3000": "                this.flags.background2 = 0;",
+        "3001": "                return yield 5;",
+        "3002": "              case 20:",
+        "3003": "                return yield* this.whiteNoise(21, patch ?? preset);",
+        "3004": "              case 21:",
+        "3005": "                return yield* this.lightning(14, patch ?? preset);",
+        "3006": "              case 22:",
+        "3007": "                return yield* this.filteredNoise(12, patch ?? preset);",
+        "3008": "              case 23:",
+        "3009": "                return yield* this.filteredNoise(17, patch ?? preset);",
+        "3010": "              case 24:",
+        "3011": "                return yield* this.radio(patch ?? preset);",
+        "3012": "              case 25:",
+        "3013": "                return yield* this.hyperspace(patch ?? preset);",
+        "3014": "              case 26:",
+        "3015": "                return yield* this.scream(patch ?? preset);",
+        "3016": "              case 27:",
+        "3017": "                yield 6;",
+        "3018": "                this.flags.organ = byte(this.flags.organ - 1);",
+        "3019": "                return yield 5;",
+        "3020": "              case 28:",
+        "3021": "                if (patch) return yield* this.organSingleNote(patch);",
+        "3022": "                yield 6;",
+        "3023": "                this.flags.organ = 3;",
+        "3024": "                return yield 5;",
+        "3025": "            }",
+        "3026": "          }",
+        "3028": "          *backgroundOrIdle() {",
+        "3029": "            yield 10;",
+        "3030": "            if (!this.flags.background1 && !this.flags.background2) return yield* this.idle();",
+        "3031": "            yield 6;",
+        "3032": "            this.flags.bonus = 0;",
+        "3033": "            yield 10;",
+        "3034": "            if (this.flags.background1) {",
+        "3035": "              yield* this.filteredNoise(16, { cutoff: 1, samples: this.index, decay: 0, distortion: 0 });",
+        "3036": "            } else {",
+        "3037": "              yield 11;",
+        "3038": "              yield* this.loadGWave(gWavePreset(TURBINE_VECTOR), TURBINE_VECTOR);",
+        "3039": "              yield* this.turbine(byte(~(this.flags.background2 \u003c\u003c 2)));",
+        "3040": "            }",
+        "3041": "          }",
+        "3043": "          *backgroundStep() {",
+        "3044": "            yield 6;",
+        "3045": "            this.flags.background1 = 0;",
+        "3046": "            let level = this.flags.background2 & 0x7f;",
+        "3047": "            const wraps = level === 29;",
+        "3048": "            if (wraps) level = 0;",
+        "3049": "            yield 17 + (wraps ? 2 : 0);",
+        "3050": "            this.flags.background2 = level + 1;",
+        "3051": "            yield 5;",
+        "3052": "          }",
+        "3054": "          *loadGWave(patch, vector = 0) {",
+        "3055": "            const voice = this.voices.gWave;",
+        "3056": "            voice.echoes = patch.echoes;",
+        "3057": "            voice.cycles = patch.cycles;",
+        "3058": "            voice.echoDecay = patch.echoDecay;",
+        "3059": "            voice.wave = patch.wave;",
+        "3060": "            voice.preDecay = patch.preDecay;",
+        "3061": "            voice.sweep = byte(patch.sweep);",
+        "3062": "            voice.sweepCount = patch.sweepCount;",
+        "3063": "            voice.patternStart = patch.patternOffset;",
+        "3064": "            voice.patternEnd = patch.patternOffset + patch.patternLength;",
+        "3065": "            voice.frequencyOffset = 0;",
+        "3066": "            yield 72 + indexingCycles(ROM_ADDRESS.soundVectors, 7 * vector);",
+        "3067": "            this.temp.a = voice.wave;",
+        "3068": "            yield 8;",
+        "3069": "            for (let skipped = 0; ; skipped++) {",
+        "3070": "              yield 6;",
+        "3071": "              this.temp.a = byte(this.temp.a - 1);",
+        "3072": "              if (skipped === voice.wave) break;",
+        "3073": "              yield 49;",
+        "3074": "            }",
+        "3075": "            yield 4 + 14 + this.transferWave(voice) + 22;",
+        "3076": "            yield* this.decayWave(voice, voice.preDecay);",
+        "3077": "            yield 128;",
+        "3080": "          transferWave(voice) {",
+        "3081": "            const { samples } = WAVES[voice.wave];",
+        "3082": "            voice.waveRam.set(samples);",
+        "3083": "            voice.waveLength = samples.length;",
+        "3084": "            return 57 + 43 * samples.length;",
+        "3085": "          }",
+        "3087": "          *decayWave(voice, factor) {",
+        "3088": "            if (!factor) return yield 11;",
+        "3089": "            const original = WAVES[voice.wave].samples;",
+        "3090": "            yield 22;",
+        "3091": "            this.temp.b = factor;",
+        "3092": "            for (let index = 0; index \u003c voice.waveLength; index++) {",
+        "3093": "              yield 16;",
+        "3094": "              this.temp.a = factor;",
+        "3095": "              let level = voice.waveRam[index];",
+        "3096": "              yield 31;",
+        "3097": "              for (let count = factor; count > 0; count--) {",
+        "3098": "                level = byte(level - (original[index] >> 4));",
+        "3099": "                yield 8;",
+        "3100": "                this.temp.a = byte(this.temp.a - 1);",
+        "3101": "                yield 4;",
+        "3102": "              }",
+        "3103": "              yield 6;",
+        "3104": "              voice.waveRam[index] = level;",
+        "3105": "              yield 12;",
+        "3106": "            }",
+        "3107": "            this.index = RAM_ADDRESS.waveRam + voice.waveLength;",
+        "3108": "            yield 5;",
+        "3109": "          }",
+        "3111": "          *gWave(voice) {",
+        "3112": "            this.begin(\"gWave\", \"GWAVE\");",
+        "3113": "            for (;;) {",
+        "3114": "              yield 7;",
+        "3115": "              voice.echoCounter = voice.echoes;",
+        "3116": "              do {",
+        "3117": "                yield* this.gWaveEcho(voice);",
+        "3118": "                yield 11;",
+        "3119": "                yield* this.decayWave(voice, voice.echoDecay);",
+        "3120": "                yield 10;",
+        "3121": "                voice.echoCounter = byte(voice.echoCounter - 1);",
+        "3122": "              } while (voice.echoCounter);",
+        "3123": "              yield 7;",
+        "3124": "              if (this.flags.bonus) return yield 5;",
+        "3125": "              if (!(yield* this.gWaveSweep(voice))) return;",
+        "3131": "            for (voice.step = voice.patternStart; ; voice.step = word(voice.step + 1)) {",
+        "3132": "              voice.period = byte(periodAt(voice.step) + voice.frequencyOffset);",
+        "3133": "              if (voice.step >= voice.patternEnd) break;",
+        "3134": "              gap += 39;",
+        "3135": "              voice.cycleCounter = voice.cycles;",
+        "3136": "              for (;;) {",
+        "3137": "                for (voice.sample = 0; voice.sample \u003c voice.waveLength; voice.sample++) {",
+        "3138": "                  yield gap + 13 + 6 * timesLooped(voice.period);",
+        "3139": "                  this.write(voice.waveRam[voice.sample]);",
+        "3140": "                  gap = 12;",
+        "3141": "                }",
+        "3142": "                gap = 18;",
+        "3143": "                voice.cycleCounter = byte(voice.cycleCounter - 1);",
+        "3144": "                if (!voice.cycleCounter) break;",
+        "3145": "                gap += 43;",
+        "3146": "              }",
+        "3148": "            this.index = ROM_ADDRESS.periodTable + voice.patternEnd;",
+        "3149": "            yield gap + 24;",
+        "3152": "          *gWaveSweep(voice) {",
+        "3153": "            yield 7;",
+        "3154": "            if (!voice.sweep) {",
+        "3155": "              yield 5;",
+        "3156": "              return false;",
+        "3157": "            }",
+        "3158": "            voice.sweepCount = byte(voice.sweepCount - 1);",
+        "3159": "            yield 10;",
+        "3160": "            if (!voice.sweepCount) {",
+        "3161": "              yield 5;",
+        "3162": "              return false;",
+        "3163": "            }",
+        "3164": "            voice.frequencyOffset = byte(voice.frequencyOffset + voice.sweep);",
+        "3165": "            yield 7;",
+        "3166": "            return yield* this.gWaveRetune(voice);",
+        "3167": "          }",
+        "3169": "          *gWaveRetune(voice) {",
+        "3170": "            const decreasing = voice.sweep & 0x80;",
+        "3171": "            let cycles = 6;",
+        "3172": "            let found = false;",
+        "3173": "            for (let index = voice.patternStart; ;) {",
+        "3174": "              const sum = voice.frequencyOffset + periodAt(index);",
+        "3175": "              const borrowed = decreasing && byte(sum) !== 0 && sum \u003c= 0xff;",
+        "3176": "              const valid = decreasing ? byte(sum) !== 0 && sum > 0xff : sum \u003c= 0xff;",
+        "3177": "              if (valid && found) cycles += 44;",
+        "3178": "              else if (valid) {",
+        "3179": "                found = true;",
+        "3180": "                voice.patternStart = index;",
+        "3181": "                cycles += 51;",
+        "3182": "              } else if (found) {",
+        "3183": "                cycles += borrowed ? 36 : 32;",
+        "3184": "                voice.patternEnd = index;",
+        "3185": "                break;",
+        "3186": "              } else cycles += borrowed ? 44 : 40;",
+        "3187": "              index = word(index + 1);",
+        "3188": "              if (index === voice.patternEnd) {",
+        "3189": "                cycles += 6;",
+        "3190": "                if (found) break;",
+        "3191": "                this.index = ROM_ADDRESS.periodTable + index;",
+        "3192": "                yield cycles + 5;",
+        "3193": "                return false;",
+        "3194": "              }",
+        "3195": "            }",
+        "3196": "            cycles += 12;",
+        "3197": "            if (voice.echoDecay) {",
+        "3198": "              yield cycles + 8 + this.transferWave(voice) + 11;",
+        "3199": "              yield* this.decayWave(voice, voice.preDecay);",
+        "3200": "              cycles = 0;",
+        "3201": "            }",
+        "3202": "            yield cycles + 3;",
+        "3203": "            return true;",
+        "3204": "          }",
+        "3206": "          *turbine(frequencyOffset) {",
+        "3207": "            const voice = this.voices.gWave;",
+        "3208": "            voice.frequencyOffset = byte(frequencyOffset);",
+        "3209": "            yield 22;",
+        "3210": "            if (yield* this.gWaveRetune(voice)) yield* this.gWave(voice);",
+        "3211": "            for (;;) {",
+        "3212": "              voice.sweepCount = byte(voice.sweepCount + 1);",
+        "3213": "              yield 15;",
+        "3214": "              if (yield* this.gWaveRetune(voice)) yield* this.gWave(voice);",
+        "3215": "              yield 4;",
+        "3216": "            }",
+        "3217": "          }",
+        "3219": "          *bonus(patch) {",
+        "3220": "            const voice = this.voices.gWave;",
+        "3221": "            yield 7;",
+        "3222": "            if (this.flags.bonus) {",
+        "3223": "              yield 3;",
+        "3224": "              this.begin(\"gWave\", \"GEND50\");",
+        "3225": "              if (yield* this.gWaveSweep(voice)) yield* this.gWave(voice);",
+        "3226": "              return;",
+        "3227": "            }",
+        "3228": "            yield 6;",
+        "3229": "            this.flags.bonus = 1;",
+        "3230": "            yield 10;",
+        "3231": "            yield* this.loadGWave(patch ?? gWavePreset(BONUS_VECTOR), BONUS_VECTOR);",
+        "3232": "            yield 4;",
+        "3233": "            yield* this.gWave(voice);",
+        "3234": "          }",
+        "3236": "          loadVari(patch, vector = 0) {",
+        "3237": "            Object.assign(this.voices.vari, decodePatch(\"vari\", patch));",
+        "3238": "            return 435 + indexingCycles(ROM_ADDRESS.variVectors, 9 * vector);",
+        "3239": "          }",
+        "3241": "          *spinner(patch) {",
+        "3242": "            yield 11 + this.loadVari(patch ?? variPreset(SPINNER_VECTOR), SPINNER_VECTOR);",
+        "3243": "            let step = this.flags.spinner;",
+        "3244": "            const wraps = step === 31;",
+        "3245": "            if (wraps) step = 0;",
+        "3246": "            step++;",
+        "3247": "            yield 15 + (wraps ? 2 : 0);",
+        "3248": "            this.flags.spinner = step;",
+        "3249": "            const count = 32 - step;",
+        "3250": "            const longSteps = Math.max(0, count - 20);",
+        "3251": "            yield 6 + 14 * longSteps + 6 + 8 * (count - longSteps) + 4;",
+        "3252": "            this.voices.vari.lowPeriod = patch ? patch.lowPeriod : spinnerLowPeriod(step);",
+        "3256": "          *variLoop() {",
+        "3257": "            for (;;) {",
+        "3258": "              yield 9;",
+        "3259": "              yield* this.vari(this.voices.vari);",
+        "3260": "              yield 4;",
+        "3261": "            }",
+        "3262": "          }",
+        "3264": "          *vari(voice) {",
+        "3265": "            this.begin(\"vari\", \"VARI\");",
+        "3266": "            yield 8;",
+        "3267": "            this.write(voice.amplitude);",
+        "3268": "            let gap = 0;",
+        "3269": "            for (;;) {",
+        "3270": "              voice.lowCount = voice.lowPeriod;",
+        "3271": "              voice.highCount = voice.highPeriod;",
+        "3273": "              do {",
+        "3274": "                let timer = timesLoopedWord(voice.sweepTime);",
+        "3275": "                gap += 4;",
+        "3276": "                for (;;) {",
+        "3277": "                  yield gap + 9;",
+        "3278": "                  this.write(byte(~this.dac));",
+        "3279": "                  const low = timesLooped(voice.lowCount);",
+        "3280": "                  if (timer \u003c= low) {",
+        "3281": "                    gap = 14 * (timer - 1) + 8;",
+        "3282": "                    break;",
+        "3283": "                  }",
+        "3284": "                  timer -= low;",
+        "3285": "                  yield 14 * low + 6;",
+        "3286": "                  this.write(byte(~this.dac));",
+        "3287": "                  const high = timesLooped(voice.highCount);",
+        "3288": "                  if (timer \u003c= high) {",
+        "3289": "                    gap = 3 + 14 * (timer - 1) + 8;",
+        "3290": "                    break;",
+        "3291": "                  }",
+        "3292": "                  timer -= high;",
+        "3293": "                  gap = 3 + 14 * high + 4;",
+        "3294": "                }",
+        "3295": "                const level = this.dac;",
+        "3296": "                this.index = 0;",
+        "3297": "                yield gap + 15 + (level & 0x80 ? 0 : 2);",
+        "3298": "                this.write(level & 0x80 ? level : byte(~level));",
+        "3299": "                voice.lowCount = byte(voice.lowCount + voice.lowStep);",
+        "3300": "                voice.highCount = byte(voice.highCount + voice.highStep);",
+        "3301": "                gap = 27;",
+        "3302": "              } while (voice.highCount !== voice.highEnd);",
+        "3303": "              gap += 7;",
+        "3304": "              if (!voice.lowModulation) return yield gap + 5;",
+        "3305": "              voice.lowPeriod = byte(voice.lowPeriod + voice.lowModulation);",
+        "3306": "              gap += 11;",
+        "3307": "              if (!voice.lowPeriod) return yield gap + 5;",
+        "3308": "            }",
+        "3311": "          *shiftRandom(cyclesUntilHighShift, source = this.random.low) {",
+        "3312": "            yield cyclesUntilHighShift;",
+        "3313": "            const carry = this.random.high & 1;",
+        "3314": "            this.random.high = ((((source >> 3) ^ this.random.low) & 1) \u003c\u003c 7) | (this.random.high >> 1);",
+        "3315": "            yield 6;",
+        "3316": "            const bit = this.random.low & 1;",
+        "3317": "            this.random.low = (carry \u003c\u003c 7) | (this.random.low >> 1);",
+        "3318": "            return bit;",
+        "3319": "          }",
+        "3321": "          *whiteNoise(entryCycles, patch) {",
+        "3322": "            const voice = Object.assign(this.voices.whiteNoise, decodePatch(\"whiteNoise\", patch));",
+        "3323": "            this.begin(\"whiteNoise\", \"NOISE\");",
+        "3324": "            let gap = entryCycles + 16;",
+        "3325": "            for (;;) {",
+        "3326": "              for (let count = timesLooped(voice.cycles); count > 0; count--) {",
+        "3327": "                const bit = yield* this.shiftRandom(gap + 20);",
+        "3328": "                yield bit ? 14 : 11;",
+        "3329": "                this.write(bit ? voice.amplitude : 0);",
+        "3330": "                gap = 10 + 8 * timesLoopedWord(voice.period);",
+        "3332": "              voice.amplitude = byte(voice.amplitude - voice.decay);",
+        "3333": "              gap += 10;",
+        "3334": "              if (!voice.amplitude) {",
+        "3335": "                this.index = 0;",
+        "3336": "                return yield gap + 5;",
+        "3337": "              }",
+        "3338": "              gap += 15;",
+        "3339": "              if (voice.periodSweep) {",
+        "3340": "                voice.period = word(voice.period + 1);",
+        "3341": "                gap += 9;",
+        "3342": "              }",
+        "3343": "              gap += 7;",
+        "3344": "            }",
+        "3347": "          *lightning(entryCycles, patch) {",
+        "3348": "            const voice = Object.assign(this.voices.lightning, decodePatch(\"lightning\", patch));",
+        "3349": "            this.begin(\"lightning\", \"LITEN\");",
+        "3350": "            yield entryCycles + 11;",
+        "3351": "            this.write(0xff);",
+        "3352": "            let gap = 4;",
+        "3353": "            for (;;) {",
+        "3354": "              gap += 3;",
+        "3355": "              for (let count = timesLooped(voice.cycles); count > 0; count--) {",
+        "3356": "                if (yield* this.shiftRandom(gap + 20)) {",
+        "3357": "                  yield 10;",
+        "3358": "                  this.write(byte(~this.dac));",
+        "3359": "                  gap = 0;",
+        "3360": "                } else gap = 4;",
+        "3361": "                gap += 9 + 6 * timesLooped(voice.period);",
+        "3362": "              }",
+        "3363": "              voice.period = byte(voice.period + voice.periodStep);",
+        "3364": "              gap += 14;",
+        "3365": "              if (!voice.period) return yield gap + 5;",
+        "3366": "            }",
+        "3369": "          *filteredNoise(entryCycles, patch) {",
+        "3370": "            const voice = Object.assign(this.voices.filteredNoise, decodePatch(\"filteredNoise\", patch));",
+        "3371": "            voice.fraction = 0;",
+        "3372": "            this.begin(\"filteredNoise\", \"FNOISE\");",
+        "3373": "            let gap = entryCycles + 19;",
+        "3374": "            for (;;) {",
+        "3375": "              let remaining = voice.samples;",
+        "3376": "              let level = this.dac;",
+        "3377": "              gap += 8;",
+        "3378": "              for (;;) {",
+        "3379": "                yield* this.shiftRandom(gap + 19, level);",
+        "3380": "                const target = (voice.target = this.random.low);",
+        "3381": "                voice.slope = voice.distortion ? voice.cutoff & this.random.high : voice.cutoff;",
+        "3382": "                gap = voice.distortion ? 30 : 27;",
+        "3383": "                let low = voice.fraction;",
+        "3384": "                const rising = level \u003c= target;",
+        "3385": "                let exhausted = false;",
+        "3386": "                for (;;) {",
+        "3387": "                  remaining = word(remaining - 1);",
+        "3388": "                  gap += 8;",
+        "3389": "                  if (!remaining) {",
+        "3390": "                    exhausted = true;",
+        "3391": "                    break;",
+        "3392": "                  }",
+        "3393": "                  yield gap + 5;",
+        "3394": "                  this.write(level);",
+        "3395": "                  if (rising) {",
+        "3396": "                    const sumLow = low + voice.fraction;",
+        "3397": "                    low = byte(sumLow);",
+        "3398": "                    const sum = level + voice.slope + (sumLow >> 8);",
+        "3399": "                    if (sum > 0xff) {",
+        "3400": "                      gap = 10;",
+        "3401": "                      break;",
+        "3402": "                    }",
+        "3403": "                    level = sum;",
+        "3404": "                    gap = 17;",
+        "3405": "                    if (level > target) {",
+        "3406": "                      gap = 21;",
+        "3407": "                      break;",
+        "3408": "                    }",
+        "3409": "                  } else {",
+        "3410": "                    const differenceLow = low - voice.fraction;",
+        "3411": "                    low = byte(differenceLow);",
+        "3412": "                    const difference = level - voice.slope - (differenceLow \u003c 0 ? 1 : 0);",
+        "3413": "                    if (difference \u003c 0) {",
+        "3414": "                      gap = 10;",
+        "3415": "                      break;",
+        "3416": "                    }",
+        "3417": "                    level = difference;",
+        "3418": "                    gap = 17;",
+        "3419": "                    if (level \u003c= target) break;",
+        "3420": "                  }",
+        "3421": "                }",
+        "3422": "                if (!exhausted) {",
+        "3423": "                  yield gap + 8;",
+        "3424": "                  this.write(target);",
+        "3425": "                  level = target;",
+        "3426": "                  gap = 4;",
+        "3427": "                  continue;",
+        "3428": "                }",
+        "3429": "                gap += 7;",
+        "3430": "                if (!voice.decay) continue;",
+        "3431": "                const value = (voice.cutoff \u003c\u003c 8) | voice.fraction;",
+        "3432": "                const decayed = word(value - (value >> 3));",
+        "3433": "                voice.cutoff = decayed >> 8;",
+        "3434": "                voice.fraction = byte(decayed);",
+        "3435": "                gap += 42;",
+        "3436": "                if (voice.cutoff) break;",
+        "3437": "                gap += 6;",
+        "3438": "                if (voice.fraction === 7) {",
+        "3439": "                  this.index = 0;",
+        "3440": "                  return yield gap + 5;",
+        "3441": "                }",
+        "3442": "                break;",
+        "3447": "          *radio(patch) {",
+        "3448": "            const voice = Object.assign(this.voices.radio, decodePatch(\"radio\", patch));",
+        "3449": "            this.begin(\"radio\", \"RADIO\");",
+        "3450": "            let gap = 14;",
+        "3451": "            let phaseLow = RADIO_PHASE_LOW_AT_ENTRY;",
+        "3452": "            for (;;) {",
+        "3453": "              const low = phaseLow + (voice.frequency & 0xff);",
+        "3454": "              phaseLow = byte(low);",
+        "3455": "              const high = this.temp.a + (voice.frequency >> 8) + (low >> 8);",
+        "3456": "              yield gap + 13;",
+        "3457": "              this.temp.a = byte(high);",
+        "3458": "              gap = 16;",
+        "3459": "              if (high > 0xff) {",
+        "3460": "                const frequency = word(voice.frequency + 1);",
+        "3461": "                if (!frequency) {",
+        "3462": "                  this.index = 0;",
+        "3463": "                  return yield gap + 5;",
+        "3464": "                }",
+        "3465": "                voice.frequency = frequency;",
+        "3466": "              }",
+        "3467": "              yield gap + 27;",
+        "3468": "              this.write(RADIO_WAVE[this.temp.a & 15]);",
+        "3469": "              gap = 4;",
+        "3470": "            }",
+        "3473": "          *hyperspace(patch) {",
+        "3474": "            const voice = Object.assign(this.voices.hyperspace, decodePatch(\"hyperspace\", patch));",
+        "3475": "            this.begin(\"hyperspace\", \"HYPER\");",
+        "3476": "            yield 7;",
+        "3477": "            this.write(0);",
+        "3478": "            yield 4;",
+        "3479": "            voice.phase = this.temp.a = 0;",
+        "3480": "            let gap = 0;",
+        "3481": "            for (;;) {",
+        "3482": "              gap += 2;",
+        "3483": "              for (let step = 0; step \u003c 128; step++) {",
+        "3484": "                gap += 7;",
+        "3485": "                if (step === voice.phase) {",
+        "3486": "                  yield gap + 6;",
+        "3487": "                  this.write(byte(~this.dac));",
+        "3488": "                  gap = 0;",
+        "3489": "                }",
+        "3490": "                gap += 8 + 6 * timesLooped(voice.delay);",
+        "3491": "              }",
+        "3492": "              yield gap + 6;",
+        "3493": "              this.write(byte(~this.dac));",
+        "3494": "              yield 6;",
+        "3495": "              voice.phase = this.temp.a = byte(voice.phase + 1);",
+        "3496": "              gap = 4;",
+        "3497": "              if (voice.phase & 0x80) return yield gap + 5;",
+        "3498": "            }",
+        "3501": "          *scream(patch) {",
+        "3502": "            const voice = Object.assign(this.voices.scream, decodePatch(\"scream\", patch));",
+        "3503": "            this.begin(\"scream\", \"SCREAM\");",
+        "3504": "            const { echoes } = voice;",
+        "3505": "            voice.frequencies = new Array(echoes).fill(0);",
+        "3506": "            voice.timers = new Array(echoes).fill(0);",
+        "3507": "            voice.frequencies[0] = voice.startFrequency;",
+        "3508": "            let gap = 9 + 36 * echoes;",
+        "3509": "            let active;",
+        "3510": "            do {",
+        "3511": "              do {",
+        "3512": "                yield gap + 9;",
+        "3513": "                this.temp.a = 0x80;",
+        "3514": "                gap = 2;",
+        "3515": "                let sum = 0;",
+        "3516": "                for (let index = 0; index \u003c echoes; index++) {",
+        "3517": "                  voice.timers[index] = byte(voice.timers[index] + voice.frequencies[index]);",
+        "3518": "                  gap += 20;",
+        "3519": "                  if (voice.timers[index] & 0x80) {",
+        "3520": "                    sum = byte(sum + this.temp.a);",
+        "3521": "                    gap += 3;",
+        "3522": "                  }",
+        "3523": "                  yield gap + 6;",
+        "3524": "                  this.temp.a >>= 1;",
+        "3525": "                  gap = 15;",
+        "3526": "                }",
+        "3527": "                yield gap + 5;",
+        "3528": "                this.write(sum);",
+        "3529": "                yield 6;",
+        "3530": "                this.temp.b = byte(this.temp.b + 1);",
+        "3531": "                gap = 4;",
+        "3532": "              } while (this.temp.b);",
+        "3533": "              gap += 5;",
+        "3534": "              active = false;",
+        "3535": "              for (let index = 0; index \u003c echoes; index++) {",
+        "3536": "                gap += 24;",
+        "3537": "                if (!voice.frequencies[index]) continue;",
+        "3538": "                gap += 15;",
+        "3539": "                if (voice.frequencies[index] === voice.echoTrigger) {",
+        "3540": "                  if (index + 1 \u003c echoes) voice.frequencies[index + 1] = voice.echoFrequency;",
+        "3541": "                  gap += 8;",
+        "3542": "                }",
+        "3543": "                voice.frequencies[index] = byte(voice.frequencies[index] - 1);",
+        "3544": "                active = true;",
+        "3545": "              }",
+        "3546": "              gap += 6;",
+        "3547": "            } while (active);",
+        "3548": "            this.index = RAM_ADDRESS.screamTable + 2 * echoes;",
+        "3549": "            yield gap + 5;",
+        "3552": "          *organ(voice) {",
+        "3553": "            let gap = 4;",
+        "3554": "            voice.remaining = voice.duration;",
+        "3555": "            for (;;) {",
+        "3556": "              yield gap + 12;",
+        "3557": "              this.temp.b = byte(this.temp.b + 1);",
+        "3558": "              yield 46;",
+        "3559": "              this.write(byte(popCount(this.temp.b & voice.stops) \u003c\u003c 4));",
+        "3560": "              voice.remaining = word(voice.remaining - 1);",
+        "3561": "              gap = 8;",
+        "3562": "              if (!voice.remaining) {",
+        "3563": "                this.index = 0;",
+        "3564": "                return yield gap + 5;",
+        "3565": "              }",
+        "3566": "              gap += 6 + organDelayCycles(voice.delay);",
+        "3567": "            }",
+        "3568": "          }",
+        "3578": "          *organTune(number) {",
+        "3579": "            const voice = this.voices.organ;",
+        "3580": "            yield 6;",
+        "3581": "            this.flags.organ = 0;",
+        "3582": "            yield 4;",
+        "3583": "            this.temp.a = number;",
+        "3584": "            yield 3;",
+        "3585": "            let address = ROM_ADDRESS.organTunes;",
+        "3586": "            let tune = 0;",
+        "3587": "            for (; ; tune++) {",
+        "3588": "              const length = tune \u003c ORGAN_TUNES.length ? ORGAN_TUNES[tune].notes.length * 4 : 0;",
+        "3589": "              if (!length) {",
+        "3590": "                this.index = address;",
+        "3591": "                yield 9 + 3;",
+        "3592": "                return yield* this.backgroundOrIdle();",
+        "3593": "              }",
+        "3594": "              yield 15;",
+        "3595": "              this.temp.a = byte(this.temp.a - 1);",
+        "3596": "              if (!this.temp.a) break;",
+        "3597": "              yield 4 + 2 + 9 + indexingCycles(address, length + 1) + 4;",
+        "3598": "              address += length + 1;",
+        "3599": "            }",
+        "3600": "            const { notes } = ORGAN_TUNES[tune];",
+        "3601": "            yield 4 + 4 + 5 + 9 + indexingCycles(address + 1, notes.length * 4) + 5 + 4;",
+        "3602": "            voice.tune = tune;",
+        "3603": "            this.begin(\"organ\", \"ORGNT4\");",
+        "3604": "            for (const [index, { stops, delay, duration }] of notes.entries()) {",
+        "3605": "              Object.assign(voice, { stops, delay, duration, note: index });",
+        "3606": "              yield 33 + organLoadCycles(delay);",
+        "3607": "              yield* this.organ(voice);",
+        "3608": "              yield 33;",
+        "3609": "            }",
+        "3610": "            voice.tune = -1;",
+        "3611": "            this.index = address + 1 + notes.length * 4;",
+        "3612": "            yield 3;",
+        "3613": "            yield* this.backgroundOrIdle();",
+        "3614": "          }",
+        "3616": "          *organNoteDigit(value) {",
+        "3617": "            const voice = this.voices.organ;",
+        "3618": "            yield 17;",
+        "3619": "            this.flags.organ = byte(this.flags.organ - 1);",
+        "3620": "            yield 4;",
+        "3621": "            if (this.flags.organ) {",
+        "3622": "              yield 17;",
+        "3623": "              voice.stops = byte((voice.stops \u003c\u003c 4) + value);",
+        "3624": "              yield 2;",
+        "3625": "              return yield* this.waitForNextCommand();",
+        "3626": "            }",
+        "3627": "            let noteIndex = byte(value - 1);",
+        "3628": "            const clamped = noteIndex > 11;",
+        "3629": "            if (clamped) noteIndex = 0;",
+        "3630": "            yield 8 + (clamped ? 2 : 0) + 3 + 9 + indexingCycles(ROM_ADDRESS.organNotes, noteIndex) + 21;",
+        "3631": "            Object.assign(voice, { delay: ORGAN_NOTES[noteIndex].delay, duration: 0xffff, tune: -1, note: noteIndex });",
+        "3632": "            this.begin(\"organ\", \"ORGNN4\");",
+        "3633": "            yield organLoadCycles(voice.delay);",
+        "3634": "            yield* this.organ(voice);",
+        "3635": "            for (;;) {",
+        "3636": "              yield 8;",
+        "3637": "              yield* this.organ(voice);",
+        "3638": "              yield 4;",
+        "3639": "            }",
+        "3640": "          }",
+        "3665": "        class DacRenderer {",
+        "3666": "          constructor(board, sampleRate) {",
+        "3667": "            this.board = board;",
+        "3668": "            this.cyclesPerSample = CPU_CLOCK / sampleRate;",
+        "3669": "          }",
+        "3670": "",
+        "3671": "          render(output) {",
+        "3672": "            for (let index = 0; index \u003c output.length; index++)",
+        "3673": "              output[index] = (this.board.integrate(this.cyclesPerSample) / this.cyclesPerSample - 128) / 128;",
+        "3674": "          }",
+        "3675": "        }",
+        "3677": "        // C14 (800 µF) couples the TDA2002 to the 8 Ω speaker. That high-pass at about 25 Hz is the board's only",
+        "3678": "        // filter in the audio band: C15 just blocks DC at the amplifier's inverting input.",
+        "3679": "        const C14_FARADS = 800e-6;",
+        "3680": "        const SPEAKER_OHMS = 8;",
+        "3681": "        const OUTPUT_HIGH_PASS_HZ = 1 / (2 * Math.PI * SPEAKER_OHMS * C14_FARADS);",
+        "3727": "          process(output) {",
+        "3728": "            this.renderer.render(output);",
+        "3729": "            for (let index = 0; index \u003c output.length; index++) {",
+        "3730": "              const input = output[index];",
+        "3731": "              const filtered = input - this.previousInput + this.pole * this.previousOutput;",
+        "3732": "              this.previousInput = input;",
+        "3733": "              this.previousOutput = filtered;",
+        "3734": "              output[index] = filtered;",
+        "3735": "              this.scope[this.scopeIndex] = input;",
+        "3736": "              this.scopeIndex = (this.scopeIndex + 1) % SCOPE_LENGTH;",
+        "3737": "              this.energy += filtered * filtered;",
+        "3738": "            }",
+        "3792": "    \u003cscript id=\"sound-board-processor\" type=\"text/plain\">",
+        "3793": "      class SoundBoardProcessor extends AudioWorkletProcessor {",
+        "3794": "        constructor() {",
+        "3795": "          super();",
+        "3796": "          this.runtime = new SoundBoardCore.SoundBoardRuntime(sampleRate, (snapshot) =>",
+        "3797": "            this.port.postMessage(snapshot, [snapshot.scope.buffer]),",
+        "3798": "          );",
+        "3799": "          this.port.onmessage = ({ data }) => this.runtime.receive(data);",
+        "3800": "        }",
+        "3801": "",
+        "3802": "        process(inputs, outputs) {",
+        "3803": "          this.runtime.process(outputs[0][0]);",
+        "3804": "          return true;",
+        "3805": "        }",
+        "3806": "      }",
+        "3807": "",
+        "3808": "      registerProcessor(\"sound-board\", SoundBoardProcessor);",
+        "4424": "        async create() {",
+        "4425": "          const AudioContextClass = window.AudioContext || window.webkitAudioContext;",
+        "4426": "          const context = new AudioContextClass({ latencyHint: \"interactive\" });",
+        "4427": "          this.context = context;",
+        "4428": "          this.input = context.createGain();",
+        "4429": "          this.output = context.createGain();",
+        "4430": "          this.output.gain.value = this.volume ** 2;",
+        "4431": "          this.output.connect(context.destination);",
+        "4432": "          this.highPass = createFilter(context, \"highpass\", 110, 0.7);",
+        "4433": "          this.lowPass = createFilter(context, \"lowpass\", 4800, 0.8);",
+        "4434": "          this.highPass.connect(this.lowPass);",
+        "4435": "          this.lowPass.connect(this.output);",
+        "4436": "          this.route();",
+        "4481": "        route() {",
+        "4482": "          this.input.disconnect();",
+        "4483": "          this.input.connect(this.cabinet ? this.highPass : this.output);",
+        "4484": "        }"
+      }
+    </script>
+    <script>
+      const ASM_URL =
+        "https://raw.githubusercontent.com/historicalsource/williams-soundroms/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC";
+      const ASM_PAGE =
+        "https://github.com/historicalsource/williams-soundroms/blob/cb573e1c11004b68608baa35581f9b29e1437d5f/VSNDRM1.SRC";
+      const jsLines = JSON.parse(document.getElementById("js-lines").textContent);
+
+      const escape = (text) =>
+        text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const wrap = (className, text) => (text ? `<span class="${className}">${escape(text)}</span>` : "");
+      const parseRanges = (text) => text.split(",").map((part) => part.split("-").map(Number));
+
+      // 6800 instructions that take no operand: the rest of their line is a comment.
+      const INHERENT = new Set(
+        "ABA CBA CLC CLI CLV DAA DES DEX INS INX NOP PSHA PSHB PULA PULB RTI RTS SBA SEC SEI SEV SWI TAB TAP TBA TPA TSX TXS WAI NOGEN".split(
+          " ",
+        ),
+      );
+      const ACCUMULATOR = /^(NEG|COM|LSR|ROR|ASR|ASL|LSL|ROL|DEC|INC|TST|CLR)[AB]$/;
+      const DAC_WRITE = /^(STAA|STAB|COM|CLR)$/;
+
+      // One source line as label, mnemonic, operand and comment fields.
+      function asmLine(text) {
+        if (!text.trim()) return { html: "" };
+        if (text.startsWith("*")) return { html: wrap("cmt", text) };
+        const [, label, space, mnemonic, rest] = /^(\S*)(\s*)(\S*)(.*)$/.exec(text);
+        const name = mnemonic.toUpperCase();
+        let operand = "";
+        let comment = rest;
+        if (!INHERENT.has(name) && !ACCUMULATOR.test(name)) {
+          const [, before, value, after] = /^(\s*)(\S*)(.*)$/.exec(rest);
+          operand = before + value;
+          comment = after;
+        }
+        const dac = DAC_WRITE.test(name) && /^\s*SOUND$/.test(operand);
+        return {
+          html:
+            wrap("lbl", label) +
+            escape(space) +
+            escape(mnemonic) +
+            wrap(dac ? "snd" : "arg", operand) +
+            wrap("cmt", comment),
+          dac,
+        };
+      }
+
+      const JS_TOKEN =
+        /(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(0x[\dA-Fa-f]+|\d[\d_]*(?:\.\d+)?(?:e[-+]?\d+)?)\b|\b(yield\b\s*\*?)|\b(const|let|for|if|else|return|while|do|break|continue|switch|case|new|class|of|in|this|null|true|false|function|static)\b|\b(write)(?=\()/g;
+
+      function jsLine(text) {
+        let html = "";
+        let at = 0;
+        for (const match of text.matchAll(JS_TOKEN)) {
+          html += escape(text.slice(at, match.index));
+          const [token, comment, string, number, yieldWord, keyword, write] = match;
+          const className = comment
+            ? "cmt"
+            : string
+              ? "str"
+              : number
+                ? "num"
+                : yieldWord
+                  ? "yd"
+                  : keyword
+                    ? "kw"
+                    : "wr";
+          html += wrap(className, token);
+          at = match.index + token.length;
+        }
+        html += escape(text.slice(at));
+        return { html, dac: /\bthis\.write\(/.test(text) };
+      }
+
+      function renderPane(pre, lineAt, format, dedent) {
+        const ranges = parseRanges(pre.dataset.ranges);
+        const numbers = ranges.flatMap(([from, to]) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
+        let indent = 0;
+        if (dedent) {
+          const indents = numbers
+            .map((number) => lineAt(number) ?? "")
+            .filter((text) => text.trim())
+            .map((text) => /^ */.exec(text)[0].length);
+          indent = indents.length ? Math.min(...indents) : 0;
+        }
+        const parts = [];
+        ranges.forEach(([from, to], index) => {
+          if (index) parts.push('<span class="line skip"><span class="ln">⋯</span></span>');
+          for (let number = from; number <= to; number++) {
+            const { html, dac } = format((lineAt(number) ?? "").slice(indent));
+            parts.push(`<span class="line${dac ? " dac" : ""}"><span class="ln">${number}</span>${html}</span>`);
+          }
+        });
+        pre.innerHTML = parts.join("");
+      }
+
+      for (const pre of document.querySelectorAll('.code[data-side="js"]'))
+        renderPane(pre, (number) => jsLines[number], jsLine, true);
+
+      const status = document.getElementById("source");
+      const statusText = document.getElementById("source-text");
+
+      async function loadAssembly() {
+        const response = await fetch(ASM_URL);
+        if (!response.ok) throw new Error(`GitHub answered HTTP ${response.status}`);
+        const lines = (await response.text()).split(/\r?\n/);
+        if (lines.length < 1162 || !/DEFENDER SOUNDS/.test(lines[1]))
+          throw new Error("the file is not the expected one");
+        return lines;
+      }
+
+      loadAssembly().then(
+        (lines) => {
+          for (const pre of document.querySelectorAll('.code[data-side="asm"]'))
+            renderPane(pre, (number) => lines[number - 1], asmLine, false);
+          status.dataset.state = "ready";
+          const count = lines.at(-1) === "" ? lines.length - 1 : lines.length;
+          statusText.innerHTML = `VSNDRM1.SRC · ${count.toLocaleString("en")} lines from
+            <a href="${ASM_PAGE}" target="_blank" rel="noopener">historicalsource/williams-soundroms</a> @ cb573e1`;
+        },
+        (error) => {
+          const reason = error instanceof TypeError ? "GitHub could not be reached" : error.message;
+          for (const pre of document.querySelectorAll('.code[data-side="asm"]'))
+            pre.innerHTML = `<span class="missing">Not loaded. <a href="${ASM_PAGE}" target="_blank" rel="noopener">Read the lines on GitHub</a>.</span>`;
+          status.dataset.state = "failed";
+          statusText.innerHTML = `Could not load VSNDRM1.SRC: ${escape(reason)}. Reload the page to try again, or
+            <a href="${ASM_PAGE}" target="_blank" rel="noopener">read it on GitHub</a>.`;
+        },
+      );
+    </script>
+  </body>
+</html>
