@@ -152,11 +152,15 @@
         font-weight: 600;
       }
 
+      .sources {
+        display: grid;
+        gap: 6px;
+      }
+
       .source {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
+        align-items: flex-start;
+        gap: 12px;
         margin: 0;
         font: 12px/1.4 var(--font-mono);
         color: var(--silk-dim);
@@ -169,6 +173,7 @@
         background: var(--stripe-2);
         box-shadow: 0 0 8px var(--stripe-2);
         flex: none;
+        margin-top: 4px;
       }
 
       .source[data-state="ready"] .lamp {
@@ -439,10 +444,16 @@
           JavaScript in GWAVE's sound-board core. GWAVE does not emulate the 6808. Each ROM routine is rewritten as a
           generator that writes the same DAC values at the same CPU cycles.
         </p>
-        <p class="source" id="source" data-state="loading" role="status">
-          <span class="lamp" aria-hidden="true"></span>
-          <span id="source-text">Loading VSNDRM1.SRC from GitHub…</span>
-        </p>
+        <div class="sources">
+          <p class="source" id="source" data-state="loading" role="status">
+            <span class="lamp" aria-hidden="true"></span>
+            <span id="source-text">Loading VSNDRM1.SRC from GitHub…</span>
+          </p>
+          <p class="source" data-state="ready">
+            <span class="lamp" aria-hidden="true"></span>
+            <span>GWAVE source: <a href="../index.html">src/gwave/index.html</a> @ 7d41b2b</span>
+          </p>
+        </div>
       </header>
 
       <nav class="contents" aria-labelledby="contents-title">
