@@ -14,7 +14,6 @@
     --device-h: 1000px;
     --scale: 1;
     --room: #0c0e10;
-    --walnut: #3a2315;
     --panel: #15181b;
     --panel-high: #1e2226;
     --panel-low: #0e1012;
@@ -69,20 +68,22 @@
     transform: translate(-50%, -50%) scale(var(--scale)); transform-origin: 50% 50%;
     border-radius: 16px; box-shadow: 0 40px 80px #000c, 0 12px 24px #0009;
   }
+  /* Cheeks: black brushed metal, with the sheen of a rounded edge mirrored on the two sides */
   .cheek {
     position: absolute; top: 0; bottom: 0; width: 34px;
     background:
-      repeating-linear-gradient(91deg, #0000 0 5px, #ffffff07 5px 6px, #0000 6px 11px, #00000014 11px 13px),
-      repeating-linear-gradient(89deg, #0000 0 17px, #ffd9b40c 17px 19px, #0000 19px 31px),
-      linear-gradient(180deg, #4a2c1a, var(--walnut) 45%, #2a180d);
-    box-shadow: inset 0 2px 0 #ffffff24, inset 0 -3px 6px #000a;
+      repeating-linear-gradient(90deg, #ffffff09 0 1px, #0000 1px 3px),
+      repeating-linear-gradient(90deg, #0000 0 4px, #0000003d 4px 5px, #0000 5px 7px),
+      radial-gradient(70px 160px at 50% 0, #ffffff14, #0000 70%),
+      linear-gradient(180deg, #2a2d30 0%, #16181a 5%, #0b0c0d 50%, #141618 95%, #24272a 100%);
+    box-shadow: inset 0 1px 0 #ffffff33, inset 0 -2px 4px #000c, inset 0 0 0 1px #000;
   }
   .cheek::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit;
-    background: linear-gradient(90deg, #12080399 0%, #0000 22%, #ffe6d61f 50%, #0000 72%, #120803b0 100%);
+    background: linear-gradient(var(--sheen), #000000b3 0%, #0000 16%, #ffffff1f 36%, #ffffff08 52%, #0000 70%, #000000d0 100%);
   }
-  .cheek.left { left: 0; border-radius: 16px 4px 4px 16px; }
-  .cheek.right { right: 0; border-radius: 4px 16px 16px 4px; }
+  .cheek.left { left: 0; border-radius: 16px 4px 4px 16px; --sheen: 90deg; }
+  .cheek.right { right: 0; border-radius: 4px 16px 16px 4px; --sheen: 270deg; }
   .case {
     position: absolute; inset: 0 34px; padding: 12px 14px;
     display: grid; grid-template-rows: 48px 470px 434px; gap: 12px;
