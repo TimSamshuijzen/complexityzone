@@ -1,0 +1,523 @@
+% The Reversible Heart of SHA-256 -- source of the-reversible-heart-of-SHA-256.pdf.
+%
+% Build (from the repository root):
+%   npm run build:pdf    (runs tools/build-pdf.mjs in this folder)
+%
+% Needs XeTeX (Tectonic or TeX Live) and the TeX Live fonts STIX, Inter, DejaVu Sans Mono and Latin Modern Math.
+
+\documentclass[11pt]{article}
+
+\usepackage[a4paper, top=25mm, bottom=25mm, left=25mm, right=25mm, headheight=12pt, headsep=5.6mm,
+  footskip=5.8mm]{geometry}
+\usepackage{amsmath, amsthm}
+\usepackage{unicode-math}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{etoolbox}
+\usepackage{lastpage}
+\usepackage[skins]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+
+% Fonts, all looked up by file name so that they come from the TeX distribution.
+\setmainfont{STIX}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic]
+\setsansfont{Inter}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-ExtraBold, Scale=0.91]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, ItalicFont=*-Oblique, Scale=0.78]
+\setmathfont{latinmodern-math.otf}
+\linespread{1.08}
+
+\definecolor{ink}{HTML}{17243A}
+\definecolor{muted}{HTML}{617184}
+\definecolor{accent}{HTML}{008D99}
+\definecolor{accentdark}{HTML}{006E84}
+\definecolor{warm}{HTML}{D87834}
+\definecolor{panel}{HTML}{EFF6F8}
+\definecolor{warmpanel}{HTML}{FFF6EC}
+\color{ink} % before \begin{document}, so that \normalcolor (headers, footers) is ink too
+
+\hypersetup{colorlinks, linkcolor=accentdark, urlcolor=accentdark, citecolor=ink,
+  pdftitle={The Reversible Heart of SHA-256}, pdfauthor={Tim Samshuijzen}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.35pt}
+\raggedbottom
+
+% Headings: numbers in the accent colour, titles in ink.
+\titleformat{\section}{\sffamily\bfseries\Large}{\color{accent}\thesection\strut}{0.5em}{}
+\titlespacing*{\section}{0pt}{17pt}{8.2pt}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize}{\color{accent}\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{13.4pt}{4.3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\runningfont}{\sffamily\scriptsize\color{muted}}
+\fancyhead[L]{\runningfont THE REVERSIBLE HEART OF SHA-256}
+\fancyhead[R]{\runningfont TIM SAMSHUIJZEN}
+\fancyfoot[L]{\runningfont MATHEMATICAL NOTE · 31 OCTOBER 2026}
+\fancyfoot[R]{\runningfont \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheoremstyle{note}{8pt}{8pt}{\normalfont}{0pt}{\sffamily\bfseries\color{accentdark}}{.}{0.6em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\theoremstyle{note}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\renewcommand{\theequation}{\thesection.\arabic{equation}} % prefixed by section, numbered throughout
+
+% Callout panels with a bar on the left.
+\tcbset{callout/.style={enhanced, arc=2.5mm, boxrule=0pt, boxsep=0pt, left=16pt, right=16pt, top=10pt, bottom=10pt,
+  before upper=\strut, after upper=\strut, before skip=9.1pt, after skip=10pt,
+  colframe=#1panel, colback=#1panel,
+  overlay={\draw[#1bar, line width=3pt] ([xshift=1.5pt]frame.north west) -- ([xshift=1.5pt]frame.south west);}}}
+\colorlet{bar}{accent}
+\colorlet{warmbar}{warm}
+\newtcolorbox{callout}{callout=}
+\newtcolorbox{warmcallout}{callout=warm}
+
+\DeclareMathOperator{\Ch}{Ch}
+\DeclareMathOperator{\Maj}{Maj}
+\DeclareMathOperator{\ROTR}{ROTR}
+\newcommand{\Zw}{\mathbb{Z}/2^{32}\mathbb{Z}}
+\newcommand{\hex}[1]{\texttt{#1}}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+
+% References: a small-type list under an accent label instead of a numbered section.
+\renewenvironment{thebibliography}[1]{%
+  \par\vspace{3.1pt}{\sffamily\bfseries\color{accent}REFERENCES}\par
+  \fontsize{9.1}{11.33}\selectfont
+  \list{[\arabic{enumiv}]}{\usecounter{enumiv}\setlength{\labelwidth}{4mm}\setlength{\labelsep}{2mm}%
+    \setlength{\leftmargin}{6mm}\setlength{\itemsep}{1.9pt}\setlength{\topsep}{3.1pt}}%
+  \sloppy}{\endlist}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\thispagestyle{empty}
+\vspace*{6.6mm}
+{\sffamily\bfseries\small\color{accent}MATHEMATICAL NOTE\qquad/\qquad COMPUTATION \& INFORMATION\par}
+\vspace{16.2mm}
+{\sffamily\bfseries\fontsize{29}{25.8}\selectfont The Reversible Heart\\ of SHA-256\par}
+\vspace{4mm}
+{\sffamily\fontsize{14}{19.5}\selectfont\color{muted}Why an apparently one-way hash is built from\\
+  perfectly reversible round transformations\par}
+\vspace{12.2mm}
+{\sffamily\bfseries\fontsize{13}{16}\selectfont Tim Samshuijzen\par}
+\vspace{0.6mm}
+{\sffamily\fontsize{9.5}{12}\selectfont\color{muted}31 October 2026\quad|\hspace{0.9em}%
+  \href{https://complexity.zone}{complexity.zone}\par}
+\vspace{11.1mm}
+\noindent\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (158,-40);
+  \node[anchor=base west, inner sep=0] at (5.9,-7) {\sffamily\bfseries\footnotesize\color{muted}THE CENTRAL CONTRAST};
+  \foreach \l/\r in {9.5/40.5, 62.5/97.5, 119.5/150.5}
+    \draw[accent, fill=white, rounded corners=1.8mm] (\l,-13.3) rectangle (\r,-24.3);
+  \node[anchor=base, inner sep=0] at (25,-17.9) {\sffamily\bfseries\small State $S_t$};
+  \node[anchor=base, inner sep=0] at (25,-22.1) {\footnotesize 256 bits};
+  \node[anchor=base, inner sep=0] at (80,-17.2) {\sffamily\bfseries\small SHA-256 round};
+  \node[anchor=base, inner sep=0] at (80,-21.4) {\footnotesize $F_{W_t,K_t}$};
+  \node[anchor=base, inner sep=0] at (135,-17.9) {\sffamily\bfseries\small State $S_{t+1}$};
+  \node[anchor=base, inner sep=0] at (135,-22.1) {\footnotesize 256 bits};
+  \foreach \l/\r in {40.5/62.5, 97.5/119.5} {
+    \draw[accent, line width=0.8pt, -{Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}]
+      (\l+0.1,-18.8) -- (\r-0.5,-18.8);
+    \draw[warm, line width=0.8pt, {Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}-]
+      (\l+0.5,-20.6) -- (\r-0.1,-20.6);
+  }
+  \node[anchor=base, inner sep=0] at (51.5,-17.3) {\sffamily\scriptsize\color{accent}forward};
+  \node[anchor=base, inner sep=0] at (108.5,-17.3) {\sffamily\scriptsize\color{accent}forward};
+  \node[anchor=base, inner sep=0] at (51.5,-23.9) {\sffamily\scriptsize\color{warm}inverse exists};
+  \node[anchor=base, inner sep=0] at (80,-35) {\sffamily\scriptsize\color{muted}A fixed round is a permutation.
+    The complete hash is not a permutation of messages.};
+\end{tikzpicture}\par
+\vspace{10.6mm}
+{\sffamily\bfseries\small\color{accent}ABSTRACT\par}
+SHA-256 is designed as a one-way hash function, yet each of its 64 state-update rounds is an exactly invertible
+transformation of eight 32-bit registers, provided the round constant and message-schedule word are known. This
+note derives the inverse directly from the standardized SHA-256 equations, proves that each fixed round acts as a
+permutation on $2^{256}$ states, and checks the construction on the first round of the message \code{abc}. It then
+identifies the 64-round chain as the block cipher SHACAL-2 and explains why its invertibility does not give
+preimages: an attacker knows both ends of the chain but not the key that links them, and the Davies--Meyer
+feed-forward blocks the obvious way around this. The result is an instructive separation between \emph{invertible
+computation}, \emph{unknown keys}, and \emph{information loss at the hash interface}.
+
+\vfill
+{\sffamily\footnotesize\color{muted}\textbf{Scope.} Expository derivation, not a new cryptanalytic attack.
+  Reversible SHA-256 circuits already appear in the literature \cite{amy2016, kim2018}.}\par
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{The round function}
+
+SHA-256 processes each padded 512-bit message block using 64 rounds. During one round, the working state consists
+of eight 32-bit words
+\[
+  S_t = (a, b, c, d, e, f, g, h) \in (\Zw)^8.
+\]
+All arithmetic in this note is modulo $2^{32}$, unless otherwise stated. Write $x \boxplus y$ for modular addition
+and $x \boxminus y$ for modular subtraction. Bitwise XOR is denoted $\oplus$; $\wedge$ and $\neg$ denote bitwise AND and NOT; $\ROTR^k$ rotates a 32-bit word to
+the right by $k$ positions.
+
+The Boolean functions and the two large-sigma functions are \cite{fips180}
+\begin{align}
+  \Ch(x, y, z) &= (x \wedge y) \oplus (\neg x \wedge z), \\
+  \Maj(x, y, z) &= (x \wedge y) \oplus (x \wedge z) \oplus (y \wedge z), \\
+  \Sigma_0(x) &= \ROTR^2(x) \oplus \ROTR^{13}(x) \oplus \ROTR^{22}(x), \\
+  \Sigma_1(x) &= \ROTR^6(x) \oplus \ROTR^{11}(x) \oplus \ROTR^{25}(x).
+\end{align}
+
+For round index $t \in \{0, \dots, 63\}$, let $K_t$ denote its publicly specified constant and $W_t$ its
+message-schedule word. Define
+\begin{align}
+  T_1 &= h \boxplus \Sigma_1(e) \boxplus \Ch(e, f, g) \boxplus K_t \boxplus W_t, \label{eq:T1} \\
+  T_2 &= \Sigma_0(a) \boxplus \Maj(a, b, c). \label{eq:T2}
+\end{align}
+The forward state update is precisely
+\begin{equation}
+  \boxed{\begin{aligned}
+    a' &= T_1 \boxplus T_2, & b' &= a, & c' &= b, & d' &= c, \\
+    e' &= d \boxplus T_1, & f' &= e, & g' &= f, & h' &= g.
+  \end{aligned}}
+  \label{eq:forward}
+\end{equation}
+
+\begin{callout}
+\textbf{The key structural clue.} Six of the eight new registers merely retain old register values. The two
+apparently overwritten words, $d$ and $h$, are embedded in modular sums that can be undone once $T_1$ is
+reconstructed. Thus none of the 256 state bits needs to be lost by this round update.
+\end{callout}
+
+The functions Ch and Maj do not have to be invertible individually. Nor must a modular sum be invertible if
+\emph{both} operands are unknown. It is the \emph{complete arrangement} in \eqref{eq:forward} that makes the
+transformation invertible.
+
+% ---------------------------------------------------------------- 2
+\section{A closed-form inverse}
+\label{sec:inverse}
+
+Use primes to label the state \emph{after} a round. First recover six old registers directly:
+\begin{equation}
+  \boxed{a = b', \quad b = c', \quad c = d', \qquad e = f', \quad f = g', \quad g = h'.}
+  \label{eq:shift}
+\end{equation}
+
+\newpage
+Once $a, b, c$ are known, compute the second temporary value:
+\begin{equation}
+  \widehat{T}_2 = \Sigma_0(b') \boxplus \Maj(b', c', d'). \label{eq:T2hat}
+\end{equation}
+Then use $a' = T_1 \boxplus T_2$ and $e' = d \boxplus T_1$:
+\begin{align}
+  \widehat{T}_1 &= a' \boxminus \widehat{T}_2, \label{eq:T1hat} \\
+  d &= e' \boxminus \widehat{T}_1. \label{eq:d}
+\end{align}
+Finally, the old $h$ is obtained by rearranging \eqref{eq:T1}:
+\begin{equation}
+  \boxed{h = \widehat{T}_1 \boxminus \Sigma_1(f') \boxminus \Ch(f', g', h') \boxminus K_t \boxminus W_t.}
+  \label{eq:h}
+\end{equation}
+These formulas recover all eight original registers. No guessing, search, or discarded intermediate state is
+required.
+
+\begin{proposition}[Round bijectivity]
+For every fixed pair $(W_t, K_t) \in (\Zw)^2$, the SHA-256 round map
+\[
+  F_{W_t,K_t} : (\Zw)^8 \longrightarrow (\Zw)^8
+\]
+is a bijection. Equations \eqref{eq:shift}--\eqref{eq:h} describe its inverse.
+\end{proposition}
+
+\begin{proof}
+Write $G$ for the map defined by \eqref{eq:shift}--\eqref{eq:h}.
+
+\emph{At most one preimage.} Suppose $F_{W_t,K_t}(S) = S'$. By \eqref{eq:forward}, six words of $S$ are shifted
+words of $S'$, as in \eqref{eq:shift}. With $a, b, c$ known, \eqref{eq:T2} fixes $T_2 = \widehat{T}_2$. Then
+$a' = T_1 \boxplus T_2$ fixes $T_1 = \widehat{T}_1$, $e' = d \boxplus T_1$ fixes $d$, and \eqref{eq:T1} fixes $h$
+as in \eqref{eq:h}. So $S = G(S')$.
+
+\emph{At least one preimage.} Given any $S'$, let $S = G(S')$. Substituting the recovered $a, b, c$ into
+\eqref{eq:T2} gives $T_2 = \widehat{T}_2$. Substituting $e, f, g$ and the recovered $h$ into \eqref{eq:T1} gives
+$T_1 = \widehat{T}_1$, by the construction of \eqref{eq:h}. Hence $T_1 \boxplus T_2 = a'$ by \eqref{eq:T1hat} and
+$d \boxplus T_1 = e'$ by \eqref{eq:d}, and the other six output words follow from \eqref{eq:forward}. So
+$F_{W_t,K_t}(S) = S'$.
+
+Every output state has exactly one preimage, so $F_{W_t,K_t}$ is a bijection with inverse $G$.
+\end{proof}
+
+\begin{corollary}[The entire round chain is a permutation]
+For any fixed sequence of message-schedule words $(W_0, \dots, W_{63})$, the 64-round map
+\begin{equation}
+  P_W = F_{W_{63},K_{63}} \circ \cdots \circ F_{W_0,K_0} \label{eq:chain}
+\end{equation}
+is a permutation of the $2^{256}$ possible working states. Its inverse applies the 64 explicit inverse rounds in
+reverse order.
+\end{corollary}
+
+\begin{callout}
+\textbf{The precise meaning of “reversible.”} This is a mathematical statement about the 256-bit \emph{working
+state}, with the schedule fixed. It says nothing about whether the schedule can be inferred from the output. In
+fact, $W_0, \dots, W_{15}$ are the 16 words of the original padded message block.
+\end{callout}
+
+% ---------------------------------------------------------------- 3
+\newpage
+\section{A worked hexadecimal example}
+
+Take the one-block message \code{abc}. Its first 32-bit padded message word is $W_0 = \hex{61626380}$, while the
+first SHA-256 round constant is $K_0 = \hex{428a2f98}$ \cite{fips180}. The initial working state is the
+standardized SHA-256 initialization vector (IV).
+
+\begin{center}
+\vspace{2mm}
+\begin{tabular}{@{}cll@{}}
+  \toprule
+  \sffamily\bfseries Word & \sffamily\bfseries Before round 0 & \sffamily\bfseries After round 0 \\
+  \midrule
+  a & \hex{6a09e667} & \hex{5d6aebcd} \\
+  b & \hex{bb67ae85} & \hex{6a09e667} \\
+  c & \hex{3c6ef372} & \hex{bb67ae85} \\
+  d & \hex{a54ff53a} & \hex{3c6ef372} \\
+  e & \hex{510e527f} & \hex{fa2a4622} \\
+  f & \hex{9b05688c} & \hex{510e527f} \\
+  g & \hex{1f83d9ab} & \hex{9b05688c} \\
+  h & \hex{5be0cd19} & \hex{1f83d9ab} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.3mm}
+{\small\itshape Table 1. The eight state words before and after the first SHA-256 round for the padded message
+\code{abc}. Each entry is eight hexadecimal digits.}
+
+The forward formulas give
+\[
+  \begin{alignedat}{2}
+    \Sigma_0(a) &= \hex{ce20b47e}, &\qquad \Maj(a, b, c) &= \hex{3a6fe667}, \\
+    \Sigma_1(e) &= \hex{3587272b}, &\qquad \Ch(e, f, g) &= \hex{1f85c98c}, \\
+    T_1 &= \hex{54da50e8}, &\qquad T_2 &= \hex{08909ae5}.
+  \end{alignedat}
+\]
+The inverse recovers $T_1$ from the first output register:
+\[
+  \hex{5d6aebcd} \boxminus \hex{08909ae5} = \hex{54da50e8}.
+\]
+It then reconstructs the overwritten $d$ from the fifth output register:
+\[
+  \hex{fa2a4622} \boxminus \hex{54da50e8} = \hex{a54ff53a},
+\]
+and reconstructs $h$ by subtracting $\Sigma_1(e)$, $\Ch(e, f, g)$, $K_0$, and $W_0$ from $T_1$, giving
+\hex{5be0cd19}. The remaining six input words are read directly from the shifted output registers.
+
+\begin{callout}
+\textbf{Independent check.} The standard SHA-256 digest of \code{abc}, after all 64 rounds \emph{and} the final
+feed-forward addition, is
+\begin{center}
+  {\footnotesize\ttfamily ba7816bf8f01cfea414140de5dae2223}\\
+  {\footnotesize\ttfamily b00361a396177a9cb410ff61f20015ad}
+\end{center}
+This well-known test vector is unrelated to a shortcut for inversion: it is simply a convenient check of the full
+forward implementation.
+\end{callout}
+
+% ---------------------------------------------------------------- 4
+\newpage
+\section{Why this does not reverse the hash}
+
+The apparent paradox disappears once we say what an attacker knows and what they must find.
+
+\vspace{4.2mm}
+\noindent\begin{tikzpicture}[x=1mm, y=1mm]
+  \useasboundingbox (0,0) rectangle (160,-29.3);
+  \tikzset{stage/.style={rounded corners=1.4mm}}
+  \draw[stage, accent, fill=panel] (19.7,0) rectangle (53.2,-10);
+  \draw[stage, accent, fill=white] (62.4,0) rectangle (96.9,-10);
+  \draw[stage, accent, fill=white] (106.9,0) rectangle (140.4,-10);
+  \draw[stage, warm, fill=warmpanel] (107.9,-19.3) rectangle (139.4,-29.3);
+  \node[anchor=base, inner sep=0] at (36.45,-4.3) {\sffamily\small Padded block $M$};
+  \node[anchor=base, inner sep=0] at (36.45,-8.1) {\sffamily\scriptsize 512 bits};
+  \node[anchor=base, inner sep=0] at (79.65,-4.4) {\sffamily\small Schedule $W(M)$};
+  \node[anchor=base, inner sep=0] at (79.65,-8.2) {\sffamily\scriptsize 64 derived words};
+  \node[anchor=base, inner sep=0] at (123.65,-4.4) {\small $P_{W(M)}(\mathrm{IV})$};
+  \node[anchor=base, inner sep=0] at (123.65,-8.2) {\sffamily\scriptsize 64-round state};
+  \node[anchor=base, inner sep=0] at (123.65,-23.6) {\sffamily\small Digest $D$};
+  \node[anchor=base, inner sep=0] at (123.65,-27.4) {\sffamily\scriptsize 256 bits};
+  \foreach \l/\r in {53.2/62.4, 96.9/106.9}
+    \draw[accent, line width=0.8pt, -{Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}] (\l,-5) -- (\r-0.5,-5);
+  \draw[warm, line width=0.8pt, -{Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}] (123.65,-10.1) -- (123.65,-18.8);
+  \node[anchor=base west, inner sep=0] at (125,-15.5) {\scriptsize\color{warm}$+\,\mathrm{IV}$};
+  \node[anchor=base west, inner sep=0] at (42.3,-24.3) {\sffamily\scriptsize\color{muted}Any chosen $W$ can be run backward.};
+  \node[anchor=base west, inner sep=0] at (42.3,-27.9) {\sffamily\scriptsize\color{muted}The hard part is choosing $W$.};
+\end{tikzpicture}\par
+\vspace{0.6mm}
+
+\subsection{The 64-round chain is a block cipher}
+
+The map $P_W$ of \eqref{eq:chain} is a block cipher: a family of permutations of a 256-bit block, selected by a key.
+The key is the 512-bit message block, which the message schedule expands into $W_0, \dots, W_{63}$. This cipher has a
+name, SHACAL-2, and was submitted to the NESSIE project as a block cipher in its own right \cite{shacal}. Its
+decryption is exactly the inverse of \S\ref{sec:inverse}. A block cipher must be invertible, so the reversibility of
+the rounds is no accident of SHA-256. MD5 and SHA-1 are built the same way.
+
+The first sixteen schedule words are the padded block itself, and all later words are derived from them
+\cite{fips180}. To know the key is to know the message. Inverting $P_W$ with a known $W$ is therefore not a way of
+discovering an unknown message.
+
+\subsection{Both ends are known; the key is not}
+\label{sec:ends}
+
+For a one-block message, the initial state $H^{(0)} = \mathrm{IV}$ is public, and the digest is
+\begin{equation}
+  D = H^{(0)} \boxplus P_{W(M)}(H^{(0)}),
+\end{equation}
+where $\boxplus$ is applied word by word. Subtracting the IV from $D$ gives the final working state outright:
+\begin{equation}
+  P_{W(M)}(\mathrm{IV}) = D \boxminus \mathrm{IV}. \label{eq:ends}
+\end{equation}
+This step needs no candidate message. An attacker who wants a one-block preimage therefore knows \emph{both} ends of
+the 64-round chain, and can run the chain forward or backward for any $W$ they like. What they lack is the key: they
+must find a padded block $M$ that satisfies \eqref{eq:ends}. This is key recovery for SHACAL-2 from one known
+plaintext--ciphertext pair.
+
+The inverse rounds do not help with that search. For a chosen $W$, running the rounds backward from
+$D \boxminus \mathrm{IV}$ gives the starting state $P_W^{-1}(D \boxminus \mathrm{IV})$. Unless $W$ is one of the correct keys, nothing makes
+that state equal the IV. If SHACAL-2 behaves like an ideal cipher, each guess succeeds with probability about
+$2^{-256}$, and generic search costs about $2^{256}$ evaluations. The reversibility of the rounds was never the
+obstacle. Finding the key is.
+
+\subsection{What the feed-forward is for}
+
+For a message of several blocks, the chaining relation is
+\begin{equation}
+  H^{(i)} = H^{(i-1)} \boxplus P_{W(M^{(i)})}(H^{(i-1)}). \label{eq:chaining}
+\end{equation}
+The addition of $H^{(i-1)}$ after the rounds is the Davies--Meyer feed-forward \cite{pgv1993}. It is what keeps the
+reversible core from making the hash reversible.
+
+Without the feed-forward, each compression step would be $H^{(i)} = P_{W(M^{(i)})}(H^{(i-1)})$. An attacker could
+choose any final block and run backward from $D$, which gives a pseudo-preimage (a chaining value and a block that
+hash to $D$) for free. Two-block preimages would then fall to a meet-in-the-middle search: run about $2^{128}$ first
+blocks forward from the IV, run about $2^{128}$ correctly padded final blocks backward from $D$, and look for a
+common chaining value. That costs about $2^{128}$ time and memory instead of $2^{256}$.
+
+With the feed-forward, stepping backward through \eqref{eq:chaining} means solving $H \boxplus P_W(H) = H^{(i)}$ for
+$H$. Unlike $P_W$, the map $H \mapsto H \boxplus P_W(H)$ has no reason to be a permutation, and no efficient way to
+invert it is known.
+
+The reversible core still leaves a visible trace. Choose any block $M$ and let $H = P_{W(M)}^{-1}(0)$, the state
+that the 64 rounds send to zero. Then
+\begin{equation}
+  H \boxplus P_{W(M)}(H) = H \boxplus 0 = H,
+\end{equation}
+so $H$ is a fixed point of the compression function for that block. Every block has one, and the inverse rounds
+compute it in 64 steps. This does not give preimages. To reach the fixed point from the IV, one would need
+$P_{W(M)}(\mathrm{IV}) = 0$, that is, a one-block message whose digest is the IV. That is itself a preimage problem.
+
+\subsection{Reversibility in published attacks}
+\label{sec:attacks}
+
+Published preimage attacks on step-reduced SHA-256 use the inverse of \S\ref{sec:inverse} directly. They split the
+steps into two chunks, compute one chunk forward and the other backward with \eqref{eq:shift}--\eqref{eq:h}, and
+look for a match where the chunks meet. Meet-in-the-middle attacks of this kind reach 43 of the 64 steps
+\cite{aoki2009}. Biclique attacks reach 45 steps for preimages, and 52 steps for pseudo-preimages of the compression
+function \cite{krs2012}. All of these cost only slightly less than the generic $2^{256}$, and none reaches the full
+64 steps. Reversibility is a real tool for the cryptanalyst; it is not enough on its own.
+
+\subsection{Recovering the message versus finding a preimage}
+
+“Reversing a hash” can mean two different things.
+
+\emph{Recovering the message.} Even among messages of exactly 55 bytes, there are $2^{440}$ possibilities, all of
+which fit in one padded block. SHA-256 produces only $2^{256}$ possible digests. By the pigeonhole principle, at
+least one digest corresponds to at least $2^{184}$ distinct 55-byte messages. A digest therefore cannot in general
+identify \emph{the} message. This is an information-theoretic limit, and no algorithm, fast or slow, gets around it.
+
+\emph{Finding a preimage.} An attacker who wants \emph{some} message with digest $D$ is not hindered by this limit.
+The many messages that share a digest are many correct keys for the search of \S\ref{sec:ends}. Whether one of them
+can be found efficiently is a computational question. That SHA-256 resists it is a cryptographic security
+assumption, supported by the analysis of \S\ref{sec:attacks}, and not a theorem established by the counting
+argument.
+
+\begin{warmcallout}
+\textbf{Two meanings that must not be confused.} The round inverse is an efficient algorithm \emph{given} $W$.
+Recovering \emph{the} message from a digest is impossible in general, because many messages share each digest.
+Finding \emph{any} message with a given digest is a search for a key that links two known states, and no efficient
+method is known for full SHA-256.
+\end{warmcallout}
+
+% ---------------------------------------------------------------- 5
+\newpage
+\section{From mathematical to gate-level reversibility}
+
+An algebraically invertible function is not automatically a literal circuit of reversible elementary gates. Its
+internal implementation may overwrite temporary data. Reversible circuit design preserves or subsequently cleans
+that intermediate information.
+
+For example, the map $(x, y) \mapsto (x, x \boxplus y)$ is bijective, since the original $y$ is recovered by
+subtraction. At the bit level, CNOT and Toffoli gates are reversible building blocks:
+\[
+  \begin{aligned}
+    \mathrm{CNOT} &: (x, y) \mapsto (x, y \oplus x), \\
+    \mathrm{Toffoli} &: (x, y, z) \mapsto (x, y, z \oplus (x \wedge y)).
+  \end{aligned}
+\]
+Both gates are their own inverses. A generic calculation can be embedded into a reversible computation by retaining
+its input and using an output register. Scratch registers can be cleaned through \emph{uncomputation}:
+\[
+  \underbrace{(x, 0, 0)}_{\text{start}} \;\longrightarrow\; (x, f(x), 0) \;\longrightarrow\; (x, f(x), f(x))
+  \;\longrightarrow\; \underbrace{(x, 0, f(x))}_{\text{scratch cleared}}.
+\]
+The middle step copies a \emph{classical computational-basis output} into a fresh target using reversible XOR
+operations; the final step runs the first computation backward. This is the compute--copy--uncompute pattern used
+in reversible and quantum-oracle construction. Published SHA-256 circuit designs work at this lower level and
+analyze the cost of additions, ancillas, and cleanup \cite{amy2016, kim2018}.
+
+\begin{callout}
+\textbf{Three levels of reversibility}\par\vspace{0.8pt}
+\begin{tabular}{@{}p{35.2mm}@{}p{113.5mm}@{}}
+  \sffamily\bfseries\small State map & For fixed $W_t, K_t$, the 256-bit round transformation is a permutation.
+  \\[1.3mm]
+  \sffamily\bfseries\small Circuit map & Reversible gates implement calculations with appropriate storage and
+  cleanup. \\
+  \sffamily\bfseries\small Hash interface & Many messages share each 256-bit digest. Finding one means finding a key
+  that links two known states; the state inverse does not supply it. \\[0.6mm]
+\end{tabular}
+\end{callout}
+
+% ---------------------------------------------------------------- 6
+\newpage
+\section{Conclusion}
+
+SHA-256 has not secretly become reversible. Its compression function wraps a precisely reversible 256-bit
+\emph{core}, the block cipher SHACAL-2, in a Davies--Meyer feed-forward. Six register shifts preserve most of the
+state, while two modular additions retain enough structure to reconstruct the overwritten words. The 64-round chain
+is therefore a permutation for every fixed message schedule. But the schedule is the key, and the key is the message
+an attacker is looking for. Knowing both ends of the chain does not reveal a key that links them, the feed-forward
+stops the inverse rounds from stepping backward through the hash, and the message-to-digest map cannot be injective.
+
+This makes SHA-256 a particularly vivid demonstration of a broader idea: \emph{a computation may be reversible when
+all relevant inputs are retained, even though the external function it realizes is not uniquely invertible}. An
+interactive round machine that moves backward as readily as forward can make that distinction tangible.
+
+\begin{thebibliography}{7}
+\bibitem{fips180} NIST. \emph{Secure Hash Standard (SHS)}. FIPS PUB 180-4 (2015), §§4.1.2, 4.2.2, 5.1.1, 5.3.3, 6.2.2.
+  \href{https://doi.org/10.6028/NIST.FIPS.180-4}{doi:10.6028/\allowbreak NIST.FIPS.180-4}.
+\bibitem{amy2016} M. Amy, O. Di Matteo, V. Gheorghiu, M. Mosca, A. Parent, and J. Schanck. “Estimating the Cost of
+  Generic Quantum Pre-image Attacks on SHA-2 and SHA-3.” \emph{Selected Areas in Cryptography}, 2016.
+  \href{https://arxiv.org/abs/1603.09383}{arXiv:1603.09383}, §5.
+\bibitem{kim2018} P. Kim, D. Han, and K. C. Jeong. “Time--space complexity of quantum search algorithms in symmetric
+  cryptanalysis: applying to AES and SHA-2.” \emph{Quantum Information Processing} \textbf{17}, 339 (2018).
+  \href{https://doi.org/10.1007/s11128-018-2107-3}{doi:10.1007/s11128-018-2107-3}, §6.
+\bibitem{shacal} H. Handschuh and D. Naccache. \emph{SHACAL}. Submission to the NESSIE project, 2000.
+\bibitem{pgv1993} B. Preneel, R. Govaerts, and J. Vandewalle. “Hash Functions Based on Block Ciphers: A Synthetic
+  Approach.” \emph{CRYPTO~’93}, LNCS 773, pp. 368--378, 1994.
+\bibitem{aoki2009} K. Aoki, J. Guo, K. Matusiewicz, Y. Sasaki, and L. Wang. “Preimages for Step-Reduced SHA-2.”
+  \emph{ASIACRYPT 2009}, LNCS 5912, pp. 578--597, 2009.
+\bibitem{krs2012} D. Khovratovich, C. Rechberger, and A. Savelieva. “Bicliques for Preimages: Attacks on Skein-512
+  and the SHA-2 Family.” \emph{FSE 2012}, LNCS 7549, 2012. \href{https://eprint.iacr.org/2011/286}{IACR ePrint
+  2011/286}.
+\end{thebibliography}
+
+\end{document}

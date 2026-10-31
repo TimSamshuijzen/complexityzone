@@ -4,6 +4,7 @@
   "description": "complexity.zone static website",
   "main": "index.html",
   "scripts": {
+    "build:pdf": "node src/reversible-sha-256/tools/build-pdf.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Tim Samshuijzen",
