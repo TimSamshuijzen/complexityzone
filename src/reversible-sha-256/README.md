@@ -1,6 +1,6 @@
-# The Reversible Heart of SHA-256
+# The Reversible Rounds of SHA-256
 
-`the-reversible-heart-of-SHA-256.pdf` is generated from `the-reversible-heart-of-SHA-256.tex`. Edit the `.tex` file,
+`the-reversible-rounds-of-SHA-256.pdf` is generated from `the-reversible-rounds-of-SHA-256.tex`. Edit the `.tex` file,
 then regenerate the PDF. Never edit the PDF directly.
 
 ## Requirements
@@ -29,18 +29,18 @@ npm run build:pdf
 ```
 
 This runs `tools/build-pdf.mjs`, which builds every `.tex` file in this folder and writes each PDF next to its source,
-overwriting `the-reversible-heart-of-SHA-256.pdf`.
+overwriting `the-reversible-rounds-of-SHA-256.pdf`.
 
 To build one file, pass its path:
 
 ```bash
-npm run build:pdf -- src/reversible-sha-256/the-reversible-heart-of-SHA-256.tex
+npm run build:pdf -- src/reversible-sha-256/the-reversible-rounds-of-SHA-256.tex
 ```
 
 Or call Tectonic directly:
 
 ```bash
-tectonic --outdir src/reversible-sha-256 src/reversible-sha-256/the-reversible-heart-of-SHA-256.tex
+tectonic --outdir src/reversible-sha-256 src/reversible-sha-256/the-reversible-rounds-of-SHA-256.tex
 ```
 
 The message `Fontconfig error: Cannot load default config file` is harmless on Windows.
