@@ -132,7 +132,7 @@
   \node[anchor=base, inner sep=0] at (108.5,-17.3) {\sffamily\scriptsize\color{accent}forward};
   \node[anchor=base, inner sep=0] at (51.5,-23.9) {\sffamily\scriptsize\color{warm}inverse exists};
   \node[anchor=base, inner sep=0] at (80,-35) {\sffamily\scriptsize\color{muted}A fixed round is a permutation.
-    The complete hash is not a permutation of messages.};
+    The complete hash is not: many messages share each digest.};
 \end{tikzpicture}\par
 \vspace{10.6mm}
 {\sffamily\bfseries\small\color{accent}ABSTRACT\par}
@@ -141,13 +141,15 @@ transformation of eight 32-bit registers, provided the round constant and messag
 note derives the inverse directly from the standardized SHA-256 equations, proves that each fixed round acts as a
 permutation on $2^{256}$ states, and checks the construction on the first round of the message \code{abc}. It then
 identifies the 64-round chain as the block cipher SHACAL-2 and explains why its invertibility does not give
-preimages: an attacker knows both ends of the chain but not the key that links them, and the Davies--Meyer
-feed-forward blocks the obvious way around this. The result is an instructive separation between \emph{invertible
-computation}, \emph{unknown keys}, and \emph{information loss at the hash interface}.
+preimages: for a one-block message an attacker knows both ends of the chain but not the key that links them, and the
+Davies--Meyer feed-forward stops the inverse rounds from stepping backward from block to block. The result is an
+instructive separation between \emph{invertible computation}, \emph{unknown keys}, and \emph{information loss at the
+hash interface}.
 
 \vfill
 {\sffamily\footnotesize\color{muted}\textbf{Scope.} Expository derivation, not a new cryptanalytic attack.
-  Reversible SHA-256 circuits already appear in the literature \cite{amy2016, kim2018}.}\par
+  Reversible SHA-256 circuits \cite{amy2016, kim2018} and the block-cipher view of its rounds \cite{shacal, pgv1993}
+  already appear in the literature.}\par
 \newpage
 
 % ---------------------------------------------------------------- 1
@@ -159,8 +161,8 @@ of eight 32-bit words
   S_t = (a, b, c, d, e, f, g, h) \in (\Zw)^8.
 \]
 All arithmetic in this note is modulo $2^{32}$, unless otherwise stated. Write $x \boxplus y$ for modular addition
-and $x \boxminus y$ for modular subtraction. Bitwise XOR is denoted $\oplus$; $\wedge$ and $\neg$ denote bitwise AND and NOT; $\ROTR^k$ rotates a 32-bit word to
-the right by $k$ positions.
+and $x \boxminus y$ for modular subtraction. Bitwise XOR is denoted $\oplus$; $\wedge$ and $\neg$ denote bitwise AND
+and NOT; $\ROTR^k$ rotates a 32-bit word to the right by $k$ positions.
 
 The Boolean functions and the two large-sigma functions are \cite{fips180}
 \begin{align}
@@ -224,7 +226,7 @@ These formulas recover all eight original registers. No guessing, search, or dis
 required.
 
 \begin{proposition}[Round bijectivity]
-For every fixed pair $(W_t, K_t) \in (\Zw)^2$, the SHA-256 round map
+For every fixed pair $(W_t, K_t) \in (\Zw)^2$, the round map
 \[
   F_{W_t,K_t} : (\Zw)^8 \longrightarrow (\Zw)^8
 \]
@@ -348,8 +350,10 @@ The apparent paradox disappears once we say what an attacker knows and what they
     \draw[accent, line width=0.8pt, -{Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}] (\l,-5) -- (\r-0.5,-5);
   \draw[warm, line width=0.8pt, -{Stealth[length=1.4mm, width=1.1mm, inset=0.5mm]}] (123.65,-10.1) -- (123.65,-18.8);
   \node[anchor=base west, inner sep=0] at (125,-15.5) {\scriptsize\color{warm}$+\,\mathrm{IV}$};
-  \node[anchor=base west, inner sep=0] at (42.3,-24.3) {\sffamily\scriptsize\color{muted}Any chosen $W$ can be run backward.};
-  \node[anchor=base west, inner sep=0] at (42.3,-27.9) {\sffamily\scriptsize\color{muted}The hard part is choosing $W$.};
+  \node[anchor=base west, inner sep=0] at (42.3,-24.3)
+    {\sffamily\scriptsize\color{muted}Any chosen $W$ can be run backward.};
+  \node[anchor=base west, inner sep=0] at (42.3,-27.9)
+    {\sffamily\scriptsize\color{muted}The hard part is choosing $W$.};
 \end{tikzpicture}\par
 \vspace{0.6mm}
 
@@ -358,8 +362,9 @@ The apparent paradox disappears once we say what an attacker knows and what they
 The map $P_W$ of \eqref{eq:chain} is a block cipher: a family of permutations of a 256-bit block, selected by a key.
 The key is the 512-bit message block, which the message schedule expands into $W_0, \dots, W_{63}$. This cipher has a
 name, SHACAL-2, and was submitted to the NESSIE project as a block cipher in its own right \cite{shacal}. Its
-decryption is exactly the inverse of \S\ref{sec:inverse}. A block cipher must be invertible, so the reversibility of
-the rounds is no accident of SHA-256. MD5 and SHA-1 are built the same way.
+decryption is exactly the inverse of \S\ref{sec:inverse}. SHA-256, like MD5 and SHA-1, builds its compression
+function from a block cipher (\S\ref{sec:feedforward}), and a block cipher must be invertible. The reversibility of
+the rounds is a design requirement, not an accident.
 
 The first sixteen schedule words are the padded block itself, and all later words are derived from them
 \cite{fips180}. To know the key is to know the message. Inverting $P_W$ with a known $W$ is therefore not a way of
@@ -378,23 +383,25 @@ where $\boxplus$ is applied word by word. Subtracting the IV from $D$ gives the 
 \end{equation}
 This step needs no candidate message. An attacker who wants a one-block preimage therefore knows \emph{both} ends of
 the 64-round chain, and can run the chain forward or backward for any $W$ they like. What they lack is the key: they
-must find a padded block $M$ that satisfies \eqref{eq:ends}. This is key recovery for SHACAL-2 from one known
-plaintext--ciphertext pair.
+must find a padded block $M$ that satisfies \eqref{eq:ends}. In cipher terms, they need a SHACAL-2 key that is
+consistent with one known plaintext--ciphertext pair. Any such key will do; it need not be the one that was used.
 
 The inverse rounds do not help with that search. For a chosen $W$, running the rounds backward from
-$D \boxminus \mathrm{IV}$ gives the starting state $P_W^{-1}(D \boxminus \mathrm{IV})$. Unless $W$ is one of the correct keys, nothing makes
-that state equal the IV. If SHACAL-2 behaves like an ideal cipher, each guess succeeds with probability about
-$2^{-256}$, and generic search costs about $2^{256}$ evaluations. The reversibility of the rounds was never the
-obstacle. Finding the key is.
+$D \boxminus \mathrm{IV}$ gives the starting state $P_W^{-1}(D \boxminus \mathrm{IV})$. Unless $W$ is one of the
+correct keys, nothing makes that state equal the IV. If SHACAL-2 behaves like an ideal cipher, each guess succeeds
+with probability about $2^{-256}$, and generic search costs about $2^{256}$ evaluations. The reversibility of the
+rounds was never the obstacle. Finding the key is.
 
 \subsection{What the feed-forward is for}
+\label{sec:feedforward}
 
 For a message of several blocks, the chaining relation is
 \begin{equation}
   H^{(i)} = H^{(i-1)} \boxplus P_{W(M^{(i)})}(H^{(i-1)}). \label{eq:chaining}
 \end{equation}
-The addition of $H^{(i-1)}$ after the rounds is the Davies--Meyer feed-forward \cite{pgv1993}. It is what keeps the
-reversible core from making the hash reversible.
+The addition of $H^{(i-1)}$ after the rounds is the Davies--Meyer feed-forward \cite{pgv1993}. It does not hide the
+key: for one block, \S\ref{sec:ends} already showed that the key search is the obstacle. Its job is to stop the
+inverse rounds from stepping backward from one chaining value to the one before it.
 
 Without the feed-forward, each compression step would be $H^{(i)} = P_{W(M^{(i)})}(H^{(i-1)})$. An attacker could
 choose any final block and run backward from $D$, which gives a pseudo-preimage (a chaining value and a block that
@@ -412,8 +419,8 @@ that the 64 rounds send to zero. Then
   H \boxplus P_{W(M)}(H) = H \boxplus 0 = H,
 \end{equation}
 so $H$ is a fixed point of the compression function for that block. Every block has one, and the inverse rounds
-compute it in 64 steps. This does not give preimages. To reach the fixed point from the IV, one would need
-$P_{W(M)}(\mathrm{IV}) = 0$, that is, a one-block message whose digest is the IV. That is itself a preimage problem.
+compute it in 64 steps. This does not give preimages: to use the fixed point, a message must first lead from the IV
+to $H$, and finding one is itself a preimage problem.
 
 \subsection{Reversibility in published attacks}
 \label{sec:attacks}
@@ -437,18 +444,17 @@ identify \emph{the} message. This is an information-theoretic limit, and no algo
 \emph{Finding a preimage.} An attacker who wants \emph{some} message with digest $D$ is not hindered by this limit.
 The many messages that share a digest are many correct keys for the search of \S\ref{sec:ends}. Whether one of them
 can be found efficiently is a computational question. That SHA-256 resists it is a cryptographic security
-assumption, supported by the analysis of \S\ref{sec:attacks}, and not a theorem established by the counting
-argument.
+assumption, supported by decades of cryptanalysis such as that of \S\ref{sec:attacks}, and not a theorem established
+by the counting argument.
 
 \begin{warmcallout}
 \textbf{Two meanings that must not be confused.} The round inverse is an efficient algorithm \emph{given} $W$.
 Recovering \emph{the} message from a digest is impossible in general, because many messages share each digest.
-Finding \emph{any} message with a given digest is a search for a key that links two known states, and no efficient
+Finding \emph{any} message with a given digest is a key search like that of \S\ref{sec:ends}, and no efficient
 method is known for full SHA-256.
 \end{warmcallout}
 
 % ---------------------------------------------------------------- 5
-\newpage
 \section{From mathematical to gate-level reversibility}
 
 An algebraically invertible function is not automatically a literal circuit of reversible elementary gates. Its
@@ -481,8 +487,8 @@ analyze the cost of additions, ancillas, and cleanup \cite{amy2016, kim2018}.
   \\[1.3mm]
   \sffamily\bfseries\small Circuit map & Reversible gates implement calculations with appropriate storage and
   cleanup. \\
-  \sffamily\bfseries\small Hash interface & Many messages share each 256-bit digest. Finding one means finding a key
-  that links two known states; the state inverse does not supply it. \\[0.6mm]
+  \sffamily\bfseries\small Hash interface & Many messages share each 256-bit digest. Finding one means searching for a
+  key, which the state inverse does not supply. \\[0.6mm]
 \end{tabular}
 \end{callout}
 
@@ -494,8 +500,9 @@ SHA-256 has not secretly become reversible. Its compression function wraps a pre
 \emph{core}, the block cipher SHACAL-2, in a Davies--Meyer feed-forward. Six register shifts preserve most of the
 state, while two modular additions retain enough structure to reconstruct the overwritten words. The 64-round chain
 is therefore a permutation for every fixed message schedule. But the schedule is the key, and the key is the message
-an attacker is looking for. Knowing both ends of the chain does not reveal a key that links them, the feed-forward
-stops the inverse rounds from stepping backward through the hash, and the message-to-digest map cannot be injective.
+an attacker is looking for. Even with both ends of the chain known, as they are for a one-block message, nothing
+reveals a key that links them. The feed-forward stops the inverse rounds from stepping backward from block to block,
+and the message-to-digest map cannot be injective.
 
 This makes SHA-256 a particularly vivid demonstration of a broader idea: \emph{a computation may be reversible when
 all relevant inputs are retained, even though the external function it realizes is not uniquely invertible}. An
