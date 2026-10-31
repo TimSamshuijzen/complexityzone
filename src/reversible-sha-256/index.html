@@ -1,52 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Reversible Heart of SHA-256</title>
   <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
   <style>
-    body {
-      font-family: Calibri, Arial, helvetica, sans-serif;
-      font-size: 18px;
-      background-color: #333333;
-      color: #000000;
-      margin: 0px;
-      padding: 0px;
-    }
-    div {
-      margin: 0;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      white-space: normal;
-      text-align: left;
-    }
-    div span {
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
-    a, a:link, a:visited, a:hover, a:active {
-      text-decoration: inherit;
-      font-family: inherit;
-      font-size: inherit;
-      background-color: inherit;
-      color: inherit;
-    }
+    html, body { height: 100%; margin: 0; overflow: hidden; background-color: #333333; }
+
+    /* Banner: the complexity.zone bar, as on the SHA-256 Round Trip app */
+    .banner { position: relative; height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+    .banner > a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+    .banner .crumb { margin-left: 60px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+    .banner .views { flex: none; display: flex; margin-left: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1px #5a5a5a; overflow: hidden; }
+    .banner .views a { padding: 0 12px; font: 12px/24px "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; letter-spacing: .04em; color: #cccccc; text-decoration: none; }
+    .banner .views a + a { box-shadow: inset 1px 0 0 #5a5a5a; }
+    .banner .views a:hover { background: #3f3f3f; color: #ffffff; }
+    .banner .views a[aria-current="page"] { background: #80cccc; color: #1f2a2a; }
+
+    iframe { position: absolute; top: 40px; left: 0; width: 100%; height: calc(100% - 40px); border: 0; }
   </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
-    <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
-      <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
-    </div>
-    <div style="position: absolute; left: 240px; top: 0px; width: 500px; height: 40px;">
-      <span style="font-size: 18px; line-height: 40px; color: #cccccc;">The reversible heart of SHA-256</span>
-    </div>
-    <div style="position: absolute; left: 600px; top: 0px; width: 150px; height: 40px;">
-      <span style="font-size: 18px; line-height: 40px; color: #cccccc;" title="click to view pdf"><a href="/reversible-sha-256/the-reversible-heart-of-SHA-256.pdf">view pdf</a></span>
-    </div>
-  </div>
-  <iframe src="/reversible-sha-256/the-reversible-heart-of-SHA-256.pdf" width="100%" height="95%" style="position: absolute; top: 40px; left: 0px; right: 0px; bottom: 0px; border: 0;"></iframe>
+  <div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">The reversible heart of SHA-256</span><nav class="views" aria-label="View"><a href="/reversible-sha-256/" aria-current="page">paper</a><a href="/reversible-sha-256/sha-256-round-trip.html">app</a></nav></div>
+  <iframe src="/reversible-sha-256/the-reversible-heart-of-SHA-256.pdf" title="The Reversible Heart of SHA-256 (PDF)"></iframe>
 </body>
 </html>

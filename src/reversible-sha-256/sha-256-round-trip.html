@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f11">
+<title>SHA-256 Round Trip</title>
+<link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+<meta name="description" content="One SHA-256 round built as a reversible circuit on an instrument panel: step it forward and backward, at word level and in CNOT and Toffoli gates.">
+<style>
+  :root {
+    color-scheme: dark;
+    --device-w: 1800px;
+    --device-h: 1000px;
+    --scale: 1;
+    --room: #0c0e10;
+    --walnut: #3a2315;
+    --panel: #15181b;
+    --panel-high: #1e2226;
+    --panel-low: #0e1012;
+    --module: #1a1e22;
+    --module-low: #14171a;
+    --silk: #e7ece8;
+    --silk-dim: #a3ada9;
+    --silk-faint: #66706c;
+    --rule: #343a3f;
+    --fwd: #35c9d5;
+    --fwd-glow: #35c9d599;
+    --bwd: #ff9f4f;
+    --bwd-glow: #ff9f4f99;
+    --load: #d8f3ff;
+    --oled-bg: #020405;
+    --oled: #cdf2ff;
+    --oled-mid: #6fb9d2;
+    --oled-dim: #2a4a55;
+    --oled-glow: #7fdcff66;
+    --focus: #ffdf76;
+    --font-panel: "Eurostile", "Microgramma D Extended", "Michroma", "Bank Gothic", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --font-label: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Consolas, "DejaVu Sans Mono", Menlo, monospace;
+    --font-math: "Cambria Math", "STIX Two Math", Cambria, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    background: radial-gradient(1200px 700px at 50% 45%, #232a2f 0%, #121518 55%, var(--room) 100%), var(--room);
+    color: var(--silk); font-family: var(--font-label); -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  sub { font-size: 0.72em; line-height: 0; }
+
+  /* Banner: the complexity.zone bar shared with the other pages */
+  .banner { position: relative; height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner > a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  .banner .views { flex: none; display: flex; margin-left: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1px #5a5a5a; overflow: hidden; }
+  .banner .views a { padding: 0 12px; font: 12px/24px "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; letter-spacing: .04em; color: #cccccc; text-decoration: none; }
+  .banner .views a + a { box-shadow: inset 1px 0 0 #5a5a5a; }
+  .banner .views a:hover { background: #3f3f3f; color: #ffffff; }
+  .banner .views a[aria-current="page"] { background: #80cccc; color: #1f2a2a; }
+
+  /* Stage: the device is drawn at one fixed size and scaled to fit below the banner */
+  .stage { position: fixed; inset: 40px 0 0 0; overflow: hidden; }
+  .device {
+    position: absolute; left: 50%; top: 50%; width: var(--device-w); height: var(--device-h);
+    transform: translate(-50%, -50%) scale(var(--scale)); transform-origin: 50% 50%;
+    border-radius: 16px; box-shadow: 0 40px 80px #000c, 0 12px 24px #0009;
+  }
+  .cheek {
+    position: absolute; top: 0; bottom: 0; width: 34px;
+    background:
+      repeating-linear-gradient(91deg, #0000 0 5px, #ffffff07 5px 6px, #0000 6px 11px, #00000014 11px 13px),
+      repeating-linear-gradient(89deg, #0000 0 17px, #ffd9b40c 17px 19px, #0000 19px 31px),
+      linear-gradient(180deg, #4a2c1a, var(--walnut) 45%, #2a180d);
+    box-shadow: inset 0 2px 0 #ffffff24, inset 0 -3px 6px #000a;
+  }
+  .cheek::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(90deg, #12080399 0%, #0000 22%, #ffe6d61f 50%, #0000 72%, #120803b0 100%);
+  }
+  .cheek.left { left: 0; border-radius: 16px 4px 4px 16px; }
+  .cheek.right { right: 0; border-radius: 4px 16px 16px 4px; }
+  .case {
+    position: absolute; inset: 0 34px; padding: 12px 14px;
+    display: grid; grid-template-rows: 48px 470px 434px; gap: 12px;
+    background:
+      linear-gradient(180deg, #ffffff0a, #0000 3px),
+      repeating-linear-gradient(90deg, #ffffff03 0 1px, #0000 1px 3px),
+      linear-gradient(180deg, var(--panel-high), var(--panel) 40%, var(--panel-low));
+    border-top: 2px solid #3a3f44; border-bottom: 2px solid #050505;
+  }
+  .row-main { display: grid; grid-template-columns: 300px 1392px; gap: 12px; min-height: 0; }
+  .row-low { display: grid; grid-template-columns: 470px 1222px; gap: 12px; min-height: 0; }
+  .stack { display: grid; gap: 12px; min-height: 0; }
+  .row-main > .stack { grid-template-rows: 229px 229px; }
+  .row-low > .stack { grid-template-rows: 180px 242px; }
+
+  /* Masthead */
+  .masthead { position: relative; display: flex; align-items: center; gap: 18px; padding: 0 4px; }
+  .logo { flex: none; width: 46px; height: 42px; filter: drop-shadow(0 2px 2px #000a); }
+  .brand { display: grid; gap: 3px; white-space: nowrap; }
+  .model { font-family: var(--font-panel); font-size: 15px; font-weight: 700; letter-spacing: .24em; color: var(--silk); }
+  .tagline { font-size: 10.5px; letter-spacing: .04em; color: var(--silk-dim); }
+  .stripes { flex: 1; min-width: 60px; display: grid; gap: 3px; }
+  .stripes i { display: block; height: 4px; border-radius: 1px; }
+  .stripes i:nth-child(1) { background: #35c9d5; }
+  .stripes i:nth-child(2) { background: #2a96a0; }
+  .stripes i:nth-child(3) { background: #d8742f; }
+  .stripes i:nth-child(4) { background: #ff9f4f; }
+  .status-oled { width: 520px; height: 42px; padding: 4px 12px; display: grid; align-content: center; gap: 2px; }
+  .status-oled div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #statusMain { font-size: 14px; letter-spacing: .06em; }
+  #statusSub { font-size: 11px; letter-spacing: .04em; color: var(--oled-mid); }
+  .lamps { display: flex; gap: 14px; }
+  .lamp { display: grid; justify-items: center; gap: 5px; font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--silk-dim); }
+
+  /* LEDs */
+  .led {
+    display: block; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #3a3f44, #1b1e21 60%, #0b0c0d);
+    box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43; transition: background .1s, box-shadow .1s;
+  }
+  .led.teal.on { background: radial-gradient(circle at 40% 35%, #f0ffff, var(--fwd) 45%, #12808a); box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43, 0 0 12px 2px var(--fwd-glow); }
+  .led.amber.on { background: radial-gradient(circle at 40% 35%, #fff4e6, var(--bwd) 45%, #b3570f); box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43, 0 0 12px 2px var(--bwd-glow); }
+  .led.green.on { background: radial-gradient(circle at 40% 35%, #f0fff0, #4cff7a 45%, #13a03a); box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43, 0 0 12px 2px #4cff7a88; }
+  .led.red.on { background: radial-gradient(circle at 40% 35%, #fff2dc, #ff3a2a 45%, #b3160c); box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43, 0 0 12px 2px #ff3a2a99; }
+
+  /* Modules */
+  .module {
+    position: relative; min-height: 0; border-radius: 8px; padding: 8px 10px;
+    background: linear-gradient(180deg, #ffffff08, #0000 2px), linear-gradient(180deg, var(--module), var(--module-low));
+    box-shadow: 0 0 0 1px #000, 0 0 0 2px #2a2f34, inset 0 1px 0 #ffffff10, 0 6px 14px #0007;
+  }
+  .module-head {
+    height: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    font-family: var(--font-panel); font-size: 11.5px; font-weight: 700; letter-spacing: .2em; color: var(--silk);
+  }
+  .module-head::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 1px; background: var(--mark, var(--fwd)); box-shadow: 0 0 6px var(--mark, var(--fwd)); }
+  .module-head small { font-family: var(--font-label); font-weight: 400; font-size: 10.5px; letter-spacing: .05em; color: var(--silk-faint); }
+  .silk { font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .14em; color: var(--silk-dim); }
+
+  /* OLED displays */
+  .oled, .oled-chip {
+    position: relative; background: var(--oled-bg); border-radius: 4px;
+    box-shadow: 0 0 0 1px #000, 0 0 0 3px #2b2e31, 0 0 0 4px #0b0c0d, inset 0 0 18px #0d2a3466;
+    font-family: var(--font-mono); color: var(--oled); text-shadow: 0 0 6px var(--oled-glow); overflow: hidden;
+  }
+  .oled::after, .oled-chip::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(160deg, #ffffff12 0%, #ffffff04 38%, #0000 40%);
+  }
+  .oled-chip {
+    display: block; height: 18px; padding: 0 4px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #2b2e31;
+    font-size: 11.5px; line-height: 18px; text-align: center; white-space: nowrap;
+  }
+  input.oled {
+    display: block; width: 100%; height: 30px; padding: 0 10px; border: 0;
+    font: 14px var(--font-mono); letter-spacing: .04em; color: var(--oled); caret-color: var(--oled);
+    -webkit-user-select: text; user-select: text;
+  }
+  input.oled:focus { box-shadow: 0 0 0 1px #000, 0 0 0 3px #4b6f7b, 0 0 0 4px #0b0c0d, inset 0 0 18px #0d2a3466; }
+  input.oled.invalid { color: #ff8a7a; }
+  input.oled::selection { background: #2c6b7c; }
+  .f-text { color: #8fe9f1 !important; text-shadow: 0 0 6px var(--fwd-glow) !important; }
+  .b-text { color: #ffc28f !important; text-shadow: 0 0 6px var(--bwd-glow) !important; }
+  .load-text { color: var(--load) !important; }
+  .dim-text { color: var(--oled-dim) !important; text-shadow: none !important; }
+
+  /* Hardware buttons */
+  .hw-btn {
+    height: 26px; padding: 0 10px; border-radius: 4px; white-space: nowrap;
+    font-family: var(--font-panel); font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--silk);
+    background: linear-gradient(180deg, #41474d, #2a2e33 55%, #23272b);
+    box-shadow: 0 0 0 1px #000, 0 2px 0 1px #08090a, inset 0 1px 0 #ffffff26;
+    transition: transform .05s, box-shadow .05s;
+  }
+  .hw-btn:hover { background: linear-gradient(180deg, #4a5157, #30353a 55%, #282c31); }
+  .hw-btn:active { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 0 0 1px #08090a, inset 0 1px 0 #ffffff1a; }
+  .hw-btn sub { letter-spacing: 0; }
+  .pad {
+    position: relative; width: 58px; height: 46px; border-radius: 7px;
+    background: radial-gradient(120% 90% at 50% 10%, #3b4045, #23272b 70%);
+    box-shadow: 0 0 0 1px #000, 0 3px 0 1px #060708, inset 0 1px 0 #ffffff22, inset 0 -6px 10px #0006;
+    transition: transform .05s, box-shadow .05s;
+  }
+  .pad:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 1px 0 1px #060708, inset 0 1px 0 #ffffff14, inset 0 -4px 8px #0006; }
+  .pad svg { position: absolute; left: 50%; top: 57%; width: 28px; height: 16px; transform: translate(-50%, -50%); fill: var(--silk); }
+  .pad:disabled svg { fill: #59616a; }
+  .pad:disabled { cursor: default; }
+  .pad-led { position: absolute; left: 50%; top: 6px; width: 22px; height: 4px; margin-left: -11px; border-radius: 2px; background: #1b1e21; box-shadow: inset 0 0 0 1px #000; }
+  .pad.fwd .pad-led.on { background: var(--fwd); box-shadow: 0 0 8px 1px var(--fwd-glow); }
+  .pad.bwd .pad-led.on { background: var(--bwd); box-shadow: 0 0 8px 1px var(--bwd-glow); }
+  .pad.fwd .pad-led.run { background: var(--fwd); animation: blink .5s steps(2) infinite; }
+  .pad.bwd .pad-led.run { background: var(--bwd); animation: blink .5s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* Knobs */
+  .knob { display: grid; justify-items: center; gap: 4px; }
+  .knob-dial { position: relative; border-radius: 50%; cursor: ns-resize; touch-action: none; }
+  .knob-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .knob-tick { stroke: var(--silk-dim); stroke-width: 1; }
+  .knob-tick.major { stroke: var(--silk); stroke-width: 1.6; }
+  .knob-num { font-family: var(--font-panel); font-size: 8.5px; font-weight: 700; fill: var(--silk-dim); text-anchor: middle; dominant-baseline: middle; }
+  .knob-skirt { fill: url(#knob-skirt); stroke: #000; stroke-width: .8; }
+  .knob-knurl { fill: none; stroke: #000; opacity: .7; }
+  .knob-cap { fill: url(#knob-cap); stroke: #111; stroke-width: .6; }
+  .knob-shine { fill: url(#knob-shine); pointer-events: none; }
+  .knob-pointer { stroke: var(--fwd); stroke-width: 3; stroke-linecap: round; }
+  .knob .oled-chip { min-width: 64px; }
+
+  /* Input and transport */
+  .input-module .silk { display: block; margin: 4px 0 4px; }
+  .input-row { display: grid; grid-template-columns: 128px 1fr; gap: 12px; margin-top: 22px; align-items: start; }
+  .key-fields { display: grid; gap: 4px; padding-top: 2px; }
+  .key-fields .silk { margin: 2px 0 1px; }
+  .key-fields .src { font-family: var(--font-label); font-weight: 400; letter-spacing: .04em; color: var(--silk-faint); }
+  .transport-top { display: grid; grid-template-columns: 1fr 96px; gap: 10px; margin-top: 8px; }
+  .load-col { display: grid; gap: 5px; align-content: start; }
+  .load-col .silk { margin: 0 0 1px; }
+  .load-col .hw-btn { width: 100%; height: 24px; text-align: left; }
+  .transport-keys { display: grid; grid-template-columns: repeat(4, 58px); justify-content: space-between; margin-top: 10px; }
+  .tkey { display: grid; justify-items: center; gap: 6px; }
+
+  /* The board */
+  .board-module { display: grid; grid-template-rows: 18px 372px 52px; gap: 6px; }
+  .board-window {
+    position: relative; border-radius: 8px; padding: 5px; background: linear-gradient(180deg, #0b0b0a, #121110);
+    box-shadow: inset 0 3px 10px #000, 0 0 0 1.5px var(--rule), 0 1px 0 2px #2c2a27;
+  }
+  .pcb { position: relative; width: 1362px; height: 362px; border-radius: 6px; overflow: hidden; }
+  .pcb > svg { position: absolute; inset: 0; display: block; }
+  .pcb::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 6px; background: linear-gradient(172deg, #ffffff0d 0%, #ffffff03 30%, #0000 31%); }
+  .pcb text { font-family: var(--font-label); }
+  .pcb .silk-t { fill: #e8efe9; font-family: var(--font-panel); font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+  .pcb .silk-m { fill: #e8efe9; font-family: var(--font-math); font-size: 14px; }
+  .pcb .silk-n { fill: #a9bdb5; font-family: var(--font-math); font-style: italic; font-size: 12px; text-anchor: middle; }
+  .pcb .silk-w { fill: #f1f6f2; font-family: var(--font-math); font-style: italic; font-size: 18px; }
+  .pcb .silk-w tspan { font-style: normal; font-size: 11px; }
+  .pcb .silk-line { stroke: #d9e3dc; stroke-width: 1.2; fill: none; }
+  .pcb .step-no { fill: #a9bdb5; font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-anchor: middle; }
+  .pcb .step-no.hot-f { fill: #8fe9f1; }
+  .pcb .step-no.hot-b { fill: #ffc28f; }
+  .trace { fill: none; stroke: #9c7a3c; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .trace-hi { fill: none; stroke: #e2c27a; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+  .trace-bottom { fill: none; stroke: #5d4a2a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .via { fill: #c9a45a; stroke: #6b5228; stroke-width: .8; }
+  .via-hole { fill: #071618; }
+  .glow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .glow-load { stroke: var(--load); filter: drop-shadow(0 0 2px #bfefff); }
+  .glow-f { stroke: #6fe6f0; filter: drop-shadow(0 0 2.5px var(--fwd)); }
+  .glow-b { stroke: #ffb877; filter: drop-shadow(0 0 2.5px var(--bwd)); }
+  .chip-body { fill: url(#chip-body); stroke: #000; stroke-width: 1; }
+  .chip-pad { fill: #b9bec2; }
+  .chip-label { fill: #eef2ef; font-family: var(--font-math); font-size: 15px; text-anchor: middle; }
+  .chip-ref { fill: #8d9894; font-family: var(--font-label); font-size: 7px; letter-spacing: .06em; }
+  .chip-led { fill: #2a1f12; stroke: #000; stroke-width: .5; }
+  .chip.last-f .chip-led { fill: #bff7fb; filter: drop-shadow(0 0 3px var(--fwd)) drop-shadow(0 0 2px var(--fwd)); }
+  .chip.last-b .chip-led { fill: #ffe0c2; filter: drop-shadow(0 0 3px var(--bwd)) drop-shadow(0 0 2px var(--bwd)); }
+  .chip.last-f .chip-body { stroke: var(--fwd); stroke-width: 1.4; }
+  .chip.last-b .chip-body { stroke: var(--bwd); stroke-width: 1.4; }
+  .chip.last-f .chip-label { fill: #9ff0f6; }
+  .chip.last-b .chip-label { fill: #ffcfa3; }
+  .pcb .readout { position: absolute; width: 64px; z-index: 1; }
+  .pcb .bank { position: absolute; width: 76px; height: 20px; z-index: 1; }
+  .pcb input.bank { padding: 0; border: 0; font: 12px/20px var(--font-mono); text-align: center; letter-spacing: .02em; -webkit-user-select: text; user-select: text; caret-color: var(--oled); }
+  .pcb input.bank:disabled { cursor: default; }
+  .pcb input.bank::placeholder { color: var(--oled-dim); }
+  .pcb input.bank:focus { box-shadow: 0 0 0 1px #000, 0 0 0 2px #6fb9d2; }
+  .pcb div.bank { line-height: 20px; font-size: 12px; }
+  .probe {
+    position: absolute; top: 48px; width: 64px; height: 312px; z-index: 2; border-radius: 6px; pointer-events: none;
+    background: linear-gradient(90deg, #0207098a, #020709e8 18%, #020709e8 82%, #0207098a);
+    box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--probe, var(--load)), 0 0 18px 2px var(--probe-glow, #bfefff55), inset 0 0 12px #0d2a3488;
+    transition: left .28s ease, box-shadow .2s;
+  }
+  .probe .cell { position: absolute; left: 0; right: 0; height: 18px; font: 12px/18px var(--font-mono); text-align: center; color: var(--oled); text-shadow: 0 0 6px var(--oled-glow); }
+  .probe .tag { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-family: var(--font-panel); font-size: 8.5px; font-weight: 700; letter-spacing: .14em; color: var(--probe, var(--load)); }
+  .readout.fresh, .probe .cell.fresh { animation: fresh .9s ease-out; }
+  @keyframes fresh { from { color: #fff; text-shadow: 0 0 10px #fff; } }
+
+  /* State fader */
+  .fader { position: relative; height: 52px; margin: 0 5px; touch-action: none; }
+  .fader-track { position: absolute; top: 30px; height: 8px; border-radius: 4px; background: #050607; box-shadow: inset 0 2px 3px #000, 0 1px 0 #ffffff14; }
+  .fader-fill { position: absolute; top: 32px; height: 4px; border-radius: 2px; transition: left .28s ease, width .28s ease; }
+  .fader-tick { position: absolute; top: 20px; width: 1px; height: 6px; background: var(--silk-dim); }
+  .fader-label { position: absolute; top: 4px; transform: translateX(-50%); font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--silk-dim); white-space: nowrap; }
+  .fader-label.on { color: var(--silk); }
+  .fader-cap {
+    position: absolute; top: 16px; width: 30px; height: 36px; margin-left: -15px; border-radius: 4px; cursor: ew-resize;
+    background: repeating-linear-gradient(90deg, #0000 0 4px, #0000004d 4px 5px, #ffffff14 5px 6px), linear-gradient(180deg, #5b6268, #2f3439 60%, #24282c);
+    box-shadow: 0 0 0 1px #000, 0 4px 6px #000c, inset 0 1px 0 #ffffff33; transition: left .28s ease;
+  }
+  .fader-cap::after { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--cap, var(--load)); box-shadow: 0 0 6px var(--cap, var(--load)); }
+  .fader-side { position: absolute; top: 14px; display: grid; gap: 4px; justify-items: start; }
+  .fader-side .oled-chip { min-width: 96px; text-align: left; padding: 0 6px; }
+
+  /* Inspector and equations */
+  .inspector-module, .eq-module, .scope-module { display: grid; gap: 6px; }
+  .inspector-module { grid-template-rows: 18px 1fr; }
+  #inspector { padding: 8px 12px; font-size: 12px; line-height: 17px; white-space: pre-wrap; }
+  #inspector .l1 { font-weight: 700; letter-spacing: .03em; margin-bottom: 2px; }
+  #inspector .note { color: var(--oled-mid); }
+  .eq-module { grid-template-rows: 18px 1fr; --mark: #d8742f; }
+  .eq-group { font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; margin: 3px 0 1px; }
+  .eq-group.f { color: #8fe9f1; }
+  .eq-group.b { color: #ffc28f; margin-top: 5px; }
+  ul.eqs { list-style: none; margin: 0; padding: 0; }
+  ul.eqs li { display: grid; grid-template-columns: 16px 34px 1fr auto; gap: 6px; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; }
+  ul.eqs li .led { width: 8px; height: 8px; }
+  ul.eqs li .st { font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--silk-faint); }
+  ul.eqs li .m { font-family: var(--font-math); font-size: 14.5px; color: var(--silk); white-space: nowrap; }
+  ul.eqs li .m i { font-family: var(--font-math); }
+  ul.eqs li .m .pr { display: inline-block; margin-left: .1em; }
+  ul.eqs li .eqn { font-size: 10.5px; color: var(--silk-faint); }
+  ul.eqs li.on-f { background: #35c9d51f; }
+  ul.eqs li.on-b { background: #ff9f4f1f; }
+
+  /* Gate-level scope */
+  .scope-module { grid-template-rows: 18px 1fr; --mark: #e3c35a; }
+  .head-lamps { margin-left: auto; display: flex; gap: 16px; }
+  .head-lamps span { display: flex; align-items: center; gap: 7px; font-size: 9.5px; letter-spacing: .12em; color: var(--silk-dim); }
+  .head-lamps .led { width: 8px; height: 8px; }
+  .scope-oled { cursor: crosshair; }
+  #scope { position: absolute; left: 0; top: 0; width: 1202px; height: 394px; display: block; }
+  #tooltip {
+    position: fixed; z-index: 10; pointer-events: none; display: none; max-width: 380px;
+    background: #050809ee; border: 1px solid #2b4650; border-radius: 5px; padding: 6px 9px;
+    font: 12px/1.5 var(--font-mono); color: var(--oled); box-shadow: 0 6px 18px #000a;
+  }
+  #tooltip .dim { color: var(--oled-mid); }
+
+  /* About */
+  dialog {
+    width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 80px); padding: 0; border: 0; border-radius: 10px;
+    background: linear-gradient(180deg, #1e2226, #15181b); color: var(--silk); box-shadow: 0 0 0 1px #000, 0 0 0 2px #2f353a, 0 30px 80px #000;
+    -webkit-user-select: text; user-select: text;
+  }
+  dialog::backdrop { background: #000a; }
+  dialog .about { padding: 18px 24px 22px; overflow: auto; max-height: calc(100vh - 80px); font-size: 14px; line-height: 1.55; color: #d7dedb; }
+  dialog h2 { margin: 0 0 8px; font-family: var(--font-panel); font-size: 15px; letter-spacing: .2em; color: var(--silk); }
+  dialog h3 { margin: 16px 0 4px; font-family: var(--font-panel); font-size: 11.5px; letter-spacing: .18em; color: #8fe9f1; }
+  dialog p, dialog ul, dialog ol { margin: 6px 0; }
+  dialog ul, dialog ol { padding-left: 20px; }
+  dialog li { margin: 3px 0; }
+  dialog a { color: #80cccc; }
+  dialog i { font-family: var(--font-math); }
+  dialog .close { position: absolute; right: 14px; top: 12px; }
+</style>
+</head>
+<body>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">The reversible heart of SHA-256</span><nav class="views" aria-label="View"><a href="/reversible-sha-256/">paper</a><a href="/reversible-sha-256/sha-256-round-trip.html" aria-current="page">app</a></nav></div>
+<div class="stage">
+  <main class="device" id="device" aria-label="SHA-256 Round Trip">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="knob-skirt" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#4a5056" /><stop offset="1" stop-color="#16191c" /></radialGradient>
+        <radialGradient id="knob-cap" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#d9dde0" /><stop offset=".55" stop-color="#8d9499" /><stop offset="1" stop-color="#3d4247" /></radialGradient>
+        <radialGradient id="knob-shine" cx="38%" cy="28%" r="55%"><stop offset="0" stop-color="#ffffff" stop-opacity=".55" /><stop offset="1" stop-color="#ffffff" stop-opacity="0" /></radialGradient>
+        <linearGradient id="chip-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2f31" /><stop offset="1" stop-color="#121314" /></linearGradient>
+        <linearGradient id="pcb-mask" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#0f3438" /><stop offset="1" stop-color="#0a2427" /></linearGradient>
+        <pattern id="pcb-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity=".025" stroke-width="2" /></pattern>
+      </defs>
+    </svg>
+    <div class="cheek left"></div>
+    <div class="cheek right"></div>
+    <div class="case">
+      <header class="masthead">
+        <svg class="logo" viewBox="0 0 46 42" aria-hidden="true">
+          <rect x="1" y="1" width="44" height="40" rx="7" fill="#0b0d0f" stroke="#3b4146" />
+          <path d="M9 15 H33 M27 9 L34 15 L27 21" fill="none" stroke="#35c9d5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M37 27 H13 M19 21 L12 27 L19 33" fill="none" stroke="#ff9f4f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="brand">
+          <div class="model">SHA-256 ROUND TRIP</div>
+          <div class="tagline">One round as a reversible circuit · it runs forward and backward</div>
+        </div>
+        <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="oled status-oled" aria-live="polite"><div id="statusMain"></div><div id="statusSub"></div></div>
+        <div class="lamps">
+          <span class="lamp" title="The last step went forward"><span class="led teal" id="ledFwd"></span>FWD</span>
+          <span class="lamp" title="The last step went backward"><span class="led amber" id="ledBwd"></span>BWD</span>
+          <span class="lamp" title="Both ends are known and the standard FIPS 180-4 round maps the input to the output"><span class="led green" id="ledFips"></span>FIPS</span>
+          <span class="lamp"><span class="led green on"></span>POWER</span>
+        </div>
+        <button class="hw-btn" id="aboutButton">ABOUT</button>
+      </header>
+
+      <div class="row-main">
+        <div class="stack">
+          <section class="module input-module" aria-label="Input">
+            <div class="module-head">INPUT <small id="blockNote"></small></div>
+            <label class="silk" for="message">MESSAGE</label>
+            <input id="message" class="oled" type="text" value="abc" maxlength="200" spellcheck="false" autocomplete="off">
+            <div class="input-row">
+              <div id="roundKnob"></div>
+              <div class="key-fields">
+                <label class="silk" for="kWord">K<sub>t</sub> · <span class="src" id="kSource"></span></label>
+                <input id="kWord" class="oled" maxlength="8" spellcheck="false" autocomplete="off">
+                <label class="silk" for="wWord">W<sub>t</sub> · <span class="src" id="wSource"></span></label>
+                <input id="wWord" class="oled" maxlength="8" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+          </section>
+          <section class="module transport-module" aria-label="Transport" style="--mark: #d8742f">
+            <div class="module-head">TRANSPORT</div>
+            <div class="transport-top">
+              <div class="load-col">
+                <span class="silk">LOAD</span>
+                <button class="hw-btn" id="loadInput" title="Put the state before round t at the left end">IN · S<sub>t</sub></button>
+                <button class="hw-btn" id="loadOutput" title="Put the state after round t at the right end">OUT · S<sub>t+1</sub></button>
+                <button class="hw-btn" id="loadRandom" title="Put a random 256-bit state at the right end">RANDOM OUT</button>
+              </div>
+              <div id="rateKnob"></div>
+            </div>
+            <div class="transport-keys">
+              <div class="tkey"><button class="pad bwd" id="runBackward" aria-label="Run backward to the input" title="Run backward (Shift+←)"><span class="pad-led"></span><svg viewBox="0 0 28 16"><path d="M14 1 L3 8 L14 15 Z M26 1 L15 8 L26 15 Z" /></svg></button><span class="silk">RUN</span></div>
+              <div class="tkey"><button class="pad bwd" id="stepBackward" aria-label="Step backward" title="Undo one gate (←)"><span class="pad-led"></span><svg viewBox="0 0 28 16"><path d="M19 1 L8 8 L19 15 Z" /></svg></button><span class="silk">STEP</span></div>
+              <div class="tkey"><button class="pad fwd" id="stepForward" aria-label="Step forward" title="Apply one gate (→)"><span class="pad-led"></span><svg viewBox="0 0 28 16"><path d="M9 1 L20 8 L9 15 Z" /></svg></button><span class="silk">STEP</span></div>
+              <div class="tkey"><button class="pad fwd" id="runForward" aria-label="Run forward to the output" title="Run forward (Shift+→)"><span class="pad-led"></span><svg viewBox="0 0 28 16"><path d="M2 1 L13 8 L2 15 Z M14 1 L25 8 L14 15 Z" /></svg></button><span class="silk">RUN</span></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="module board-module" aria-label="Word-level circuit">
+          <div class="module-head">ROUND BOARD <small>Each gate y ← y ⊞ f(x) leaves x unchanged, so y ← y ⊟ f(x) undoes it. Read right to left, the board is the inverse of the paper, (2.8)–(2.12).</small></div>
+          <div class="board-window">
+            <div class="pcb" id="pcb">
+              <svg id="pcbSvg" width="1362" height="362" viewBox="0 0 1362 362" role="img" aria-label="Reversible circuit of one SHA-256 round"></svg>
+            </div>
+          </div>
+          <div class="fader" id="fader"></div>
+        </section>
+      </div>
+
+      <div class="row-low">
+        <div class="stack">
+          <section class="module inspector-module" aria-label="Inspector">
+            <div class="module-head">INSPECTOR <small>the last step, worked out</small></div>
+            <div class="oled" id="inspector" aria-live="polite"></div>
+          </section>
+          <section class="module eq-module" aria-label="Equations">
+            <div class="module-head">EQUATIONS <small>numbers as in the paper</small></div>
+            <div>
+              <div class="eq-group f">LEFT TO RIGHT · THE FORWARD ROUND</div>
+              <ul class="eqs">
+                <li data-dir="1" data-steps="1 2 3 4"><span class="led teal"></span><span class="st">1–4</span><span class="m"><i>T</i>₁ = <i>h</i> ⊞ Σ₁(<i>e</i>) ⊞ Ch(<i>e</i>, <i>f</i>, <i>g</i>) ⊞ <i>K</i><sub>t</sub> ⊞ <i>W</i><sub>t</sub></span><span class="eqn">(1.5)</span></li>
+                <li data-dir="1" data-steps="5"><span class="led teal"></span><span class="st">5</span><span class="m"><i>e</i><span class="pr">′</span> = <i>d</i> ⊞ <i>T</i>₁</span><span class="eqn">(1.7)</span></li>
+                <li data-dir="1" data-steps="6 7"><span class="led teal"></span><span class="st">6–7</span><span class="m"><i>a</i><span class="pr">′</span> = <i>T</i>₁ ⊞ Σ₀(<i>a</i>) ⊞ Maj(<i>a</i>, <i>b</i>, <i>c</i>) = <i>T</i>₁ ⊞ <i>T</i>₂</span><span class="eqn">(1.6, 1.7)</span></li>
+                <li data-dir="1" data-steps="8"><span class="led teal"></span><span class="st">8</span><span class="m"><i>b</i><span class="pr">′</span> = <i>a</i>, <i>c</i><span class="pr">′</span> = <i>b</i>, <i>d</i><span class="pr">′</span> = <i>c</i>, <i>f</i><span class="pr">′</span> = <i>e</i>, <i>g</i><span class="pr">′</span> = <i>f</i>, <i>h</i><span class="pr">′</span> = <i>g</i></span><span class="eqn">(1.7)</span></li>
+              </ul>
+              <div class="eq-group b">RIGHT TO LEFT · THE INVERSE</div>
+              <ul class="eqs">
+                <li data-dir="-1" data-steps="8"><span class="led amber"></span><span class="st">8</span><span class="m"><i>a</i> = <i>b</i><span class="pr">′</span>, <i>b</i> = <i>c</i><span class="pr">′</span>, <i>c</i> = <i>d</i><span class="pr">′</span>, <i>e</i> = <i>f</i><span class="pr">′</span>, <i>f</i> = <i>g</i><span class="pr">′</span>, <i>g</i> = <i>h</i><span class="pr">′</span></span><span class="eqn">(2.8)</span></li>
+                <li data-dir="-1" data-steps="7 6"><span class="led amber"></span><span class="st">7–6</span><span class="m"><i>T̂</i>₁ = <i>a</i><span class="pr">′</span> ⊟ Σ₀(<i>b</i><span class="pr">′</span>) ⊟ Maj(<i>b</i><span class="pr">′</span>, <i>c</i><span class="pr">′</span>, <i>d</i><span class="pr">′</span>)</span><span class="eqn">(2.9, 2.10)</span></li>
+                <li data-dir="-1" data-steps="5"><span class="led amber"></span><span class="st">5</span><span class="m"><i>d</i> = <i>e</i><span class="pr">′</span> ⊟ <i>T̂</i>₁</span><span class="eqn">(2.11)</span></li>
+                <li data-dir="-1" data-steps="4 3 2 1"><span class="led amber"></span><span class="st">4–1</span><span class="m"><i>h</i> = <i>T̂</i>₁ ⊟ Σ₁(<i>f</i><span class="pr">′</span>) ⊟ Ch(<i>f</i><span class="pr">′</span>, <i>g</i><span class="pr">′</span>, <i>h</i><span class="pr">′</span>) ⊟ <i>K</i><sub>t</sub> ⊟ <i>W</i><sub>t</sub></span><span class="eqn">(2.12)</span></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <section class="module scope-module" aria-label="Gate-level circuit">
+          <div class="module-head">GATE LEVEL <small id="scopeSub"></small>
+            <span class="head-lamps">
+              <span title="The bit-level circuit gives the same 256 state bits as the word-level circuit"><span class="led green" id="ledSame"></span>BITS = WORDS</span>
+              <span title="The scratch register and the carry bit end at 0, and K and W are unchanged"><span class="led green" id="ledClean"></span>SCRATCH = 0</span>
+              <span title="Running the gates in the opposite order brings every bit back"><span class="led green" id="ledRestore"></span>REVERSES</span>
+            </span>
+          </div>
+          <div class="oled scope-oled"><canvas id="scope" aria-label="Every wire's bit after each layer of CNOT and Toffoli gates"></canvas></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="about">
+    <button class="hw-btn close" id="aboutClose">CLOSE</button>
+    <h2 id="aboutTitle">SHA-256 ROUND TRIP</h2>
+    <p>
+      Each of the 64 rounds of SHA-256 is an exactly invertible map of its eight 32-bit registers, once the round constant
+      <i>K</i><sub>t</sub> and the schedule word <i>W</i><sub>t</sub> are known. This machine builds one round from seven
+      in-place gates <i>y</i> ← <i>y</i> ⊞ <i>f</i>(<i>x</i>) and a renaming of wires. A gate never changes the wires it
+      reads, so <i>y</i> ← <i>y</i> ⊟ <i>f</i>(<i>x</i>) undoes it. Run from right to left, the board is the closed-form
+      inverse derived in <a href="/reversible-sha-256/">The Reversible Heart of SHA-256</a>.
+    </p>
+    <h3>CONTROLS</h3>
+    <ul>
+      <li><b>MESSAGE</b> and the <b>ROUND</b> knob pick a round. <i>W</i><sub>t</sub> comes from the first 512-bit block of
+        the padded message, <i>K</i><sub>t</sub> is the round constant, and <i>S</i><sub>t</sub> is the initial hash value
+        after rounds 0 to <i>t</i> − 1. You can type over <i>K</i><sub>t</sub> and <i>W</i><sub>t</sub>.</li>
+      <li><b>LOAD</b> puts a state on the board: the input <i>S</i><sub>t</sub> at the left end, or the output
+        <i>S</i><sub>t+1</sub> or a random 256-bit state at the right end. The board shows only values the machine has
+        computed from that state.</li>
+      <li><b>STEP</b>, <b>RUN</b> and the <b>STATE</b> fader move the probe. Moving right applies a gate; moving left
+        applies its inverse. Teal values and traces were computed forward, amber ones backward, white ones were loaded.
+        The <b>RATE</b> knob sets the run speed. Keys: ← and →, with Shift to run.</li>
+      <li>The <b>IN</b> and <b>OUT</b> displays on the board can be edited once they show a value. Change a word of the
+        output and run backward: every output has exactly one input.</li>
+      <li><b>FIPS</b> lights when both ends are known and the standard SHA-256 round maps the one to the other.</li>
+    </ul>
+    <h3>GATE LEVEL</h3>
+    <p>
+      The scope shows the same round as CNOT and Toffoli gates, each of which is its own inverse. Every ⊞ is a
+      ripple-carry adder [2] that adds one 32-bit register into another and uses one carry bit. Σ₁, Ch, Σ₀ and Maj are
+      first computed into a 32-bit scratch register <i>s</i>, added into <i>h</i>, and then uncomputed, so <i>s</i> and
+      the carry start and end at 0: the compute–copy–uncompute pattern of §5 of the paper, with an addition in place of
+      the copy. Each column of pixels is the state of every wire after one layer of gates that act on different wires;
+      white pixels are the targets of that layer's gates. Hover over the scope to see each gate. The construction is
+      chosen to be easy to follow, not to be small.
+    </p>
+    <h3>WHAT IT DOES NOT DO</h3>
+    <p>
+      Running a round backward needs <i>W</i><sub>t</sub>. For the whole hash, the 64 schedule words are the message
+      itself, so the inverse rounds are no shortcut to a preimage (§4 of the paper).
+    </p>
+    <h3>REFERENCES</h3>
+    <ol>
+      <li>T. Samshuijzen, <a href="/reversible-sha-256/">The Reversible Heart of SHA-256</a>, 2026.</li>
+      <li>S. A. Cuccaro, T. G. Draper, S. A. Kutin and D. P. Moulton, “A new quantum ripple-carry addition circuit”, 2004,
+        <a href="https://arxiv.org/abs/quant-ph/0410184">arXiv:quant-ph/0410184</a>. Its MAJ and UMA blocks, without the carry-out.</li>
+      <li>NIST, Secure Hash Standard (SHS), FIPS PUB 180-4, 2015, <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a>.</li>
+    </ol>
+  </div>
+</dialog>
+<div id="tooltip"></div>
+<script>
+'use strict';
+
+// ---------------------------------------------------------------- SHA-256 (FIPS 180-4)
+
+const ROUND_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+const IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+const bigSigma0 = (x) => (rotr(x, 2) ^ rotr(x, 13) ^ rotr(x, 22)) >>> 0;
+const bigSigma1 = (x) => (rotr(x, 6) ^ rotr(x, 11) ^ rotr(x, 25)) >>> 0;
+const smallSigma0 = (x) => (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) >>> 0;
+const smallSigma1 = (x) => (rotr(x, 17) ^ rotr(x, 19) ^ (x >>> 10)) >>> 0;
+const ch = (x, y, z) => ((x & y) ^ (~x & z)) >>> 0;
+const maj = (x, y, z) => ((x & y) ^ (x & z) ^ (y & z)) >>> 0;
+const add = (x, y) => (x + y) >>> 0;
+const sub = (x, y) => (x - y) >>> 0;
+const hex = (x) => (x >>> 0).toString(16).padStart(8, '0');
+
+// The round as FIPS 180-4 writes it. The circuit never calls this: it is the reference the circuit is checked against.
+function standardRound(s, w, k) {
+  const [a, b, c, d, e, f, g, h] = s;
+  const t1 = add(add(add(add(h, bigSigma1(e)), ch(e, f, g)), k), w);
+  const t2 = add(bigSigma0(a), maj(a, b, c));
+  return [add(t1, t2), a, b, c, add(d, t1), e, f, g];
+}
+
+// The 64-word schedule of the first 512-bit block of the padded message.
+function messageSchedule(message) {
+  const bytes = new TextEncoder().encode(message);
+  const blocks = Math.ceil((bytes.length + 9) / 64);
+  const block = new Uint8Array(64);
+  const view = new DataView(block.buffer);
+  block.set(bytes.subarray(0, 64));
+  if (bytes.length < 64) block[bytes.length] = 0x80;
+  if (blocks === 1) view.setUint32(60, bytes.length * 8);
+  const w = [];
+  for (let t = 0; t < 16; t++) w.push(view.getUint32(4 * t));
+  for (let t = 16; t < 64; t++) w.push(add(add(add(smallSigma1(w[t - 2]), w[t - 7]), smallSigma0(w[t - 15])), w[t - 16]));
+  return { w, blocks, bytes: bytes.length };
+}
+
+// ---------------------------------------------------------------- word-level circuit
+
+// Rows of the board: eight state wires, then the two key wires, which every gate only reads.
+const A = 0, B = 1, C = 2, D = 3, E = 4, F = 5, G = 6, H = 7, KROW = 8, WROW = 9;
+const ROW_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'K', 'W'];
+const SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+const subNum = (n) => String(n).replace(/\d/g, (d) => SUB_DIGITS[d]);
+
+// Steps 1-7 are gates target <- target ⊞ f(controls), with the target never among the controls. Step 8 renames the
+// wires. `after` is the net name of the target wire after the gate; `{t}` stands for the round number as a subscript
+// and `{n}` for it in plain digits.
+const STEPS = [
+  { target: H, controls: [E], chip: 'Σ₁', fn: 'Σ₁(e)', def: 'Σ₁(e) = ROTR⁶(e) ⊕ ROTR¹¹(e) ⊕ ROTR²⁵(e)', reads: 'e', after: 'h ⊞ Σ₁',
+    f: (v) => bigSigma1(v[E]) },
+  { target: H, controls: [E, F, G], chip: 'Ch', fn: 'Ch(e,f,g)', def: 'Ch(e,f,g) = (e ∧ f) ⊕ (¬e ∧ g)', reads: 'e, f and g', after: 'h ⊞ Σ₁ ⊞ Ch',
+    f: (v) => ch(v[E], v[F], v[G]) },
+  { target: H, controls: [KROW], chip: 'K', fn: 'K{t}', def: 'K{t} is round constant {n}', reads: 'K{t}', after: '… ⊞ K', plain: true,
+    f: (v) => v[KROW] },
+  { target: H, controls: [WROW], chip: 'W', fn: 'W{t}', def: 'W{t} is word {n} of the message schedule', reads: 'W{t}', after: 'T₁', plain: true,
+    f: (v) => v[WROW] },
+  { target: D, controls: [H], chip: 'h', fn: 'h', def: 'h holds T₁ = h ⊞ Σ₁(e) ⊞ Ch(e,f,g) ⊞ K ⊞ W', reads: 'h', after: 'd ⊞ T₁', plain: true,
+    f: (v) => v[H] },
+  { target: H, controls: [A], chip: 'Σ₀', fn: 'Σ₀(a)', def: 'Σ₀(a) = ROTR²(a) ⊕ ROTR¹³(a) ⊕ ROTR²²(a)', reads: 'a', after: 'T₁ ⊞ Σ₀',
+    f: (v) => bigSigma0(v[A]) },
+  { target: H, controls: [A, B, C], chip: 'Maj', fn: 'Maj(a,b,c)', def: 'Maj(a,b,c) = (a ∧ b) ⊕ (a ∧ c) ⊕ (b ∧ c)', reads: 'a, b and c', after: 'T₁ ⊞ T₂',
+    f: (v) => maj(v[A], v[B], v[C]) },
+];
+
+// v holds the ten wires between two steps. Step 8 moves wire i to wire i + 1, and h to a.
+function applyStep(v, step, dir) {
+  const out = v.slice();
+  if (step === 8) {
+    for (let i = 0; i < 8; i++) out[i] = dir > 0 ? v[(i + 7) % 8] : v[(i + 1) % 8];
+  } else {
+    const s = STEPS[step - 1];
+    out[s.target] = dir > 0 ? add(v[s.target], s.f(v)) : sub(v[s.target], s.f(v));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- gate-level circuit
+
+// Bit i (0 = least significant) of register r is wire 32r + i. Registers 0-7 are a-h, 8 is the scratch register s,
+// 9 and 10 are K and W. Wire 352 is the adder's carry.
+const SCR = 8, KREG = 9, WREG = 10, CARRY = 352, NWIRES = 353;
+const REG_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 's', 'K', 'W'];
+const bit = (r, i) => 32 * r + i;
+const wireName = (w) => (w === CARRY ? 'carry' : REG_NAMES[w >> 5] + (w & 31));
+
+function buildBitCircuit() {
+  const gates = [];
+  let step = 0;
+  let part = '';
+  const cnot = (c, t) => gates.push({ c: [c], t, step, part });
+  const toffoli = (c1, c2, t) => gates.push({ c: [c1, c2], t, step, part });
+
+  // dst <- dst ⊞ src as a ripple of MAJ and UMA blocks. src and the carry come back unchanged.
+  function addInto(src, dst) {
+    part = 'add';
+    const carryIn = (i) => (i === 0 ? CARRY : bit(src, i - 1));
+    for (let i = 0; i < 31; i++) {
+      cnot(bit(src, i), bit(dst, i));
+      cnot(bit(src, i), carryIn(i));
+      toffoli(carryIn(i), bit(dst, i), bit(src, i));
+    }
+    cnot(bit(src, 31), bit(dst, 31));
+    cnot(carryIn(31), bit(dst, 31));
+    for (let i = 30; i >= 0; i--) {
+      toffoli(carryIn(i), bit(dst, i), bit(src, i));
+      cnot(bit(src, i), carryIn(i));
+      cnot(carryIn(i), bit(dst, i));
+    }
+  }
+  // h <- h ⊞ f: compute f into s, add s into h, then run the computation of f backward to clear s.
+  function addFunction(compute) {
+    const first = gates.length;
+    part = 'compute';
+    compute();
+    const computed = gates.slice(first);
+    addInto(SCR, H);
+    for (let i = computed.length - 1; i >= 0; i--) gates.push({ ...computed[i], part: 'uncompute' });
+  }
+  const forBits = (fn) => { for (let i = 0; i < 32; i++) fn(i); };
+  const sigmaInto = (src, rotations) => rotations.forEach((r) => forBits((i) => cnot(bit(src, (i + r) % 32), bit(SCR, i))));
+
+  step = 1;
+  addFunction(() => sigmaInto(E, [6, 11, 25]));
+  step = 2;
+  addFunction(() => {
+    // Ch(e, f, g) = g ⊕ (e ∧ (f ⊕ g)): one Toffoli per bit, f restored.
+    forBits((i) => cnot(bit(G, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(G, i), bit(F, i)));
+    forBits((i) => toffoli(bit(E, i), bit(F, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(G, i), bit(F, i)));
+  });
+  step = 3;
+  addInto(KREG, H);
+  step = 4;
+  addInto(WREG, H);
+  step = 5;
+  addInto(H, D);
+  step = 6;
+  addFunction(() => sigmaInto(A, [2, 13, 22]));
+  step = 7;
+  addFunction(() => {
+    // Maj(a, b, c) = a ⊕ ((a ⊕ b) ∧ (a ⊕ c)): one Toffoli per bit, b and c restored.
+    forBits((i) => cnot(bit(A, i), bit(B, i)));
+    forBits((i) => cnot(bit(A, i), bit(C, i)));
+    forBits((i) => toffoli(bit(B, i), bit(C, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(A, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(A, i), bit(C, i)));
+    forBits((i) => cnot(bit(A, i), bit(B, i)));
+  });
+
+  // Each gate goes in the first layer after the last gate that shares a wire with it, so the gates of one layer act
+  // on different wires and commute. Each compute, add and uncompute phase gets layers of its own, so that the phases
+  // stay apart in the picture.
+  const layers = [];
+  const stepEnd = [0];
+  let base = 0;
+  for (let first = 0; first < gates.length;) {
+    let last = first;
+    while (last < gates.length && gates[last].step === gates[first].step && gates[last].part === gates[first].part) last++;
+    const busy = new Int32Array(NWIRES).fill(-1);
+    let depth = 0;
+    for (const g of gates.slice(first, last)) {
+      const wires = [...g.c, g.t];
+      let layer = 0;
+      for (const w of wires) layer = Math.max(layer, busy[w] + 1);
+      for (const w of wires) busy[w] = layer;
+      (layers[base + layer] ||= []).push(g);
+      depth = Math.max(depth, layer + 1);
+    }
+    base += depth;
+    stepEnd[gates[first].step] = base;
+    first = last;
+  }
+  const counts = [];
+  for (let s = 1; s <= 7; s++) {
+    const own = gates.filter((g) => g.step === s);
+    counts.push({ cnot: own.filter((g) => g.c.length === 1).length, toffoli: own.filter((g) => g.c.length === 2).length });
+  }
+  return { gates, layers, stepEnd, counts, depth: layers.length };
+}
+
+const circuit = buildBitCircuit();
+const DEPTH = circuit.depth;
+
+const applyGate = (v, g) => { if (v[g.c[0]] && (g.c.length === 1 || v[g.c[1]])) v[g.t] ^= 1; };
+const regWord = (v, r) => { let x = 0; for (let i = 0; i < 32; i++) x |= v[bit(r, i)] << i; return x >>> 0; };
+
+function bitsOfWords(rows, k, w) {
+  const v = new Uint8Array(NWIRES);
+  [...rows, 0, k, w].forEach((x, r) => { for (let i = 0; i < 32; i++) v[bit(r, i)] = (x >>> i) & 1; });
+  return v;
+}
+
+// Column c of the trace is the state of every wire after c layers. It is filled from column `from` (0 or DEPTH) in
+// one direction only. Gates are their own inverses, so going backward is the same layers in reverse order.
+function traceBits(from, start) {
+  const trace = new Uint8Array((DEPTH + 1) * NWIRES);
+  const v = start.slice();
+  trace.set(v, from * NWIRES);
+  if (from === 0) {
+    for (let l = 0; l < DEPTH; l++) { circuit.layers[l].forEach((g) => applyGate(v, g)); trace.set(v, (l + 1) * NWIRES); }
+  } else {
+    for (let l = DEPTH - 1; l >= 0; l--) { circuit.layers[l].forEach((g) => applyGate(v, g)); trace.set(v, l * NWIRES); }
+  }
+  return trace;
+}
+
+const bitState = { trace: null, checks: [] };
+
+// Runs the gate-level circuit from the loaded end and checks it against the word circuit.
+function loadBits(slice, v) {
+  const forward = slice === 0;
+  const atWires = forward ? v : applyStep(v, 8, -1);  // the gates sit before the renaming of step 8
+  const start = bitsOfWords(atWires.slice(0, 8), v[KROW], v[WROW]);
+  const trace = traceBits(forward ? 0 : DEPTH, start);
+  const endCol = forward ? DEPTH : 0;
+  const end = trace.slice(endCol * NWIRES, (endCol + 1) * NWIRES);
+  let x = atWires;
+  if (forward) for (let s = 1; s <= 7; s++) x = applyStep(x, s, 1);
+  else for (let s = 7; s >= 1; s--) x = applyStep(x, s, -1);
+  const sameState = [0, 1, 2, 3, 4, 5, 6, 7].every((r) => regWord(end, r) === x[r]);
+  const clean = regWord(end, SCR) === 0 && end[CARRY] === 0 && regWord(end, KREG) === v[KROW] && regWord(end, WREG) === v[WROW];
+  const u = end.slice();
+  if (forward) for (let l = DEPTH - 1; l >= 0; l--) circuit.layers[l].forEach((g) => applyGate(u, g));
+  else for (let l = 0; l < DEPTH; l++) circuit.layers[l].forEach((g) => applyGate(u, g));
+  const restored = u.every((b, i) => b === start[i]);
+  bitState.trace = trace;
+  bitState.checks = { sameState, clean, restored };
+}
+
+// ---------------------------------------------------------------- the round machine
+
+const model = { message: 'abc', t: 0, schedule: null, k: 0, w: 0, input: null, output: null, source: 'input' };
+
+// The machine knows the wires at the states lo..hi (0 = before step 1, 8 = after step 8) and stands at `cursor`.
+// Every state it shows was computed by stepping from the state that was loaded. how[j] says how state j was last
+// computed: 'load', 'f' (forward) or 'b' (backward).
+const machine = { slices: [], how: [], lo: 0, hi: 0, cursor: 0, anchor: 0, last: null, fresh: null };
+
+function updateModel(resetKey) {
+  model.schedule = messageSchedule(model.message);
+  if (resetKey) {
+    model.k = ROUND_K[model.t];
+    model.w = model.schedule.w[model.t];
+  }
+  let s = IV.slice();
+  for (let r = 0; r < model.t; r++) s = standardRound(s, model.schedule.w[r], ROUND_K[r]);
+  model.input = s;
+  model.output = standardRound(s, model.w, model.k);
+}
+
+function load(slice, state, source) {
+  stopRun();
+  model.source = source;
+  machine.slices = new Array(9).fill(null);
+  machine.how = new Array(9).fill(null);
+  machine.slices[slice] = [...state.slice(0, 8), model.k, model.w];
+  machine.how[slice] = 'load';
+  machine.lo = machine.hi = machine.cursor = machine.anchor = slice;
+  machine.last = machine.fresh = null;
+  loadBits(slice, machine.slices[slice]);
+  render();
+}
+
+function step(dir) {
+  const m = machine;
+  const from = m.cursor;
+  const to = from + dir;
+  if (to < 0 || to > 8) return false;
+  const stepNo = dir > 0 ? to : from;
+  m.slices[to] = applyStep(m.slices[from], stepNo, dir);
+  m.how[to] = dir > 0 ? 'f' : 'b';
+  m.cursor = to;
+  m.lo = Math.min(m.lo, to);
+  m.hi = Math.max(m.hi, to);
+  m.last = { step: stepNo, dir, before: m.slices[from], after: m.slices[to] };
+  m.fresh = { slice: to, rows: stepNo === 8 ? [0, 1, 2, 3, 4, 5, 6, 7] : [STEPS[stepNo - 1].target] };
+  render();
+  return true;
+}
+
+let runTimer = null;
+let runDir = 0;
+let runDelay = 500;
+function run(dir) {
+  if (runTimer && runDir === dir) { stopRun(); render(); return; }
+  stopRun();
+  if (!step(dir) || machine.cursor === (dir > 0 ? 8 : 0)) return;
+  runDir = dir;
+  const tick = () => {
+    if (!step(dir) || machine.cursor === (dir > 0 ? 8 : 0)) { stopRun(); render(); return; }
+    runTimer = setTimeout(tick, runDelay);
+  };
+  runTimer = setTimeout(tick, runDelay);
+  render();
+}
+function stopRun() {
+  clearTimeout(runTimer);
+  runTimer = null;
+  runDir = 0;
+}
+// Moves the machine to state `target` one gate at a time, applying each gate or its inverse.
+function goTo(target) {
+  stopRun();
+  while (machine.cursor !== target) step(target > machine.cursor ? 1 : -1);
+}
+
+// ---------------------------------------------------------------- panel widgets
+
+const $ = (id) => document.getElementById(id);
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, parent, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (text !== undefined) el.textContent = text;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function html(tag, className, parent, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+let scale = 1;
+
+const KNOB_START = -135;
+const KNOB_SWEEP = 270;
+const polar = (c, angle, r) => [c + r * Math.sin((angle * Math.PI) / 180), c - r * Math.cos((angle * Math.PI) / 180)];
+
+// A rotary control: drag up or down, turn the mouse wheel, or use the arrow keys.
+class Knob {
+  constructor(host, { label, min, max, value, size, ticks, major, numbers = [], pxPerStep, format, onChange }) {
+    Object.assign(this, { min, max, value, format, onChange, pxPerStep });
+    const c = size / 2;
+    const k = size / 64;
+    let face = '';
+    for (let n = 0; n < ticks; n++) {
+      const angle = KNOB_START + (KNOB_SWEEP * n) / (ticks - 1);
+      const isMajor = n % major === 0 || n === ticks - 1;
+      const [x1, y1] = polar(c, angle, c - (isMajor ? 6.5 : 4.5) * k);
+      const [x2, y2] = polar(c, angle, c - 1.5 * k);
+      face += `<line class="knob-tick${isMajor ? ' major' : ''}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" />`;
+    }
+    for (const [v, text] of numbers) {
+      const [x, y] = polar(c, this.angleOf(v), c + 8);
+      face += `<text class="knob-num" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${text}</text>`;
+    }
+    const knurlR = 20.6 * k;
+    this.element = html('div', 'knob', host);
+    this.element.innerHTML = `
+      <div class="knob-dial" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}" style="width:${size}px;height:${size}px">
+        <svg viewBox="0 0 ${size} ${size}" aria-hidden="true">${face}
+          <g class="knob-rotor" style="transform-origin:${c}px ${c}px">
+            <circle class="knob-skirt" cx="${c}" cy="${c}" r="${22 * k}" />
+            <circle class="knob-knurl" cx="${c}" cy="${c}" r="${knurlR}" stroke-width="${2.4 * k}" stroke-dasharray="${((2 * Math.PI * knurlR) / 60).toFixed(2)}" />
+            <line class="knob-pointer" x1="${c}" y1="${c - 20.5 * k}" x2="${c}" y2="${c - 14 * k}" style="stroke-width:${3 * k}px" />
+            <circle class="knob-cap" cx="${c}" cy="${c}" r="${13.2 * k}" />
+            <line x1="${c}" y1="${c - 11.5 * k}" x2="${c}" y2="${c - 6 * k}" stroke="#3a3f44" stroke-width="${1.6 * k}" stroke-linecap="round" />
+          </g>
+          <circle class="knob-shine" cx="${c}" cy="${c}" r="${13.2 * k}" />
+        </svg>
+      </div>
+      <span class="oled-chip"></span>
+      <span class="silk">${label}</span>`;
+    this.dial = this.element.querySelector('.knob-dial');
+    this.rotor = this.element.querySelector('.knob-rotor');
+    this.readout = this.element.querySelector('.oled-chip');
+    this.bind();
+    this.render();
+  }
+  angleOf(v) { return KNOB_START + (KNOB_SWEEP * (v - this.min)) / (this.max - this.min); }
+  set(v) { this.value = clamp(Math.round(v), this.min, this.max); this.render(); }
+  input(v) {
+    const next = clamp(Math.round(v), this.min, this.max);
+    if (next === this.value) return;
+    this.value = next;
+    this.render();
+    this.onChange(next);
+  }
+  render() {
+    this.rotor.style.transform = `rotate(${this.angleOf(this.value)}deg)`;
+    this.dial.setAttribute('aria-valuenow', this.value);
+    this.readout.textContent = this.format(this.value);
+    this.dial.setAttribute('aria-valuetext', this.format(this.value));
+  }
+  bind() {
+    const { dial } = this;
+    dial.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      dial.focus({ preventScroll: true });
+      try { dial.setPointerCapture(ev.pointerId); } catch {}
+      const start = { y: ev.clientY, value: this.value };
+      const move = (e) => this.input(start.value + (start.y - e.clientY) / scale / this.pxPerStep);
+      const up = () => { dial.removeEventListener('pointermove', move); dial.removeEventListener('pointerup', up); dial.removeEventListener('pointercancel', up); };
+      dial.addEventListener('pointermove', move);
+      dial.addEventListener('pointerup', up);
+      dial.addEventListener('pointercancel', up);
+    });
+    dial.addEventListener('wheel', (ev) => { ev.preventDefault(); this.input(this.value + (ev.deltaY < 0 ? 1 : -1)); }, { passive: false });
+    dial.addEventListener('keydown', (ev) => {
+      const big = Math.max(1, Math.round((this.max - this.min) / 8));
+      const moves = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big };
+      if (ev.key in moves) this.input(this.value + moves[ev.key]);
+      else if (ev.key === 'Home') this.input(this.min);
+      else if (ev.key === 'End') this.input(this.max);
+      else return;
+      ev.preventDefault();
+    });
+  }
+}
+
+// ---------------------------------------------------------------- the board
+
+const PCB = {
+  w: 1362, h: 362,
+  gateX: [212, 340, 468, 596, 724, 852, 980],
+  sliceX: [146, 276, 404, 532, 660, 788, 916, 1044, 1188],
+  inX: 32, outX: 1226, rotX0: 1080, rotX1: 1152,
+  chipW: 56, chipH: 26,
+};
+const rowY = (i) => (i < 8 ? 66 + 29 * i : i === KROW ? 305 : 334);
+
+// The stretch of trace that carries state j.
+function pieceX(j) {
+  if (j === 0) return [PCB.inX + 76, PCB.gateX[0]];
+  if (j <= 6) return [PCB.gateX[j - 1], PCB.gateX[j]];
+  if (j === 7) return [PCB.gateX[6], PCB.rotX0];
+  return [PCB.rotX1, PCB.outX];
+}
+// The renaming of step 8 as routed traces: a-g step down one row on the top layer; h climbs to a on the bottom layer.
+function rotationPaths() {
+  const { rotX0: x0, rotX1: x1 } = PCB;
+  const top = [];
+  for (let i = 0; i < 7; i++) top.push(`M${x0},${rowY(i)} H${x0 + 21} L${x0 + 50},${rowY(i + 1)} H${x1}`);
+  top.push(`M${x0},${rowY(H)} H${x0 + 8}`, `M${x1 - 8},${rowY(A)} H${x1}`);
+  for (const i of [KROW, WROW]) top.push(`M${x0},${rowY(i)} H${x1}`);
+  const bottom = [`M${x0 + 8},${rowY(H)} V${rowY(A) - 12} H${x1 - 8} V${rowY(A)}`];
+  const vias = [[x0 + 8, rowY(H)], [x1 - 8, rowY(A)]];
+  return { top, bottom, vias };
+}
+
+const pcbSvg = $('pcbSvg');
+const pcbEl = $('pcb');
+const layer = {};
+const chips = [];
+const readouts = [];
+const banks = { in: [], out: [] };
+let probe = null;
+const probeCells = [];
+
+function wireLabel(parent, x, y, i, anchor, prime) {
+  const t = svg('text', { x, y: y + 6, class: 'silk-w', 'text-anchor': anchor }, parent, ROW_NAMES[i] + (prime && i < 8 ? '′' : ''));
+  if (i >= 8) svg('tspan', { dy: 4, class: 'tsub' }, t, String(model.t));
+}
+
+function buildBoard() {
+  const s = pcbSvg;
+  svg('rect', { x: 0, y: 0, width: PCB.w, height: PCB.h, fill: 'url(#pcb-mask)' }, s);
+  svg('rect', { x: 0, y: 0, width: PCB.w, height: PCB.h, fill: 'url(#pcb-hatch)' }, s);
+  for (const [x, y] of [[11, 11], [PCB.w - 11, 11], [11, PCB.h - 11], [PCB.w - 11, PCB.h - 11]]) {
+    svg('circle', { cx: x, cy: y, r: 6, fill: '#061416', stroke: '#c9a45a', 'stroke-width': 2.4 }, s);
+  }
+  layer.bottom = svg('g', {}, s);
+  layer.top = svg('g', {}, s);
+  layer.glowLoad = svg('g', { class: 'glow glow-load' }, s);
+  layer.glowF = svg('g', { class: 'glow glow-f' }, s);
+  layer.glowB = svg('g', { class: 'glow glow-b' }, s);
+  layer.vias = svg('g', {}, s);
+  layer.chips = svg('g', {}, s);
+  layer.silk = svg('g', {}, s);
+  layer.dynamicSilk = svg('g', {}, s);
+
+  // Copper: horizontal wires on the top layer, gate connections and the h -> a' route on the bottom layer.
+  const topPath = (d) => { svg('path', { d, class: 'trace' }, layer.top); svg('path', { d, class: 'trace-hi' }, layer.top); };
+  for (let j = 0; j <= 8; j++) {
+    const [x0, x1] = pieceX(j);
+    for (let i = 0; i < 10; i++) topPath(`M${x0},${rowY(i)} H${x1}`);
+  }
+  const rot = rotationPaths();
+  rot.top.forEach(topPath);
+  rot.bottom.forEach((d) => svg('path', { d, class: 'trace-bottom' }, layer.bottom));
+  const via = (x, y) => { svg('circle', { cx: x, cy: y, r: 4.4, class: 'via' }, layer.vias); svg('circle', { cx: x, cy: y, r: 1.7, class: 'via-hole' }, layer.vias); };
+  rot.vias.forEach(([x, y]) => via(x, y));
+
+  STEPS.forEach((st, n) => {
+    const x = PCB.gateX[n];
+    const ys = [st.target, ...st.controls].map(rowY);
+    svg('path', { d: `M${x},${Math.min(...ys)} V${Math.max(...ys)}`, class: 'trace-bottom' }, layer.bottom);
+    st.controls.forEach((c) => via(x, rowY(c)));
+    const y = rowY(st.target);
+    const g = svg('g', { class: 'chip' }, layer.chips);
+    const { chipW: w, chipH: h } = PCB;
+    svg('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 2.5, class: 'chip-body' }, g);
+    for (const dx of [-16, 0, 16]) {
+      svg('rect', { x: x + dx - 2, y: y - h / 2 - 2.5, width: 4, height: 2.5, class: 'chip-pad' }, g);
+      svg('rect', { x: x + dx - 2, y: y + h / 2, width: 4, height: 2.5, class: 'chip-pad' }, g);
+    }
+    for (const dy of [-6, 6]) {
+      svg('rect', { x: x - w / 2 - 2.5, y: y + dy - 2, width: 2.5, height: 4, class: 'chip-pad' }, g);
+      svg('rect', { x: x + w / 2, y: y + dy - 2, width: 2.5, height: 4, class: 'chip-pad' }, g);
+    }
+    svg('text', { x, y: y + 5.5, class: 'chip-label' }, g, '⊞ ' + st.chip);
+    svg('text', { x: x - w / 2, y: y - h / 2 - 5, class: 'chip-ref' }, g, 'U' + (n + 1));
+    svg('rect', { x: x + w / 2 - 8, y: y - h / 2 + 3, width: 5, height: 3, rx: .6, class: 'chip-led' }, g);
+    svg('title', {}, g, `Step ${n + 1}: ${ROW_NAMES[st.target]} ← ${ROW_NAMES[st.target]} ⊞ ${st.fn.replace('{t}', 't')}`);
+    chips.push(g);
+  });
+
+  // Silkscreen: what each group of steps does, step numbers, net names, wire names and board marks.
+  const L = layer.silk;
+  const bracket = (x0, x1, text) => {
+    svg('path', { d: `M${x0},27 V22 H${x1} V27`, class: 'silk-line' }, L);
+    svg('text', { x: (x0 + x1) / 2, y: 15, class: 'silk-m', 'text-anchor': 'middle' }, L, text);
+  };
+  const half = PCB.chipW / 2;
+  bracket(PCB.gateX[0] - half, PCB.gateX[3] + half, 'h ← T₁ = h ⊞ Σ₁(e) ⊞ Ch(e, f, g) ⊞ K ⊞ W');
+  bracket(PCB.gateX[4] - half, PCB.gateX[4] + half, 'd ← e′ = d ⊞ T₁');
+  bracket(PCB.gateX[5] - half, PCB.gateX[6] + half, 'h ← a′ = T₁ ⊞ T₂');
+  bracket(PCB.rotX0, PCB.rotX1, 'rename wires');
+  STEPS.forEach((st, n) => svg('text', { x: PCB.sliceX[n + 1], y: rowY(st.target) + 22, class: 'silk-n' }, L, st.after));
+  svg('text', { x: PCB.inX + 38, y: 43, class: 'silk-t', 'text-anchor': 'middle' }, L, 'IN');
+  svg('text', { x: PCB.outX + 38, y: 43, class: 'silk-t', 'text-anchor': 'middle' }, L, 'OUT');
+  svg('text', { x: 26, y: PCB.h - 8, class: 'silk-t', style: 'font-size: 8px; opacity: .7' }, L, 'SRT-256 · REV 2');
+  svg('text', { x: PCB.w - 26, y: PCB.h - 8, class: 'silk-t', style: 'font-size: 8px; opacity: .7', 'text-anchor': 'end' }, L, 'TOP: WIRES · BOTTOM: GATE INPUTS');
+
+  // Displays: the IN and OUT banks, one test display after each gate, and the probe.
+  for (let i = 0; i < 10; i++) {
+    for (const side of ['in', 'out']) {
+      const el = html(i < 8 ? 'input' : 'div', 'bank oled-chip', pcbEl);
+      el.style.left = (side === 'in' ? PCB.inX : PCB.outX) + 'px';
+      el.style.top = rowY(i) - 10 + 'px';
+      if (i < 8) {
+        Object.assign(el, { maxLength: 8, spellcheck: false, autocomplete: 'off' });
+        el.setAttribute('aria-label', `${ROW_NAMES[i]} ${side === 'in' ? 'before' : 'after'} the round`);
+        el.addEventListener('change', () => editRegister(side === 'in' ? 0 : 8, i, el));
+        el.addEventListener('focus', () => el.select());
+        el.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { el.value = ''; el.blur(); render(); } });
+      }
+      banks[side].push(el);
+    }
+  }
+  STEPS.forEach((st, n) => {
+    const el = html('div', 'readout oled-chip', pcbEl);
+    el.style.left = PCB.sliceX[n + 1] - 32 + 'px';
+    el.style.top = rowY(st.target) - 9 + 'px';
+    readouts.push(el);
+  });
+  probe = html('div', 'probe', pcbEl);
+  for (let i = 0; i < 10; i++) {
+    const cell = html('div', 'cell', probe);
+    cell.style.top = rowY(i) - 48 - 9 + 'px';
+    probeCells.push(cell);
+  }
+  probe.tag = html('div', 'tag', probe, 'PROBE');
+}
+
+const howClass = { load: 'load-text', f: 'f-text', b: 'b-text' };
+const PROBE_COLOURS = { load: ['var(--load)', '#bfefff55'], f: ['var(--fwd)', 'var(--fwd-glow)'], b: ['var(--bwd)', 'var(--bwd-glow)'] };
+
+function renderBoard() {
+  const m = machine;
+  const known = (j) => m.slices[j] !== null && j >= m.lo && j <= m.hi;
+  for (const g of [layer.glowLoad, layer.glowF, layer.glowB]) g.textContent = '';
+  const glowLayer = (how) => (how === 'load' ? layer.glowLoad : how === 'f' ? layer.glowF : layer.glowB);
+  for (let j = 0; j <= 8; j++) {
+    if (!known(j)) continue;
+    const [x0, x1] = pieceX(j);
+    for (let i = 0; i < 10; i++) svg('path', { d: `M${x0},${rowY(i)} H${x1}` }, glowLayer(m.how[j]));
+  }
+  if (known(7) && known(8)) {
+    const rot = rotationPaths();
+    const g = glowLayer(m.how[8] === 'load' ? m.how[7] : m.how[8]);
+    [...rot.top, ...rot.bottom].forEach((d) => svg('path', { d }, g));
+  }
+  if (m.last && m.last.step <= 7) {
+    const st = STEPS[m.last.step - 1];
+    const x = PCB.gateX[m.last.step - 1];
+    const ys = [st.target, ...st.controls].map(rowY);
+    svg('path', { d: `M${x},${Math.min(...ys)} V${Math.max(...ys)}` }, m.last.dir > 0 ? layer.glowF : layer.glowB);
+  }
+  chips.forEach((g, n) => {
+    const hot = m.last && m.last.step === n + 1;
+    g.setAttribute('class', 'chip' + (hot ? (m.last.dir > 0 ? ' last-f' : ' last-b') : ''));
+    g.querySelector('.chip-label').textContent = (hot && m.last.dir < 0 ? '⊟ ' : '⊞ ') + STEPS[n].chip;
+  });
+
+  // Silk that changes: step numbers lit by the last step, and the round number on K and W.
+  const L = layer.dynamicSilk;
+  L.textContent = '';
+  for (let j = 1; j <= 8; j++) {
+    const x = j <= 7 ? PCB.gateX[j - 1] : (PCB.rotX0 + PCB.rotX1) / 2;
+    const hot = m.last && m.last.step === j ? (m.last.dir > 0 ? ' hot-f' : ' hot-b') : '';
+    svg('text', { x, y: 43, class: 'step-no' + hot }, L, 'STEP ' + j);
+  }
+  for (let i = 0; i < 10; i++) {
+    wireLabel(L, PCB.inX - 8, rowY(i), i, 'end', false);
+    wireLabel(L, PCB.outX + 84, rowY(i), i, 'start', true);
+  }
+
+  const isFresh = (j, i) => m.fresh && m.fresh.slice === j && m.fresh.rows.includes(i);
+  STEPS.forEach((st, n) => {
+    const j = n + 1;
+    const el = readouts[n];
+    el.textContent = known(j) ? hex(m.slices[j][st.target]) : '--------';
+    el.className = 'readout oled-chip ' + (known(j) ? howClass[m.how[j]] : 'dim-text') + (isFresh(j, st.target) ? ' fresh' : '');
+  });
+  for (const [side, j] of [['in', 0], ['out', 8]]) {
+    banks[side].forEach((el, i) => {
+      const v = known(j) ? m.slices[j][i] : null;
+      const cls = 'bank oled-chip ' + (v === null ? 'dim-text' : howClass[m.how[j]]);
+      if (i < 8) {
+        el.disabled = v === null;
+        el.placeholder = '--------';
+        if (document.activeElement !== el) { el.value = v === null ? '' : hex(v); el.className = cls; }
+      } else {
+        el.textContent = v === null ? '--------' : hex(v);
+        el.className = cls;
+      }
+    });
+  }
+  const how = m.how[m.cursor];
+  probe.style.left = PCB.sliceX[m.cursor] - 32 + 'px';
+  probe.style.setProperty('--probe', PROBE_COLOURS[how][0]);
+  probe.style.setProperty('--probe-glow', PROBE_COLOURS[how][1]);
+  probeCells.forEach((cell, i) => {
+    cell.textContent = hex(m.slices[m.cursor][i]);
+    cell.className = 'cell ' + howClass[how] + (isFresh(m.cursor, i) ? ' fresh' : '');
+  });
+}
+
+// ---------------------------------------------------------------- the state fader
+
+const FADER_LABELS = ['IN', '1', '2', '3', '4', '5', '6', '7', 'OUT'];
+const fader = { el: $('fader'), cap: null, fill: null, labels: [], readout: null };
+
+function buildFader() {
+  const f = fader.el;
+  const x0 = PCB.sliceX[0];
+  const x8 = PCB.sliceX[8];
+  const side = html('div', 'fader-side', f);
+  side.style.left = '0px';
+  html('span', 'silk', side, 'STATE');
+  fader.readout = html('span', 'oled-chip', side);
+  const known = html('div', 'fader-side', f);
+  known.style.left = PCB.outX + 'px';
+  html('span', 'silk', known, 'KNOWN');
+  fader.known = html('span', 'oled-chip', known);
+  const track = html('div', 'fader-track', f);
+  Object.assign(track.style, { left: x0 - 6 + 'px', width: x8 - x0 + 12 + 'px' });
+  fader.fill = html('div', 'fader-fill', f);
+  PCB.sliceX.forEach((x, j) => {
+    const tick = html('div', 'fader-tick', f);
+    tick.style.left = x + 'px';
+    const label = html('div', 'fader-label', f, FADER_LABELS[j]);
+    label.style.left = x + 'px';
+    fader.labels.push(label);
+  });
+  fader.cap = html('div', 'fader-cap', f);
+  fader.cap.setAttribute('role', 'slider');
+  fader.cap.tabIndex = 0;
+  fader.cap.setAttribute('aria-label', 'State: where the probe stands');
+  fader.cap.setAttribute('aria-valuemin', 0);
+  fader.cap.setAttribute('aria-valuemax', 8);
+  const sliceAt = (clientX) => {
+    const r = f.getBoundingClientRect();
+    const x = (clientX - r.left) / scale;
+    let best = 0;
+    PCB.sliceX.forEach((sx, j) => { if (Math.abs(sx - x) < Math.abs(PCB.sliceX[best] - x)) best = j; });
+    return best;
+  };
+  f.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.fader-side')) return;
+    ev.preventDefault();
+    fader.cap.focus({ preventScroll: true });
+    try { f.setPointerCapture(ev.pointerId); } catch {}
+    goTo(sliceAt(ev.clientX));
+    const move = (e) => goTo(sliceAt(e.clientX));
+    const up = () => { f.removeEventListener('pointermove', move); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); };
+    f.addEventListener('pointermove', move);
+    f.addEventListener('pointerup', up);
+    f.addEventListener('pointercancel', up);
+  });
+  fader.cap.addEventListener('keydown', (ev) => {
+    const moves = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+    if (ev.key in moves) goTo(clamp(machine.cursor + moves[ev.key], 0, 8));
+    else if (ev.key === 'Home') goTo(0);
+    else if (ev.key === 'End') goTo(8);
+    else return;
+    ev.preventDefault();
+  });
+}
+
+function renderFader() {
+  const m = machine;
+  const how = m.how[m.cursor];
+  fader.cap.style.left = PCB.sliceX[m.cursor] + 'px';
+  fader.cap.style.setProperty('--cap', PROBE_COLOURS[how][0]);
+  fader.cap.setAttribute('aria-valuenow', m.cursor);
+  fader.cap.setAttribute('aria-valuetext', stateName(m.cursor));
+  Object.assign(fader.fill.style, {
+    left: PCB.sliceX[m.lo] + 'px', width: PCB.sliceX[m.hi] - PCB.sliceX[m.lo] + 'px',
+    background: m.lo < m.anchor ? 'var(--bwd)' : 'var(--fwd)', boxShadow: `0 0 6px ${m.lo < m.anchor ? 'var(--bwd)' : 'var(--fwd)'}`,
+  });
+  fader.labels.forEach((el, j) => el.classList.toggle('on', j === m.cursor));
+  fader.readout.textContent = stateName(m.cursor).toUpperCase();
+  fader.known.textContent = m.lo === m.hi ? `STATE ${m.lo} ONLY` : `STATES ${m.lo}–${m.hi}`;
+}
+const stateName = (j) => (j === 0 ? 'input' : j === 8 ? 'output' : 'after step ' + j);
+
+// ---------------------------------------------------------------- inspector, equations, status
+
+const tt = (s) => s.replace(/\{t\}/g, subNum(model.t)).replace(/\{n\}/g, String(model.t));
+const loadedName = () => {
+  const side = machine.anchor === 0 ? 'INPUT' : 'OUTPUT';
+  if (model.source === 'random') return 'RANDOM OUTPUT';
+  if (model.source === 'typed') return 'EDITED ' + side;
+  return machine.anchor === 0 ? `INPUT S${subNum(model.t)}` : `OUTPUT S${subNum(model.t + 1)}`;
+};
+const span = (cls, text) => `<span class="${cls}">${text}</span>`;
+
+function renderInspector() {
+  const el = $('inspector');
+  const m = machine;
+  const t = subNum(model.t);
+  let lines;
+  if (!m.last) {
+    lines = m.anchor === 0
+      ? [span('l1 load-text', `${loadedName()} AT THE LEFT END`), '▶ STEP (or →) applies the next gate.', '◀ STEP (or ←) applies the inverse of the last one.',
+        span('note', 'Or load the output and run the board from right to left.')]
+      : [span('l1 load-text', `${loadedName()} AT THE RIGHT END`),
+        '◀ STEP (or ←) applies the inverse of the last gate.', 'Each step is one subtraction or a renaming of wires,',
+        span('note', 'so nothing is guessed or searched on the way back.')];
+  } else if (m.last.step === 8) {
+    const { dir, after } = m.last;
+    lines = dir > 0
+      ? [span('l1 f-text', 'STEP 8 ▶ FORWARD   RENAME THE WIRES'), 'h wire (T₁ ⊞ T₂) → a′      d wire (d ⊞ T₁) → e′',
+        'a b c → b′ c′ d′           e f g → f′ g′ h′', `a′ = ${hex(after[A])}      e′ = ${hex(after[E])}`,
+        span('note', 'Not a gate: reordering wires loses nothing, and the inverse is the opposite rotation.')]
+      : [span('l1 b-text', 'STEP 8 ◀ BACKWARD   RENAME THE WIRES BACK'), 'a = b′  b = c′  c = d′  e = f′  f = g′  g = h′   (2.8)',
+        `a′ → h wire = ${hex(after[H])}    e′ → d wire = ${hex(after[D])}`,
+        span('note', 'Six input words are now known. The steps that follow recover d and h from e′ and a′.')];
+  } else {
+    const { step: j, dir, before, after } = m.last;
+    const st = STEPS[j - 1];
+    const tn = ROW_NAMES[st.target];
+    const op = dir > 0 ? '⊞' : '⊟';
+    const val = st.f(before);
+    const fn = tt(st.fn);
+    const name = (c) => (c < 8 ? ROW_NAMES[c] : ROW_NAMES[c] + t);
+    const inputs = st.controls.map((c) => `${name(c)} = ${hex(before[c])}`).join('  ');
+    const plural = st.controls.length > 1;
+    lines = [
+      span('l1 ' + (dir > 0 ? 'f-text' : 'b-text'), `STEP ${j} ${dir > 0 ? '▶ FORWARD ' : '◀ BACKWARD'}   ${tn} ← ${tn} ${op} ${fn}`),
+      tt(st.def),
+      st.plain ? `${fn} = ${hex(val)}` : `${inputs}  ⇒  ${st.controls.length > 1 ? hex(val) : `${fn} = ${hex(val)}`}`,
+      `${tn} : ${hex(before[st.target])} ${op} ${hex(val)} = ${span(dir > 0 ? 'f-text' : 'b-text', hex(after[st.target]))}`,
+      span('note', dir > 0
+        ? `The gate only reads ${tt(st.reads)}, so ${plural ? 'they are' : 'it is'} still there to compute ${fn} again and subtract it.`
+        : `${tt(st.reads)} ${plural ? 'were' : 'was'} only read by this gate, so ${fn} is the same value that was added.`),
+    ];
+  }
+  el.innerHTML = lines.join('\n');
+}
+
+function renderEquations() {
+  const last = machine.last;
+  document.querySelectorAll('ul.eqs li').forEach((li) => {
+    const on = last && Number(li.dataset.dir) === last.dir && li.dataset.steps.split(' ').includes(String(last.step));
+    li.className = on ? (last.dir > 0 ? 'on-f' : 'on-b') : '';
+    li.querySelector('.led').classList.toggle('on', Boolean(on));
+  });
+}
+
+function fipsCheck() {
+  const m = machine;
+  if (!m.slices[0] || !m.slices[8]) return null;
+  return standardRound(m.slices[0].slice(0, 8), model.w, model.k).every((x, i) => x === m.slices[8][i]);
+}
+
+function renderStatus() {
+  const m = machine;
+  const t = subNum(model.t);
+  let main;
+  if (runDir) main = `RUN ${runDir > 0 ? '▶▶ FORWARD' : '◀◀ BACKWARD'} · ${stateName(m.cursor).toUpperCase()}`;
+  else if (!m.last) main = `${loadedName()} LOADED · READY`;
+  else if (m.last.step === 8) main = `STEP 8 ${m.last.dir > 0 ? '▶' : '◀'} RENAME THE WIRES${m.last.dir > 0 ? '' : ' BACK'}`;
+  else {
+    const st = STEPS[m.last.step - 1];
+    const tn = ROW_NAMES[st.target];
+    main = `STEP ${m.last.step} ${m.last.dir > 0 ? '▶' : '◀'} ${tn} ← ${tn} ${m.last.dir > 0 ? '⊞' : '⊟'} ${tt(st.fn)}`;
+  }
+  const fips = fipsCheck();
+  const sub = fips === null
+    ? `ROUND ${model.t} · K${t} ${hex(model.k)} · W${t} ${hex(model.w)} · PROBE: ${stateName(m.cursor).toUpperCase()}`
+    : fips ? `FIPS 180-4 ROUND MAPS IN TO OUT ✓${m.anchor === 8 ? ' · INPUT RECOVERED BY THE INVERSE GATES' : ''}` : 'IN AND OUT DO NOT MATCH THE FIPS 180-4 ROUND';
+  $('statusMain').textContent = main;
+  $('statusMain').className = runDir > 0 || (m.last && m.last.dir > 0) ? 'f-text' : runDir < 0 || (m.last && m.last.dir < 0) ? 'b-text' : 'load-text';
+  $('statusSub').textContent = sub;
+  $('ledFwd').classList.toggle('on', runDir > 0 || (!runDir && Boolean(m.last) && m.last.dir > 0));
+  $('ledBwd').classList.toggle('on', runDir < 0 || (!runDir && Boolean(m.last) && m.last.dir < 0));
+  $('ledFips').className = 'led ' + (fips === false ? 'red on' : fips ? 'green on' : 'green');
+}
+
+function renderTransport() {
+  const m = machine;
+  $('stepBackward').disabled = m.cursor === 0;
+  $('stepForward').disabled = m.cursor === 8;
+  $('runBackward').disabled = m.cursor === 0 && runDir !== -1;
+  $('runForward').disabled = m.cursor === 8 && runDir !== 1;
+  const lastDir = !runDir && m.last ? m.last.dir : 0;
+  $('stepBackward').querySelector('.pad-led').className = 'pad-led' + (lastDir < 0 ? ' on' : '');
+  $('stepForward').querySelector('.pad-led').className = 'pad-led' + (lastDir > 0 ? ' on' : '');
+  $('runBackward').querySelector('.pad-led').className = 'pad-led' + (runDir < 0 ? ' run' : '');
+  $('runForward').querySelector('.pad-led').className = 'pad-led' + (runDir > 0 ? ' run' : '');
+}
+
+function renderInputs() {
+  const t = model.t;
+  const sch = model.schedule;
+  $('blockNote').textContent = `${sch.bytes} byte${sch.bytes === 1 ? '' : 's'} · block 1 of ${sch.blocks}`;
+  if (document.activeElement !== $('kWord')) { $('kWord').value = hex(model.k); $('kWord').classList.remove('invalid'); }
+  if (document.activeElement !== $('wWord')) { $('wWord').value = hex(model.w); $('wWord').classList.remove('invalid'); }
+  $('kSource').textContent = model.k !== ROUND_K[t] ? 'typed in' : `constant ${t}`;
+  $('wSource').textContent = model.w !== sch.w[t] ? 'typed in' : t < 16 ? `block word ${t}` : 'message schedule';
+  roundKnob.set(t);
+}
+
+// ---------------------------------------------------------------- the gate-level scope
+
+const SCOPE = { w: 1202, h: 394, left: 36, top: 28 };
+const BANDS = [
+  ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((name, r) => ({ name, reg: r, out: ROW_NAMES[(r + 1) % 8] + '′', kind: 0, gap: r ? 1 : 0 })),
+  { name: 's', reg: SCR, out: '0', kind: 1, gap: 2 },
+  { name: 'c', wire: CARRY, out: '0', kind: 1, gap: 1 },
+  { name: 'K', reg: KREG, out: 'K', kind: 2, gap: 2 },
+  { name: 'W', reg: WREG, out: 'W', kind: 2, gap: 1 },
+];
+const wireRow = new Int16Array(NWIRES);
+const rowWire = [];
+let bitRows = 0;
+for (const band of BANDS) {
+  for (let g = 0; g < band.gap; g++) rowWire[bitRows++] = -1;
+  band.y0 = bitRows;
+  const wires = band.wire !== undefined ? [band.wire] : Array.from({ length: 32 }, (_, k) => bit(band.reg, 31 - k));
+  for (const w of wires) { wireRow[w] = bitRows; rowWire[bitRows++] = w; }
+  band.y1 = bitRows;
+}
+const kindOfWire = new Int8Array(NWIRES);
+BANDS.forEach((b) => { for (let y = b.y0; y < b.y1; y++) kindOfWire[rowWire[y]] = b.kind; });
+
+// Targets of the gates in layer l are marked in column l + 1, the first state that shows their effect.
+const isTarget = new Uint8Array((DEPTH + 1) * NWIRES);
+circuit.layers.forEach((lay, l) => lay.forEach((g) => (isTarget[(l + 1) * NWIRES + g.t] = 1)));
+
+const scopeCanvas = $('scope');
+const scopeImage = document.createElement('canvas');
+scopeImage.width = DEPTH + 1;
+scopeImage.height = bitRows;
+const COLOURS = {
+  gap: [2, 4, 5], unknown: [6, 10, 12],
+  zero: [[10, 30, 38], [34, 28, 8], [9, 22, 28]],
+  one: [[126, 205, 230], [236, 206, 96], [62, 120, 140]],
+  target: [[255, 255, 255], [150, 170, 176]],
+};
+const STEP_TITLES = ['h ⊞ Σ₁(e)', 'h ⊞ Ch(e,f,g)', 'h ⊞ K', 'h ⊞ W', 'd ⊞ h', 'h ⊞ Σ₀(a)', 'h ⊞ Maj(a,b,c)'];
+
+function renderScope() {
+  const m = machine;
+  const { w: cssW, h: cssH, left, top } = SCOPE;
+  const end = circuit.stepEnd;
+  const revealLo = end[Math.min(m.lo, 7)];
+  const revealHi = end[Math.min(m.hi, 7)];
+  const cols = DEPTH + 1;
+  const ictx = scopeImage.getContext('2d');
+  const img = ictx.createImageData(cols, bitRows);
+  const px = img.data;
+  const trace = bitState.trace;
+  for (let y = 0; y < bitRows; y++) {
+    const w = rowWire[y];
+    const kind = w < 0 ? 0 : kindOfWire[w];
+    for (let c = 0; c < cols; c++) {
+      let col;
+      if (w < 0) col = COLOURS.gap;
+      else if (c < revealLo || c > revealHi) col = COLOURS.unknown;
+      else {
+        const v = trace[c * NWIRES + w];
+        col = isTarget[c * NWIRES + w] ? COLOURS.target[v ? 0 : 1] : v ? COLOURS.one[kind] : COLOURS.zero[kind];
+      }
+      const p = (y * cols + c) * 4;
+      px[p] = col[0]; px[p + 1] = col[1]; px[p + 2] = col[2]; px[p + 3] = 255;
+    }
+  }
+  ictx.putImageData(img, 0, 0);
+
+  const ratio = Math.min((window.devicePixelRatio || 1) * scale, 3);
+  const bw = Math.round(cssW * ratio);
+  const bh = Math.round(cssH * ratio);
+  if (scopeCanvas.width !== bw || scopeCanvas.height !== bh) { scopeCanvas.width = bw; scopeCanvas.height = bh; }
+  const ctx = scopeCanvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = '#020405';
+  ctx.fillRect(0, 0, cssW, cssH);
+  ctx.imageSmoothingEnabled = ratio < 1;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(scopeImage, left, top, cols, bitRows);
+
+  const css = getComputedStyle(document.documentElement);
+  const mono = css.getPropertyValue('--font-mono');
+  const fwd = css.getPropertyValue('--fwd').trim();
+  const bwd = css.getPropertyValue('--bwd').trim();
+  const hotColour = m.last && m.last.dir < 0 ? bwd : fwd;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  for (let s = 1; s <= 7; s++) {
+    const x0 = left + end[s - 1];
+    const x1 = left + end[s];
+    const isHot = m.last && m.last.step === s;
+    ctx.strokeStyle = isHot ? hotColour : '#2a4a55';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 + 1.5, top - 2); ctx.lineTo(x0 + 1.5, top - 5); ctx.lineTo(x1 - 1.5, top - 5); ctx.lineTo(x1 - 1.5, top - 2);
+    ctx.stroke();
+    ctx.fillStyle = isHot ? hotColour : '#cdf2ff';
+    ctx.font = `11px ${mono}`;
+    ctx.fillText(`${s} ${STEP_TITLES[s - 1]}`, (x0 + x1) / 2, 8);
+    ctx.fillStyle = isHot ? hotColour : '#6fb9d2';
+    ctx.font = `9.5px ${mono}`;
+    const c = circuit.counts[s - 1];
+    ctx.fillText(`${c.cnot} CNOT · ${c.toffoli} TOF`, (x0 + x1) / 2, 18);
+  }
+  // The probe, at the column that matches the state the board stands at.
+  const cx = left + end[Math.min(m.cursor, 7)] + 0.5;
+  const how = m.how[m.cursor];
+  ctx.strokeStyle = how === 'f' ? fwd : how === 'b' ? bwd : '#d8f3ff';
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(cx, top - 1); ctx.lineTo(cx, top + bitRows);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.font = `italic 13px ${css.getPropertyValue('--font-math')}`;
+  for (const band of BANDS) {
+    const y = top + (band.y0 + band.y1) / 2;
+    ctx.fillStyle = '#cdf2ff';
+    ctx.textAlign = 'right';
+    ctx.fillText(band.name, left - 7, y);
+    ctx.fillStyle = '#6fb9d2';
+    ctx.textAlign = 'left';
+    ctx.fillText(band.out, left + cols + 7, y);
+  }
+  const { sameState, clean, restored } = bitState.checks;
+  $('ledSame').classList.toggle('on', sameState);
+  $('ledClean').classList.toggle('on', clean);
+  $('ledRestore').classList.toggle('on', restored);
+}
+
+function scopeTooltip(ev) {
+  const tip = $('tooltip');
+  const r = scopeCanvas.getBoundingClientRect();
+  const x = ((ev.clientX - r.left) / r.width) * SCOPE.w;
+  const y = ((ev.clientY - r.top) / r.height) * SCOPE.h;
+  const c = Math.floor(x - SCOPE.left);
+  const row = Math.floor(y - SCOPE.top);
+  const w = c >= 0 && c <= DEPTH && row >= 0 && row < bitRows ? rowWire[row] : -1;
+  if (w < 0) { tip.style.display = 'none'; return; }
+  const end = circuit.stepEnd;
+  const revealed = c >= end[Math.min(machine.lo, 7)] && c <= end[Math.min(machine.hi, 7)];
+  let text;
+  if (c === 0) text = '<span class="dim">before the first layer</span>';
+  else {
+    const lay = circuit.layers[c - 1];
+    const s = lay[0].step;
+    const g = lay.find((q) => q.t === w || q.c.includes(w));
+    text = `<span class="dim">layer ${c} of ${DEPTH} · step ${s} ${STEP_TITLES[s - 1]}${g ? ' · ' + g.part : ''}</span>`;
+    if (g) text += `<br>${g.c.length === 1 ? 'CNOT' : 'Toffoli'} ${g.c.map(wireName).join(' ∧ ')} → ${wireName(g.t)}`;
+  }
+  text += `<br>${wireName(w)} = ${revealed ? bitState.trace[c * NWIRES + w] : '<span class="dim">not computed yet</span>'}`;
+  tip.innerHTML = text;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.min(ev.clientY + 16, window.innerHeight - tip.offsetHeight - 8) + 'px';
+}
+
+// ---------------------------------------------------------------- wiring up
+
+function render() {
+  renderInputs();
+  renderBoard();
+  renderFader();
+  renderInspector();
+  renderEquations();
+  renderStatus();
+  renderTransport();
+  renderScope();
+}
+
+function parseHex(text) {
+  const s = text.trim().replace(/^0x/i, '');
+  return /^[0-9a-f]{1,8}$/i.test(s) ? parseInt(s, 16) >>> 0 : null;
+}
+
+function editRegister(slice, i, input) {
+  const x = parseHex(input.value);
+  if (x === null) { input.classList.add('invalid'); return; }
+  const state = machine.slices[slice].slice(0, 8);
+  state[i] = x;
+  input.blur();
+  load(slice, state, 'typed');
+}
+
+function reloadFromMessage() {
+  updateModel(true);
+  if (machine.anchor === 8) load(8, model.output, 'output');
+  else load(0, model.input, 'input');
+}
+
+function fitToWindow() {
+  const stage = document.querySelector('.stage');
+  scale = Math.min(stage.clientWidth / 1800, stage.clientHeight / 1000) * 0.985;
+  document.documentElement.style.setProperty('--scale', scale.toFixed(4));
+  if (bitState.trace) renderScope();
+}
+
+const roundKnob = new Knob($('roundKnob'), {
+  label: 'ROUND t', min: 0, max: 63, value: 0, size: 84, ticks: 64, major: 8, pxPerStep: 4,
+  numbers: [[0, '0'], [16, '16'], [32, '32'], [48, '48'], [63, '63']],
+  format: (v) => `t = ${v}`,
+  onChange: (v) => { model.t = v; reloadFromMessage(); },
+});
+const RATES = [1, 1.5, 2, 3, 4, 6, 8, 12];
+const rateKnob = new Knob($('rateKnob'), {
+  label: 'RATE', min: 0, max: RATES.length - 1, value: 2, size: 52, ticks: RATES.length, major: 1, pxPerStep: 14,
+  format: (v) => `${RATES[v]} / s`,
+  onChange: (v) => { runDelay = 1000 / RATES[v]; },
+});
+runDelay = 1000 / RATES[rateKnob.value];
+
+$('message').addEventListener('input', (ev) => { model.message = ev.target.value; reloadFromMessage(); });
+for (const [id, key] of [['kWord', 'k'], ['wWord', 'w']]) {
+  const input = $(id);
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('change', () => {
+    const x = parseHex(input.value);
+    input.classList.toggle('invalid', x === null);
+    if (x === null) return;
+    model[key] = x;
+    updateModel(false);
+    input.blur();
+    load(machine.anchor, machine.slices[machine.anchor], model.source);
+  });
+}
+$('loadInput').addEventListener('click', () => load(0, model.input, 'input'));
+$('loadOutput').addEventListener('click', () => load(8, model.output, 'output'));
+$('loadRandom').addEventListener('click', () => load(8, Array.from(crypto.getRandomValues(new Uint32Array(8))), 'random'));
+$('stepForward').addEventListener('click', () => { stopRun(); step(1); });
+$('stepBackward').addEventListener('click', () => { stopRun(); step(-1); });
+$('runForward').addEventListener('click', () => run(1));
+$('runBackward').addEventListener('click', () => run(-1));
+$('aboutButton').addEventListener('click', () => $('about').showModal());
+$('aboutClose').addEventListener('click', () => $('about').close());
+$('about').addEventListener('click', (ev) => { if (ev.target === $('about')) $('about').close(); });
+scopeCanvas.addEventListener('mousemove', scopeTooltip);
+scopeCanvas.addEventListener('mouseleave', () => ($('tooltip').style.display = 'none'));
+document.addEventListener('keydown', (ev) => {
+  const t = ev.target;
+  if ($('about').open || (t instanceof Element && t.closest('input, textarea, [role="slider"]')) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+  ev.preventDefault();
+  const dir = ev.key === 'ArrowRight' ? 1 : -1;
+  if (ev.shiftKey) run(dir);
+  else { stopRun(); step(dir); }
+});
+window.addEventListener('resize', fitToWindow);
+
+$('scopeSub').textContent =
+  `${circuit.gates.length.toLocaleString('en-US')} CNOT and Toffoli gates · ${NWIRES} wires · ${DEPTH.toLocaleString('en-US')} layers · hover for gates`;
+fitToWindow();
+buildBoard();
+buildFader();
+updateModel(true);
+load(0, model.input, 'input');
+</script>
+</body>
+</html>
