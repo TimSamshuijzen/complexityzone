@@ -110,8 +110,8 @@
   \href{https://complexity.zone}{complexity.zone}\par}
 \vspace{11.1mm}
 \noindent\begin{tikzpicture}[x=1mm, y=1mm]
-  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (158,-40);
-  \node[anchor=base west, inner sep=0] at (5.9,-7) {\sffamily\bfseries\footnotesize\color{muted}THE CENTRAL CONTRAST};
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (158,-32.7);
+  \begin{scope}[yshift=7.3mm]
   \foreach \l/\r in {9.5/40.5, 62.5/97.5, 119.5/150.5}
     \draw[accent, fill=white, rounded corners=1.8mm] (\l,-13.3) rectangle (\r,-24.3);
   \node[anchor=base, inner sep=0] at (25,-17.9) {\sffamily\bfseries\small State $S_t$};
@@ -131,6 +131,7 @@
   \node[anchor=base, inner sep=0] at (51.5,-23.9) {\sffamily\scriptsize\color{warm}inverse exists};
   \node[anchor=base, inner sep=0] at (80,-35) {\sffamily\scriptsize\color{muted}A fixed round is a permutation.
     The complete hash is not: many messages share each digest.};
+  \end{scope}
 \end{tikzpicture}\par
 \vspace{10.6mm}
 {\sffamily\bfseries\small\color{accent}ABSTRACT\par}
