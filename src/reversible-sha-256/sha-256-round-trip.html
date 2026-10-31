@@ -1070,7 +1070,6 @@ function buildBoard() {
   svg('text', { x: PCB.inX + 38, y: 43, class: 'silk-t', 'text-anchor': 'middle' }, L, 'IN');
   svg('text', { x: PCB.outX + 38, y: 43, class: 'silk-t', 'text-anchor': 'middle' }, L, 'OUT');
   svg('text', { x: 26, y: PCB.h - 8, class: 'silk-t', style: 'font-size: 8px; opacity: .7' }, L, 'SRT-256 · REV 2');
-  svg('text', { x: PCB.w - 26, y: PCB.h - 8, class: 'silk-t', style: 'font-size: 8px; opacity: .7', 'text-anchor': 'end' }, L, 'TOP: WIRES · BOTTOM: GATE INPUTS');
 
   // Displays: the IN and OUT banks, one test display after each gate, and the probe.
   for (let i = 0; i < 10; i++) {
