@@ -1499,6 +1499,7 @@ function clsModalPanel(aProperties) {
   var lProps = aProperties || {};
   lProps.align = lProps.align ? lProps.align : eAlign.eClient;
   lProps.backgroundColor = 'transparent';
+  lProps.cursor = lProps.cursor ? lProps.cursor : 'default';
   cPanel.call(this, lProps);
   this.semiTransparantPanel = new cPanel({
     align: eAlign.eClient,
@@ -6534,6 +6535,7 @@ function cViewMultiversePanel(aProperties) {
         backgroundColor: '#262626',
         color: '#ffffff',
         fontSize: 36,
+        cursor: 'default',
         onClick: function() {
           this.stopBubble = true;
         }
@@ -6807,6 +6809,7 @@ function cViewMultiversePanel(aProperties) {
         backgroundColor: '#262626',
         color: '#ffffff',
         fontSize: 36,
+        cursor: 'default',
         onClick: function() {
           this.stopBubble = true;
         }
@@ -8793,6 +8796,7 @@ function cProblemSolverApp(aContainer) {
           backgroundColor: '#262626',
           color: '#ffffff',
           fontSize: 36,
+          cursor: 'default',
           onClick: function() {
             this.stopBubble = true;
           }
@@ -8963,6 +8967,7 @@ function cProblemSolverApp(aContainer) {
           borderColor: '#262626',
           borderRadius: 16,
           backgroundColor: '#262626',
+          cursor: 'default',
           onClick: function() {
             this.stopBubble = true;
           }
@@ -9096,6 +9101,7 @@ function cProblemSolverApp(aContainer) {
             borderColor: '#262626',
             borderRadius: 16,
             backgroundColor: '#262626',
+            cursor: 'default',
             onClick: function() {
               this.stopBubble = true;
             }
@@ -9270,6 +9276,7 @@ function cProblemSolverApp(aContainer) {
             borderColor: '#262626',
             borderRadius: 16,
             backgroundColor: '#262626',
+            cursor: 'default',
             onClick: function() {
               this.stopBubble = true;
             }
@@ -9378,6 +9385,7 @@ function cProblemSolverApp(aContainer) {
             borderColor: '#262626',
             borderRadius: 16,
             backgroundColor: '#262626',
+            cursor: 'default',
             onClick: function() {
               this.stopBubble = true;
             }
@@ -9576,6 +9584,7 @@ function cProblemSolverApp(aContainer) {
             borderColor: '#262626',
             borderRadius: 16,
             backgroundColor: '#262626',
+            cursor: 'default',
             onClick: function() {
               this.stopBubble = true;
             }
@@ -9697,6 +9706,7 @@ function cProblemSolverApp(aContainer) {
           borderColor: '#262626',
           borderRadius: 16,
           backgroundColor: '#262626',
+          cursor: 'default',
           onClick: function() {
             this.stopBubble = true;
           }
