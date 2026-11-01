@@ -43,6 +43,35 @@ body {
   padding: 0;
   border: 0;
 }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.banner {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: #333333;
+}
+.banner a {
+  color: #80cccc;
+  text-decoration: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  letter-spacing: .04em;
+}
+.banner .title {
+  margin-left: 60px;
+  color: #ecebe7;
+  font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+}
+#app {
+  height: calc(100% - 40px);
+  overflow: hidden;
+}
   </style>
   <script type="text/plain" id="jchoose">
 // requires cCombination/cCombinationRange
@@ -10662,12 +10691,17 @@ function Main() {
     lApp = new cProblemSolverApp(cDOM.getElement("oob"));
   }
   */
-  lApp = new cProblemSolverApp(document.body);
+  lApp = new cProblemSolverApp(cDOM.getElement('app'));
 }
 cDOM.registerEvent(window, 'load', Main);
   </script>
 </head>
 <body style="background-color: #262626;">
+<div id="banner" class="banner">
+  <div style="display: inline-block;"><a href="https://complexity.zone">complexity.zone</a></div>
+  <div class="title" style="display: inline-block;">Problem Solver</div>
+</div>
+<div id="app">
 <br clear="all" />
 <div style="font-family: Verdana, Arial, sans-serif; text-decoration: none; font-size: 16px; text-align: center; width: 100%; height: 100%;">
   <div style="width: 760px; padding: 20px; background: #333333; color: #ffffff; text-align: left; margin: 0 auto;">
@@ -10699,6 +10733,7 @@ cDOM.registerEvent(window, 'load', Main);
     4. Explore the resulting possibilities with the multiverse viewer.<br />
     <br />
   </div>
+</div>
 </div>
 </body>
 </html>
