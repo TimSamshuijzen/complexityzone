@@ -22,13 +22,16 @@ var THREEx	= THREEx 		|| {};
  * 
  * @param {Object} renderer the renderer to update
  * @param {Object} Camera the camera to update
+ * @param {Object} container optional element whose size to use instead of the window's
 */
-THREEx.WindowResize	= function(renderer, camera){
+THREEx.WindowResize	= function(renderer, camera, container){
 	var callback	= function(){
+		var width	= container ? container.offsetWidth : window.innerWidth;
+		var height	= container ? container.offsetHeight : window.innerHeight;
 		// notify the renderer of the size change
-		renderer.setSize( window.innerWidth, window.innerHeight );
+		renderer.setSize( width, height );
 		// update the camera
-		camera.aspect	= window.innerWidth / window.innerHeight;
+		camera.aspect	= width / height;
 		camera.updateProjectionMatrix();
 	}
 	// bind the resize event

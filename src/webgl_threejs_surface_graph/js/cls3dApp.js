@@ -208,7 +208,7 @@ var cls3dApp = (function()
     };
     window.addEventListener( 'keydown', onKeyUpCameraPreset, false );
     
-    var windowResize = THREEx.WindowResize(this.renderer, this.camera);
+    var windowResize = THREEx.WindowResize(this.renderer, this.camera, container);
     windowResize.do();
     // windowResize.stop()
     var lControlPanelWidth = 640;
@@ -226,7 +226,7 @@ var cls3dApp = (function()
     controlPanel.style.border = '0';
     controlPanel.style.overflow = 'hidden';
     controlPanel.style.backgroundColor = '#080808';
-    document.getElementsByTagName('body')[0].appendChild(controlPanel);
+    container.appendChild(controlPanel);
 
     controlPanel.minimized = false;
     var minimizeButton = document.createElement('div');
