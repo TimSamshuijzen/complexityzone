@@ -4043,13 +4043,13 @@ function cMainPagePanel(aProperties) {
       '"changes" and "evaluate" screens. \n' +
       'By default, Problem Solver is pre-loaded with the "Towers of Hanoi" example.<br />\n' +
       '<b>To see Problem Solver in action, go to the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer and click\n' +
-      '"<span style="color: #00bb00;">GO!</span>"</b><br />\n' +
+      '"<span style="color: #00bb00;">PLAY</span>"</b><br />\n' +
       'Got a puzzle or problem to analyse? Follow these steps:\n' +
       '<ol>\n' +
       '  <li>Describe the <span style="background-color: #88cc66;">&nbsp;world&nbsp;</span> (situation) with HTML/CSS.</li>\n' +
       '  <li>Describe possible <span style="background-color: #88bbaa;">&nbsp;changes&nbsp;</span> using JavaScript/jQuery and the choose() method/plugin.</li>\n' +
       '  <li>Describe how you would <span style="background-color: #FFAE3C;">&nbsp;evaluate&nbsp;</span> a world using JavaScript/jQuery.</li>\n' +
-      '  <li>Click <span style="color: #00bb00;">GO!</span> in the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer.</li>\n' +
+      '  <li>Click <span style="color: #00bb00;">PLAY</span> in the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer.</li>\n' +
       '</ol>\n' +
       'You can then explore the "multiverse" to navigate through\n' +
       'the space of all future "worlds",\n' +
@@ -4204,7 +4204,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     color: '#ffffff',
     fontSize: 19,
-    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 4</span><br />Click GO! in the multiverse viewer.'
+    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 4</span><br />Click PLAY in the multiverse viewer.'
   });
   this.multiversePanel.panels.push(this.multiversePanel.textPanel);
 }
@@ -6495,7 +6495,7 @@ function cViewMultiversePanel(aProperties) {
     fontSize : 20,
     fontBold : true,
     textAlign : eTextAlign.eCenter,
-    innerHTML: 'GO!',
+    innerHTML: 'PLAY',
     cursor: 'pointer'
   });
   this.bottomControlPanel.innerControlPanel.expansionModePanel.autoPanel.panels.push(this.bottomControlPanel.innerControlPanel.expansionModePanel.autoPanel.labelPanel);
