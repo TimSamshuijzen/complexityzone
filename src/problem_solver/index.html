@@ -4066,7 +4066,10 @@ function cMainPagePanel(aProperties) {
     top: 420,
     height: 300,
     width: 300,
-    backgroundColor: '#333333'
+    backgroundColor: '#333333',
+    onClick: function() {
+      aProperties.onWorldClick.call(aProperties.onWorldClick_This);
+    }
   });
   this.scrollPanel.panelBox.panels.push(this.worldPanel);
   this.worldPanel.imagePanel = new cPanel({
@@ -4078,13 +4081,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     image: this.screen.getImageClone(aProperties.viewWorldImageId),
     imageStretchWidth: 200,
-    imageStretchHeight: 167,
-    onClick: function() {
-      var lSupportShortCut = false;
-      if (lSupportShortCut) {
-        aProperties.onWorldClick.call(aProperties.onWorldClick_This);
-      }
-    }
+    imageStretchHeight: 167
   });
   this.worldPanel.panels.push(this.worldPanel.imagePanel);
   this.worldPanel.textPanel = new cPanel({
@@ -4106,7 +4103,10 @@ function cMainPagePanel(aProperties) {
     height: 300,
     width: 300,
     backgroundColor: '#333333',
-    color: '#ffffff'
+    color: '#ffffff',
+    onClick: function() {
+      aProperties.onEvaluateClick.call(aProperties.onEvaluateClick_This);
+    }
   });
   this.scrollPanel.panelBox.panels.push(this.evaluationPanel);
   this.evaluationPanel.imagePanel = new cPanel({
@@ -4118,13 +4118,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     image: this.screen.getImageClone(aProperties.viewEvaluateImageId),
     imageStretchWidth: 200,
-    imageStretchHeight: 167,
-    onClick: function() {
-      var lSupportShortCut = false;
-      if (lSupportShortCut) {
-        aProperties.onEvaluateClick.call(aProperties.onEvaluateClick_This);
-      }
-    }
+    imageStretchHeight: 167
   });
   this.evaluationPanel.panels.push(this.evaluationPanel.imagePanel);
   this.evaluationPanel.textPanel = new cPanel({
@@ -4146,7 +4140,10 @@ function cMainPagePanel(aProperties) {
     height: 300,
     width: 300,
     backgroundColor: '#333333',
-    color: '#ffffff'
+    color: '#ffffff',
+    onClick: function() {
+      aProperties.onChangesClick.call(aProperties.onChangesClick_This);
+    }
   });
   this.scrollPanel.panelBox.panels.push(this.actionsPanel);
   this.actionsPanel.imagePanel = new cPanel({
@@ -4158,13 +4155,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     image: this.screen.getImageClone(aProperties.viewChangesImageId),
     imageStretchWidth: 200,
-    imageStretchHeight: 167,
-    onClick: function() {
-      var lSupportShortCut = false;
-      if (lSupportShortCut) {
-        aProperties.onChangesClick.call(aProperties.onChangesClick_This);
-      }
-    }
+    imageStretchHeight: 167
   });
   this.actionsPanel.panels.push(this.actionsPanel.imagePanel);
   this.actionsPanel.textPanel = new cPanel({
@@ -4186,7 +4177,10 @@ function cMainPagePanel(aProperties) {
     height: 300,
     width: 300,
     backgroundColor: '#333333',
-    color: '#ffffff'
+    color: '#ffffff',
+    onClick: function() {
+      aProperties.onMultiverseClick.call(aProperties.onMultiverseClick_This);
+    }
   });
   this.scrollPanel.panelBox.panels.push(this.multiversePanel);
   this.multiversePanel.imagePanel = new cPanel({
@@ -4198,13 +4192,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     image: this.screen.getImageClone(aProperties.viewMultiverseImageId),
     imageStretchWidth: 200,
-    imageStretchHeight: 167,
-    onClick: function() {
-      var lSupportShortCut = false;
-      if (lSupportShortCut) {
-        aProperties.onMultiverseClick.call(aProperties.onMultiverseClick_This);
-      }
-    }
+    imageStretchHeight: 167
   });
   this.multiversePanel.panels.push(this.multiversePanel.imagePanel);
   this.multiversePanel.textPanel = new cPanel({
