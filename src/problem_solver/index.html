@@ -4047,8 +4047,8 @@ function cMainPagePanel(aProperties) {
       'Got a puzzle or problem to analyse? Follow these steps:\n' +
       '<ol>\n' +
       '  <li>Describe the <span style="background-color: #88cc66;">&nbsp;world&nbsp;</span> (situation) with HTML/CSS.</li>\n' +
-      '  <li>Describe possible <span style="background-color: #88bbaa;">&nbsp;changes&nbsp;</span> with JavaScript and jQuery plugins.</li>\n' +
-      '  <li>Describe how to <span style="background-color: #FFAE3C;">&nbsp;evaluate&nbsp;</span> a world with JavaScript and jQuery plugins.</li>\n' +
+      '  <li>Describe possible <span style="background-color: #88bbaa;">&nbsp;changes&nbsp;</span> with JavaScript.</li>\n' +
+      '  <li>Describe how to <span style="background-color: #FFAE3C;">&nbsp;evaluate&nbsp;</span> a world with JavaScript.</li>\n' +
       '  <li>Click <span style="color: #00bb00;">PLAY</span> in the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer.</li>\n' +
       '</ol>\n' +
       'Explore the multiverse, navigate the space of all possible future worlds.<br />\n'
@@ -5125,7 +5125,7 @@ function cViewChangesPanel(aProperties) {
     align: eAlign.eTop,
     height: 40,
     backgroundColor: 'transparent',
-    innerHTML: '<b>Changes with JavaScript + jQuery</b>'
+    innerHTML: '<b>Changes with JavaScript</b>'
   });
   this.viewChanges_Edit_Master_Actions.panels.push(this.viewChanges_Edit_Master_Actions_Header);
   this.viewChanges_Edit_Master_Actions_Edit = new cTextEditPanel({
@@ -5148,7 +5148,7 @@ function cViewChangesPanel(aProperties) {
     align: eAlign.eTop,
     height: 40,
     backgroundColor: 'transparent',
-    innerHTML: '<b>Problem Solver Changes API documentation</b>'
+    innerHTML: '<b>Changes API documentation</b>'
   });
   this.viewChanges_Edit_Detail.panels.push(this.viewChanges_Edit_Detail_Header);
   this.viewChanges_Edit_Detail_View = new cPanel({
@@ -5429,7 +5429,7 @@ function cViewEvaluatePanel(aProperties) {
     align: eAlign.eTop,
     height: 40,
     backgroundColor: 'transparent',
-    innerHTML: '<b>Evaluate with JavaScript + jQuery</b>'
+    innerHTML: '<b>Evaluate with JavaScript</b>'
   });
   this.viewEvaluate_Edit_Master_Evaluations.panels.push(this.viewEvaluate_Edit_Master_Evaluations_Header);
   this.viewEvaluate_Edit_Master_Evaluations_Edit = new cTextEditPanel({
@@ -5452,7 +5452,7 @@ function cViewEvaluatePanel(aProperties) {
     align: eAlign.eTop,
     height: 40,
     backgroundColor: 'transparent',
-    innerHTML: '<b>Problem Solver Evaluations API documentation</b>'
+    innerHTML: '<b>Evaluate API documentation</b>'
   });
   this.viewEvaluate_Edit_Detail.panels.push(this.viewEvaluate_Edit_Detail_Header);
   this.viewEvaluate_Edit_Detail_View = new cPanel({
@@ -7636,7 +7636,7 @@ cFilePresets.presets.push({
   {
     name: "Towers of Hanoi",
     html:
-          '<!-- Model the Towers of Hanoi puzzle using HTML. -->\n' +
+          '<!-- Model Towers of Hanoi puzzle. -->\n' +
           '\n' +
           "<towersofhanoi>\n" +
           "  <rod>\n" +
@@ -7650,7 +7650,7 @@ cFilePresets.presets.push({
           "  </rod>\n" +
           "</towersofhanoi>\n" +
           "\n" +
-          '<!-- The HTML code below is just for displaying the pins as a background. -->\n' +
+          '<!-- Display pins as background. -->\n' +
           "\n" +
           "<background>\n" +
           "  <pin></pin>\n" +
@@ -7658,7 +7658,7 @@ cFilePresets.presets.push({
           "  <pin></pin>\n" +
           "</background>\n",
     css:
-          '/* Apply CSS to make the world appear natural. */\n' +
+          '/* Make the world appear natural. */\n' +
           '\n' +
           "body {\n" +
           "  padding: 6px;\n" +
@@ -7716,8 +7716,6 @@ cFilePresets.presets.push({
           "  top: 20px;\n" +
           "}\n" +
           "\n" +
-          '/* The following CSS rules apply to the background. */\n' +
-          '\n' +
           "background {\n" +
           "  position: absolute;\n" +
           "  display: block;\n" +
@@ -7801,7 +7799,7 @@ cFilePresets.presets.push({
   {
     name: 'River crossing',
     html:
-          '<!-- Model the initial "now" situation (world) using HTML. -->\n' +
+          '<!-- Model the initial "now" situation (world). -->\n' +
           '\n' +
           '<riverBank class="A">\n' +
           '  <farmer>farmer</farmer>\n' +
@@ -7815,7 +7813,7 @@ cFilePresets.presets.push({
           '<riverBank class="B">\n' +
           '</riverBank>\n',
     css:
-          '/* Apply CSS to make the world appear natural. */\n' +
+          '/* Make the world appear natural. */\n' +
           '\n' +
           'river {\n' +
           '  /* position and color the river */\n' +
@@ -7877,7 +7875,7 @@ cFilePresets.presets.push({
           "// List the available items to take to the other river bank.\n" +
           "var selectableItems = farmer.siblings();\n" +
           "\n" +
-          "// Optionally select any single item (0 or 1 items) using the special choose() plugin.\n" +
+          "// Optionally select any single item (0 or 1 items) using the choose() plugin.\n" +
           "var optionalItem = selectableItems.choose(0, 1);\n" +
           "\n" +
           "// Select the destination river bank:\n" +
@@ -9593,7 +9591,7 @@ function cProblemSolverApp(aContainer) {
       fontSize: 18,
       textAlign: eTextAlign.eRight,
       innerHTML:
-        '<i>v0.01 Beta</i><br />\n' +
+        '<i>v0.01</i><br />\n' +
         '&copy; 2014 complexity.zone'
     });
     this.panelTopMenu.panels.push(this.panelTopMenuLogoBetaAndCopyright);
