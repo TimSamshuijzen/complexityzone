@@ -2019,7 +2019,7 @@ cScreen.prototype.pushModalPanel = function() {
     if (lDelta) {
       for (var lpi = (this.mousePanelHovers.length - 1); lpi >= 0; lpi--) {
         if (this.mousePanelHovers[lpi].panel.onScroll) {
-          this.mousePanelHovers[lpi].panel.onScroll(lDelta, this.app, this);
+          this.mousePanelHovers[lpi].panel.onScroll(lDelta, this.app, this, this.mousePanelHovers[lpi].innerX, this.mousePanelHovers[lpi].innerY);
         }
       }
       if (this.app.onScroll) {
@@ -2545,25 +2545,6 @@ cIFramePanel.deriveFrom(cPanel);
           this.iFrameElement.style.MozUserSelect = "text";
         }
         */
-        if ((this.zoom < 0.99) || (this.zoom > 1.01)) {
-          this.iFrameElement.style.MozTransform = 'scale(' + this.zoom + ')';
-          this.iFrameElement.style.MozTransformOrigin = '0 0';
-          this.iFrameElement.style.OTransform = 'scale(' + this.zoom + ')';
-          this.iFrameElement.style.OTransformOrigin = '0 0';
-          this.iFrameElement.style.WebkitTransform = 'scale(' + this.zoom + ')';
-          this.iFrameElement.style.WebkitTransformOrigin = '0 0';
-          if (typeof this.iFrameElement.style.transform != 'undefined') {
-            this.iFrameElement.style.transform = 'scale(' + this.zoom + ')';
-            this.iFrameElement.style.transformOrigin = '0 0';
-          } else if (typeof this.iFrameElement.style.msTransform != 'undefined') {
-            this.iFrameElement.style.msTransform = 'scale(' + this.zoom + ')'; //IE9
-            this.iFrameElement.style.msTransformOrigin = '0 0';
-          } else if (typeof this.iFrameElement.style.msFilter != 'undefined') {
-            this.iFrameElement.style.msFilter = "progid:DXImageTransform.Microsoft.Matrix(M11=" + this.zoom + ", M12=0, M21=0, M22=" + this.zoom + ", SizingMethod='auto expand')"; // IE8
-          } else if (typeof this.iFrameElement.style.filter != 'undefined') {
-            this.iFrameElement.style.filter = "progid:DXImageTransform.Microsoft.Matrix(M11=" + this.zoom + ", M12=0, M21=0, M22=" + this.zoom + ", SizingMethod='auto expand')"; // IE6 and IE7
-          }
-        }
         this.element.appendChild(this.iFrameElement);
         /*
         if (this.hidden) {
@@ -2572,6 +2553,23 @@ cIFramePanel.deriveFrom(cPanel);
         */
       }
       if ((this.zoom < 0.99) || (this.zoom > 1.01)) {
+        this.iFrameElement.style.MozTransform = 'scale(' + this.zoom + ')';
+        this.iFrameElement.style.MozTransformOrigin = '0 0';
+        this.iFrameElement.style.OTransform = 'scale(' + this.zoom + ')';
+        this.iFrameElement.style.OTransformOrigin = '0 0';
+        this.iFrameElement.style.WebkitTransform = 'scale(' + this.zoom + ')';
+        this.iFrameElement.style.WebkitTransformOrigin = '0 0';
+        if (typeof this.iFrameElement.style.transform != 'undefined') {
+          this.iFrameElement.style.transform = 'scale(' + this.zoom + ')';
+          this.iFrameElement.style.transformOrigin = '0 0';
+        } else if (typeof this.iFrameElement.style.msTransform != 'undefined') {
+          this.iFrameElement.style.msTransform = 'scale(' + this.zoom + ')'; //IE9
+          this.iFrameElement.style.msTransformOrigin = '0 0';
+        } else if (typeof this.iFrameElement.style.msFilter != 'undefined') {
+          this.iFrameElement.style.msFilter = "progid:DXImageTransform.Microsoft.Matrix(M11=" + this.zoom + ", M12=0, M21=0, M22=" + this.zoom + ", SizingMethod='auto expand')"; // IE8
+        } else if (typeof this.iFrameElement.style.filter != 'undefined') {
+          this.iFrameElement.style.filter = "progid:DXImageTransform.Microsoft.Matrix(M11=" + this.zoom + ", M12=0, M21=0, M22=" + this.zoom + ", SizingMethod='auto expand')"; // IE6 and IE7
+        }
         this.iFrameElement.style.width = (((this.getInnerWidth() - (0 * this.zoom)) / this.zoom) | 0) + 'px';
         this.iFrameElement.style.height = (((this.getInnerHeight() - (0 * this.zoom)) / this.zoom) | 0) + 'px';
       } else {
@@ -5712,9 +5710,7 @@ function cMultiverseFuturePanel(aProperties) {
   this.panels.push(this.horizontalConnectorPanel);
   */
   this.containerPanel = new cPanel({
-    align : eAlign.eHeight, //eAlign.eCenterVertical,
-    left : 0,
-    width : cMultiverseFuturePanel.cViewColumnWidth - 8,
+    align : eAlign.eClient,
     backgroundColor : 'transparent',
     onTap: function() {
       this.stopBubble = true;
@@ -5765,6 +5761,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
 (function() {
   cMultiverseFuturePanel.cViewColumnWidth = 180; //92;
   cMultiverseFuturePanel.cViewHeight = 100; // 92;
+  cMultiverseFuturePanel.cTextScale = 0.6;
   cMultiverseFuturePanel.evaluationColor = function(aFuture) {
     var lColor = '#ffeead'; // '#aa9977';
     if (aFuture.evaluation.illegal) {
@@ -5826,19 +5823,16 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
       this.infoPanelEvaluation.backgroundColor = this.stateColor;
     }
   };
-  cMultiverseFuturePanel.prototype.setFocusLine = function(aLineX) {
-    /*
-    var lInnerX = aLineX - (this.left + 2);
-    var lLeft = lInnerX - (((cMultiverseFuturePanel.cViewColumnWidth - 8) / 2) | 0);
-    if (lLeft < 0) {
-      lLeft = 0;
-    } else if (lLeft > (this.getInnerWidth() - (cMultiverseFuturePanel.cViewColumnWidth - 8))) {
-      lLeft = (this.getInnerWidth() - (cMultiverseFuturePanel.cViewColumnWidth - 8));
-    }
-    this.containerPanel.setLeft(lLeft);
-    */
-    var lLeft = (((this.getInnerWidth() - (cMultiverseFuturePanel.cViewColumnWidth - 8)) / 2) | 0);
-    this.containerPanel.setLeft(lLeft);
+  cMultiverseFuturePanel.prototype.setScale = function(aScale) {
+    var lTextColor = (aScale >= cMultiverseFuturePanel.cTextScale) ? '#000000' : 'transparent';
+    this.iFramePanel.width = ((this.width / 2) | 0);
+    this.iFramePanel.zoom = 0.3 * aScale;
+    this.infoPanelAction.height = ((this.height / 2) | 0);
+    this.infoPanelAction.fontSize = 12 * aScale;
+    this.infoPanelAction.color = lTextColor;
+    this.infoPanelEvaluation.height = this.height - this.infoPanelAction.height;
+    this.infoPanelEvaluation.fontSize = 12 * aScale;
+    this.infoPanelEvaluation.color = lTextColor;
   };
   cMultiverseFuturePanel.prototype.openDetailPanel = function(aLineX) {
     var lThis = this;
@@ -6196,7 +6190,7 @@ function cViewMultiversePanel(aProperties) {
   this.maxTotalFutures = 1000;
   this.firstOnVisible = true;
   this.expansionMode = cViewMultiversePanel.eExpansionMode_Manual;
-  this.viewMode = cViewMultiversePanel.eViewMode_Fit;
+  this.zoom = 0;
   this.viewOffset = { left: 0, top: 0 };
   this.changesImageId = aProperties.changesImage;
   this.evaluateImageId = aProperties.evaluateImage;
@@ -6232,20 +6226,14 @@ function cViewMultiversePanel(aProperties) {
     textAlign : eTextAlign.eCenter,
     innerHTML: 'HOME',
     onClick : function () {
-      var lWindowWidth = lThis.viewFlat.viewMultiverse_Future.getInnerWidth();
-      var lHalfWindowWidth = ((lWindowWidth / 2) | 0);
-      lThis.viewOffset.left = lHalfWindowWidth;
-      if (lThis.viewOffset.left > 240) {
-        lThis.viewOffset.left = 240;
-      }
-      lThis.viewOffset.top = 140;
+      lThis.goHome();
       lThis.onUpdateMultiverse();
     }
   });
   this.topControlPanel.innerControlPanel.panels.push(this.topControlPanel.innerControlPanel.homePanel);
   this.topControlPanel.innerControlPanel.viewModePanel = new cPanel({
     align : eAlign.eLeft,
-    width : 292,
+    width : 360,
     marginLeft : 10,
     backgroundColor : 'transparent'
   });
@@ -6264,90 +6252,94 @@ function cViewMultiversePanel(aProperties) {
     innerHTML: 'ZOOM:'
   });
   this.topControlPanel.innerControlPanel.viewModePanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.labelPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.fitPanel = new cPanel({
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel = new cPanel({
     align : eAlign.eLeft,
-    width : 96,
-    marginRight : 4,
+    width : 240,
     shape: cPanel.cShapeRoundRect,
     borderRadius: 8,
     backgroundColor : '#333333',
-    onClick : function () {
-      if (lThis.viewMode != cViewMultiversePanel.eViewMode_Fit) {
-        lThis.viewMode = cViewMultiversePanel.eViewMode_Fit;
-        lThis.topControlPanel.innerControlPanel.viewModePanel.fitPanel.labelPanel.setColor('#ffffff');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.fitPanel.indicatorPanel.setBackgroundColor('#993333');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.flatPanel.labelPanel.setColor('#cccccc');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.flatPanel.indicatorPanel.setBackgroundColor('transparent');
-        lThis.viewFlat.hide();
-        lThis.viewFit.show();
-        lThis.onUpdateMultiverse();
-      }
+    onScroll : function(aDelta) {
+      lThis.zoomBy(aDelta);
     }
   });
-  this.topControlPanel.innerControlPanel.viewModePanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.fitPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.labelPanel = new cPanel({
-    align : eAlign.eClient,
+  this.topControlPanel.innerControlPanel.viewModePanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.outPanel = new cPanel({
+    align : eAlign.eLeft,
+    width : 44,
     paddingTop: 12,
     backgroundColor : 'transparent',
-    color : (this.viewMode == cViewMultiversePanel.eViewMode_Fit ? '#ffffff' : '#cccccc'),
+    color : '#ffffff',
     fontSize : 12,
     fontBold : true,
     textAlign : eTextAlign.eCenter,
     innerHTML: 'OUT',
-    cursor: 'pointer'
-  });
-  this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.labelPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.indicatorPanel = new cPanel({
-    align : eAlign.eNone,
-    left : 12,
-    top : 32,
-    width : 70,
-    height : 4,
-    backgroundColor : (this.viewMode == cViewMultiversePanel.eViewMode_Fit ? '#993333' : 'transparent')
-  });
-  this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.indicatorPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.flatPanel = new cPanel({
-    align : eAlign.eLeft,
-    width : 96,
-    marginRight : 4,
-    shape: cPanel.cShapeRoundRect,
-    borderRadius: 8,
-    backgroundColor : '#333333',
     onClick : function () {
-      if (lThis.viewMode != cViewMultiversePanel.eViewMode_Flat) {
-        lThis.viewMode = cViewMultiversePanel.eViewMode_Flat;
-        lThis.topControlPanel.innerControlPanel.viewModePanel.fitPanel.labelPanel.setColor('#cccccc');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.fitPanel.indicatorPanel.setBackgroundColor('transparent');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.flatPanel.labelPanel.setColor('#ffffff');
-        lThis.topControlPanel.innerControlPanel.viewModePanel.flatPanel.indicatorPanel.setBackgroundColor('#993333');
-        lThis.viewFlat.show();
-        lThis.viewFit.hide();
-        lThis.onUpdateMultiverse();
-      }
+      lThis.animateZoom(0);
     }
   });
-  this.topControlPanel.innerControlPanel.viewModePanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.flatPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.labelPanel = new cPanel({
-    align : eAlign.eClient,
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.outPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.inPanel = new cPanel({
+    align : eAlign.eRight,
+    width : 44,
     paddingTop: 2,
     backgroundColor : 'transparent',
-    color : (this.viewMode == cViewMultiversePanel.eViewMode_Flat ? '#ffffff' : '#cccccc'),
+    color : '#cccccc',
     fontSize : 26,
     fontBold : true,
     textAlign : eTextAlign.eCenter,
     innerHTML: 'IN',
-    cursor: 'pointer'
+    onClick : function () {
+      lThis.animateZoom(1);
+    }
   });
-  this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.labelPanel);
-  this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.indicatorPanel = new cPanel({
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.inPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel = new cPanel({
+    align : eAlign.eClient,
+    backgroundColor : 'transparent',
+    cursor : 'pointer',
+    onMouseDown : function(aX, aY) {
+      lThis.zoomSliding = true;
+      lThis.setZoomFromSlider(aX);
+    },
+    onMouseMove : function(aX, aY) {
+      if (lThis.zoomSliding) {
+        lThis.setZoomFromSlider(aX);
+      }
+    },
+    onMouseUp : function(aX, aY) {
+      lThis.zoomSliding = false;
+    }
+  });
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.linePanel = new cPanel({
     align : eAlign.eNone,
-    left : 12,
-    top : 32,
-    width : 70,
+    left : 6,
+    top : 20,
+    width : 1,
     height : 4,
-    backgroundColor : (this.viewMode == cViewMultiversePanel.eViewMode_Flat ? '#993333' : 'transparent')
+    backgroundColor : '#666666'
   });
-  this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.indicatorPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.linePanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.fillPanel = new cPanel({
+    align : eAlign.eNone,
+    left : 6,
+    top : 20,
+    width : 1,
+    height : 4,
+    backgroundColor : '#993333'
+  });
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.fillPanel);
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.handlePanel = new cPanel({
+    align : eAlign.eNone,
+    left : 0,
+    top : 10,
+    width : 12,
+    height : 24,
+    shape: cPanel.cShapeRoundRect,
+    borderRadius: 4,
+    backgroundColor : '#cccccc'
+  });
+  this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.handlePanel);
   this.topControlPanel.innerControlPanel.muliverseSizePanel = new cPanel({
     align : eAlign.eLeft,
     width : 220,
@@ -6974,133 +6966,68 @@ function cViewMultiversePanel(aProperties) {
     }
   });
   this.bottomControlPanel.innerControlPanel.panels.push(this.bottomControlPanel.innerControlPanel.optionsPanel);
-  this.viewFlat = new cPanel({
+  this.viewZoom = new cPanel({
     align : eAlign.eClient,
-    backgroundColor :  (this.viewMode == cViewMultiversePanel.eViewMode_Flat ? '#333333' : 'transparent'),
-    visible : (this.viewMode == cViewMultiversePanel.eViewMode_Flat)
+    backgroundColor : '#333333'
   });
-  this.viewMultiverse.panels.push(this.viewFlat);
-  this.viewFlat.offsetLeft = 0;
-  this.viewFlat.offsetTop = 0;
-  this.viewFlat.draggingOffset = false;
-  this.viewFlat.draggingOffsetStartLeft = 0;
-  this.viewFlat.draggingOffsetStartTop = 0;
-  this.viewFlat.draggingOffsetStartX = 0;
-  this.viewFlat.draggingOffsetStartY = 0;
-  this.viewFlat.futurePanels = [];
-  this.viewFlat.columnIndicatorPanels = [];
-  this.viewFlat.levelIndicatorPanels = [];
-  this.viewFlat.centerLinePanel = null;
-  this.viewFlat.leftBlurPanel = null;
-  this.viewFlat.rightBlurPanel = null;
-  this.viewFlat.topBlurPanel = null;
-  this.viewFlat.futureAxisImage = this.screen.getImageClone(aProperties.futureAxisImage);
-  this.viewFlat.optionsAxisImage = this.screen.getImageClone(aProperties.optionsAxisImage);
-  this.viewFlat.expandImageId = aProperties.expandImage;
-  this.viewFlat.viewMultiverse_FutureBackground = new cPanel({
+  this.viewMultiverse.panels.push(this.viewZoom);
+  this.viewZoom.dragging = false;
+  this.viewZoom.draggingStartLeft = 0;
+  this.viewZoom.draggingStartTop = 0;
+  this.viewZoom.draggingStartX = 0;
+  this.viewZoom.draggingStartY = 0;
+  this.viewZoom.futurePanels = [];
+  this.viewZoom.levelIndicatorPanels = [];
+  this.viewZoom.expandImageId = aProperties.expandImage;
+  this.viewZoom.viewBackground = new cPanel({
     align : eAlign.eClient,
-    backgroundColor : '#333333' //'#ffeead'
+    backgroundColor : 'transparent'
   });
-  this.viewFlat.panels.push(this.viewFlat.viewMultiverse_FutureBackground);
-  this.viewFlat.visibleMultiversePanel = null;
-  this.viewFlat.outerMultiversePanel = null;
-  this.viewFlat.viewMultiverse_Future = new cPanel({
+  this.viewZoom.panels.push(this.viewZoom.viewBackground);
+  this.viewZoom.multiversePanel = new cPanel({
+    align : eAlign.eNone,
+    backgroundColor : '#222222'
+  });
+  this.viewZoom.viewBackground.panels.push(this.viewZoom.multiversePanel);
+  this.viewZoom.futureAxisLabel = new cPanel({
+    align : eAlign.eNone,
+    backgroundColor: 'transparent',
+    image: this.screen.getImageClone(aProperties.futureAxisImage),
+    imageStretch: true
+  });
+  this.viewZoom.viewBackground.panels.push(this.viewZoom.futureAxisLabel);
+  this.viewZoom.optionsAxisLabel = new cPanel({
+    align : eAlign.eNone,
+    backgroundColor: 'transparent',
+    image: this.screen.getImageClone(aProperties.optionsAxisImage),
+    imageStretch: true
+  });
+  this.viewZoom.viewBackground.panels.push(this.viewZoom.optionsAxisLabel);
+  this.viewZoom.viewFuture = new cPanel({
     align : eAlign.eClient,
     backgroundColor : 'transparent',
-    onMouseDown : function(aX, aY) { lThis.onViewFlatFuturePanelMouseDown(aX, aY); },
-    onMouseMove : function(aX, aY) { lThis.onViewFlatFuturePanelMouseMove(aX, aY); },
-    onMouseUp : function(aX, aY) { lThis.onViewFlatFuturePanelMouseUp(aX, aY); },
+    onMouseDown : function(aX, aY) { lThis.onViewFuturePanelMouseDown(aX, aY); },
+    onMouseMove : function(aX, aY) { lThis.onViewFuturePanelMouseMove(aX, aY); },
+    onMouseUp : function(aX, aY) { lThis.onViewFuturePanelMouseUp(aX, aY); },
     cursor : 'default',
-    onScroll : function(aDelta) { lThis.onViewFlatFuturePanelScroll(aDelta); },
-    onTap : function(aX, aY) { lThis.onViewFlatFuturePanelTap(aX, aY); }
+    onScroll : function(aDelta, aApp, aScreen, aX, aY) { lThis.zoomBy(aDelta, aX, aY); },
+    onTap : function(aX, aY) { lThis.onViewFuturePanelTap(aX, aY); }
   });
-  this.viewFlat.panels.push(this.viewFlat.viewMultiverse_Future);
-  this.viewFlat.viewMultiverse_FutureOverlay = new cPanel({
+  this.viewZoom.panels.push(this.viewZoom.viewFuture);
+  this.viewZoom.viewOverlay = new cPanel({
     align : eAlign.eClient,
     backgroundColor : 'transparent',
     invisibleToMouseEvents: true
   });
-  this.viewFlat.panels.push(this.viewFlat.viewMultiverse_FutureOverlay);
-  this.viewFit = new cPanel({
-    align : eAlign.eClient,
-    backgroundColor : (this.viewMode == cViewMultiversePanel.eViewMode_Fit ? '#333333' : 'transparent'),
-    visible : (this.viewMode == cViewMultiversePanel.eViewMode_Fit)
-  });
-  this.viewMultiverse.panels.push(this.viewFit);
-  this.viewFit.offsetLeft = 0;
-  this.viewFit.offsetTop = 0;
-  this.viewFit.draggingOffset = false;
-  this.viewFit.draggingOffsetStartLeft = 0;
-  this.viewFit.draggingOffsetStartTop = 0;
-  this.viewFit.draggingOffsetStartX = 0;
-  this.viewFit.draggingOffsetStartY = 0;
-  this.viewFit.futurePanels = [];
-  this.viewFit.columnIndicatorPanels = [];
-  this.viewFit.levelIndicatorPanels = [];
-  this.viewFit.futureAxisImage = this.screen.getImageClone(aProperties.futureAxisImage);
-  this.viewFit.optionsAxisImage = this.screen.getImageClone(aProperties.optionsAxisImage);
-  this.viewFit.viewBackground = new cPanel({
-    align : eAlign.eNone,
-    left: 0,
-    top: 0,
-    width: 20000,
-    height: 20000,
-    backgroundColor : '#222222' //'#333333' //'#ffeead'
-  });
-  this.viewFit.panels.push(this.viewFit.viewBackground);
-  this.viewFit.viewFuture = new cPanel({
-    align : eAlign.eClient,
-    backgroundColor : 'transparent',
-    onMouseDown : function(aX, aY) { lThis.onViewFitFuturePanelMouseDown(aX, aY); },
-    onMouseMove : function(aX, aY) { lThis.onViewFitFuturePanelMouseMove(aX, aY); },
-    onMouseUp : function(aX, aY) { lThis.onViewFitFuturePanelMouseUp(aX, aY); },
-    cursor : 'default',
-    onTap : function(aX, aY) { lThis.onViewFitFuturePanelTap(aX, aY); },
-    onScroll : function(aDelta) { lThis.onViewFitFuturePanelScroll(aDelta); }
-  });
-  this.viewFit.panels.push(this.viewFit.viewFuture);
-  this.viewFit.viewFutureOrigin = new cPanel({
-    align : eAlign.eNone,
-    left: 0,
-    top: 0,
-    width: 20000,
-    height: 20000,
-    backgroundColor : 'transparent' //'#222222'
-  });
-  this.viewFit.viewFuture.panels.push(this.viewFit.viewFutureOrigin);
-  this.viewFit.futureAxisLabel = new cPanel({
-    align : eAlign.eNone,
-    left: 0,
-    top: 0,
-    width: ((117 / 3) | 0),
-    height: ((171 / 3) | 0),
-    backgroundColor: 'transparent',
-    image: this.viewFit.futureAxisImage,
-    imageStretch: true
-  });
-  this.viewFit.viewFuture.panels.push(this.viewFit.futureAxisLabel);
-  this.viewFit.optionsAxisLabel = new cPanel({
-    align : eAlign.eNone,
-    left: 0,
-    top: 0,
-    width: ((275 / 3) | 0),
-    height: ((65 / 3) | 0),
-    backgroundColor: 'transparent',
-    image: this.viewFit.optionsAxisImage,
-    imageStretch: true
-  });
-  this.viewFit.viewFuture.panels.push(this.viewFit.optionsAxisLabel);
-  this.viewFit.viewOverlay = new cPanel({
-    align : eAlign.eClient,
-    backgroundColor : 'transparent',
-    invisibleToMouseEvents: true
-  });
-  this.viewFit.panels.push(this.viewFit.viewOverlay);
+  this.viewZoom.panels.push(this.viewZoom.viewOverlay);
 }
 cViewMultiversePanel.deriveFrom(cPanel);
 (function() {
-  cViewMultiversePanel.eViewMode_Flat = 1;
-  cViewMultiversePanel.eViewMode_Fit = 2;
+  cViewMultiversePanel.cMinColumnWidth = 32;
+  cViewMultiversePanel.cMinLevelHeight = 32;
+  cViewMultiversePanel.cZoomStep = 0.1;
+  cViewMultiversePanel.cDetailScale = 0.45;
+  cViewMultiversePanel.cMaxNewDetailedPanels = 6;
   cViewMultiversePanel.eExpansionMode_Manual = 1;
   cViewMultiversePanel.eExpansionMode_Auto = 2;
   cViewMultiversePanel.prototype.screen = null;
@@ -7108,13 +7035,15 @@ cViewMultiversePanel.deriveFrom(cPanel);
   cViewMultiversePanel.prototype.maxTotalFutures = 1000;
   cViewMultiversePanel.prototype.firstOnVisible = true;
   cViewMultiversePanel.prototype.expansionMode = cViewMultiversePanel.eExpansionMode_Manual;
-  cViewMultiversePanel.prototype.viewMode = cViewMultiversePanel.eViewMode_Fit;
+  cViewMultiversePanel.prototype.zoom = 0;
+  cViewMultiversePanel.prototype.zoomAnimation = null;
+  cViewMultiversePanel.prototype.zoomSliding = false;
+  cViewMultiversePanel.prototype.updatePending = false;
   cViewMultiversePanel.prototype.changesImageId = null;
   cViewMultiversePanel.prototype.evaluateImageId = null;
   cViewMultiversePanel.prototype.viewMultiverse = null;
   cViewMultiversePanel.prototype.viewOverlay = null;
-  cViewMultiversePanel.prototype.viewFlat = null;
-  cViewMultiversePanel.prototype.viewFit = null;
+  cViewMultiversePanel.prototype.viewZoom = null;
   cViewMultiversePanel.prototype.viewOffset = { left: 0, top: 0 };
   cViewMultiversePanel.prototype.topControlPanel = null;
   cViewMultiversePanel.prototype.bottomControlPanel = null;
@@ -7125,11 +7054,7 @@ cViewMultiversePanel.deriveFrom(cPanel);
     }
   };
   cViewMultiversePanel.prototype.onUpdateMultiverse = function() {
-    if (this.viewMode == cViewMultiversePanel.eViewMode_Flat) {
-      this.onUpdateMultiverse_Flat();
-    } else if (this.viewMode == cViewMultiversePanel.eViewMode_Fit) {
-      this.onUpdateMultiverse_Fit(false);
-    }
+    this.onUpdateMultiverse_Zoom();
     var lRunErrorText = '';
     var lChangesError = false;
     var lEvaluationError = false;
@@ -7192,944 +7117,346 @@ cViewMultiversePanel.deriveFrom(cPanel);
       }
     }
   };
-  cViewMultiversePanel.prototype.onUpdateMultiverse_Flat = function() {
-    var lViewMultiverse = this.viewFlat;
-    lViewMultiverse.offsetLeft = this.viewOffset.left;
-    lViewMultiverse.offsetTop = this.viewOffset.top;
-    var lWindowWidth = lViewMultiverse.viewMultiverse_Future.getInnerWidth();
-    var lHalfWindowWidth = ((lWindowWidth / 2) | 0);
-    var lWindowHeight = lViewMultiverse.viewMultiverse_Future.getInnerHeight();
-    var lHalfColumnWidth = ((cMultiverseFuturePanel.cViewColumnWidth / 2) | 0);
-    this.topControlPanel.innerControlPanel.muliverseSizePanel.setNumberOfWorlds(Model.multiverse.totalNumberOfFutures, this.maxTotalFutures);
-    var lShowCenterLine = false;
-    if (lShowCenterLine) {
-      var lShowCenterLineBottomOnly = false;
-      if (lViewMultiverse.centerLinePanel == null) {
-        lViewMultiverse.centerLinePanel = new cPanel({
-          align : eAlign.eCenterVertical,
-          width : 4,
-          backgroundColor : '#ff0000',
-          transparencyPercentage : 30
-        });
-        lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lViewMultiverse.centerLinePanel);
-      }
-      if (lShowCenterLineBottomOnly) {
-        lViewMultiverse.centerLinePanel.align = eAlign.eNone;
-        lViewMultiverse.centerLinePanel.left = lHalfWindowWidth - 2;
-        lViewMultiverse.centerLinePanel.top = ((lWindowHeight / 2) | 0);
-        lViewMultiverse.centerLinePanel.height = ((lWindowHeight / 2) | 0);
-      }
-    }
-    var lShowBlurPanels = false;
-    if (lShowBlurPanels) {
-      if (lViewMultiverse.leftBlurPanel == null) {
-        lViewMultiverse.leftBlurPanel = new cPanel({
-          align : eAlign.eNone,
-          top : 0,
-          backgroundColor : '#000000',
-          transparencyPercentage : 70
-        });
-        lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lViewMultiverse.leftBlurPanel);
-      }
-      if (lViewMultiverse.rightBlurPanel == null) {
-        lViewMultiverse.rightBlurPanel = new cPanel({
-          align : eAlign.eNone,
-          top : 0,
-          backgroundColor : '#000000',
-          transparencyPercentage : 70
-        });
-        lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lViewMultiverse.rightBlurPanel);
-      }
-      /*
-      if (lViewMultiverse.topBlurPanel == null) {
-        lViewMultiverse.topBlurPanel = new cPanel({
-          align : eAlign.eNone,
-          top : 0,
-          width: cMultiverseFuturePanel.cViewColumnWidth,
-          backgroundColor : '#000000',
-          transparencyPercentage : 70
-        });
-        lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lViewMultiverse.topBlurPanel);
-      }
-      */
-      lViewMultiverse.leftBlurPanel.left = 0;
-      lViewMultiverse.leftBlurPanel.width = lHalfWindowWidth - lHalfColumnWidth;
-      lViewMultiverse.leftBlurPanel.height = lWindowHeight;
-      lViewMultiverse.rightBlurPanel.left = lHalfWindowWidth + lHalfColumnWidth;
-      lViewMultiverse.rightBlurPanel.width = lHalfWindowWidth - lHalfColumnWidth;
-      lViewMultiverse.rightBlurPanel.height = lWindowHeight;
-    }
-    /*
-    if (lViewMultiverse.horizontalScrollbarPanel == null) {
-      lViewMultiverse.horizontalScrollbarPanel = new cPanel({
-        align : eAlign.eNone,
-        top : 0,
-        height : 8,
-        backgroundColor : '#000000'
-      });
-      lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lViewMultiverse.horizontalScrollbarPanel);
-    }
-    var lMultiverseWidth = (Model.multiverse.columns.length * cMultiverseFuturePanel.cViewColumnWidth);
-    if (lMultiverseWidth == 0) {
-      lViewMultiverse.horizontalScrollbarPanel.width = lWindowWidth;
-    } else {
-      lViewMultiverse.horizontalScrollbarPanel.width = (((lWindowWidth / lMultiverseWidth) * lWindowWidth) | 0);
-    }
-    var lHalfViewColumnNumber = -((lViewMultiverse.offsetLeft - (cMultiverseFuturePanel.cViewColumnWidth / 2)) / cMultiverseFuturePanel.cViewColumnWidth);
-    var lLeftMostColumnNumber = Model.multiverse.columns[0].columnNumber;
-    var lRightMostColumnNumber = Model.multiverse.columns[Model.multiverse.columns.length - 1].columnNumber;
-    var lMiddleColumnNumber = ((lRightMostColumnNumber + lLeftMostColumnNumber) / 2);
-    var lScrollbarOffset = (((lHalfViewColumnNumber - lMiddleColumnNumber) * cMultiverseFuturePanel.cViewColumnWidth * (lWindowWidth / lMultiverseWidth)) | 0);
-    lViewMultiverse.horizontalScrollbarPanel.left = (lHalfWindowWidth - ((lViewMultiverse.horizontalScrollbarPanel.width / 2) | 0)) + lScrollbarOffset;
-    */
-    var lVisibleColumnNumberLeft = ((-(lHalfColumnWidth + lViewMultiverse.offsetLeft)) / cMultiverseFuturePanel.cViewColumnWidth) | 0;
-    var lVisibleColumnNumberRight = lVisibleColumnNumberLeft + ((lWindowWidth / cMultiverseFuturePanel.cViewColumnWidth) | 0) + 2;
-    var lDrawColumnIndicators = false;
-    if (lDrawColumnIndicators) {
-      for (var ci = 0, cc = lViewMultiverse.columnIndicatorPanels.length; ci < cc; ci++) {
-        lViewMultiverse.columnIndicatorPanels[ci].columnIndicatorHandled = false;
-      }
-      for (var cn = lVisibleColumnNumberLeft; cn <= lVisibleColumnNumberRight; cn++) {
-        if (cn >= 0) {
-          var lColumnIndicator = null;
-          for (var ci = 0, cc = lViewMultiverse.columnIndicatorPanels.length; ci < cc; ci++) {
-            if (lViewMultiverse.columnIndicatorPanels[ci].columnNumber == cn) {
-              lColumnIndicator = lViewMultiverse.columnIndicatorPanels[ci];
-              break;
-            }
-          }
-          if (lColumnIndicator == null) {
-            lColumnIndicator = new cPanel({
-              align : eAlign.eNone,
-              top : 0,
-              width : cMultiverseFuturePanel.cViewColumnWidth,
-              height : ((cMultiverseFuturePanel.cViewHeight / 2) | 0),
-              backgroundColor : '#666666',
-              transparencyPercentage : 50,
-              color: '#000000',
-              fontSize: 36,
-              borderColor: '#333333',
-              borderLeft: 1,
-              borderRight: 1,
-              textAlign: eTextAlign.eCenter,
-              innerHTML: (Math.abs(cn + 1) + '')
-            });
-            lColumnIndicator.columnNumber = cn;
-            lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lColumnIndicator);
-            lViewMultiverse.columnIndicatorPanels.push(lColumnIndicator);
-          }
-          lColumnIndicator.left = (lViewMultiverse.offsetLeft + (cn * cMultiverseFuturePanel.cViewColumnWidth)) - lHalfColumnWidth;
-          var lIndicatorBackgroundColor = '#666666';
-          var lIndicatorTextColor = '#990000';
-          if (Math.abs((lColumnIndicator.left + lHalfColumnWidth) - lHalfWindowWidth) < lHalfColumnWidth) {
-            lIndicatorBackgroundColor = '#cccccc';
-          }
-          if (cn < 0) {
-            lIndicatorTextColor = '#999900';
-          } else if (cn > 0) {
-            lIndicatorTextColor = '#000099';
-          }
-          lIndicatorTextColor = '#ffffff';
-          lColumnIndicator.backgroundColor = lIndicatorBackgroundColor;
-          lColumnIndicator.color = lIndicatorTextColor;
-          lColumnIndicator.columnIndicatorHandled = true;
-        }
-      }
-      for (var ci = 0, cc = lViewMultiverse.columnIndicatorPanels.length; ci < cc; ci++) {
-        if (!lViewMultiverse.columnIndicatorPanels[ci].columnIndicatorHandled) {
-          lViewMultiverse.viewMultiverse_FutureOverlay.removePanelWithoutRerender(lViewMultiverse.columnIndicatorPanels[ci]);
-          lViewMultiverse.columnIndicatorPanels.splice(ci, 1);
-          ci--;
-          cc--;
-        }
-      }
-    }
-    var lVisibleLevelTop = -((lViewMultiverse.offsetTop / cMultiverseFuturePanel.cViewHeight) | 0);
-    if (lVisibleLevelTop < 0) {
-      lVisibleLevelTop = 0;
-    }
-    var lVisibleLevelBottom = lVisibleLevelTop + (((lWindowHeight + cMultiverseFuturePanel.cViewHeight) / cMultiverseFuturePanel.cViewHeight) | 0);
-    if (lVisibleLevelBottom < 0) {
-      lVisibleLevelBottom = 0;
-    }
-    for (var li = 0, lc = lViewMultiverse.levelIndicatorPanels.length; li < lc; li++) {
-      lViewMultiverse.levelIndicatorPanels[li].levelIndicatorHandled = false;
-    }
-    for (var ln = lVisibleLevelTop; ln <= lVisibleLevelBottom; ln++) {
-      var lLevelIndicator = null;
-      for (var li = 0, lc = lViewMultiverse.levelIndicatorPanels.length; li < lc; li++) {
-        if (lViewMultiverse.levelIndicatorPanels[li].levelNumber == ln) {
-          lLevelIndicator = lViewMultiverse.levelIndicatorPanels[li];
-          break;
-        }
-      }
-      if (lLevelIndicator == null) {
-        lLevelIndicator = new cPanel({
-          align : eAlign.eNone,
-          width : ((cMultiverseFuturePanel.cViewColumnWidth / 2) | 0),
-          height : cMultiverseFuturePanel.cViewHeight,
-          paddingTop : ((cMultiverseFuturePanel.cViewHeight / 5) | 0),
-          backgroundColor : '#666666',
-          transparencyPercentage : 50,
-          color: '#ffffff',
-          fontSize: 36,
-          borderColor: '#333333',
-          borderTop: 1,
-          borderBottom: 1,
-          textAlign: eTextAlign.eCenter,
-          innerHTML: ((ln == 0) ? 'now' : (ln + ''))
-        });
-        lLevelIndicator.levelNumber = ln;
-        lViewMultiverse.viewMultiverse_FutureOverlay.panels.push(lLevelIndicator);
-        lViewMultiverse.levelIndicatorPanels.push(lLevelIndicator);
-      }
-      lLevelIndicator.left = lWindowWidth - lLevelIndicator.width;
-      lLevelIndicator.top = lViewMultiverse.offsetTop + (ln * cMultiverseFuturePanel.cViewHeight);
-      var lIndicatorBackgroundColor = '#666666';
-      var lIndicatorTextColor = '#ffffff';
-      lLevelIndicator.backgroundColor = lIndicatorBackgroundColor;
-      lLevelIndicator.color = lIndicatorTextColor;
-      lLevelIndicator.levelIndicatorHandled = true;
-    }
-    for (var li = 0, lc = lViewMultiverse.levelIndicatorPanels.length; li < lc; li++) {
-      if (!lViewMultiverse.levelIndicatorPanels[li].levelIndicatorHandled) {
-        lViewMultiverse.viewMultiverse_FutureOverlay.removePanelWithoutRerender(lViewMultiverse.levelIndicatorPanels[li]);
-        lViewMultiverse.levelIndicatorPanels.splice(li, 1);
-        li--;
-        lc--;
-      }
-    }
-    lViewMultiverse.viewMultiverse_FutureOverlay.rerender();
-    var lOuterLeftSize = 400;
-    var lOuterTopSize = 140;
-    var lNeedToRerenderFutureBackgroundPanel = false;
-    if (lViewMultiverse.outerMultiversePanel == null) {
-      lViewMultiverse.outerMultiversePanel = new cPanel({
-        align : eAlign.eNone,
-        backgroundColor : '#333333'
-      });
-      lViewMultiverse.viewMultiverse_FutureBackground.panels.push(lViewMultiverse.outerMultiversePanel);
-      var lFutureAxisLabel = new cPanel({
-        align : eAlign.eNone,
-        left: 270,
-        top: 190,
-        width: 117,
-        height: 171,
-        backgroundColor: 'transparent',
-        image: lViewMultiverse.futureAxisImage,
-        imageStretch: true
-      });
-      lViewMultiverse.outerMultiversePanel.panels.push(lFutureAxisLabel);
-      var lOptionsAxisLabel = new cPanel({
-        align : eAlign.eNone,
-        left: 500,
-        top: 56,
-        width: 275,
-        height: 65,
-        backgroundColor: 'transparent',
-        image: lViewMultiverse.optionsAxisImage,
-        imageStretch: true
-      });
-      lViewMultiverse.outerMultiversePanel.panels.push(lOptionsAxisLabel);
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.outerMultiversePanel.width != ((lWindowWidth * 2) + lOuterLeftSize)) {
-      lViewMultiverse.outerMultiversePanel.width = ((lWindowWidth * 2) + lOuterLeftSize);
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.outerMultiversePanel.height != ((lWindowHeight * 2) + lOuterTopSize)) {
-      lViewMultiverse.outerMultiversePanel.height = ((lWindowHeight * 2) + lOuterTopSize);
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    var lOuterMultiversePanelLeft = -lWindowWidth; // out of sight
-    var lOuterMultiversePanelTop = -lWindowHeight; // out of sight
-    if (lViewMultiverse.offsetLeft > -lWindowWidth) {
-      lOuterMultiversePanelLeft = lViewMultiverse.offsetLeft - (((cMultiverseFuturePanel.cViewColumnWidth / 2) | 0) + lOuterLeftSize);
-      if (lOuterMultiversePanelLeft < -(lOuterLeftSize + lWindowWidth)) {
-        lOuterMultiversePanelLeft = -(lOuterLeftSize + lWindowWidth);
-      }
-    }
-    if (lViewMultiverse.offsetTop > -lWindowHeight) {
-      lOuterMultiversePanelTop = (lViewMultiverse.offsetTop - lOuterTopSize) - 40;
-      if (lOuterMultiversePanelTop < -(lOuterTopSize + lWindowHeight)) {
-        lOuterMultiversePanelTop = -(lOuterTopSize + lWindowHeight);
-      }
-    }
-    if (lViewMultiverse.outerMultiversePanel.left != lOuterMultiversePanelLeft) {
-      lViewMultiverse.outerMultiversePanel.left = lOuterMultiversePanelLeft;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.outerMultiversePanel.top != lOuterMultiversePanelTop) {
-      lViewMultiverse.outerMultiversePanel.top = lOuterMultiversePanelTop;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.visibleMultiversePanel == null) {
-      lViewMultiverse.visibleMultiversePanel = new cPanel({
-        align : eAlign.eNone,
-        backgroundColor : '#222222'
-      });
-      lViewMultiverse.viewMultiverse_FutureBackground.panels.push(lViewMultiverse.visibleMultiversePanel);
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.visibleMultiversePanel.width != lWindowWidth) {
-      lViewMultiverse.visibleMultiversePanel.width = lWindowWidth;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.visibleMultiversePanel.height != lWindowHeight) {
-      lViewMultiverse.visibleMultiversePanel.height = lWindowHeight;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    var lVisibleMultiversePanelLeft = 0;
-    var lVisibleMultiversePanelTop = 0;
-    if (lViewMultiverse.offsetLeft > 0) {
-      lVisibleMultiversePanelLeft = lViewMultiverse.offsetLeft - (((cMultiverseFuturePanel.cViewColumnWidth / 2) | 0) + 10);
-      if (lVisibleMultiversePanelLeft < 0) {
-        lVisibleMultiversePanelLeft = 0;
-      }
-    }
-    if (lViewMultiverse.offsetTop > 0) {
-      lVisibleMultiversePanelTop = lViewMultiverse.offsetTop - 40;
-      if (lVisibleMultiversePanelTop < 0) {
-        lVisibleMultiversePanelTop = 0;
-      }
-    }
-    if (lViewMultiverse.visibleMultiversePanel.left != lVisibleMultiversePanelLeft) {
-      lViewMultiverse.visibleMultiversePanel.left = lVisibleMultiversePanelLeft;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    if (lViewMultiverse.visibleMultiversePanel.top != lVisibleMultiversePanelTop) {
-      lViewMultiverse.visibleMultiversePanel.top = lVisibleMultiversePanelTop;
-      lNeedToRerenderFutureBackgroundPanel = true;
-    }
-    var lNeedToRerenderFuturePanel = false;
-    var lFutureIDsDrawn = [];
-    for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-      lViewMultiverse.futurePanels[fi].futurePanelHandled = false;
-    }
-    for (var cn = lVisibleColumnNumberLeft; cn <= lVisibleColumnNumberRight; cn++) {
-      var lMultiverseColumn = Model.multiverse.getColumnByColumnNumber(cn);
-      if (lMultiverseColumn != null) {
-        for (var ln = lVisibleLevelTop; (ln <= lVisibleLevelBottom) && (ln < lMultiverseColumn.futures.length); ln++) {
-          var lFuture = lMultiverseColumn.futures[ln];
-          var lFutureDrawn = false;
-          for (var fi = 0, fc = lFutureIDsDrawn.length; fi < fc; fi++) {
-            if (lFutureIDsDrawn[fi] == lFuture.id) {
-              lFutureDrawn = true;
-              break;
-            }
-          }
-          if (!lFutureDrawn) {
-            lFutureIDsDrawn.push(lFuture.id);
-            /*
-            if (this.expansionMode == cViewMultiversePanel.eExpansionMode_Auto) {
-              if (!lFuture.futuresDetermined) {
-                if (lSelectedVisibleUndeterminedFuture == null) {
-                  lSelectedVisibleUndeterminedFuture = lFuture;
-                }
-              }
-            }
-            */
-            var lFuturePanel = null;
-            for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-              if (lViewMultiverse.futurePanels[fi].future.id == lFuture.id) {
-                lFuturePanel = lViewMultiverse.futurePanels[fi];
-                break;
-              }
-            }
-            if (lFuturePanel == null) {
-              lFuturePanel = new cMultiverseFuturePanel({
-                align : eAlign.eNone,
-                left : 0,
-                top : 0,
-                width : cMultiverseFuturePanel.cViewColumnWidth,
-                height : cMultiverseFuturePanel.cViewHeight,
-                backgroundColor : 'transparent',
-                screen : this.screen,
-                future : lFuture,
-                changesImageId : this.changesImageId,
-                evaluateImageId : this.evaluateImageId
-              });
-              lViewMultiverse.viewMultiverse_Future.panels.push(lFuturePanel);
-              lViewMultiverse.futurePanels.push(lFuturePanel);
-              lNeedToRerenderFuturePanel = true;
-            }
-            var lFutureBorderColor = cMultiverseFuturePanel.evaluationColor(lFuture);
-            var lFutureState = cMultiverseFuturePanel.evaluationText(lFuture);
-            var lFutureTerminated = (lFuture.evaluation.end || lFuture.evaluation.ignore ||  lFuture.evaluation.goal || lFuture.evaluation.illegal);
-            var lFutureLeft = (lFuture.multiverseColumns[0].columnNumber * cMultiverseFuturePanel.cViewColumnWidth) - ((cMultiverseFuturePanel.cViewColumnWidth / 2) | 0);
-            var lFutureTop = (lFuture.level * cMultiverseFuturePanel.cViewHeight);
-            var lFutureWidth = (lFuture.multiverseColumns.length * cMultiverseFuturePanel.cViewColumnWidth);
-            var lFutureHeight = cMultiverseFuturePanel.cViewHeight;
-            var lMarginWidth = 2;
-            var lMarginHeight = 2;
-            if (lFuturePanel.top != (lViewMultiverse.offsetTop + lFutureTop)) {
-              lFuturePanel.top = (lViewMultiverse.offsetTop + lFutureTop);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.left != (lViewMultiverse.offsetLeft + lFutureLeft + lMarginWidth)) {
-              lFuturePanel.left = (lViewMultiverse.offsetLeft + lFutureLeft + lMarginWidth);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.width != (lFutureWidth - (lMarginWidth * 2))) {
-              lFuturePanel.width = (lFutureWidth - (lMarginWidth * 2));
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.height != (lFutureHeight - (lMarginHeight * 2))) {
-              lFuturePanel.setHeight(lFutureHeight - (lMarginHeight * 2));
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.state != lFutureState) {
-              lFuturePanel.setState(lFutureState);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.stateColor != lFutureBorderColor) {
-              lFuturePanel.setStateColor(lFutureBorderColor);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lNeedToRerenderFuturePanel) {
-              lFuturePanel.setFocusLine(lHalfWindowWidth);
-            }
-            lFuturePanel.futurePanelHandled = true;
-            var lDrawLinks = true;
-            if (lDrawLinks) {
-              if (lFuture.futures.length > 0) {
-                if (!lFuturePanel.futureConnectorHorizontal) {
-                  lFuturePanel.futureConnectorHorizontal = new cPanel({
-                    align : eAlign.eNone,
-                    left : 0,
-                    top : 0,
-                    width : 1,
-                    height : 8,
-                    backgroundColor : '#666666'
-                  });
-                  lViewMultiverse.viewMultiverse_FutureBackground.panels.push(lFuturePanel.futureConnectorHorizontal);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.futureConnectorHorizontal.top != (lFuturePanel.top + ((cMultiverseFuturePanel.cViewHeight / 2) | 0))) {
-                  lFuturePanel.futureConnectorHorizontal.top = (lFuturePanel.top + ((cMultiverseFuturePanel.cViewHeight / 2) | 0));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                var lHalfwayFirstFuturesColumnWidth = (((lFuture.futures[0].multiverseColumns.length * cMultiverseFuturePanel.cViewColumnWidth) / 2) | 0);
-                if (lFuturePanel.futureConnectorHorizontal.left != ((lFuturePanel.left + lHalfwayFirstFuturesColumnWidth) - 6)) {
-                  lFuturePanel.futureConnectorHorizontal.left = ((lFuturePanel.left + lHalfwayFirstFuturesColumnWidth) - 6);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                var lHalfwayLastFuturesColumnWidth = (((lFuture.futures[lFuture.futures.length - 1].multiverseColumns.length * cMultiverseFuturePanel.cViewColumnWidth) / 2) | 0);
-                if (lFuturePanel.futureConnectorHorizontal.width != (lFutureWidth - (lHalfwayFirstFuturesColumnWidth + lHalfwayLastFuturesColumnWidth))) {
-                  lFuturePanel.futureConnectorHorizontal.width = (lFutureWidth - (lHalfwayFirstFuturesColumnWidth + lHalfwayLastFuturesColumnWidth));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              }
-              var lPastPanel = null;
-              if (lFuture.past) {
-                for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-                  if (lViewMultiverse.futurePanels[fi].future.id == lFuture.past.id) {
-                    lPastPanel = lViewMultiverse.futurePanels[fi];
-                    break;
-                  }
-                }
-              }
-              if (lPastPanel != null) {
-                if (!lFuturePanel.pastConnectorVertical) {
-                  lFuturePanel.pastConnectorVertical = new cPanel({
-                    align : eAlign.eNone,
-                    left : 0,
-                    top : 0,
-                    width : 8,
-                    height : cMultiverseFuturePanel.cViewHeight,
-                    backgroundColor : '#666666'
-                  });
-                  lViewMultiverse.viewMultiverse_FutureBackground.panels.push(lFuturePanel.pastConnectorVertical);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.pastConnectorVertical.left != ((lFuturePanel.left + ((lFutureWidth / 2) | 0)) - 6)) {
-                  lFuturePanel.pastConnectorVertical.left = ((lFuturePanel.left + ((lFutureWidth / 2) | 0)) - 6);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.pastConnectorVertical.top != (lFuturePanel.top - ((cMultiverseFuturePanel.cViewHeight / 2) | 0))) {
-                  lFuturePanel.pastConnectorVertical.top = (lFuturePanel.top - ((cMultiverseFuturePanel.cViewHeight / 2) | 0));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              } else {
-                if (lFuturePanel.pastConnectorVertical) {
-                  lViewMultiverse.viewMultiverse_FutureBackground.removePanelWithoutRerender(lFuturePanel.pastConnectorVertical);
-                  lFuturePanel.pastConnectorVertical = null;
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              }
-            }
-            if (!lFuture.futuresDetermined) {
-              if (!lFuturePanel.terminatorPanel) {
-                lFuturePanel.terminatorPanel = new cPanel({
-                  align : eAlign.eNone,
-                  left : 0,
-                  top : 0,
-                  width : cMultiverseFuturePanel.cViewColumnWidth,
-                  height : cMultiverseFuturePanel.cViewHeight,
-                  backgroundColor : '#96ceb4', //'#666666',
-                  transparencyPercentage: 15,
-                  shape: cPanel.cShapeRoundRect,
-                  borderRadius: 40,
-                  textAlign: eTextAlign.eCenter,
-                  color: '#000000',
-                  fontSize: 40
-                });
-                lViewMultiverse.viewMultiverse_Future.panels.push(lFuturePanel.terminatorPanel);
-                if (!lFuture.futuresDetermined) {
-                  (function() {
-                    var lThisFuture = lFuture;
-                    lFuturePanel.terminatorPanel.onTap = function() {
-                      this.stopBubble = true;
-                      var lFoundFuture = false;
-                      for (var fi = 0, fc = Model.allUndeterminedFutures.length; fi < fc; fi++) {
-                        if (Model.allUndeterminedFutures[fi].future.id == lThisFuture.id) {
-                          lFoundFuture = true;
-                          break;
-                        }
-                      }
-                      if (!lFoundFuture) {
-                        Model.allUndeterminedFutures.push(lThisFuture);
-                      }
-                    };
-                  })();
-                }
-                  lFuturePanel.terminatorPanel.image = this.screen.getImageClone(lViewMultiverse.expandImageId);
-                  lFuturePanel.terminatorPanel.imageStretchWidth = 90;
-                  lFuturePanel.terminatorPanel.imageStretchHeight = 90;
-                  lFuturePanel.terminatorPanel.innerHTML = '';
-                lNeedToRerenderFuturePanel = true;
-              }
-              var lTerminatorPanelLeftRightMargin = 20;
-              var lTerminatorPanelBottomMargin = 10;
-              if (lFuturePanel.terminatorPanel.left != (lFuturePanel.left + lTerminatorPanelLeftRightMargin)) {
-                lFuturePanel.terminatorPanel.left = lFuturePanel.left + lTerminatorPanelLeftRightMargin;
-                lNeedToRerenderFuturePanel = true;
-              }
-              if (lFuturePanel.terminatorPanel.top != (lFuturePanel.top + (((cMultiverseFuturePanel.cViewHeight * 3) / 5) |0))) {
-                lFuturePanel.terminatorPanel.top = (lFuturePanel.top + (((cMultiverseFuturePanel.cViewHeight * 3) / 5) |0));
-                lNeedToRerenderFuturePanel = true;
-              }
-              if (lFuturePanel.terminatorPanel.width != (lFuturePanel.width - (2 * lTerminatorPanelLeftRightMargin))) {
-                lFuturePanel.terminatorPanel.width = lFuturePanel.width - (2 * lTerminatorPanelLeftRightMargin);
-                lNeedToRerenderFuturePanel = true;
-              }
-              if (lFuturePanel.terminatorPanel.height != (cMultiverseFuturePanel.cViewHeight - lTerminatorPanelBottomMargin)) {
-                lFuturePanel.terminatorPanel.height = cMultiverseFuturePanel.cViewHeight - lTerminatorPanelBottomMargin;
-                lNeedToRerenderFuturePanel = true;
-              }
-            } else {
-              if (lFuturePanel.terminatorPanel) {
-                lViewMultiverse.viewMultiverse_Future.removePanelWithoutRerender(lFuturePanel.terminatorPanel);
-                lFuturePanel.terminatorPanel = null;
-                lNeedToRerenderFuturePanel = true;
-              }
-            }
-          }
-        }
-      }
-    }
-    for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-      if (!lViewMultiverse.futurePanels[fi].futurePanelHandled) {
-        if (lViewMultiverse.futurePanels[fi].futureConnectorHorizontal) {
-          lViewMultiverse.viewMultiverse_FutureBackground.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].futureConnectorHorizontal);
-          lViewMultiverse.futurePanels[fi].futureConnectorHorizontal = null;
-          lNeedToRerenderFutureBackgroundPanel = true;
-        }
-        if (lViewMultiverse.futurePanels[fi].pastConnectorVertical) {
-          lViewMultiverse.viewMultiverse_FutureBackground.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].pastConnectorVertical);
-          lViewMultiverse.futurePanels[fi].pastConnectorVertical = null;
-          lNeedToRerenderFutureBackgroundPanel = true;
-        }
-        if (lViewMultiverse.futurePanels[fi].terminatorPanel) {
-          lViewMultiverse.viewMultiverse_Future.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].terminatorPanel);
-          lViewMultiverse.futurePanels[fi].terminatorPanel = null;
-        }
-        lViewMultiverse.viewMultiverse_Future.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi]);
-        lNeedToRerenderFuturePanel = true;
-        lViewMultiverse.futurePanels.splice(fi, 1);
-        fi--;
-        fc--;
-      }
-    }
-    if (lNeedToRerenderFutureBackgroundPanel) {
-      lViewMultiverse.viewMultiverse_FutureBackground.rerender();
-    }
-    if (lNeedToRerenderFuturePanel) {
-      lViewMultiverse.viewMultiverse_Future.rerender();
-    }
-    /*
-    if (lSelectedVisibleUndeterminedFuture != null) {
-      var lFoundSelectedFuture = false;
-      for (var fi = 0, fc = Model.allUndeterminedFutures.length; fi < fc; fi++) {
-        if (Model.allUndeterminedFutures[fi].future.id == lSelectedVisibleUndeterminedFuture.id) {
-          lFoundSelectedFuture = true;
-          break;
-        }
-      }
-      if (!lFoundSelectedFuture) {
-        Model.allUndeterminedFutures.push(lSelectedVisibleUndeterminedFuture);
-      }
-    }
-    */
+  cViewMultiversePanel.prototype.getColumnWidth = function() {
+    return cViewMultiversePanel.cMinColumnWidth * Math.pow(cMultiverseFuturePanel.cViewColumnWidth / cViewMultiversePanel.cMinColumnWidth, this.zoom);
   };
-  cViewMultiversePanel.prototype.onUpdateMultiverse_Fit = function(aJustDragMultiverse) {
-    var lViewMultiverse = this.viewFit;
+  cViewMultiversePanel.prototype.getLevelHeight = function() {
+    return cViewMultiversePanel.cMinLevelHeight * Math.pow(cMultiverseFuturePanel.cViewHeight / cViewMultiversePanel.cMinLevelHeight, this.zoom);
+  };
+  cViewMultiversePanel.prototype.getLabelScale = function() {
+    return (1 / 3) + ((2 / 3) * ((this.getColumnWidth() - cViewMultiversePanel.cMinColumnWidth) / (cMultiverseFuturePanel.cViewColumnWidth - cViewMultiversePanel.cMinColumnWidth)));
+  };
+  cViewMultiversePanel.prototype.getFutureColumn = function(aFuture) {
+    return aFuture.multiverseColumns[0].columnNumber + ((aFuture.multiverseColumns.length - 1) / 2);
+  };
+  cViewMultiversePanel.prototype.goHome = function() {
+    var lHalfWindowWidth = ((this.viewZoom.viewFuture.getInnerWidth() / 2) | 0);
+    this.viewOffset.left = (this.getColumnWidth() / 2) + 30 + (127 * this.getLabelScale());
+    if ((lHalfWindowWidth > 0) && (this.viewOffset.left > lHalfWindowWidth)) {
+      this.viewOffset.left = lHalfWindowWidth;
+    }
+    this.viewOffset.top = 40 + (100 * this.getLabelScale());
+  };
+  cViewMultiversePanel.prototype.setZoom = function(aZoom, aX, aY) {
+    var lX = (typeof aX != 'undefined') ? aX : (this.viewZoom.viewFuture.getInnerWidth() / 2);
+    var lY = (typeof aY != 'undefined') ? aY : (this.viewZoom.viewFuture.getInnerHeight() / 2);
+    var lColumnWidth = this.getColumnWidth();
+    var lLevelHeight = this.getLevelHeight();
+    this.zoom = Math.min(Math.max(aZoom, 0), 1);
+    this.viewOffset.left = lX - ((lX - this.viewOffset.left) * (this.getColumnWidth() / lColumnWidth));
+    this.viewOffset.top = lY - ((lY - this.viewOffset.top) * (this.getLevelHeight() / lLevelHeight));
+    this.onUpdateMultiverse();
+  };
+  cViewMultiversePanel.prototype.zoomBy = function(aDelta, aX, aY) {
+    this.zoomAnimation = null;
+    this.setZoom(this.zoom + (aDelta * cViewMultiversePanel.cZoomStep), aX, aY);
+  };
+  cViewMultiversePanel.prototype.animateZoom = function(aZoom, aX, aY) {
+    var lAnimation = {};
+    this.zoomAnimation = lAnimation;
+    cLib.animate(this.zoom, aZoom, 250,
+      function(aValue) {
+        if (this.zoomAnimation === lAnimation) {
+          this.setZoom(aValue, aX, aY);
+        }
+      },
+      function(aValue) {
+        if (this.zoomAnimation === lAnimation) {
+          this.zoomAnimation = null;
+          this.setZoom(aValue, aX, aY);
+        }
+      },
+      this
+    );
+  };
+  cViewMultiversePanel.prototype.setZoomFromSlider = function(aX) {
+    var lLength = this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.getInnerWidth() - 12;
+    if (lLength > 0) {
+      this.zoomAnimation = null;
+      this.setZoom((aX - 6) / lLength);
+    }
+  };
+  cViewMultiversePanel.prototype.updateZoomSlider = function() {
+    var lSliderPanel = this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel;
+    var lLength = lSliderPanel.trackPanel.getInnerWidth() - 12;
+    if (lLength > 0) {
+      lSliderPanel.outPanel.color = (this.zoom == 0) ? '#ffffff' : '#cccccc';
+      lSliderPanel.inPanel.color = (this.zoom == 1) ? '#ffffff' : '#cccccc';
+      lSliderPanel.trackPanel.linePanel.width = lLength;
+      lSliderPanel.trackPanel.fillPanel.width = Math.round(this.zoom * lLength);
+      lSliderPanel.trackPanel.handlePanel.left = Math.round(this.zoom * lLength);
+      lSliderPanel.rerender();
+    }
+  };
+  cViewMultiversePanel.prototype.expandFuture = function(aFuture) {
+    for (var fi = 0, fc = Model.allUndeterminedFutures.length; fi < fc; fi++) {
+      if (Model.allUndeterminedFutures[fi].future.id == aFuture.id) {
+        return;
+      }
+    }
+    Model.allUndeterminedFutures.push(aFuture);
+  };
+  cViewMultiversePanel.prototype.createFuturePanel = function(aFuture, aDetailed) {
     var lThis = this;
-    var lWindowWidth = lViewMultiverse.viewFuture.getInnerWidth();
-    var lHalfWindowWidth = ((lWindowWidth / 2) | 0);
-    var lWindowHeight = lViewMultiverse.viewFuture.getInnerHeight();
-    var lHalfWindowHeight = ((lWindowHeight / 2) | 0);
-    var lNumberOfColumns = Model.multiverse.columns.length;
-    var lColumnWidthReal = lWindowWidth / lNumberOfColumns;
-    var lNumberOfVisibleColumns = lNumberOfColumns;
-    var lZoomedWidth = ((lWindowWidth * (32 / cMultiverseFuturePanel.cViewColumnWidth)) | 0);
-    var lZoomedHeight = ((lWindowHeight * (32 / cMultiverseFuturePanel.cViewHeight)) | 0);
-    var lZoomAlignOffsetLeft = lHalfWindowWidth - ((lZoomedWidth / 2) | 0);
-    var lZoomAlignOffsetTop = lHalfWindowHeight - ((lZoomedHeight / 2) | 0);
-    lViewMultiverse.offsetLeft = lZoomAlignOffsetLeft + ((this.viewOffset.left * (32 / cMultiverseFuturePanel.cViewColumnWidth)) | 0);
-    lViewMultiverse.offsetTop = lZoomAlignOffsetTop + ((this.viewOffset.top * (32 / cMultiverseFuturePanel.cViewHeight)) | 0);
-    if (lViewMultiverse.viewFutureOrigin.left != lViewMultiverse.offsetLeft) {
-      lViewMultiverse.viewFutureOrigin.setLeft(lViewMultiverse.offsetLeft);
-      this.viewFit.futureAxisLabel.setLeft(lViewMultiverse.offsetLeft - 40);
-      this.viewFit.optionsAxisLabel.setLeft(lViewMultiverse.offsetLeft + 36);
-    }
-    if (lViewMultiverse.viewFutureOrigin.top != lViewMultiverse.offsetTop) {
-      lViewMultiverse.viewFutureOrigin.setTop(lViewMultiverse.offsetTop);
-      this.viewFit.futureAxisLabel.setTop(lViewMultiverse.offsetTop + 36);
-      this.viewFit.optionsAxisLabel.setTop(lViewMultiverse.offsetTop - 26);
-    }
-    if (lViewMultiverse.viewBackground.left != lViewMultiverse.offsetLeft) {
-      lViewMultiverse.viewBackground.setLeft(lViewMultiverse.offsetLeft);
-    }
-    if (lViewMultiverse.viewBackground.top != lViewMultiverse.offsetTop) {
-      lViewMultiverse.viewBackground.setTop(lViewMultiverse.offsetTop);
-    }
-    if (aJustDragMultiverse) {
-      return;
-    }
-    this.topControlPanel.innerControlPanel.muliverseSizePanel.setNumberOfWorlds(Model.multiverse.totalNumberOfFutures, this.maxTotalFutures);
-      lColumnWidthReal = 32;
-      lNumberOfVisibleColumns = ((lWindowWidth / lColumnWidthReal) | 0);
-    if (lViewMultiverse.viewFutureOrigin.width != ((lNumberOfColumns * (lColumnWidthReal + 1)) | 0)) {
-      lViewMultiverse.viewFutureOrigin.setWidth(((lNumberOfColumns + 1) * lColumnWidthReal));
-    }
-    if (lViewMultiverse.viewBackground.width != lViewMultiverse.viewFutureOrigin.width) {
-      lViewMultiverse.viewBackground.setWidth(lViewMultiverse.viewFutureOrigin.width);
-    }
-    var lLevelHeight = 40;
-    if (lLevelHeight > lColumnWidthReal) {
-      lLevelHeight = lColumnWidthReal;
-    }
-    var lNeedToRerenderOverlayPanel = false;
-    if (!lViewMultiverse.viewOverlay.ZoomBoundaryPanel) {
-      lViewMultiverse.viewOverlay.ZoomBoundaryPanel = new cPanel({
+    var lFuturePanel = null;
+    if (aDetailed) {
+      lFuturePanel = new cMultiverseFuturePanel({
         align : eAlign.eNone,
-        left: 0,
-        top: 0,
-        width: 500,
-        height: 500,
-        border: 1,
-        borderColor: '#cc0000',
-        backgroundColor : 'transparent'
+        backgroundColor : 'transparent',
+        screen : this.screen,
+        future : aFuture,
+        changesImageId : this.changesImageId,
+        evaluateImageId : this.evaluateImageId
       });
-      lViewMultiverse.viewOverlay.panels.push(lViewMultiverse.viewOverlay.ZoomBoundaryPanel);
-      lNeedToRerenderOverlayPanel = true;
-    }
-    lViewMultiverse.viewOverlay.ZoomBoundaryPanel.left = lZoomAlignOffsetLeft + 32;
-    lViewMultiverse.viewOverlay.ZoomBoundaryPanel.top = lZoomAlignOffsetTop;
-    lViewMultiverse.viewOverlay.ZoomBoundaryPanel.width = lZoomedWidth;
-    lViewMultiverse.viewOverlay.ZoomBoundaryPanel.height = lZoomedHeight;
-    lNeedToRerenderOverlayPanel = true;
-    var lNeedToRerenderFutureBackgroundPanel = false;
-    var lNeedToRerenderFuturePanel = false;
-    var lFutureIDsDrawn = [];
-    for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-      lViewMultiverse.futurePanels[fi].futurePanelHandled = false;
-    }
-    for (var ci = 0; ci < lNumberOfColumns; ci++) {
-      var lMultiverseColumn = Model.multiverse.columns[ci];
-      if (lMultiverseColumn != null) {
-        for (var li = 0; li < lMultiverseColumn.futures.length; li++) {
-          var lFuture = lMultiverseColumn.futures[li];
-          var lFutureDrawn = false;
-          for (var fi = 0, fc = lFutureIDsDrawn.length; fi < fc; fi++) {
-            if (lFutureIDsDrawn[fi] == lFuture.id) {
-              lFutureDrawn = true;
-              break;
-            }
-          }
-          if (!lFutureDrawn) {
-            lFutureIDsDrawn.push(lFuture.id);
-            /*
-            if (this.expansionMode == cViewMultiversePanel.eExpansionMode_Auto) {
-              if (!lFuture.futuresDetermined) {
-                var lDepthFirst = false;
-                if (lDepthFirst) {
-                  if (lSelectedVisibleUndeterminedFuture == null) {
-                    lSelectedVisibleUndeterminedFuture = lFuture;
-                  }
-                } else {
-                  lSelectedVisibleUndeterminedFuture = lFuture;
-                }
-              }
-            }
-            */
-            var lFuturePanel = null;
-            for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-              if (lViewMultiverse.futurePanels[fi].future.id == lFuture.id) {
-                lFuturePanel = lViewMultiverse.futurePanels[fi];
-                break;
-              }
-            }
-            if (lFuturePanel == null) {
-              lFuturePanel = new cPanel({ // new cMultiverseFuturePanel({
-                align : eAlign.eNone,
-                left : 0,
-                top : 0,
-                width : cMultiverseFuturePanel.cViewColumnWidth,
-                height : lLevelHeight,
-                border: 2,
-                borderColor : '#000000',
-                paddingLeft : 5,
-                backgroundColor : '#ffffff',
-                color : '#ffffff',
-                fontSize : 30,
-                onTap: function() {
-                  if (!this.future.futuresDetermined) {
-                    this.stopBubble = true;
-                    var lFoundFuture = false;
-                    for (var fi = 0, fc = Model.allUndeterminedFutures.length; fi < fc; fi++) {
-                      if (Model.allUndeterminedFutures[fi].future.id == this.future.id) {
-                        lFoundFuture = true;
-                        break;
-                      }
-                    }
-                    if (!lFoundFuture) {
-                      Model.allUndeterminedFutures.push(this.future);
-                    }
-                  }
-                }
-              });
-              lFuturePanel.future = lFuture;
-              lViewMultiverse.viewFutureOrigin.panels.push(lFuturePanel);
-              lViewMultiverse.futurePanels.push(lFuturePanel);
-              lNeedToRerenderFuturePanel = true;
-            }
-            var lFutureBorderColor = cMultiverseFuturePanel.evaluationColor(lFuture);
-            var lFutureInnerHTML = ' '; // set to non-empty string, otherwise update of cPanel.innerHTML does nt work.
-            var lFutureState = cMultiverseFuturePanel.evaluationText(lFuture);
-            var lFutureTerminated = (lFuture.evaluation.end || lFuture.evaluation.ignore ||  lFuture.evaluation.goal || lFuture.evaluation.illegal);
-            if (!lFuture.futuresDetermined) {
-              lFutureBorderColor = '#96ceb4';
-              lFutureInnerHTML = '*';
-            }
-            var lFutureLeft = 20 + ((lFuture.multiverseColumns[0].columnNumber * lColumnWidthReal) | 0);
-            var lFutureFullSpanLeft = lFutureLeft;
-            var lFutureTop = 20 + (lFuture.level * lLevelHeight);
-            var lFutureWidth = (lColumnWidthReal | 0);
-            var lFutureFullSpanWidth = ((lFuture.multiverseColumns.length * lColumnWidthReal) | 0);
-            lFutureLeft += ((((lFuture.multiverseColumns.length - 1) * lColumnWidthReal) / 2) | 0);
-            var lFutureHeight = lLevelHeight;
-            var lMarginWidth = 2;
-            var lMarginHeight = 2;
-            if (lFuturePanel.top != lFutureTop) {
-              lFuturePanel.top = lFutureTop;
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.left != (lFutureLeft + lMarginWidth)) {
-              lFuturePanel.left = lFutureLeft + lMarginWidth;
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.width != (lFutureWidth - (lMarginWidth * 2))) {
-              lFuturePanel.width = (lFutureWidth - (lMarginWidth * 2));
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.height != (lFutureHeight - (lMarginHeight * 2))) {
-              lFuturePanel.height = (lFutureHeight - (lMarginHeight * 2));
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.backgroundColor != lFutureBorderColor) {
-              lFuturePanel.backgroundColor = lFutureBorderColor;
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.innerHTML != lFutureInnerHTML) {
-              lFuturePanel.innerHTML = lFutureInnerHTML;
-              lNeedToRerenderFuturePanel = true;
-            }
-            /*
-            if (lFuturePanel.state != lFutureState) {
-              lFuturePanel.setState(lFutureState);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lFuturePanel.stateColor != lFutureBorderColor) {
-              lFuturePanel.setStateColor(lFutureBorderColor);
-              lNeedToRerenderFuturePanel = true;
-            }
-            if (lNeedToRerenderFuturePanel) {
-              lFuturePanel.setFocusLine(lHalfWindowWidth);
-            }
-            */
-            lFuturePanel.futurePanelHandled = true;
-            var lDrawLinks = true;
-            if (lDrawLinks) {
-              if (lFuture.futures.length > 0) {
-                if (!lFuturePanel.futureConnectorHorizontal) {
-                  lFuturePanel.futureConnectorHorizontal = new cPanel({
-                    align : eAlign.eNone,
-                    left : 0,
-                    top : 0,
-                    width : 1,
-                    height : 4,
-                    backgroundColor : '#666666'
-                  });
-                  lViewMultiverse.viewBackground.panels.push(lFuturePanel.futureConnectorHorizontal);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.futureConnectorHorizontal.top != (lFuturePanel.top + ((32 / 2) | 0))) {
-                  lFuturePanel.futureConnectorHorizontal.top = (lFuturePanel.top + ((32 / 2) | 0));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                var lHalfwayFirstFuturesColumnWidth = (((lFuture.futures[0].multiverseColumns.length * 32) / 2) | 0);
-                if (lFuturePanel.futureConnectorHorizontal.left != (lFutureFullSpanLeft + ((0 + lHalfwayFirstFuturesColumnWidth) - 0))) {
-                  lFuturePanel.futureConnectorHorizontal.left = (lFutureFullSpanLeft + ((0 + lHalfwayFirstFuturesColumnWidth) - 0));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                var lHalfwayLastFuturesColumnWidth = (((lFuture.futures[lFuture.futures.length - 1].multiverseColumns.length * 32) / 2) | 0);
-                if (lFuturePanel.futureConnectorHorizontal.width != (lFutureFullSpanWidth - (lHalfwayFirstFuturesColumnWidth + lHalfwayLastFuturesColumnWidth))) {
-                  lFuturePanel.futureConnectorHorizontal.width = (lFutureFullSpanWidth - (lHalfwayFirstFuturesColumnWidth + lHalfwayLastFuturesColumnWidth));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              } else {
-                if (lFuturePanel.futureConnectorHorizontal) {
-                  lViewMultiverse.viewBackground.removePanelWithoutRerender(lFuturePanel.futureConnectorHorizontal);
-                  lFuturePanel.futureConnectorHorizontal = null;
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              }
-              var lPastPanel = null;
-              if (lFuture.past) {
-                for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-                  if (lViewMultiverse.futurePanels[fi].future.id == lFuture.past.id) {
-                    lPastPanel = lViewMultiverse.futurePanels[fi];
-                    break;
-                  }
-                }
-              }
-              if (lPastPanel != null) {
-                if (!lFuturePanel.pastConnectorVertical) {
-                  lFuturePanel.pastConnectorVertical = new cPanel({
-                    align : eAlign.eNone,
-                    left : 0,
-                    top : 0,
-                    width : 4,
-                    height : 32,
-                    backgroundColor : '#666666'
-                  });
-                  lViewMultiverse.viewBackground.panels.push(lFuturePanel.pastConnectorVertical);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.pastConnectorVertical.left != ((lFuturePanel.left + ((lFutureWidth / 2) | 0)) - 4)) {
-                  lFuturePanel.pastConnectorVertical.left = ((lFuturePanel.left + ((lFutureWidth / 2) | 0)) - 4);
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-                if (lFuturePanel.pastConnectorVertical.top != (lFuturePanel.top - ((32 / 2) | 0))) {
-                  lFuturePanel.pastConnectorVertical.top = (lFuturePanel.top - ((32 / 2) | 0));
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              } else {
-                if (lFuturePanel.pastConnectorVertical) {
-                  lViewMultiverse.viewBackground.removePanelWithoutRerender(lFuturePanel.pastConnectorVertical);
-                  lFuturePanel.pastConnectorVertical = null;
-                  lNeedToRerenderFutureBackgroundPanel = true;
-                }
-              }
-            }
+    } else {
+      lFuturePanel = new cPanel({
+        align : eAlign.eNone,
+        border: 2,
+        borderColor : '#000000',
+        color : '#ffffff',
+        textAlign : eTextAlign.eCenter,
+        onTap: function() {
+          if (!this.future.futuresDetermined) {
+            this.stopBubble = true;
+            lThis.expandFuture(this.future);
           }
         }
+      });
+    }
+    lFuturePanel.future = aFuture;
+    lFuturePanel.detailed = aDetailed;
+    this.viewZoom.viewFuture.panels.push(lFuturePanel);
+    this.viewZoom.futurePanels.push(lFuturePanel);
+    return lFuturePanel;
+  };
+  cViewMultiversePanel.prototype.removeFuturePanel = function(aFuturePanel) {
+    if (aFuturePanel.futureConnectorHorizontal) {
+      this.viewZoom.viewBackground.removePanelWithoutRerender(aFuturePanel.futureConnectorHorizontal);
+      aFuturePanel.futureConnectorHorizontal = null;
+    }
+    if (aFuturePanel.pastConnectorVertical) {
+      this.viewZoom.viewBackground.removePanelWithoutRerender(aFuturePanel.pastConnectorVertical);
+      aFuturePanel.pastConnectorVertical = null;
+    }
+    if (aFuturePanel.terminatorPanel) {
+      this.viewZoom.viewFuture.removePanelWithoutRerender(aFuturePanel.terminatorPanel);
+      aFuturePanel.terminatorPanel = null;
+    }
+    this.viewZoom.viewFuture.removePanelWithoutRerender(aFuturePanel);
+    this.viewZoom.futurePanels.splice(this.viewZoom.futurePanels.indexOf(aFuturePanel), 1);
+  };
+  cViewMultiversePanel.prototype.onUpdateMultiverse_Zoom = function() {
+    var lThis = this;
+    var lView = this.viewZoom;
+    var lWindowWidth = lView.viewFuture.getInnerWidth();
+    var lWindowHeight = lView.viewFuture.getInnerHeight();
+    var lColumnWidth = this.getColumnWidth();
+    var lLevelHeight = this.getLevelHeight();
+    var lScale = lColumnWidth / cMultiverseFuturePanel.cViewColumnWidth;
+    var lDetailed = (lScale >= cViewMultiversePanel.cDetailScale);
+    var lLabelScale = this.getLabelScale();
+    var lFutureWidth = lColumnWidth - (4 + (4 * this.zoom));
+    var lFutureHeight = lLevelHeight - 4;
+    var lLineWidth = Math.round(4 + (4 * this.zoom));
+    this.topControlPanel.innerControlPanel.muliverseSizePanel.setNumberOfWorlds(Model.multiverse.totalNumberOfFutures, this.maxTotalFutures);
+    this.updateZoomSlider();
+    var lMultiverseLeft = this.viewOffset.left - (lColumnWidth / 2) - 20;
+    var lMultiverseTop = this.viewOffset.top - 20;
+    var lMultiverseRight = this.viewOffset.left + ((Model.multiverse.columns.length - 0.5) * lColumnWidth) + 20;
+    lView.multiversePanel.left = Math.max(Math.round(lMultiverseLeft), 0);
+    lView.multiversePanel.top = Math.max(Math.round(lMultiverseTop), 0);
+    lView.multiversePanel.width = Math.min(Math.round(lMultiverseRight), lWindowWidth) - lView.multiversePanel.left;
+    lView.multiversePanel.height = lWindowHeight - lView.multiversePanel.top;
+    lView.multiversePanel.visible = ((lView.multiversePanel.width > 0) && (lView.multiversePanel.height > 0));
+    lView.futureAxisLabel.left = Math.round(lMultiverseLeft - (127 * lLabelScale));
+    lView.futureAxisLabel.top = Math.round(this.viewOffset.top + (10 * lLabelScale));
+    lView.futureAxisLabel.width = Math.round(117 * lLabelScale);
+    lView.futureAxisLabel.height = Math.round(171 * lLabelScale);
+    lView.optionsAxisLabel.left = Math.round(this.viewOffset.left + (10 * lLabelScale));
+    lView.optionsAxisLabel.top = Math.round(lMultiverseTop - (75 * lLabelScale));
+    lView.optionsAxisLabel.width = Math.round(275 * lLabelScale);
+    lView.optionsAxisLabel.height = Math.round(65 * lLabelScale);
+    var lColumnFirst = Math.max(Math.floor((-this.viewOffset.left / lColumnWidth) - 0.5), 0);
+    var lColumnLast = Math.min(Math.ceil(((lWindowWidth - this.viewOffset.left) / lColumnWidth) + 0.5), Model.multiverse.columns.length - 1);
+    var lLevelFirst = Math.max(Math.floor(-this.viewOffset.top / lLevelHeight) - 1, 0);
+    var lLevelLast = Math.floor((lWindowHeight - this.viewOffset.top) / lLevelHeight);
+    var lFuturePanels = {};
+    for (var fi = 0, fc = lView.futurePanels.length; fi < fc; fi++) {
+      lView.futurePanels[fi].futurePanelHandled = false;
+      lFuturePanels[lView.futurePanels[fi].future.id] = lView.futurePanels[fi];
+    }
+    var lFuturesHandled = {};
+    var lNewDetailedPanels = 0;
+    var lMoreDetailsToShow = false;
+    for (var cn = lColumnFirst; cn <= lColumnLast; cn++) {
+      var lMultiverseColumn = Model.multiverse.columns[cn];
+      for (var ln = lLevelFirst; (ln <= lLevelLast) && (ln < lMultiverseColumn.futures.length); ln++) {
+        var lFuture = lMultiverseColumn.futures[ln];
+        if (lFuturesHandled[lFuture.id]) {
+          continue;
+        }
+        lFuturesHandled[lFuture.id] = true;
+        var lFuturePanel = lFuturePanels[lFuture.id];
+        var lFutureDetailed = lDetailed;
+        if (lFutureDetailed && !(lFuturePanel && lFuturePanel.detailed)) {
+          if (lNewDetailedPanels < cViewMultiversePanel.cMaxNewDetailedPanels) {
+            lNewDetailedPanels++;
+          } else {
+            lFutureDetailed = false;
+            lMoreDetailsToShow = true;
+          }
+        }
+        if (lFuturePanel && (lFuturePanel.detailed != lFutureDetailed)) {
+          this.removeFuturePanel(lFuturePanel);
+          lFuturePanel = null;
+        }
+        if (lFuturePanel == null) {
+          lFuturePanel = this.createFuturePanel(lFuture, lFutureDetailed);
+        }
+        lFuturePanel.futurePanelHandled = true;
+        var lFutureX = this.viewOffset.left + (this.getFutureColumn(lFuture) * lColumnWidth);
+        var lFutureTop = this.viewOffset.top + (lFuture.level * lLevelHeight);
+        lFuturePanel.left = Math.round(lFutureX - (lFutureWidth / 2));
+        lFuturePanel.top = Math.round(lFutureTop + 2);
+        lFuturePanel.width = Math.round(lFutureWidth);
+        lFuturePanel.height = Math.round(lFutureHeight);
+        if (lFuturePanel.detailed) {
+          lFuturePanel.setState(cMultiverseFuturePanel.evaluationText(lFuture));
+          lFuturePanel.setStateColor(cMultiverseFuturePanel.evaluationColor(lFuture));
+          lFuturePanel.setScale(lScale);
+        } else {
+          lFuturePanel.backgroundColor = lFuture.futuresDetermined ? cMultiverseFuturePanel.evaluationColor(lFuture) : '#96ceb4';
+          lFuturePanel.innerHTML = lFuture.futuresDetermined ? ' ' : '*';
+          lFuturePanel.fontSize = Math.round(Math.min(lFutureWidth, lFutureHeight)) + 2;
+        }
+        if (lFuture.futures.length > 0) {
+          if (!lFuturePanel.futureConnectorHorizontal) {
+            lFuturePanel.futureConnectorHorizontal = new cPanel({
+              align : eAlign.eNone,
+              backgroundColor : '#666666'
+            });
+            lView.viewBackground.panels.push(lFuturePanel.futureConnectorHorizontal);
+          }
+          var lFirstFutureX = this.viewOffset.left + (this.getFutureColumn(lFuture.futures[0]) * lColumnWidth);
+          var lLastFutureX = this.viewOffset.left + (this.getFutureColumn(lFuture.futures[lFuture.futures.length - 1]) * lColumnWidth);
+          lFuturePanel.futureConnectorHorizontal.left = Math.round(lFirstFutureX - (lLineWidth / 2));
+          lFuturePanel.futureConnectorHorizontal.top = Math.round(lFutureTop + ((lLevelHeight - lLineWidth) / 2));
+          lFuturePanel.futureConnectorHorizontal.width = Math.round(lLastFutureX - lFirstFutureX) + lLineWidth;
+          lFuturePanel.futureConnectorHorizontal.height = lLineWidth;
+        } else if (lFuturePanel.futureConnectorHorizontal) {
+          lView.viewBackground.removePanelWithoutRerender(lFuturePanel.futureConnectorHorizontal);
+          lFuturePanel.futureConnectorHorizontal = null;
+        }
+        if (lFuture.past) {
+          if (!lFuturePanel.pastConnectorVertical) {
+            lFuturePanel.pastConnectorVertical = new cPanel({
+              align : eAlign.eNone,
+              backgroundColor : '#666666'
+            });
+            lView.viewBackground.panels.push(lFuturePanel.pastConnectorVertical);
+          }
+          lFuturePanel.pastConnectorVertical.left = Math.round(lFutureX - (lLineWidth / 2));
+          lFuturePanel.pastConnectorVertical.top = Math.round(lFutureTop - (lLevelHeight / 2));
+          lFuturePanel.pastConnectorVertical.width = lLineWidth;
+          lFuturePanel.pastConnectorVertical.height = Math.round(lLevelHeight);
+        }
+        if (lFuturePanel.detailed && !lFuture.futuresDetermined) {
+          if (!lFuturePanel.terminatorPanel) {
+            lFuturePanel.terminatorPanel = new cPanel({
+              align : eAlign.eNone,
+              backgroundColor : '#96ceb4',
+              transparencyPercentage: 15,
+              shape: cPanel.cShapeRoundRect,
+              textAlign: eTextAlign.eCenter,
+              image: this.screen.getImageClone(lView.expandImageId),
+              onTap: function() {
+                this.stopBubble = true;
+                lThis.expandFuture(this.future);
+              }
+            });
+            lFuturePanel.terminatorPanel.future = lFuture;
+            lView.viewFuture.panels.push(lFuturePanel.terminatorPanel);
+          }
+          lFuturePanel.terminatorPanel.left = lFuturePanel.left + Math.round(20 * lScale);
+          lFuturePanel.terminatorPanel.top = Math.round(lFutureTop + (0.6 * lLevelHeight));
+          lFuturePanel.terminatorPanel.width = lFuturePanel.width - Math.round(40 * lScale);
+          lFuturePanel.terminatorPanel.height = Math.round(0.9 * lLevelHeight);
+          lFuturePanel.terminatorPanel.borderRadius = Math.round(40 * lScale);
+          lFuturePanel.terminatorPanel.imageStretchWidth = Math.round(90 * lScale);
+          lFuturePanel.terminatorPanel.imageStretchHeight = Math.round(90 * lScale);
+        } else if (lFuturePanel.terminatorPanel) {
+          lView.viewFuture.removePanelWithoutRerender(lFuturePanel.terminatorPanel);
+          lFuturePanel.terminatorPanel = null;
+        }
       }
     }
-    for (var fi = 0, fc = lViewMultiverse.futurePanels.length; fi < fc; fi++) {
-      if (!lViewMultiverse.futurePanels[fi].futurePanelHandled) {
-        if (lViewMultiverse.futurePanels[fi].futureConnectorHorizontal) {
-          lViewMultiverse.viewBackground.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].futureConnectorHorizontal);
-          lViewMultiverse.futurePanels[fi].futureConnectorHorizontal = null;
-          lNeedToRerenderFutureBackgroundPanel = true;
-        }
-        if (lViewMultiverse.futurePanels[fi].pastConnectorVertical) {
-          lViewMultiverse.viewBackground.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].pastConnectorVertical);
-          lViewMultiverse.futurePanels[fi].pastConnectorVertical = null;
-          lNeedToRerenderFutureBackgroundPanel = true;
-        }
-        if (lViewMultiverse.futurePanels[fi].terminatorPanel) {
-          lViewMultiverse.viewFutureOrigin.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi].terminatorPanel);
-        }
-        lViewMultiverse.viewFutureOrigin.removePanelWithoutRerender(lViewMultiverse.futurePanels[fi]);
-        lNeedToRerenderFuturePanel = true;
-        lViewMultiverse.futurePanels.splice(fi, 1);
-        fi--;
-        fc--;
+    for (var fi = lView.futurePanels.length - 1; fi >= 0; fi--) {
+      if (!lView.futurePanels[fi].futurePanelHandled) {
+        this.removeFuturePanel(lView.futurePanels[fi]);
       }
     }
-    if (lNeedToRerenderFutureBackgroundPanel) {
-      lViewMultiverse.viewBackground.rerender();
+    for (var li = 0, lc = lView.levelIndicatorPanels.length; li < lc; li++) {
+      lView.levelIndicatorPanels[li].levelIndicatorHandled = false;
     }
-    if (lNeedToRerenderFuturePanel) {
-      lViewMultiverse.viewFuture.rerender();
-      lViewMultiverse.viewFutureOrigin.rerender();
-    }
-    if (lNeedToRerenderOverlayPanel) {
-      lViewMultiverse.viewOverlay.rerender();
-    }
-    /*
-    if (lSelectedVisibleUndeterminedFuture != null) {
-      var lFoundSelectedFuture = false;
-      for (var fi = 0, fc = Model.allUndeterminedFutures.length; fi < fc; fi++) {
-        if (Model.allUndeterminedFutures[fi].future.id == lSelectedVisibleUndeterminedFuture.id) {
-          lFoundSelectedFuture = true;
-          break;
+    if (lDetailed) {
+      for (var ln = lLevelFirst; ln <= lLevelLast; ln++) {
+        var lLevelIndicator = null;
+        for (var li = 0, lc = lView.levelIndicatorPanels.length; li < lc; li++) {
+          if (lView.levelIndicatorPanels[li].levelNumber == ln) {
+            lLevelIndicator = lView.levelIndicatorPanels[li];
+            break;
+          }
         }
-      }
-      if (!lFoundSelectedFuture) {
-        Model.allUndeterminedFutures.push(lSelectedVisibleUndeterminedFuture);
+        if (lLevelIndicator == null) {
+          lLevelIndicator = new cPanel({
+            align : eAlign.eNone,
+            backgroundColor : '#666666',
+            transparencyPercentage : 50,
+            color: '#ffffff',
+            borderColor: '#333333',
+            borderTop: 1,
+            borderBottom: 1,
+            textAlign: eTextAlign.eCenter,
+            innerHTML: ((ln == 0) ? 'now' : (ln + ''))
+          });
+          lLevelIndicator.levelNumber = ln;
+          lView.viewOverlay.panels.push(lLevelIndicator);
+          lView.levelIndicatorPanels.push(lLevelIndicator);
+        }
+        lLevelIndicator.width = Math.round(lColumnWidth / 2);
+        lLevelIndicator.left = lWindowWidth - lLevelIndicator.width;
+        lLevelIndicator.top = Math.round(this.viewOffset.top + (ln * lLevelHeight));
+        lLevelIndicator.height = Math.round(lLevelHeight);
+        lLevelIndicator.paddingTop = Math.round(lLevelHeight / 5);
+        lLevelIndicator.fontSize = Math.round(0.36 * lLevelHeight);
+        lLevelIndicator.levelIndicatorHandled = true;
       }
     }
-    */
+    for (var li = lView.levelIndicatorPanels.length - 1; li >= 0; li--) {
+      if (!lView.levelIndicatorPanels[li].levelIndicatorHandled) {
+        lView.viewOverlay.removePanelWithoutRerender(lView.levelIndicatorPanels[li]);
+        lView.levelIndicatorPanels.splice(li, 1);
+      }
+    }
+    lView.viewBackground.rerender();
+    lView.viewFuture.rerender();
+    lView.viewOverlay.rerender();
+    if (lMoreDetailsToShow && !this.updatePending) {
+      this.updatePending = true;
+      setTimeout(function() {
+        lThis.updatePending = false;
+        lThis.onUpdateMultiverse();
+      }, 10);
+    }
   };
   cViewMultiversePanel.prototype.resetMultiverse = function() {
     Model.resetFutures();
-    var lWindowWidth = this.viewFlat.viewMultiverse_Future.getInnerWidth();
-    var lHalfWindowWidth = ((lWindowWidth / 2) | 0);
-    this.viewOffset.left = lHalfWindowWidth;
-    if (this.viewOffset.left > 240) {
-      this.viewOffset.left = 240;
+    this.goHome();
+    while (this.viewZoom.futurePanels.length > 0) {
+      this.removeFuturePanel(this.viewZoom.futurePanels[0]);
     }
-    this.viewOffset.top = 140;
-    this.viewFlat.viewMultiverse_Future.clearPanels();
-    this.viewFlat.viewMultiverse_FutureBackground.clearPanels();
-    this.viewFlat.viewMultiverse_FutureOverlay.clearPanels();
-    this.viewFlat.columnIndicatorPanels = [];
-    this.viewFlat.levelIndicatorPanels = [];
-    this.viewFlat.futurePanels = [];
-    this.viewFlat.visibleMultiversePanel = null;
-    this.viewFlat.outerMultiversePanel = null;
-    this.viewFlat.leftBlurPanel = null;
-    this.viewFlat.rightBlurPanel = null;
-    this.viewFlat.topBlurPanel = null;
-    this.viewFlat.centerLinePanel = null;
-    this.viewFlat.viewMultiverse_FutureBackground.rerender();
-    this.viewFlat.viewMultiverse_Future.rerender();
-    this.viewFlat.viewMultiverse_FutureOverlay.rerender();
-    this.viewFit.viewFutureOrigin.clearPanels();
-    this.viewFit.viewBackground.clearPanels();
-    this.viewFit.viewOverlay.clearPanels();
-    this.viewFit.viewOverlay.ZoomBoundaryPanel = null;
-    this.viewFit.columnIndicatorPanels = [];
-    this.viewFit.levelIndicatorPanels = [];
-    this.viewFit.futurePanels = [];
-    this.viewFit.viewBackground.rerender();
-    this.viewFit.viewFuture.rerender();
-    this.viewFit.viewFutureOrigin.rerender();
-    this.viewFit.viewOverlay.rerender();
+    this.viewZoom.viewOverlay.clearPanels();
+    this.viewZoom.levelIndicatorPanels = [];
     this.onUpdateMultiverse();
   };
   cViewMultiversePanel.prototype.onVisible = function() {
@@ -8150,68 +7477,30 @@ cViewMultiversePanel.deriveFrom(cPanel);
   };
   cViewMultiversePanel.prototype.onInvisible = function() {
   };
-  cViewMultiversePanel.prototype.onViewFlatFuturePanelMouseDown = function(aX, aY) {
-    this.viewFlat.draggingOffset = true;
-    this.viewFlat.draggingOffsetStartLeft = this.viewOffset.left;
-    this.viewFlat.draggingOffsetStartTop = this.viewOffset.top;
-    this.viewFlat.draggingOffsetStartX = aX;
-    this.viewFlat.draggingOffsetStartY = aY;
+  cViewMultiversePanel.prototype.onViewFuturePanelMouseDown = function(aX, aY) {
+    this.zoomAnimation = null;
+    this.viewZoom.dragging = true;
+    this.viewZoom.draggingStartLeft = this.viewOffset.left;
+    this.viewZoom.draggingStartTop = this.viewOffset.top;
+    this.viewZoom.draggingStartX = aX;
+    this.viewZoom.draggingStartY = aY;
   };
-  cViewMultiversePanel.prototype.onViewFlatFuturePanelMouseMove = function(aX, aY) {
-    if (this.viewFlat.draggingOffset) {
-      this.viewOffset.left = this.viewFlat.draggingOffsetStartLeft + (aX - this.viewFlat.draggingOffsetStartX);
-      this.viewOffset.top = this.viewFlat.draggingOffsetStartTop + (aY - this.viewFlat.draggingOffsetStartY);
+  cViewMultiversePanel.prototype.onViewFuturePanelMouseMove = function(aX, aY) {
+    if (this.viewZoom.dragging) {
+      this.viewOffset.left = this.viewZoom.draggingStartLeft + (aX - this.viewZoom.draggingStartX);
+      this.viewOffset.top = this.viewZoom.draggingStartTop + (aY - this.viewZoom.draggingStartY);
       this.onUpdateMultiverse();
     }
   };
-  cViewMultiversePanel.prototype.onViewFlatFuturePanelMouseUp = function(aX, aY) {
-    this.viewFlat.draggingOffset = false;
+  cViewMultiversePanel.prototype.onViewFuturePanelMouseUp = function(aX, aY) {
+    this.viewZoom.dragging = false;
   };
-  cViewMultiversePanel.prototype.onViewFlatFuturePanelScroll = function(aDelta) {
-    this.viewOffset.top += (aDelta * 50);
-    this.onUpdateMultiverse();
-  };
-  cViewMultiversePanel.prototype.onViewFlatFuturePanelTap = function(aX, aY) {
-    this.topControlPanel.innerControlPanel.viewModePanel.fitPanel.onClick();
-    this.onUpdateMultiverse();
-  };
-  cViewMultiversePanel.prototype.onViewFitFuturePanelMouseDown = function(aX, aY) {
-    this.viewFit.draggingOffset = true;
-    this.viewFit.draggingOffsetStartLeft = this.viewOffset.left;
-    this.viewFit.draggingOffsetStartTop = this.viewOffset.top;
-    this.viewFit.draggingOffsetStartX = aX;
-    this.viewFit.draggingOffsetStartY = aY;
-  };
-  cViewMultiversePanel.prototype.onViewFitFuturePanelMouseMove = function(aX, aY) {
-    if (this.viewFit.draggingOffset) {
-      var lDeltaX = (((aX - this.viewFit.draggingOffsetStartX) / (32 / cMultiverseFuturePanel.cViewColumnWidth)) | 0);
-      var lDeltaY = (((aY - this.viewFit.draggingOffsetStartY) / (32 / cMultiverseFuturePanel.cViewHeight)) | 0);
-      this.viewOffset.left = this.viewFit.draggingOffsetStartLeft + lDeltaX;
-      this.viewOffset.top = this.viewFit.draggingOffsetStartTop + lDeltaY;
-      this.onUpdateMultiverse_Fit(true);
-    }
-  };
-  cViewMultiversePanel.prototype.onViewFitFuturePanelMouseUp = function(aX, aY) {
-    this.viewFit.draggingOffset = false;
-  };
-  cViewMultiversePanel.prototype.onViewFitFuturePanelScroll = function(aDelta) {
-    this.viewOffset.top += (((aDelta * 50) / (32 / cMultiverseFuturePanel.cViewHeight)) | 0);
-    this.onUpdateMultiverse_Fit(true);
-  };
-  cViewMultiversePanel.prototype.onViewFitFuturePanelTap = function(aX, aY) {
-    var lSupportSoomIntoClickedCoordinates = true;
-    if (lSupportSoomIntoClickedCoordinates) {
-      var lDeltaX = ((((aX - (this.viewFit.getInnerWidth() / 2)) - 36) / (32 / cMultiverseFuturePanel.cViewColumnWidth)) | 0);
-      var lDeltaY = ((((aY - (this.viewFit.getInnerHeight() / 2)) - 18) / (32 / cMultiverseFuturePanel.cViewHeight)) | 0);
-      this.viewOffset.left -= lDeltaX;
-      this.viewOffset.top -= lDeltaY;
-    }
-    this.topControlPanel.innerControlPanel.viewModePanel.flatPanel.onClick();
-    this.onUpdateMultiverse();
+  cViewMultiversePanel.prototype.onViewFuturePanelTap = function(aX, aY) {
+    this.animateZoom((this.zoom < 1) ? 1 : 0, aX, aY);
   };
   cViewMultiversePanel.prototype.focusOnFuture = function(aFuture) {
-    this.viewOffset.left = (-2 + ((this.getInnerWidth() / 2) | 0)) - (aFuture.multiverseColumns[0].columnNumber * cMultiverseFuturePanel.cViewColumnWidth);
-    this.viewOffset.top =  (-98 + ((this.getInnerHeight() / 2) | 0)) - (aFuture.level * cMultiverseFuturePanel.cViewHeight);
+    this.viewOffset.left = (this.viewZoom.viewFuture.getInnerWidth() / 2) - (this.getFutureColumn(aFuture) * this.getColumnWidth());
+    this.viewOffset.top = (this.viewZoom.viewFuture.getInnerHeight() / 2) - ((aFuture.level + 0.5) * this.getLevelHeight());
     this.onUpdateMultiverse();
   };
   cViewMultiversePanel.prototype.generateFuturesThread = function() {
@@ -8240,12 +7529,12 @@ cViewMultiversePanel.deriveFrom(cPanel);
       }
     }
     if (!Model.completedDeterminingFutures()) {
-      var lHalfViewColumnNumber = -((this.viewOffset.left - (cMultiverseFuturePanel.cViewColumnWidth / 2)) / cMultiverseFuturePanel.cViewColumnWidth);
+      var lFocusColumnNumber = ((this.viewZoom.viewFuture.getInnerWidth() / 2) - this.viewOffset.left) / this.getColumnWidth();
       Model.continueDeterminingFutures({
         maxTimeMs : 60,
         maxTotalFutures : this.maxTotalFutures,
         maxDepth : 999,
-        focusColumnNumber: (lHalfViewColumnNumber | 0)
+        focusColumnNumber: (lFocusColumnNumber | 0)
       });
       this.onUpdateMultiverse();
     } else {
