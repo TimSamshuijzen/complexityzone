@@ -4037,27 +4037,21 @@ function cMainPagePanel(aProperties) {
     backgroundColor: '#333333',
     color: '#ffffff',
     innerHTML:
-      'Problem Solver is a simple problem solver and problem analyser.\n' +
-      'Load examples from the "EXAMPLES" menu\n' +
-      'and look at the code in the "world",\n' +
-      '"changes" and "evaluate" screens. \n' +
-      'By default, Problem Solver is pre-loaded with the "Towers of Hanoi" example.<br />\n' +
+      'Problem Solver is a simple puzzle solver and problem analyser.\n' +
+      'Load examples from the EXAMPLES menu\n' +
+      'and look at the code in the <b>world</b>, <b>changes</b> and <b>evaluate</b> screens. \n' +
+      'By default, Problem Solver is pre-loaded with the Towers of Hanoi example.<br />\n' +
+      '<br />\n' +
       '<b>To see Problem Solver in action, go to the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer and click\n' +
-      '"<span style="color: #00bb00;">PLAY</span>"</b><br />\n' +
+      '<span style="color: #00bb00;">PLAY</span></b><br />\n' +
       'Got a puzzle or problem to analyse? Follow these steps:\n' +
       '<ol>\n' +
       '  <li>Describe the <span style="background-color: #88cc66;">&nbsp;world&nbsp;</span> (situation) with HTML/CSS.</li>\n' +
-      '  <li>Describe possible <span style="background-color: #88bbaa;">&nbsp;changes&nbsp;</span> using JavaScript.</li>\n' +
-      '  <li>Describe how you would <span style="background-color: #FFAE3C;">&nbsp;evaluate&nbsp;</span> a world using JavaScript.</li>\n' +
+      '  <li>Describe possible <span style="background-color: #88bbaa;">&nbsp;changes&nbsp;</span> with JavaScript and jQuery plugins.</li>\n' +
+      '  <li>Describe how to <span style="background-color: #FFAE3C;">&nbsp;evaluate&nbsp;</span> a world with JavaScript and jQuery plugins.</li>\n' +
       '  <li>Click <span style="color: #00bb00;">PLAY</span> in the <span style="background-color: #777777;">&nbsp;multiverse&nbsp;</span> viewer.</li>\n' +
       '</ol>\n' +
-      'You can then explore the "multiverse" to navigate through\n' +
-      'the space of all future "worlds",\n' +
-      'for all possible combinations of "changes".\n' +
-      'Click on any world in the multiverse viewer to see the sequence of changes that preceded.<br />\n' +
-      '<br />\n' +
-      'In CS and AI this is known as the "game tree".\n' +
-      'In Problem Solver this is called the "multiverse".\n'
+      'Explore the multiverse, navigate the space of all possible future worlds.<br />\n'
   });
   this.introPanel.panels.push(this.introTextPanel);
   this.worldPanel = new cPanel({
@@ -4093,7 +4087,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     color: '#ffffff',
     fontSize: 19,
-    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 1</span><br />Describe the "now" world with HTML and CSS.'
+    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 1</span><br />Describe the <b>now</b> world with HTML and CSS.'
   });
   this.worldPanel.panels.push(this.worldPanel.textPanel);
   this.evaluationPanel = new cPanel({
@@ -4130,7 +4124,7 @@ function cMainPagePanel(aProperties) {
     backgroundColor : 'transparent',
     color: '#ffffff',
     fontSize: 19,
-    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 3</span><br />Evaluate a world using JavaScript.'
+    innerHTML: '<span style="font-size: 22px; font-weight: bold;">STEP 3</span><br />Describe how to evaluate a world with JavaScript.'
   });
   this.evaluationPanel.panels.push(this.evaluationPanel.textPanel);
   this.actionsPanel = new cPanel({
@@ -5180,19 +5174,12 @@ function cViewChangesPanel(aProperties) {
       '<div style="position: static; font-size: 32px; font-weight: bold;">\n' +
       '  Changes\n' +
       '</div>\n' +
-      'The "changes" define the voluntary and involuntary actions - the dynamic rules of the game.\n' +
+      'The <b>changes</b> define the voluntary and involuntary actions - the dynamic rules of the game.\n' +
       'The code entered here is applied to a world (world = HTML document), and the purpose of this\n' +
       'code is to create new worlds - new possible worlds which may succeed the current world.\n' +
       'This code is then applied to those new worlds too, and so on. This results in many worlds,\n' +
       'branching out like a tree, growing exponentially. The tree of all these possible worlds is\n' +
-      'called the "multiverse". The term "multiverse" is borrowed from quantum mechanics,\n' +
-      'because of the similarities to the\n' +
-      '<a href="http://en.wikipedia.org/wiki/Many-worlds_interpretation" target="_blank">many-worlds interpretation</a>.\n' +
-      'The multiverse is also similar to the\n' +
-      '<a href="http://en.wikipedia.org/wiki/Game_tree" target="_blank">game tree</a> in\n' +
-      '<a href="http://en.wikipedia.org/wiki/Game_theory" target="_blank">game theory</a>,\n' +
-      'or the <a href="http://en.wikipedia.org/wiki/Decision_tree" target="_blank">decision tree</a> in\n' +
-      '<a href="http://en.wikipedia.org/wiki/Decision_analysis" target="_blank">decision analysis</a>.\n' +
+      'called the <b>multiverse</b>.\n' +
       '<br />\n' +
       'With JavaScript code you can generate multiple possible worlds (world = HTML document) as follows:\n' +
       '<ol>\n' +
@@ -5208,7 +5195,7 @@ function cViewChangesPanel(aProperties) {
       'options returned by the choose() method. This is how you create multiple voluntary options.\n' +
       'This code may (depending on conditions set in the "evaluate" code) then automatically be\n' +
       'applied to any of the newly created documents, which in turn will generate more worlds,\n' +
-      'and so on. This is how the "multiverse" gets created.<br />\n' +
+      'and so on. This is how the multiverse gets created.<br />\n' +
       'Note: the code you enter may contain multiple calls to choose()!<br />\n' +
       '<br />\n' +
       '<br />\n' +
@@ -5496,13 +5483,8 @@ function cViewEvaluatePanel(aProperties) {
       '<div style="position: static; font-size: 32px; font-weight: bold;">\n' +
       '  Evaluations\n' +
       '</div>\n' +
-      'The "evaluations" define a world\'s score, whether a world is favorable or not, whether a goal has been reached,\n' +
-      'or whether a world is illegal (as with games or puzzles). These are known as the static rules of the game.\n' +
-      'It is similar to the <a href="http://en.wikipedia.org/wiki/Evaluation_function" target="_blank">evaluation function</a> or "payoff function" in game theory.\n' +
-      'As you will notice in the multiverse viewer, the multiverse usually grows very fast (exponentially),\n' +
-      'like many <a href="http://en.wikipedia.org/wiki/Game_tree" target="_blank">game trees</a> do.\n' +
-      'The evaluations are <a href="http://en.wikipedia.org/wiki/Heuristic" target="_blank">heuristics</a>\n' +
-      'that help limit the growth of the multiverse.\n' +
+      'The <b>evaluations</b> define a world\'s score, whether a world is favorable or not, whether a goal has been reached,\n' +
+      'or whether a world is illegal (as with games or puzzles). These are the static rules of the game.\n' +
       'Evaluations help in restricting the number of choices, possibly constraining the path towards a\n' +
       'desirable outcome, making it easier to overview the multiverse and find a favorable path.\n' +
       'Evaluations can also help to highlight good paths, or warn for bad outcomes.\n' +
@@ -5514,7 +5496,7 @@ function cViewEvaluatePanel(aProperties) {
       '</ol>\n' +
       '<br />\n' +
       '<br />\n' +
-      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' + //#BF2D10
+      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' +
       ' font-family: \'Courier New\', Courier, monospace; font-size: 18px;\n' +
       ' color: #dddddd;">\n' +
       '  world.goal( goalDescription )\n' +
@@ -9725,7 +9707,7 @@ function cProblemSolverApp(aContainer) {
             '<span style="font-style: italic;">A solution looking for a problem</span><br />\n' +
             '<br />\n' +
             'Problem Solver is a programmable game tree viewer, a tool for analysing puzzles, problems and algorithms.\n' +
-            'Problem Solver can solve simple puzzles (see the puzzles in the "examples" menu).\n' +
+            'Problem Solver can solve simple puzzles. See the puzzles in the EXAMPLES menu.\n' +
             '<br />\n'
         });
         lModalPanel.dialogPanel.contentScrollPanel.panelBox.panels.push(lModalPanel.dialogPanel.messagePanel);
