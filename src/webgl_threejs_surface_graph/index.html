@@ -3,39 +3,596 @@
 <head>
 <title>complexity.zone - surface graph for Google Cardboard</title>
 <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
-<script src="../webgl_threejs_surface_graph/js/3d/three.min.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/RequestAnimationFrame.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/navigateControl.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/helvetiker_regular.typeface.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/stats.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/THREEx.WindowResize.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/tween.js"></script>
-<script src="../webgl_threejs_surface_graph/js/ccommon.js"></script>
-<script src="../webgl_threejs_surface_graph/js/cajax.js"></script>
-<script src="../webgl_threejs_surface_graph/js/cbase.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/cmaterials.js"></script>
-<script src="../webgl_threejs_surface_graph/js/3d/axes.js"></script>
-<script src="../webgl_threejs_surface_graph/js/cls3dApp.js"></script>
-<script src="../webgl_threejs_surface_graph/js/cls3dModel.js"></script>
-<script>
-var app3d = null;
-function onLoad() {
-  app3d = new cls3dApp("container");
-  app3d.run();
-}
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r69/three.min.js"></script>
 <style>
+  body { margin: 0; padding: 0; overflow: hidden; background-color: #000000; color: #cccccc; }
   .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
   .banner a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
   #container { position: absolute; top: 40px; left: 0; right: 0; bottom: 0; overflow: hidden; }
   #container canvas { display: block; }
+
+  #control-panel { position: absolute; z-index: 1; left: 0; top: 0; width: 640px; height: 286px; margin: 0; padding: 0; border: 0; overflow: hidden; background-color: #080808; }
+  #minimize-button { position: absolute; left: 596px; top: 242px; width: 20px; height: 20px; border-left: 2px solid #999999; border-top: 2px solid #999999; border-right: 10px solid #999999; border-bottom: 10px solid #999999; background-color: #222222; cursor: pointer; }
+  .code-label { position: absolute; left: 10px; margin: 0; padding: 0; border: 0; background-color: transparent; color: #cccccc; font-family: "Courier New", Courier, monospace; font-size: 14px; text-align: left; }
+  #function-start { top: 10px; width: 510px; height: 90px; }
+  #function-end { top: 195px; width: 360px; height: 60px; }
+  .comment { color: #999999; }
+  .function-name { color: #9999ff; }
+  .param-x { color: #ff6666; }
+  .param-y { color: #66ff66; }
+  #formula { position: absolute; left: 23px; top: 100px; width: 598px; height: 80px; margin: 0; border: 1px solid black; padding-left: 4px; color: #cccccc; background-color: #222222; font-family: "Courier New", Courier, monospace; font-size: 12px; white-space: pre; overflow: auto; resize: none; }
+  #submit-button { position: absolute; left: 20px; top: 236px; width: 160px; height: 26px; border: 1px solid black; padding-top: 6px; color: #222222; background-color: #999999; font-family: Arial; font-size: 18px; text-align: center; cursor: pointer; }
+  #status { position: absolute; left: 200px; top: 246px; width: 380px; height: 20px; margin: 0; padding: 0; border: 0; background-color: transparent; color: #cc3333; font-family: Arial; font-size: 14px; text-align: left; }
+
+  #stats { position: absolute; z-index: 1; left: 540px; top: 5px; width: 80px; opacity: 0.9; cursor: pointer; }
+  #stats-fps, #stats-ms { padding: 0 0 3px 3px; text-align: left; }
+  #stats-fps { background-color: #002; }
+  #stats-ms { background-color: #020; display: none; }
+  #stats-fps-text, #stats-ms-text { font-family: Helvetica, Arial, sans-serif; font-size: 9px; font-weight: bold; line-height: 15px; }
+  #stats-fps-text { color: #0ff; }
+  #stats-ms-text { color: #0f0; }
+  #stats-fps-graph, #stats-ms-graph { position: relative; width: 74px; height: 30px; }
+  #stats-fps-graph { background-color: #0ff; }
+  #stats-ms-graph { background-color: #0f0; }
+  #stats-fps-graph span, #stats-ms-graph span { width: 1px; height: 30px; float: left; }
+  #stats-fps-graph span { background-color: #113; }
+  #stats-ms-graph span { background-color: #131; }
 </style>
 </head>
-<body onLoad="onLoad();" style="background-color: #000000; color: #cccccc; margin: 0px; padding: 0px; overflow: hidden;">
+<body>
   <div id="banner" class="banner">
     <div style="display: inline-block;"><a href="https://complexity.zone">complexity.zone</a></div>
     <div style="display: inline-block; margin-left: 60px; font-size: 12px;">3D surface graph</div>
   </div>
-  <div id="container"></div>
+  <div id="container">
+    <div id="control-panel">
+      <div id="minimize-button" title="hide control panel"></div>
+      <div id="stats">
+        <div id="stats-fps">
+          <div id="stats-fps-text">FPS</div>
+          <div id="stats-fps-graph"></div>
+        </div>
+        <div id="stats-ms">
+          <div id="stats-ms-text">MS</div>
+          <div id="stats-ms-graph"></div>
+        </div>
+      </div>
+      <div id="function-start" class="code-label">
+        <span class="comment">// This function is called for each vertex (100 * 100).</span><br>
+        <span class="comment">// You can enter your own formula and press submit.</span><br>
+        function <span class="function-name">GetVertexZandColor</span>( <span class="param-x">x</span>, <span class="param-y">y</span>, TimeSeconds ) {<br>
+        &nbsp;&nbsp;var z = 0;<br>
+        &nbsp;&nbsp;var color = { r: 0, g: 0.6, b: 0.6 };
+      </div>
+      <textarea id="formula" wrap="off" spellcheck="false" title="Edit the formula, or enter your own code. Then press the Submit button."></textarea>
+      <div id="function-end" class="code-label">
+        &nbsp;&nbsp;return { z: z, color: color };<br>
+        }
+      </div>
+      <div id="submit-button" title="Click to submit the new formula.">Submit</div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+<script type="module">
+const GRID_SIZE = 100;
+const GRID_SPACING = 100;
+const DEFAULT_COLOR = 0x009999;
+const DEFAULT_COLOR_CODE = "{ r: 0, g: 0.6, b: 0.6 }";
+const DEFAULT_FORMULA =
+  "var distance = Math.sqrt(((x - 50) * (x - 50)) + ((y - 50) * (y - 50)));\n" +
+  "z = (3.5 * Math.sin(((TimeSeconds * 0.5) - (distance * 0.09)) * Math.PI));\n" +
+  "// color.r = ((z + 3.5) / 10.0);\n";
+
+const PANEL_WIDTH = 640;
+const PANEL_HEIGHT = 286;
+const PANEL_HIDDEN_LEFT = -(PANEL_WIDTH - 44);
+const PANEL_HIDDEN_TOP = -(PANEL_HEIGHT - 44);
+const PANEL_SLIDE_MS = 500;
+
+const GRAPH_CENTER = [5000, 0, 5000];
+const CAMERA_PRESETS = [
+  [5000, 4000, 15000],
+  [-3300, 3500, 13300],
+  [-3300, 3500, -3300],
+  [13300, 3500, -3300],
+  [13300, 3500, 13300],
+];
+const CAMERA_PRESET_MS = 1200;
+
+const LIGHT_POSITIONS = [
+  [5000, 26000, 5000],
+  [0, 26000, 0],
+  [0, 26000, 11000],
+  [11000, 26000, 0],
+  [11000, 26000, 11000],
+  [0, -16000, 0],
+];
+const LIGHT_INTENSITY = 0.3;
+
+class SurfaceGraph {
+  constructor(scene) {
+    this.codeError = false;
+    this.onCodeError = null;
+    this.vertexColors = [];
+
+    const geometry = new THREE.Geometry();
+    for (let row = 0; row < GRID_SIZE; row++) {
+      for (let col = 0; col < GRID_SIZE; col++) {
+        geometry.vertices.push(new THREE.Vector3(col * GRID_SPACING, 0, row * GRID_SPACING));
+      }
+    }
+    for (let row = 1; row < GRID_SIZE; row++) {
+      for (let col = 1; col < GRID_SIZE; col++) {
+        this.addFace(geometry, (col - 1) + (row - 1) * GRID_SIZE, col + (row - 1) * GRID_SIZE, col + row * GRID_SIZE);
+      }
+    }
+    for (let row = 1; row < GRID_SIZE; row++) {
+      for (let col = 1; col < GRID_SIZE; col++) {
+        this.addFace(geometry, (col - 1) + (row - 1) * GRID_SIZE, col + row * GRID_SIZE, (col - 1) + row * GRID_SIZE);
+      }
+    }
+    geometry.computeBoundingSphere();
+    geometry.computeFaceNormals();
+    geometry.computeVertexNormals();
+
+    const material = new THREE.MeshPhongMaterial({
+      vertexColors: THREE.VertexColors,
+      side: THREE.DoubleSide,
+      shininess: 4,
+      shading: THREE.FlatShading,
+    });
+
+    this.mesh = new THREE.Mesh(geometry, material);
+    scene.add(this.mesh);
+
+    this.setFormula(DEFAULT_FORMULA);
+  }
+
+  addFace(geometry, a, b, c) {
+    const face = new THREE.Face3(a, b, c);
+    face.vertexColors.push(new THREE.Color(DEFAULT_COLOR), new THREE.Color(DEFAULT_COLOR), new THREE.Color(DEFAULT_COLOR));
+    geometry.faces.push(face);
+  }
+
+  setFormula(code) {
+    try {
+      this.vertexFunction = new Function("x", "y", "TimeSeconds",
+        "    var z = 0;\n" +
+        "    var color = " + DEFAULT_COLOR_CODE + ";\n" +
+        "    " + code + "\n" +
+        "    return { y: z, c: color };\n"
+      );
+      this.codeError = false;
+    } catch (err) {
+      this.reportError(err);
+    }
+  }
+
+  reportError(err) {
+    this.codeError = true;
+    if (this.onCodeError) {
+      this.onCodeError(err.message);
+    }
+  }
+
+  update(timeSeconds) {
+    if (this.codeError) {
+      return;
+    }
+    const geometry = this.mesh.geometry;
+    try {
+      for (let row = 0; row < GRID_SIZE; row++) {
+        for (let col = 0; col < GRID_SIZE; col++) {
+          const index = col + row * GRID_SIZE;
+          const result = this.vertexFunction(row, col, timeSeconds);
+          geometry.vertices[index].y = GRID_SPACING * result.y;
+          this.vertexColors[index] = result.c;
+        }
+      }
+      for (const face of geometry.faces) {
+        face.vertexColors[0].copy(this.vertexColors[face.a]);
+        face.vertexColors[1].copy(this.vertexColors[face.b]);
+        face.vertexColors[2].copy(this.vertexColors[face.c]);
+      }
+    } catch (err) {
+      this.reportError(err);
+    }
+    geometry.verticesNeedUpdate = true;
+    geometry.normalsNeedUpdate = true;
+    geometry.colorsNeedUpdate = true;
+    geometry.elementsNeedUpdate = true;
+    geometry.uvsNeedUpdate = true;
+    geometry.computeFaceNormals();
+    geometry.computeVertexNormals();
+  }
+}
+
+const KEY_ACTIONS = {
+  38: "forward", 87: "forward",       // up, W
+  40: "backward", 83: "backward",     // down, S
+  37: "turnLeft", 65: "turnLeft",     // left, A
+  39: "turnRight", 68: "turnRight",   // right, D
+  82: "up",                           // R
+  70: "down",                         // F
+  90: "left",                         // Z
+  88: "right",                        // X
+};
+const PIXELS_PER_ROUND = 1800;
+const ZOOM_STEP = Math.pow(0.95, 2);
+const PAN_SPEED = 100;
+const EPS = 0.000001;
+
+class NavigateControls {
+  constructor(camera, element, center) {
+    this.camera = camera;
+    this.center = center;
+    this.enabled = true;
+
+    this.thetaDelta = 0;
+    this.phiDelta = 0;
+    this.scale = 1;
+    this.keysHeld = {};
+    this.dragMode = null;
+    this.dragStart = new THREE.Vector2();
+
+    this.onMouseMove = this.onMouseMove.bind(this);
+    this.onMouseUp = this.onMouseUp.bind(this);
+
+    element.addEventListener("contextmenu", (event) => event.preventDefault());
+    element.addEventListener("mousedown", (event) => this.onMouseDown(event));
+    element.addEventListener("mousewheel", (event) => this.onMouseWheel(event));
+    element.addEventListener("DOMMouseScroll", (event) => this.onMouseWheel(event));
+    window.addEventListener("keydown", (event) => {
+      if (this.enabled && KEY_ACTIONS[event.keyCode]) {
+        this.keysHeld[KEY_ACTIONS[event.keyCode]] = true;
+      }
+    });
+    window.addEventListener("keyup", (event) => {
+      if (KEY_ACTIONS[event.keyCode]) {
+        this.keysHeld[KEY_ACTIONS[event.keyCode]] = false;
+      }
+    });
+  }
+
+  rotateLeft(angle) {
+    this.thetaDelta -= angle;
+  }
+
+  rotateRight(angle) {
+    this.thetaDelta += angle;
+  }
+
+  rotateUp(angle) {
+    this.phiDelta -= angle;
+  }
+
+  zoomIn() {
+    this.scale /= ZOOM_STEP;
+  }
+
+  zoomOut() {
+    this.scale *= ZOOM_STEP;
+  }
+
+  move(offset) {
+    this.camera.position.add(offset);
+    this.center.add(offset);
+  }
+
+  moveForward(distance) {
+    const position = this.camera.position;
+    const direction = new THREE.Vector3(this.center.x - position.x, 0, this.center.z - position.z);
+    this.move(direction.normalize().multiplyScalar(distance));
+  }
+
+  pan(direction) {
+    this.move(direction.transformDirection(this.camera.matrix).multiplyScalar(PAN_SPEED));
+  }
+
+  update() {
+    const keys = this.keysHeld;
+    if (keys.forward) this.moveForward(200);
+    if (keys.backward) this.moveForward(-200);
+    if (keys.turnLeft) this.rotateRight(Math.PI / 80);
+    if (keys.turnRight) this.rotateLeft(Math.PI / 80);
+    if (keys.up) this.move(new THREE.Vector3(0, 100, 0));
+    if (keys.down) this.move(new THREE.Vector3(0, -100, 0));
+    if (keys.left) this.pan(new THREE.Vector3(-100, 0, 0));
+    if (keys.right) this.pan(new THREE.Vector3(100, 0, 0));
+
+    const position = this.camera.position;
+    const offset = position.clone().sub(this.center);
+
+    const theta = Math.atan2(offset.x, offset.z) + this.thetaDelta;
+    let phi = Math.atan2(Math.sqrt(offset.x * offset.x + offset.z * offset.z), offset.y) + this.phiDelta;
+    phi = Math.max(EPS, Math.min(Math.PI - EPS, phi));
+    const radius = offset.length() * this.scale;
+
+    offset.set(
+      radius * Math.sin(phi) * Math.sin(theta),
+      radius * Math.cos(phi),
+      radius * Math.sin(phi) * Math.cos(theta)
+    );
+    position.copy(this.center).add(offset);
+    this.camera.lookAt(this.center);
+
+    this.thetaDelta = 0;
+    this.phiDelta = 0;
+    this.scale = 1;
+  }
+
+  onMouseDown(event) {
+    if (!this.enabled) return;
+    event.preventDefault();
+    if (event.button === 0) {
+      this.dragMode = "rotate";
+      this.dragStart.set(event.clientX, event.clientY);
+    } else if (event.button === 1) {
+      this.dragMode = "zoom";
+      this.dragStart.set(event.clientX, event.clientY);
+    } else if (event.button === 2) {
+      this.dragMode = "pan";
+    }
+    document.addEventListener("mousemove", this.onMouseMove);
+    document.addEventListener("mouseup", this.onMouseUp);
+  }
+
+  onMouseMove(event) {
+    if (!this.enabled) return;
+    event.preventDefault();
+    if (this.dragMode === "rotate") {
+      const dragEnd = new THREE.Vector2(event.clientX, event.clientY);
+      const delta = new THREE.Vector2().subVectors(dragEnd, this.dragStart);
+      this.rotateLeft(2 * Math.PI * delta.x / PIXELS_PER_ROUND);
+      this.rotateUp(2 * Math.PI * delta.y / PIXELS_PER_ROUND);
+      this.dragStart.copy(dragEnd);
+    } else if (this.dragMode === "zoom") {
+      const dragEnd = new THREE.Vector2(event.clientX, event.clientY);
+      const delta = new THREE.Vector2().subVectors(dragEnd, this.dragStart);
+      if (delta.y > 0) {
+        this.zoomIn();
+      } else {
+        this.zoomOut();
+      }
+      this.dragStart.copy(dragEnd);
+    } else if (this.dragMode === "pan") {
+      this.pan(new THREE.Vector3(-(event.movementX || 0), event.movementY || 0, 0));
+    }
+  }
+
+  onMouseUp() {
+    if (!this.enabled) return;
+    document.removeEventListener("mousemove", this.onMouseMove);
+    document.removeEventListener("mouseup", this.onMouseUp);
+    this.dragMode = null;
+  }
+
+  onMouseWheel(event) {
+    if (!this.enabled) return;
+    const delta = event.wheelDelta || -event.detail || 0;
+    if (delta > 0) {
+      this.zoomOut();
+    } else {
+      this.zoomIn();
+    }
+  }
+}
+
+class Stats {
+  constructor(element) {
+    this.fpsPanel = document.getElementById("stats-fps");
+    this.fpsText = document.getElementById("stats-fps-text");
+    this.fpsGraph = document.getElementById("stats-fps-graph");
+    this.msPanel = document.getElementById("stats-ms");
+    this.msText = document.getElementById("stats-ms-text");
+    this.msGraph = document.getElementById("stats-ms-graph");
+    for (let i = 0; i < 74; i++) {
+      this.fpsGraph.appendChild(document.createElement("span"));
+      this.msGraph.appendChild(document.createElement("span"));
+    }
+
+    this.mode = 0;
+    this.startTime = Date.now();
+    this.prevTime = this.startTime;
+    this.msMin = Infinity;
+    this.msMax = 0;
+    this.fpsMin = Infinity;
+    this.fpsMax = 0;
+    this.frames = 0;
+
+    element.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      this.setMode((this.mode + 1) % 2);
+    });
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.fpsPanel.style.display = mode === 0 ? "block" : "none";
+    this.msPanel.style.display = mode === 1 ? "block" : "none";
+  }
+
+  begin() {
+    this.startTime = Date.now();
+  }
+
+  end() {
+    const time = Date.now();
+
+    const ms = time - this.startTime;
+    this.msMin = Math.min(this.msMin, ms);
+    this.msMax = Math.max(this.msMax, ms);
+    this.msText.textContent = ms + " MS (" + this.msMin + "-" + this.msMax + ")";
+    this.addGraphBar(this.msGraph, Math.min(30, 30 - (ms / 200) * 30));
+
+    this.frames++;
+    if (time > this.prevTime + 1000) {
+      const fps = Math.round((this.frames * 1000) / (time - this.prevTime));
+      this.fpsMin = Math.min(this.fpsMin, fps);
+      this.fpsMax = Math.max(this.fpsMax, fps);
+      this.fpsText.textContent = fps + " FPS (" + this.fpsMin + "-" + this.fpsMax + ")";
+      this.addGraphBar(this.fpsGraph, Math.min(30, 30 - (fps / 100) * 30));
+      this.prevTime = time;
+      this.frames = 0;
+    }
+  }
+
+  addGraphBar(graph, height) {
+    const bar = graph.appendChild(graph.firstChild);
+    bar.style.height = height + "px";
+  }
+}
+
+function createAxis(end, color) {
+  const geometry = new THREE.Geometry();
+  geometry.vertices.push(new THREE.Vector3(0, 0, 0), end);
+  return new THREE.Line(geometry, new THREE.LineBasicMaterial({ linewidth: 10, color: color }), THREE.LinePieces);
+}
+
+function createAxes() {
+  const axes = new THREE.Object3D();
+  axes.add(createAxis(new THREE.Vector3(1000, 0, 0), 0x00ff00));
+  axes.add(createAxis(new THREE.Vector3(0, 1000, 0), 0x6666ff));
+  axes.add(createAxis(new THREE.Vector3(0, 0, 1000), 0xff0000));
+  axes.position.y = 1;
+  return axes;
+}
+
+function animate(durationMs, onStep, onDone) {
+  const startTime = Date.now();
+  function step() {
+    const progress = (Date.now() - startTime) / durationMs;
+    if (progress < 1) {
+      onStep(progress);
+      setTimeout(step, 10);
+    } else {
+      onDone();
+    }
+  }
+  setTimeout(step, 10);
+}
+
+const container = document.getElementById("container");
+const controlPanel = document.getElementById("control-panel");
+const minimizeButton = document.getElementById("minimize-button");
+const formulaEdit = document.getElementById("formula");
+const submitButton = document.getElementById("submit-button");
+const statusLabel = document.getElementById("status");
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0x000000, 1);
+container.insertBefore(renderer.domElement, controlPanel);
+renderer.domElement.addEventListener("mouseup", (event) => event.preventDefault());
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(45, container.offsetWidth / container.offsetHeight, 50, 300000);
+const graphCenter = new THREE.Vector3(...GRAPH_CENTER);
+camera.position.set(...CAMERA_PRESETS[0]);
+camera.lookAt(graphCenter);
+const controls = new NavigateControls(camera, renderer.domElement, graphCenter);
+
+for (const position of LIGHT_POSITIONS) {
+  const light = new THREE.PointLight(0xffffff, LIGHT_INTENSITY);
+  light.position.set(...position);
+  scene.add(light);
+}
+scene.add(createAxes());
+
+const graph = new SurfaceGraph(scene);
+graph.onCodeError = (message) => {
+  statusLabel.textContent = message || "error";
+};
+
+function resize() {
+  const width = container.offsetWidth;
+  const height = container.offsetHeight;
+  renderer.setSize(width, height);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+resize();
+
+let cameraAnimations = [];
+
+function moveCameraTo(position) {
+  cameraAnimations.push({
+    startTime: performance.now(),
+    fromPosition: camera.position.clone(),
+    toPosition: new THREE.Vector3(...position),
+    fromCenter: controls.center.clone(),
+    toCenter: new THREE.Vector3(...GRAPH_CENTER),
+  });
+}
+
+function updateCameraAnimations() {
+  const now = performance.now();
+  for (const animation of cameraAnimations) {
+    const progress = Math.min(1, (now - animation.startTime) / CAMERA_PRESET_MS);
+    camera.position.copy(animation.fromPosition).lerp(animation.toPosition, progress);
+    controls.center.copy(animation.fromCenter).lerp(animation.toCenter, progress);
+    animation.done = progress === 1;
+  }
+  cameraAnimations = cameraAnimations.filter((animation) => !animation.done);
+}
+
+window.addEventListener("keydown", (event) => {
+  if (!controls.enabled) return;
+  const preset = CAMERA_PRESETS[event.keyCode - 48];
+  if (preset) {
+    moveCameraTo(preset);
+  }
+});
+
+function setPanelPosition(left, top) {
+  controlPanel.style.left = left + "px";
+  controlPanel.style.top = top + "px";
+}
+
+let panelMinimized = false;
+minimizeButton.addEventListener("click", () => {
+  const fromLeft = panelMinimized ? PANEL_HIDDEN_LEFT : 0;
+  const fromTop = panelMinimized ? PANEL_HIDDEN_TOP : 0;
+  const toLeft = panelMinimized ? 0 : PANEL_HIDDEN_LEFT;
+  const toTop = panelMinimized ? 0 : PANEL_HIDDEN_TOP;
+  const title = panelMinimized ? "hide control panel" : "show control panel";
+  animate(PANEL_SLIDE_MS,
+    (progress) => setPanelPosition(fromLeft + progress * (toLeft - fromLeft), fromTop + progress * (toTop - fromTop)),
+    () => {
+      setPanelPosition(toLeft, toTop);
+      minimizeButton.title = title;
+    });
+  panelMinimized = !panelMinimized;
+});
+
+const stats = new Stats(document.getElementById("stats"));
+setInterval(() => {
+  stats.begin();
+  stats.end();
+}, 1000 / 60);
+
+formulaEdit.value = DEFAULT_FORMULA;
+formulaEdit.addEventListener("focus", () => { controls.enabled = false; });
+formulaEdit.addEventListener("blur", () => { controls.enabled = true; });
+
+submitButton.addEventListener("click", () => {
+  statusLabel.textContent = "";
+  graph.setFormula(formulaEdit.value);
+});
+
+const clock = new THREE.Clock();
+
+function renderLoop() {
+  clock.getDelta();
+  controls.update();
+  graph.update(clock.getElapsedTime());
+  renderer.render(scene, camera);
+  updateCameraAnimations();
+  requestAnimationFrame(renderLoop);
+}
+renderLoop();
+</script>
 </body>
 </html>
