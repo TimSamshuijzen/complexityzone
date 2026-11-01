@@ -524,7 +524,7 @@ var cLib = {
     return lClone;
   },
   trunc: function(aValue) {
-    return aValue | 0; // a neat alternative to truncating a number with parseInt().
+    return aValue | 0;
   },
   animate: function(aStartValue, aEndValue, aCompleteDurationMs, aAnimateFunc, aCompletionFunc, aScope) {
     if (aCompleteDurationMs) {
@@ -786,7 +786,7 @@ cPanel.deriveFrom(cBase);
   cPanel.prototype.onTap = null;
   cPanel.prototype.onRender = null;
   cPanel.prototype.onRenderThis = null;
-  cPanel.prototype.properties = {}; // additional properties
+  cPanel.prototype.properties = {};
   cPanel.prototype.parentPanel = null;
   cPanel.prototype.panels = [];
   cPanel.prototype.getInnerWidth = function() {
@@ -1580,7 +1580,7 @@ cScreen.deriveFrom(cBase);
   cScreen.prototype.lastTouchUpTimeMs = 0;
   cScreen.prototype.dragObject = null;
   cScreen.prototype.setup = function() {
-    if (this.fullscreenMode) { //full screen mode
+    if (this.fullscreenMode) {
       this.width = cDOM.getClientWidth() - 1;
       this.height = cDOM.getClientHeight() - 1;
     } else {
@@ -1943,7 +1943,7 @@ cScreen.prototype.pushModalPanel = function() {
           this.app.onTap.apply(this.app, []);
         }
       }
-      this.updateHovers(); // update again
+      this.updateHovers();
     }
     this.mousePanelDowns = [];
   };
@@ -2017,10 +2017,6 @@ cScreen.prototype.pushModalPanel = function() {
         this.app.onScroll.apply(this.app, [lDelta]);
       }
     }
-    /** Prevent default actions caused by mouse wheel.
-     * That might be ugly, but we handle scrolls somehow
-     * anyway, so don't bother here..
-     */
   };
   cScreen.prototype.onMouseOutDocument = function(aEvent) {
     var lpos = cDOM.getMouseElementCoordinates(aEvent, this.screenContainer);
@@ -2061,9 +2057,9 @@ function cTabMenuPanel(aProperties) {
   cPanel.call(this, aProperties);
   this.tabMenuAlign = aProperties ? (typeof aProperties.tabMenuAlign != 'undefined' ? aProperties.tabMenuAlign : eTabMenuAlign.eAutoShortest) : eTabMenuAlign.eAutoShortest;
   this.tabMenuAlignSet = eTabMenuAlign.eTop;
-  this.tabWidth = 160; // will be set during render().
+  this.tabWidth = 160;
   this.maxTabWidth = aProperties ? (aProperties.maxTabWidth ? aProperties.maxTabWidth : 160) : 160;
-  this.marginWidth = 10; // will be set during render().
+  this.marginWidth = 10;
   this.minMarginWidth = 2;
   var lContainerAlign = eAlign.eTop;
   var lTabAlign = eAlign.eLeft;
@@ -2077,19 +2073,19 @@ function cTabMenuPanel(aProperties) {
     lTabAlign = eAlign.eTop;
   }
   this.menuContainer = new cPanel({
-    align: lContainerAlign, // possibly changes during render() when this.tabMenuAlign == eTabMenuAlign.eAutoShortest.
-    width: 100, // will be set during render().
-    height: 100, // will be set during render().
+    align: lContainerAlign,
+    width: 100,
+    height: 100,
     backgroundColor: this.backgroundColor
   });
   this.panels.push(this.menuContainer);
   this.rootClientPanel = new cPanel({
     align: eAlign.eClient,
-    margin: 10, // will be set during render().
-    marginRight: 11, // will be set during render().
-    marginBottom: 11, // will be set during render().
+    margin: 10,
+    marginRight: 11,
+    marginBottom: 11,
     border: 0,
-    padding: 10, // will be set during render().
+    padding: 10,
     backgroundColor: this.backgroundColor,
     color: aProperties ? (aProperties.color ? aProperties.color : '') : '',
     innerHTML: aProperties ? (aProperties.panelHTML ? aProperties.panelHTML : '') : ''
@@ -2103,14 +2099,14 @@ function cTabMenuPanel(aProperties) {
       var lTabDef = aProperties.tabs[li];
       var lPanel = new cPanel({
         align: eAlign.eClient,
-        margin: 10, // will be set during render().
-        marginRight: 11, // will be set during render().
-        marginBottom: 11, // will be set during render().
+        margin: 10,
+        marginRight: 11,
+        marginBottom: 11,
         border: 0,
-        padding: 16, // will be set during render().
+        padding: 16,
         color: lTabDef.color ? lTabDef.color : '#000000',
         backgroundColor: lTabDef.backgroundColor ? lTabDef.backgroundColor : '#cccccc',
-        borderRadius: 10, // will be set during render().
+        borderRadius: 10,
         shape: cPanel.cShapeRoundRect,
         visible: false
       });
@@ -2118,12 +2114,12 @@ function cTabMenuPanel(aProperties) {
       this.tabPanels.push(lPanel);
       var lTab = new cPanel({
         id: lTabDef.id,
-        align: lTabAlign, // possibly changes during render() when this.tabMenuAlign == eTabMenuAlign.eAutoShortest.
-        width: 100, // will be set during render().
-        height: 100, // will be set during render().
-        margin: 10, // will be set during render().
+        align: lTabAlign,
+        width: 100,
+        height: 100,
+        margin: 10,
         border: 0,
-        padding: 10, // will be set during render().
+        padding: 10,
         color: lTabDef.color ? lTabDef.color : '#000000',
         backgroundColor: lTabDef.backgroundColor ? lTabDef.backgroundColor : '#cccccc',
         image: lTabDef.image ? lTabDef.image : null,
@@ -2131,7 +2127,7 @@ function cTabMenuPanel(aProperties) {
         imageStretch: true,
         noWrap: true,
         innerHTML: lTabDef.caption ? lTabDef.caption : '',
-        borderRadius: 10, // will be set during render().
+        borderRadius: 10,
         shape: cPanel.cShapeRoundRect,
         onClick: function() {
           if (this.tabPanel.visible) {
@@ -2168,8 +2164,8 @@ function cTabMenuPanel(aProperties) {
               }
               this.tabPanel.setTransparencyPercentage(0);
               lThis.selectedTabIndex = this.tabIndex;
-              lThis.selectOverlayPanel.setBackgroundColor(this.backgroundColor); //'#000000'
-              lThis.selectOverlayPanelCorner.setBackgroundColor(this.backgroundColor); //'#000000'
+              lThis.selectOverlayPanel.setBackgroundColor(this.backgroundColor);
+              lThis.selectOverlayPanelCorner.setBackgroundColor(this.backgroundColor);
               lThis.updateOverlayPanel();
               lThis.updateCloseButton();
               lThis.selectOverlayPanel.setTransparencyPercentage(100);
@@ -2213,8 +2209,8 @@ function cTabMenuPanel(aProperties) {
   this.panels.push(this.selectOverlayPanelCorner);
   this.closePanel = new cPanel({ // panel for closing a tab
     align: eAlign.eNone,
-    left: 20, // will be set during updateCloseButton().
-    top: 20, // will be set during updateCloseButton().
+    left: 20,
+    top: 20,
     width: 60,
     height: 60,
     margin: 0,
@@ -2631,7 +2627,7 @@ cIFramePanel.deriveFrom(cPanel);
     if (this.element != null) {
       if (this.iFrameElement != null) {
         var lDocument = this.getDocument();
-        var lBody = lDocument.body; // lDocument.getElementsByTagName('body')[0];
+        var lBody = lDocument.body;
         if (lBody) {
           lBody.innerHTML = aBody ? aBody : '';
         }
@@ -2642,7 +2638,7 @@ cIFramePanel.deriveFrom(cPanel);
     if (this.element != null) {
       if (this.iFrameElement != null) {
         var lDocument = this.getDocument();
-        var lBody = lDocument.body; // getElementsByTagName('body')[0];
+        var lBody = lDocument.body;
         if (lBody) {
           return lBody.innerHTML;
         }
@@ -4260,7 +4256,7 @@ cTextEditPanel.deriveFrom(cPanel);
         this.textEditElement.style.overflow = 'auto';
         this.textEditElement.setAttribute('wrap', 'off');
         this.textEditElement.setAttribute('spellcheck', 'false');
-        this.textEditElement.style.whiteSpace = 'pre'; // otherwise it eats leading spaces
+        this.textEditElement.style.whiteSpace = 'pre';
         this.textEditElement.style.resize = 'none';
         this.textEditElement.style.position = 'absolute';
         this.textEditElement.style.left = '0px';
@@ -4281,8 +4277,8 @@ cTextEditPanel.deriveFrom(cPanel);
           this.textEditElement.onkeypress = this.onEdit;
         }
       }
-      this.textEditElement.style.width = (this.getInnerWidth() - 8) + 'px'; // TODO: why 8?
-      this.textEditElement.style.height = (this.getInnerHeight() - 6) + 'px'; // TODO: why 6?
+      this.textEditElement.style.width = (this.getInnerWidth() - 8) + 'px';
+      this.textEditElement.style.height = (this.getInnerHeight() - 6) + 'px';
     }
   };
   cTextEditPanel.prototype.getValue = function() {
@@ -4439,7 +4435,7 @@ cTextLineEditPanel.deriveFrom(cPanel);
         this.textLineEditElement.style.whiteSpace = 'nowrap';
         this.textLineEditElement.style.overflow = 'auto';
         this.textLineEditElement.setAttribute('wrap', 'off');
-        this.textLineEditElement.style.whiteSpace = 'pre'; // otherwise it eats leading spaces
+        this.textLineEditElement.style.whiteSpace = 'pre';
         this.textLineEditElement.style.resize = 'none';
         this.textLineEditElement.style.position = 'absolute';
         this.textLineEditElement.style.left = '0px';
@@ -4458,8 +4454,8 @@ cTextLineEditPanel.deriveFrom(cPanel);
           this.textLineEditElement.onchange = this.onChange;
         }
       }
-      this.textLineEditElement.style.width = (this.getInnerWidth() - 6) + 'px'; // TODO: why 8?
-      this.textLineEditElement.style.height = (this.getInnerHeight() - 4) + 'px'; // TODO: why 6?
+      this.textLineEditElement.style.width = (this.getInnerWidth() - 6) + 'px';
+      this.textLineEditElement.style.height = (this.getInnerHeight() - 4) + 'px';
     }
   };
   cTextLineEditPanel.prototype.getValue = function() {
@@ -4794,7 +4790,7 @@ function cMasterDetailPanel(aProperties) {
     align: eAlign.eClient,
     width: 200,
     padding: 6,
-    backgroundColor: '#6d6d6d', //'#575757'
+    backgroundColor: '#6d6d6d',
     onMouseUp: function() {
       lThis.lastItemId++;
       var lItem = new cDataItem({
@@ -5149,7 +5145,7 @@ function cViewChangesPanel(aProperties) {
   this.viewChanges_Edit_Detail_View_scrollPanel = new cScrollboxPanel({
     align: eAlign.eClient,
     backgroundColor: 'transparent',
-    boxBackgroundColor: '#ffeead', //'#ffffff', //  '#96ceb4',
+    boxBackgroundColor: '#ffeead',
     scrollBarHandleColor: '#666666',
     autoHideScrollbar: true
   });
@@ -5453,16 +5449,11 @@ function cViewEvaluatePanel(aProperties) {
   this.viewEvaluate_Edit_Detail_View_scrollPanel = new cScrollboxPanel({
     align: eAlign.eClient,
     backgroundColor: 'transparent',
-    boxBackgroundColor: '#ffeead', //'#ffffff', //  '#96ceb4',
+    boxBackgroundColor: '#ffeead',
     scrollBarHandleColor: '#666666',
     autoHideScrollbar: true
   });
   this.viewEvaluate_Edit_Detail_View.panels.push(this.viewEvaluate_Edit_Detail_View_scrollPanel);
-  /*
-    payoff, loss, gain, score, like
-    goal, lethal, illegal
-    score(like, half-life);
-  */
   this.viewEvaluate_Edit_Detail_View_scrollPanel_content = new cPanel({
     align: eAlign.eTop,
     height: 2000,
@@ -5514,7 +5505,7 @@ function cViewEvaluatePanel(aProperties) {
       '</div>\n' +
       '<br />\n' +
       '<br />\n' +
-      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' + //#BF2D10
+      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' +
       ' font-family: \'Courier New\', Courier, monospace; font-size: 18px;\n' +
       ' color: #dddddd;">\n' +
       '  world.illegal( illegalReason )\n' +
@@ -5543,7 +5534,7 @@ function cViewEvaluatePanel(aProperties) {
       '</div>\n' +
       '<br />\n' +
       '<br />\n' +
-      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' + //#BF2D10
+      '<div style="position: static; background-color: #2A2A1A; padding: 10px;\n' +
       ' font-family: \'Courier New\', Courier, monospace; font-size: 18px;\n' +
       ' color: #dddddd;">\n' +
       '  world.like( likeScore )\n' +
@@ -5641,7 +5632,7 @@ function cMultiverseFuturePanel(aProperties) {
     iFrameHTML : '',
     supportScroll : false,
     invisibleToMouseEvents : true,
-    zoom : 0.3 // 0.25
+    zoom : 0.3
   });
   this.containerPanel.panels.push(this.iFramePanel);
   this.iFramePanel.setContent(Model.getFutureFullHTML(this.future));
@@ -5667,7 +5658,7 @@ function cMultiverseFuturePanel(aProperties) {
     height : ((cMultiverseFuturePanel.cViewHeight / 2) | 0),
     backgroundColor : this.stateColor,
     color : '#000000',
-    fontSize: 12, //22,
+    fontSize: 12,
     textAlign: eTextAlign.eCenter,
     innerHTML : this.state
   });
@@ -5675,11 +5666,11 @@ function cMultiverseFuturePanel(aProperties) {
 }
 cMultiverseFuturePanel.deriveFrom(cPanel);
 (function() {
-  cMultiverseFuturePanel.cViewColumnWidth = 180; //92;
-  cMultiverseFuturePanel.cViewHeight = 100; // 92;
+  cMultiverseFuturePanel.cViewColumnWidth = 180;
+  cMultiverseFuturePanel.cViewHeight = 100;
   cMultiverseFuturePanel.cTextScale = 0.6;
   cMultiverseFuturePanel.evaluationColor = function(aFuture) {
-    var lColor = '#ffeead'; // '#aa9977';
+    var lColor = '#ffeead';
     if (aFuture.evaluation.illegal) {
       lColor = '#ff4444';
     } else if (aFuture.evaluation.goal) {
@@ -5689,9 +5680,9 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
     } else if (aFuture.evaluation.end) {
       lColor = '#666666';
     } else if (aFuture.evaluation.like > 0) {
-      lColor = '#FFAE3C'; //'#339933';
+      lColor = '#FFAE3C';
     } else if (aFuture.evaluation.like < 0) {
-      lColor = '#FFBBBB'; //'#993333';
+      lColor = '#FFBBBB';
     } else if (aFuture.evaluation.same) {
     }
     return lColor;
@@ -5833,7 +5824,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
       paddingTop: 20,
       paddingBottom: 20,
       backgroundColor: 'transparent',
-      boxBackgroundColor: '#262626', //'#ffffff', //  '#96ceb4',
+      boxBackgroundColor: '#262626',
       scrollBarHandleColor: '#666666',
       autoHideScrollbar: true
     });
@@ -5888,7 +5879,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
         iFrameHTML : '',
         supportScroll : false,
         invisibleToMouseEvents : true,
-        zoom : 0.3 // 0.25
+        zoom : 0.3
       });
       lFuturePanel.containerPanel.panels.push(lFuturePanel.iFramePanel);
       lFuturePanel.iFramePanel.setContent(Model.getFutureFullHTML(lFuture));
@@ -5914,7 +5905,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
         height : ((cMultiverseFuturePanel.cViewHeight / 2) | 0),
         backgroundColor : cMultiverseFuturePanel.evaluationColor(lFuture),
         color : '#000000',
-        fontSize: 12, //22,
+        fontSize: 12,
         textAlign: eTextAlign.eCenter,
         innerHTML : cLib.textToHTML(cMultiverseFuturePanel.evaluationText(lFuture))
       });
@@ -5937,7 +5928,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
     }
     lModalPanel.futureDetailPanel.detailPanel = new cPanel({
       align: eAlign.eClient,
-      backgroundColor: '#ffffff' //transparent'
+      backgroundColor: '#ffffff'
     });
     lModalPanel.futureDetailPanel.spanPanel.panels.push(lModalPanel.futureDetailPanel.detailPanel);
     lModalPanel.futureDetailPanel.detailPanel.spanPanel = new cAutoSpanPanel({
@@ -5959,7 +5950,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
       backgroundColor : 'transparent',
       iFrameHTML : '',
       supportScroll : true,
-      zoom : 1.0 // 0.25
+      zoom : 1.0
     });
     lModalPanel.futureDetailPanel.detailPanel.spanPanel.worldPanel.panels.push(lModalPanel.futureDetailPanel.detailPanel.spanPanel.worldPanel.iFramePanel);
     lModalPanel.futureDetailPanel.detailPanel.spanPanel.worldPanel.iFramePanel.setContent(Model.getFutureFullHTML(this.future));
@@ -6068,7 +6059,7 @@ function clsCheckBox(aProperties) {
     margin: 8,
     backgroundColor: (this.checked ? '#22b14c' : '#444444'),
     border: 6,
-    borderColor: '#444444' //'#262626'
+    borderColor: '#444444'
   });
   this.panels.push(this.checkedPanel);
 }
@@ -6124,9 +6115,9 @@ function cViewMultiversePanel(aProperties) {
   });
   this.viewMultiverse.panels.push(this.topControlPanel);
   this.topControlPanel.innerControlPanel = new cPanel({
-    align : eAlign.eClient, //eAlign.eLeft,
+    align : eAlign.eClient,
     width : 624,
-    backgroundColor : '#777777' //'#222222'
+    backgroundColor : '#777777'
   });
   this.topControlPanel.panels.push(this.topControlPanel.innerControlPanel);
   this.topControlPanel.innerControlPanel.homePanel = new cPanel({
@@ -6300,9 +6291,9 @@ function cViewMultiversePanel(aProperties) {
   });
   this.viewMultiverse.panels.push(this.bottomControlPanel);
   this.bottomControlPanel.innerControlPanel = new cPanel({
-    align : eAlign.eClient, //eAlign.eLeft,
+    align : eAlign.eClient,
     width : 624,
-    backgroundColor : '#777777' //'#222222'
+    backgroundColor : '#777777'
   });
   this.bottomControlPanel.panels.push(this.bottomControlPanel.innerControlPanel);
   this.bottomControlPanel.innerControlPanel.resetMuliversePanel = new cPanel({
@@ -6326,7 +6317,7 @@ function cViewMultiversePanel(aProperties) {
     align : eAlign.eLeft,
     width : 292,
     borderRadius: 12,
-    backgroundColor : 'transparent' //'#222222'
+    backgroundColor : 'transparent'
   });
   this.bottomControlPanel.innerControlPanel.panels.push(this.bottomControlPanel.innerControlPanel.expansionModePanel);
   this.bottomControlPanel.innerControlPanel.expansionModePanel.labelPanel = new cPanel({
@@ -6378,7 +6369,7 @@ function cViewMultiversePanel(aProperties) {
     top : 32,
     width : 70,
     height : 4,
-    backgroundColor :  '#993333' //'transparent' // '#993333'
+    backgroundColor :  '#993333'
   });
   this.bottomControlPanel.innerControlPanel.expansionModePanel.manualPanel.panels.push(this.bottomControlPanel.innerControlPanel.expansionModePanel.manualPanel.indicatorPanel);
   this.bottomControlPanel.innerControlPanel.expansionModePanel.autoPanel = new cPanel({
@@ -6402,7 +6393,7 @@ function cViewMultiversePanel(aProperties) {
     align : eAlign.eClient,
     paddingTop: 4,
     backgroundColor : 'transparent',
-    color : '#33cc33', //'#33cc33', //#cccccc',
+    color : '#33cc33',
     fontSize : 20,
     fontBold : true,
     textAlign : eTextAlign.eCenter,
@@ -6416,7 +6407,7 @@ function cViewMultiversePanel(aProperties) {
     top : 32,
     width : 70,
     height : 4,
-    backgroundColor : 'transparent' //'#993333'
+    backgroundColor : 'transparent'
   });
   this.bottomControlPanel.innerControlPanel.expansionModePanel.autoPanel.panels.push(this.bottomControlPanel.innerControlPanel.expansionModePanel.autoPanel.indicatorPanel);
   this.bottomControlPanel.innerControlPanel.searchMethodOptionsPanel = new cPanel({
@@ -6540,7 +6531,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingLeft: 30,
         paddingTop: 20,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         fontSize: 32,
         color: '#eeeeee',
         innerHTML: 'breadth first'
@@ -6582,7 +6573,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingLeft: 30,
         paddingTop: 20,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         fontSize: 32,
         color: '#eeeeee',
         innerHTML: 'high like-score first'
@@ -6624,7 +6615,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingLeft: 30,
         paddingTop: 20,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         fontSize: 32,
         color: '#eeeeee',
         innerHTML: 'left side first'
@@ -6666,7 +6657,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingLeft: 30,
         paddingTop: 20,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         fontSize: 32,
         color: '#eeeeee',
         innerHTML: 'right side first'
@@ -6787,7 +6778,7 @@ function cViewMultiversePanel(aProperties) {
         align: eAlign.eClient,
         paddingLeft: 30,
         paddingTop: 10,
-        backgroundColor: '#111111', //'#aa9977',
+        backgroundColor: '#111111',
         textAlign: eTextAlign.eLeft,
         fontSize: 32,
         color: '#eeeeee',
@@ -6805,7 +6796,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingRight: 30,
         paddingTop: 15,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         textAlign: eTextAlign.eRight,
         fontSize: 32,
         color: '#eeeeee',
@@ -6834,7 +6825,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingRight: 30,
         paddingTop: 15,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         textAlign: eTextAlign.eRight,
         fontSize: 32,
         color: '#eeeeee',
@@ -6863,7 +6854,7 @@ function cViewMultiversePanel(aProperties) {
         width: 600,
         paddingRight: 30,
         paddingTop: 15,
-        backgroundColor: 'transparent', //'#aa9977',
+        backgroundColor: 'transparent',
         textAlign: eTextAlign.eRight,
         fontSize: 32,
         color: '#eeeeee',
@@ -7011,7 +7002,7 @@ cViewMultiversePanel.deriveFrom(cPanel);
           width : 700,
           height : 200,
           padding : 20,
-          backgroundColor : '#222222', //#ffffff',
+          backgroundColor : '#222222',
           color : '#00ff00',
           fontSize: 18,
           onClick : function() {
@@ -7472,149 +7463,6 @@ cViewMultiversePanel.deriveFrom(cPanel);
 var cFilePresets = {
   presets: []
 };
-/*
-world:
-<world>
-  <item name="farmer" side="left"></item>
-  <item name="fox" side="left"></item>
-  <item name="chicken" side="left"></item>
-  <item name="grain" side="left"></item>
-</world>
-css:
-world
-{
-  display: block;
-  width: 250px;
-  padding: 10px;
-  background-color: #00aa00;
-}
-item
-{
-  display: block;
-  width: 80px;
-  margin: 10px;
-  padding: 10px;
-  font-size: 22px;
-  text-align: center;
-}
-item:before
-{
-  content: attr(name);
-}
-item[side=right]
-{
-  margin-left: 140px;
-}
-item[name=farmer]
-{
-  font-weight: bold;
-  color: #ffffff;
-  background-color: #0000ff;
-}
-item[name=fox]
-{
-  background-color: #D2691E;
-}
-item[name=chicken]
-{
-  background-color: #ff0000;
-}
-item[name=grain]
-{
-  background-color: #ffff00;
-}
-changes:
-var farmer = $("item[name|='farmer']");
-var side = farmer.attr("side");
-var otherSide = (side == "left") ? "right" : "left";
-farmer.attr( "side", otherSide);
-var optionalItem = $("item[side|='" + side + "']").choose(0, 1);
-optionalItem.attr( "side", otherSide);
-new multiverse.world();
-=========================
-determining sqrt(3)
-html:
-  1
-changes:
-  var x = +($('body').html());
-  x = (x + (3 / x)) / 2;
-  $('body').html(x);
-  new multiverse.world();
-evaluate:
-  var x = +($('body').html());
-  if (((x * x) - 3) < Math.abs(0.0000000001))
-  {
-    world.goal();
-  }
-============================
-<table id="rivercrossing" cellpadding="0" cellspacing="0">
-  <tr>
-    <td class="farmer">farmer</td>
-  </tr>
-  <tr>
-    <td class="fox">fox</td>
-  </tr>
-  <tr class="chicken">
-    <td>chicken</td>
-    <td></td>
-  </tr>
-  <tr class="grain">
-    <td>grain</td>
-    <td></td>
-  </tr>
-</table>
-<world>
-  <item name="farmer" side="left"></item>
-  <item name="fox" side="left"></item>
-  <item name="chicken" side="left"></item>
-  <item name="grain" side="left"></item>
-</world>
-=============================
-<table id="tictactoe" cellpadding="0" cellspacing="0">
-  <tr>
-    <td id="p11"></td>
-    <td id="p12"></td>
-    <td id="p13"></td>
-  </tr>
-  <tr>
-    <td id="p21"></td>
-    <td id="p22"></td>
-    <td id="p23"></td>
-  </tr>
-  <tr>
-    <td id="p31"></td>
-    <td id="p32"></td>
-    <td id="p33"></td>
-  </tr>
-</table>
-#tictactoe {
-  border: 3px solid #333333;
-}
-#tictactoe td {
-  width: 80px;
-  height: 80px;
-  background: #cccccc;
-  color: #000000;
-  font-size: 60px;
-  font-weight: bold;
-  text-align: center;
-  vertical-align: middle;
-  border: 2px solid #333333;
-}
-var numberOfXsAndOs = $("td:not(:empty)").length;
-var turn = ((numberOfXsAndOs % 2) == 0) ? 'X' : 'O';
-var emptyCells = $("td:empty");
-if (emptyCells.length) {
-  var chosenCell = emptyCells.chooseOne();
-  chosenCell.html(turn);
-  new multiverse.world(turn);
-}
-var emptyCells = $("td:empty");
-if (emptyCells.length == 0) {
-  world.end();
-}
-===============================
-*/
 cFilePresets.presets.push({
   application:
   {
@@ -7918,57 +7766,6 @@ cFilePresets.presets.push({
           "breadth-first"
   }
 });
-/*
-cFilePresets.presets.push({
-  name: "Qubits",
-  html:
-        "",
-  css:
-        "body {\n" +
-        "  font-size: 40px;\n" +
-        "}\n",
-  actions:
-        "var qubit1 = [0, 1].choose(1, 1)[0];\n" +
-        "var qubit2 = [0, 1].choose(1, 1)[0];\n" +
-        "var qubit3 = [0, 1].choose(1, 1)[0];\n" +
-        "var display = '' + qubit1 + qubit2 + qubit3;\n" +
-        "document.body.innerHTML = display;\n" +
-        "new multiverse.world(display);\n",
-  evaluations:
-        "if (document.body.innerHTML != '') {\n" +
-        "  world.end();\n" +
-        "}\n"
-});
-*/
-/*
-cFilePresets.presets.push({
-  name: "Throwing coins, binary tree",
-  html:
-        "",
-  css:
-        "",
-  actions:
-        "var toss = ['heads', 'tails'].choose(1, 1)[0];\n" +
-        "new multiverse.world(toss);\n",
-  evaluations:
-        ""
-});
-*/
-/*
-cFilePresets.presets.push({
-  name: "Yahtzee",
-  html:
-        "",
-  css:
-        "",
-  actions:
-        "var dice = [1, 2, 3, 4, 5, 6];\n" +
-        "var roll = dice.choose(1, 1)[0];\n" +
-        "new multiverse.world(roll);\n",
-  evaluations:
-        ""
-});
-*/
 var lChessBoard = "";
 lChessBoard += "<table id=\"chessboard\" cellpadding=\"0\" cellspacing=\"0\">\n";
 for (var lrow = 1; lrow <= 8; lrow++) {
@@ -8011,31 +7808,6 @@ cFilePresets.presets.push({
           "  background: #aaaaaa;\n" +
           "}\n",
     actions:
-    /*
-          "var firstemptyrow = 0;\n" +
-          "// find first empty row\n" +
-          "for (var row = 1; row <= 8; row++) {\n" +
-          "  var foundone = false;\n" +
-          "  for (var column = 1; column <= 8; column++) {\n" +
-          "    if ($(\"#p\" + row + column).html() != \"\") {\n" +
-          "      foundone = true;\n" +
-          "      break;\n" +
-          "    }\n" +
-          "  }\n" +
-          "  if (!foundone) {\n" +
-          "    firstemptyrow = row;\n" +
-          "    break;\n" +
-          "  }\n" +
-          "}\n" +
-          "if (firstemptyrow) {\n" +
-          "  var column = [1,2,3,4,5,6,7,8].chooseOne();\n" +
-          "  var cell = $(\"#p\" + firstemptyrow + column);\n" +
-          "  if (cell.html() == \"\") {\n" +
-          "    cell.html(\"&#9818;\");\n" +
-          "    new multiverse.world();\n" +
-          "  }\n" +
-          "}\n",
-    */
           "// Method: place a queen on the first empty row and mark the row as 'done'.\n" +
           "\n" +
           "// Select the first row that we have not yet filled with a queen.\n" +
@@ -8061,7 +7833,7 @@ cFilePresets.presets.push({
           "// queen on each row.\n" +
           "var lines = [\n" +
   /*
-          "  // horizontal lines (actually no need to test these, because we place a single queen on each row):\n" +
+          "  // horizontal lines (no need to test these, because we place a single queen on each row):\n" +
           "  ['11', '12', '13', '14', '15', '16', '17', '18'],\n" +
           "  ['21', '22', '23', '24', '25', '26', '27', '28'],\n" +
           "  ['31', '32', '33', '34', '35', '36', '37', '38'],\n" +
@@ -8144,128 +7916,6 @@ cFilePresets.presets.push({
     searchAlgorithm:
           "left-side-first"
   }
-/*
-        "// Find horizontal, vertical or diagonal violations.\n" +
-        "var violation = '';\n" +
-        "\n" +
-        "// check horizontal violations:\n" +
-        "for (var row = 1; row <= 8; row++) {\n" +
-        "  var numberOfQueens = 0;\n" +
-        "  for (var column = 1; column <= 8; column++) {\n" +
-        "    if ($('#p' + row + column).html() != '') {\n" +
-        "      numberOfQueens++;\n" +
-        "    }\n" +
-        "  }\n" +
-        "  if (numberOfQueens > 1) {\n" +
-        "    violation = numberOfQueens + ' queens in row ' + row;\n" +
-        "    break;\n" +
-        "  }\n" +
-        "}\n" +
-        "\n" +
-        "if (!violation) {\n" +
-        "  // check vertical violations:\n" +
-        "  for (var column = 1; column <= 8; column++) {\n" +
-        "    var numberOfQueens = 0;\n" +
-        "    for (var row = 1; row <= 8; row++) {\n" +
-        "      if ($('#p' + row + column).html() != '') {\n" +
-        "        numberOfQueens++;\n" +
-        "      }\n" +
-        "    }\n" +
-        "    if (numberOfQueens > 1) {\n" +
-        "      violation = numberOfQueens + ' queens in column ' + column;\n" +
-        "      break;\n" +
-        "    }\n" +
-        "  }\n" +
-        "}\n" +
-        "\n" +
-        "if (!violation) {\n" +
-        "  // check right-up diagonal violations:\n" +
-        "  for (var row = 2; row <= 8; row++) {\n" +
-        "    var numberOfQueens = 0;\n" +
-        "    var rowi = row;\n" +
-        "    var column = 1;\n" +
-        "    while ((rowi >= 1) && (column <= 8)) {\n" +
-        "      if ($('#p' + rowi + column).html() != '') {\n" +
-        "        numberOfQueens++;\n" +
-        "      }\n" +
-        "      rowi--;\n" +
-        "      column++;\n" +
-        "    }\n" +
-        "    if (numberOfQueens > 1) {\n" +
-        "      violation = numberOfQueens + ' queens along diagonal';\n" +
-        "      break;\n" +
-        "    }\n" +
-        "  }\n" +
-        "  if (!violation) {\n" +
-        "    for (var column = 2; column <= 7; column++) {\n" +
-        "      var numberOfQueens = 0;\n" +
-        "      var row = 8;\n" +
-        "      var columni = column;\n" +
-        "      while ((row >= 1) && (columni <= 8)) {\n" +
-        "        if ($('#p' + row + columni).html() != '') {\n" +
-        "          numberOfQueens++;\n" +
-        "        }\n" +
-        "        row--;\n" +
-        "        columni++;\n" +
-        "      }\n" +
-        "      if (numberOfQueens > 1) {\n" +
-        "        violation = numberOfQueens + ' queens along diagonal';\n" +
-        "        break;\n" +
-        "      }\n" +
-        "    }\n" +
-        "  }\n" +
-        "}\n" +
-        "\n" +
-        "if (!violation) {\n" +
-        "  // check right-down diagonal violations:\n" +
-        "  for (var row = 7; row >= 1; row--) {\n" +
-        "    var numberOfQueens = 0;\n" +
-        "    var rowi = row;\n" +
-        "    var column = 1;\n" +
-        "    while ((rowi <= 8) && (column <= 8)) {\n" +
-        "      if ($('#p' + rowi + column).html() != '') {\n" +
-        "        numberOfQueens++;\n" +
-        "      }\n" +
-        "      rowi++;\n" +
-        "      column++;\n" +
-        "    }\n" +
-        "    if (numberOfQueens > 1) {\n" +
-        "      violation = numberOfQueens + ' queens along diagonal';\n" +
-        "      break;\n" +
-        "    }\n" +
-        "  }\n" +
-        "  if (!violation) {\n" +
-        "    for (var column = 2; column <= 7; column++) {\n" +
-        "      var numberOfQueens = 0;\n" +
-        "      var row = 1;\n" +
-        "      var columni = column;\n" +
-        "      while ((row <= 8) && (columni <= 8)) {\n" +
-        "        if ($('#p' + row + columni).html() != '') {\n" +
-        "          numberOfQueens++;\n" +
-        "        }\n" +
-        "        row++;\n" +
-        "        columni++;\n" +
-        "      }\n" +
-        "      if (numberOfQueens > 1) {\n" +
-        "        violation = numberOfQueens + ' queens along diagonal';\n" +
-        "        break;\n" +
-        "      }\n" +
-        "    }\n" +
-        "  }\n" +
-        "}\n" +
-        "\n" +
-        "if (violation) {\n" +
-        "  //We have found a violation, mark the world as illegal.\n" +
-        "  world.illegal(violation);\n" +
-        "} else  {\n" +
-        "  // Check whether the goal is achieved:\n" +
-        "  if($('tr.done').length == 8) {\n" +
-        "    // We have placed a queen on each of the eight rows without vialations:\n" +
-        "    world.goal('8 queens!');\n" +
-        "  }\n" +
-        "}\n" +
-        ""
-*/
 });
 /*
   * Class clsFileLoadPanel
@@ -8349,14 +7999,6 @@ clsFileLoadPanel.deriveFrom(cPanel);
     }
   };
 })();
-/*
-Strategy:
-We strive for more possibilities, less possible events due to rules.
-More voluntaries, less expectations.
-  var a = [765765, 76768, 344];
-  var b = a.choose(1,2)
--------------------------------
-*/
 /**
   * Inline SVG images
   */
@@ -8765,7 +8407,7 @@ function cProblemSolverApp(aContainer) {
           paddingTop: 20,
           paddingBottom: 20,
           backgroundColor: 'transparent',
-          boxBackgroundColor: '#262626', //'#ffffff', //  '#96ceb4',
+          boxBackgroundColor: '#262626',
           scrollBarHandleColor: '#666666',
           autoHideScrollbar: true
         });
@@ -8806,7 +8448,7 @@ function cProblemSolverApp(aContainer) {
               align: eAlign.eClient,
               iFrameHTML : lHTMLDoc,
               supportScroll : false,
-              zoom : 0.2 // 0.25
+              zoom : 0.2
             });
             lHTMLContainerPanel.panels.push(lPresetHTMLPanel);
             var lHTMLOverlayPanel = new cPanel({
@@ -8874,7 +8516,7 @@ function cProblemSolverApp(aContainer) {
         });
         lThis.screen.panel.appendPanel(lModalPanel);
         lModalPanel.clearPanel = new cPanel({
-          align: eAlign.eCenter, //eAlign.eCenterVertical,
+          align: eAlign.eCenter,
           shape: cPanel.cShapeRoundRect,
           width: 640,
           height: 300,
@@ -9008,7 +8650,7 @@ function cProblemSolverApp(aContainer) {
         var lDownloadAttributeSupported = ("download" in document.createElement("a"));
         if (lDownloadAttributeSupported) {
           lModalPanel.windowPanel = new cPanel({
-            align: eAlign.eCenter, //eAlign.eCenterVertical,
+            align: eAlign.eCenter,
             shape: cPanel.cShapeRoundRect,
             width: 640,
             height: 480,
@@ -9183,7 +8825,7 @@ function cProblemSolverApp(aContainer) {
           lModalPanel.windowPanel.clientPanel.fileNamePanel.panels.push(lModalPanel.windowPanel.clientPanel.fileNamePanel.inputPanel);
         } else {
           lModalPanel.windowPanel = new cPanel({
-            align: eAlign.eCenter, //eAlign.eCenterVertical,
+            align: eAlign.eCenter,
             shape: cPanel.cShapeRoundRect,
             width: 700,
             height: 360,
@@ -9292,7 +8934,7 @@ function cProblemSolverApp(aContainer) {
         var lLoadSupported = (window.File && window.FileReader && window.FileList && window.Blob);
         if (lLoadSupported) {
           lModalPanel.windowPanel = new cPanel({
-            align: eAlign.eCenter, //eAlign.eCenterVertical,
+            align: eAlign.eCenter,
             shape: cPanel.cShapeRoundRect,
             width: 700,
             height: 480,
@@ -9336,9 +8978,9 @@ function cProblemSolverApp(aContainer) {
             marginTop: 10,
             marginBottom: 10,
             padding: 2,
-            backgroundColor: '#999999', // '#262626',
+            backgroundColor: '#999999',
             border: 1,
-            borderColor: '#999999', // '#262626',
+            borderColor: '#999999',
             borderRadius: 16,
             color: '#eeeeee',
             fontSize: 36,
@@ -9491,7 +9133,7 @@ function cProblemSolverApp(aContainer) {
           lModalPanel.windowPanel.clientPanel.panels.push(lModalPanel.windowPanel.clientPanel.statusMessageLabelPanel);
         } else {
           lModalPanel.windowPanel = new cPanel({
-            align: eAlign.eCenter, //eAlign.eCenterVertical,
+            align: eAlign.eCenter,
             shape: cPanel.cShapeRoundRect,
             width: 700,
             height: 360,
@@ -9682,7 +9324,7 @@ function cProblemSolverApp(aContainer) {
           paddingTop: 20,
           paddingBottom: 20,
           backgroundColor: 'transparent',
-          boxBackgroundColor: '#262626', //'#ffffff', //  '#96ceb4',
+          boxBackgroundColor: '#262626',
           scrollBarHandleColor: '#666666',
           autoHideScrollbar: true
         });
@@ -9706,14 +9348,6 @@ function cProblemSolverApp(aContainer) {
       }
     });
     this.panelTopMenu.panels.push(this.panelTopMenuAbout);
-    /*
-    nice colors:
-    #fffee9 : nice off-white
-    #ffeead : shade of beige
-    #E6E2AF : shade of beige
-    #B3B088 : shade of beige
-    #52A75B : green
-    */
     this.panelTabMenu = new cTabMenuPanel({
       align: eAlign.eClient,
       color: '#ffffff',
@@ -9723,10 +9357,10 @@ function cProblemSolverApp(aContainer) {
       panelHTML: 'Welcome',
       closeImage: this.screen.getImageClone(cProblemSolverApp.cImageClose),
       tabs: [
-        {id: 'world', backgroundColor: '#98D47E', image: this.screen.getImageClone(cProblemSolverApp.cImageWorld)}, //#b4da81
-        {id: 'changes', backgroundColor: '#96ceb4', image: this.screen.getImageClone(cProblemSolverApp.cImageChanges)}, //#96ceb4
-        {id: 'evaluate', backgroundColor: '#FFAE3C', image: this.screen.getImageClone(cProblemSolverApp.cImageEvaluate)}, //#96ceb4
-        {id: 'multiverse', backgroundColor: '#777777', image: this.screen.getImageClone(cProblemSolverApp.cImageMultiverse)} //#BD8D46 //#ffcc5c
+        {id: 'world', backgroundColor: '#98D47E', image: this.screen.getImageClone(cProblemSolverApp.cImageWorld)},
+        {id: 'changes', backgroundColor: '#96ceb4', image: this.screen.getImageClone(cProblemSolverApp.cImageChanges)},
+        {id: 'evaluate', backgroundColor: '#FFAE3C', image: this.screen.getImageClone(cProblemSolverApp.cImageEvaluate)},
+        {id: 'multiverse', backgroundColor: '#777777', image: this.screen.getImageClone(cProblemSolverApp.cImageMultiverse)}
       ]
     });
     this.screenPanel.panels.push(this.panelTabMenu);
@@ -9814,22 +9448,6 @@ function cProblemSolverApp(aContainer) {
     lMultiverseTab.onVisibleCallee = this.viewMultiversePanel;
     lMultiverseTab.onInvisible = this.viewMultiversePanel.onInvisible;
     lMultiverseTab.onInvisibleCallee = this.viewMultiversePanel;
-    /*
-    this.panelTabMenu_System = new cPanel({
-      align: eAlign.eClient,
-      backgroundColor: 'transparent',
-      innerHTML: 'system'
-    });
-    this.panelTabMenu.getPanelById('system').panels.push(this.panelTabMenu_System);
-    */
-    /*
-    this.viewHelpPanel = new cViewHelpPanel({
-      align: eAlign.eClient,
-      backgroundColor: 'transparent',
-      screen: this.screen
-    });
-    this.panelTabMenu.getPanelById('help').panels.push(this.viewHelpPanel);
-    */
     this.screen.onResize();
   });
 }
@@ -9892,7 +9510,7 @@ cProblemSolverApp.deriveFrom(cApp);
   cProblemSolverApp.prototype.updateSandboxInitialized = function() {
     if (this.actionSandboxIFrame_Initialized && this.evaluationSandboxIFrame_Initialized) {
       if (cFilePresets.presets.length > 0) {
-        Model.loadFile(cFilePresets.presets[0]); // cFilePresets.presets.length - 1]); // 0
+        Model.loadFile(cFilePresets.presets[0]);
         this.viewWorldPanel.reloadWorld();
         this.viewChangesPanel.reloadWorld();
         this.viewEvaluatePanel.reloadWorld();
@@ -9902,17 +9520,6 @@ cProblemSolverApp.deriveFrom(cApp);
 })();
 var lApp = null;
 function Main() {
-  /*
-  var lfullscreen = true;
-  if (lfullscreen) {
-    lApp = new cProblemSolverApp(document.body);
-  } else {
-    document.body.innerHTML =
-      '<p></p>' +
-      '<div id="oob" style="position: static; overflow:auto; width:700px; height:600px; border:10px solid blue;"></div>';
-    lApp = new cProblemSolverApp(cDOM.getElement("oob"));
-  }
-  */
   lApp = new cProblemSolverApp(cDOM.getElement('app'));
 }
 cDOM.registerEvent(window, 'load', Main);
