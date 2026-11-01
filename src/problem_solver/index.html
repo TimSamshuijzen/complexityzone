@@ -1035,10 +1035,13 @@ cPanel.deriveFrom(cBase);
       }
       if (this.cursor) {
         this.element.style.cursor = this.cursor;
-      } else if (this.onClick) {
+      } else if (this.onClick || this.onTap) {
         this.element.style.cursor = 'pointer';
       } else {
         this.element.style.cursor = 'inherit';
+      }
+      if (this.invisibleToMouseEvents) {
+        this.element.style.pointerEvents = 'none';
       }
       if ((this.innerHTML != '') && (this.panels.length == 0)) {
         this.element.innerHTML = this.innerHTML;
@@ -5737,6 +5740,7 @@ function cMultiverseFuturePanel(aProperties) {
     backgroundColor : 'transparent',
     iFrameHTML : '',
     supportScroll : false,
+    invisibleToMouseEvents : true,
     zoom : 0.3 // 0.25
   });
   this.containerPanel.panels.push(this.iFramePanel);
@@ -5984,6 +5988,7 @@ cMultiverseFuturePanel.deriveFrom(cPanel);
         backgroundColor : 'transparent',
         iFrameHTML : '',
         supportScroll : false,
+        invisibleToMouseEvents : true,
         zoom : 0.3 // 0.25
       });
       lFuturePanel.containerPanel.panels.push(lFuturePanel.iFramePanel);
@@ -7016,7 +7021,7 @@ function cViewMultiversePanel(aProperties) {
     onMouseDown : function(aX, aY) { lThis.onViewFlatFuturePanelMouseDown(aX, aY); },
     onMouseMove : function(aX, aY) { lThis.onViewFlatFuturePanelMouseMove(aX, aY); },
     onMouseUp : function(aX, aY) { lThis.onViewFlatFuturePanelMouseUp(aX, aY); },
-    cursor : 'pointer',
+    cursor : 'default',
     onScroll : function(aDelta) { lThis.onViewFlatFuturePanelScroll(aDelta); },
     onTap : function(aX, aY) { lThis.onViewFlatFuturePanelTap(aX, aY); }
   });
@@ -7060,7 +7065,7 @@ function cViewMultiversePanel(aProperties) {
     onMouseDown : function(aX, aY) { lThis.onViewFitFuturePanelMouseDown(aX, aY); },
     onMouseMove : function(aX, aY) { lThis.onViewFitFuturePanelMouseMove(aX, aY); },
     onMouseUp : function(aX, aY) { lThis.onViewFitFuturePanelMouseUp(aX, aY); },
-    cursor : 'pointer',
+    cursor : 'default',
     onTap : function(aX, aY) { lThis.onViewFitFuturePanelTap(aX, aY); },
     onScroll : function(aDelta) { lThis.onViewFitFuturePanelScroll(aDelta); }
   });
