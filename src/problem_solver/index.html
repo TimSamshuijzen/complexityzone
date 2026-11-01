@@ -6223,17 +6223,11 @@ function cViewMultiversePanel(aProperties) {
     align : eAlign.eClient,
     backgroundColor : 'transparent',
     cursor : 'pointer',
-    onMouseDown : function(aX, aY) {
-      lThis.zoomSliding = true;
+    onMouseDown : function(aX, aY, aApp, aScreen) {
       lThis.setZoomFromSlider(aX);
-    },
-    onMouseMove : function(aX, aY) {
-      if (lThis.zoomSliding) {
-        lThis.setZoomFromSlider(aX);
-      }
-    },
-    onMouseUp : function(aX, aY) {
-      lThis.zoomSliding = false;
+      aScreen.dragObject = {
+        panel: this.handlePanel
+      };
     }
   });
   this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel);
@@ -6263,7 +6257,16 @@ function cViewMultiversePanel(aProperties) {
     height : 24,
     shape: cPanel.cShapeRoundRect,
     borderRadius: 4,
-    backgroundColor : '#cccccc'
+    backgroundColor : '#cccccc',
+    onMouseDown : function(aX, aY, aApp, aScreen) {
+      this.stopBubble = true;
+      aScreen.dragObject = {
+        panel: this
+      };
+    },
+    onDrag : function(aApp, aScreen) {
+      lThis.setZoomFromSlider(this.left + 6);
+    }
   });
   this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.panels.push(this.topControlPanel.innerControlPanel.viewModePanel.sliderPanel.trackPanel.handlePanel);
   this.topControlPanel.innerControlPanel.muliverseSizePanel = new cPanel({
@@ -6965,7 +6968,6 @@ cViewMultiversePanel.deriveFrom(cPanel);
   cViewMultiversePanel.prototype.expansionMode = cViewMultiversePanel.eExpansionMode_Manual;
   cViewMultiversePanel.prototype.zoom = 0;
   cViewMultiversePanel.prototype.zoomAnimation = null;
-  cViewMultiversePanel.prototype.zoomSliding = false;
   cViewMultiversePanel.prototype.updatePending = false;
   cViewMultiversePanel.prototype.changesImageId = null;
   cViewMultiversePanel.prototype.evaluateImageId = null;
@@ -7113,6 +7115,7 @@ cViewMultiversePanel.deriveFrom(cPanel);
       lSliderPanel.trackPanel.linePanel.width = lLength;
       lSliderPanel.trackPanel.fillPanel.width = Math.round(this.zoom * lLength);
       lSliderPanel.trackPanel.handlePanel.left = Math.round(this.zoom * lLength);
+      lSliderPanel.trackPanel.handlePanel.top = 10;
       lSliderPanel.rerender();
     }
   };
