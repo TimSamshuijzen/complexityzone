@@ -1,13 +1,13 @@
 """Draws the gate-level SHA-256 round of sha-256-round-trip.html as a PNG circuit diagram.
 
 The gate list is not copied: Node runs the app's own buildBitCircuit(), so the image follows changes to the app. The
-values beside the wires are round 1 (t = 0) of the message "abc", and the script checks that the drawn gates turn the
-input into the FIPS 180-4 round output.
+values beside the wires are round 1 (t = 0) of MESSAGE, and the script checks that the drawn gates turn the input into
+the FIPS 180-4 round output.
 
 Needs Node.js, Python 3 with Pillow, and the Windows fonts Segoe UI, Segoe UI Symbol and Consolas.
 
 Usage (from the repository root):
-  python src/reversible-sha-256/tools/draw-circuit.py             (writes reversible-circuit-sha-256-round-1.png)
+  python src/reversible-sha-256/tools/draw-circuit.py             (writes sha-256-round-1.png)
   python src/reversible-sha-256/tools/draw-circuit.py <out.png>
 """
 import json
@@ -18,7 +18,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 FOLDER = Path(__file__).resolve().parent.parent
-OUT = sys.argv[1] if len(sys.argv) > 1 else FOLDER / 'reversible-circuit-sha-256-round-1.png'
+OUT = sys.argv[1] if len(sys.argv) > 1 else FOLDER / 'sha-256-round-1.png'
+MESSAGE = 'The quick brown fox jumps over the lazy dog'
 
 # ---------------------------------------------------------------- the circuit, from the app
 
@@ -29,13 +30,13 @@ DUMP = """
 const circuit = buildBitCircuit();
 const layerOf = new Map();
 circuit.layers.forEach((lay, l) => lay.forEach((g) => layerOf.set(g, l)));
-const w0 = messageSchedule('abc').w[0];
+const w0 = messageSchedule(%s).w[0];
 console.log(JSON.stringify({
   nwires: NWIRES, carry: CARRY, depth: circuit.depth, counts: circuit.counts,
   IV, K0: ROUND_K[0], W0: w0, out0: standardRound(IV, w0, ROUND_K[0]),
   gates: circuit.gates.map((g) => ({ c: g.c, t: g.t, step: g.step, part: g.part, layer: layerOf.get(g) })),
 }));
-"""
+""" % json.dumps(MESSAGE)
 node = subprocess.run(['node'], input=html[start:end] + DUMP, capture_output=True, text=True, encoding='utf-8',
                       check=True)
 C = json.loads(node.stdout)
@@ -59,6 +60,7 @@ def font(name, size):
 
 F_TITLE, F_SUB, F_STEP, F_PART = font('segoeuib.ttf', 64), font('segoeui.ttf', 34), font('seguisb.ttf', 40), font('segoeui.ttf', 26)
 F_REG, F_HEX, F_BIT, F_RULE = font('segoeuib.ttf', 40), font('consola.ttf', 26), font('consola.ttf', 8), font('segoeui.ttf', 22)
+F_VALUE = font('consolab.ttf', 10)
 SYMBOLS = '⊞⊕'  # not in Segoe UI: drawn in Segoe UI Symbol at the same size
 
 
@@ -133,7 +135,7 @@ for lay in by_layer:
 X_END = x
 W_IMG, H_IMG = X_END + RIGHT, TOP + nrows * ROW + BOTTOM
 
-# ---------------------------------------------------------------- round 1 (t = 0) of "abc", checked against FIPS
+# ---------------------------------------------------------------- round 1 (t = 0) of MESSAGE, checked against FIPS
 
 
 def word(v, r):
@@ -197,11 +199,15 @@ for cx, g in cols:
         tile, mask = sprites[(kind, g['part'])]
         img.paste(tile, (cx - SZ // 2, wire_y(w) - SZ // 2), mask)
 
-# Wire labels: name and input value on the left, bit numbers on both sides, output value and name on the right.
+# Wire labels: name and input word on the left, output word and name on the right, and between them and the wires
+# the bit numbers and each wire's input and output bit.
 OUT_NAME = {r: REG[(r + 1) % 8] + '′' for r in range(8)} | {8: '0', 9: 'K₀', 10: 'W₀'}
 for band in BANDS:
     yc = TOP + (band['y0'] + band['y1']) * ROW // 2
     colour = INK if band['kind'] == 'state' else MUTED
+    for w in band['wires']:
+        d.text((LEFT - 42, wire_y(w)), str(v_in[w]), font=F_VALUE, fill=colour, anchor='mm')
+        d.text((X_END + 42, wire_y(w)), str(v_out[w]), font=F_VALUE, fill=colour, anchor='mm')
     if 'reg' in band:
         r = band['reg']
         d.text((LEFT - 490, yc), band['name'], font=F_REG, fill=colour, anchor='lm')
@@ -209,8 +215,8 @@ for band in BANDS:
         d.text((X_END + 90, yc), f'{word(v_out, r):08x}', font=F_HEX, fill=colour, anchor='lm')
         d.text((X_END + 240, yc), OUT_NAME[r], font=F_REG, fill=colour, anchor='lm')
         for w in band['wires']:
-            d.text((LEFT - 40, wire_y(w)), str(w - 32 * r), font=F_BIT, fill=MUTED, anchor='rm')
-            d.text((X_END + 40, wire_y(w)), str(w - 32 * r), font=F_BIT, fill=MUTED, anchor='lm')
+            d.text((LEFT - 54, wire_y(w)), str(w - 32 * r), font=F_BIT, fill=MUTED, anchor='rm')
+            d.text((X_END + 54, wire_y(w)), str(w - 32 * r), font=F_BIT, fill=MUTED, anchor='lm')
         d.line([LEFT - 75, TOP + band['y0'] * ROW + 3, LEFT - 75, TOP + band['y1'] * ROW - 3], fill='#D5DBE2', width=2)
     else:
         d.text((LEFT - 490, yc), 'carry', font=F_HEX, fill=colour, anchor='lm')
@@ -249,12 +255,12 @@ d.text((layer_x[0] - 30, y + 22), 'layer', font=F_RULE, fill=MUTED, anchor='rt')
 # Title and legend.
 n_gates = len(C['gates'])
 n_cnot = sum(len(g['c']) == 1 for g in C['gates'])
-d.text((60, 110), 'One SHA-256 round as a reversible circuit', font=F_TITLE, fill=INK, anchor='ls')
+d.text((60, 110), 'SHA-256 round 1', font=F_TITLE, fill=INK, anchor='ls')
 d.text((60, 165), f"{n_gates} gates ({n_cnot} CNOT, {n_gates - n_cnot} Toffoli) · {NW} wires · {C['depth']} layers · "
-       f"round 1 (t = 0) of the message \"abc\", K₀ = {C['K0']:08x}, W₀ = {C['W0']:08x}", font=F_SUB, fill=MUTED,
-       anchor='ls')
-text(d, (60, 215), 'Bit 31 on top. Every ⊞ is a Cuccaro ripple-carry adder; shaded columns are one layer of 32 gates '
-     'acting at once. Right of the last gate, step 8 renames the wires.', F_SUB, MUTED)
+       f"round 1 (t = 0) of the message \"{MESSAGE}\", K₀ = {C['K0']:08x}, W₀ = {C['W0']:08x}", font=F_SUB,
+       fill=MUTED, anchor='ls')
+text(d, (60, 215), 'Every ⊞ is a Cuccaro ripple-carry adder; shaded columns are one layer of 32 gates acting at once. '
+     'Right of the last gate, step 8 renames the wires.', F_SUB, MUTED)
 LZ = 27  # legend symbols, larger than in the circuit
 x, y = 60, 300
 for kind, label in [('dot', 'control'), ('target', 'target (XOR)')]:

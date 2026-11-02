@@ -57,8 +57,9 @@ The message `Fontconfig error: Cannot load default config file` is harmless on W
 
 ## Circuit image
 
-`reversible-circuit-sha-256-round-1.png` draws the gate-level round of `sha-256-round-trip.html`: 2340 CNOT and
-Toffoli gates on 353 wires, one column per gate, with the values of round 1 of the message `abc` beside the wires.
+`sha-256-round-1.png` draws the gate-level round of `sha-256-round-trip.html`: 2340 CNOT and Toffoli gates on 353
+wires, one column per gate, with the values of round 1 of the message `The quick brown fox jumps over the lazy dog`
+beside the wires.
 `tools/draw-circuit.py` makes it. It runs the app's own `buildBitCircuit()` in Node, so after a change to the app's
 circuit, run it again. It also checks that the drawn gates compute the FIPS 180-4 round.
 
