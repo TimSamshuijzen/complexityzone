@@ -54,3 +54,17 @@ The message `Fontconfig error: Cannot load default config file` is harmless on W
 - Equations are numbered continuously with a section prefix (1.7, 2.8, …, 4.17). Refer to them with `\eqref{...}` and
   to sections with `\S\ref{...}`, so the numbers stay correct.
 - Everything in `src/` is published by the site's deploy workflow, including this folder's `.tex` source and `tools/`.
+
+## Circuit image
+
+`reversible-circuit-sha-256-round-1.png` draws the gate-level round of `sha-256-round-trip.html`: 2340 CNOT and
+Toffoli gates on 353 wires, one column per gate, with the values of round 1 of the message `abc` beside the wires.
+`tools/draw-circuit.py` makes it. It runs the app's own `buildBitCircuit()` in Node, so after a change to the app's
+circuit, run it again. It also checks that the drawn gates compute the FIPS 180-4 round.
+
+It needs Node.js, Python 3 with [Pillow](https://pypi.org/project/pillow/), and the Windows fonts Segoe UI, Segoe UI
+Symbol and Consolas. From the repository root:
+
+```bash
+python src/reversible-sha-256/tools/draw-circuit.py
+```
