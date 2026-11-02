@@ -143,7 +143,8 @@ identifies the 64-round chain as the block cipher SHACAL-2 and explains why its 
 preimages: for a one-block message an attacker knows both ends of the chain but not the key that links them, and the
 Davies--Meyer feed-forward stops the inverse rounds from stepping backward from block to block. The result is an
 instructive separation between \emph{invertible computation}, \emph{unknown keys}, and \emph{information loss at the
-hash interface}.
+hash interface}. The argument holds for the whole SHA-2 family; in its truncated variants, the digest reveals only
+part of the final state.
 
 \vfill
 {\sffamily\footnotesize\color{muted}\textbf{Scope.} Expository derivation, not a new cryptanalytic attack.
@@ -432,6 +433,7 @@ function \cite{krs2012}. All of these cost only slightly less than the generic $
 64 steps. Reversibility is a real tool for the cryptanalyst; it is not enough on its own.
 
 \subsection{Recovering the message versus finding a preimage}
+\label{sec:counting}
 
 “Reversing a hash” can mean two different things.
 
@@ -493,6 +495,69 @@ analyze the cost of additions, ancillas, and cleanup \cite{amy2016, kim2018}.
 
 % ---------------------------------------------------------------- 6
 \newpage
+\section{The rest of the SHA-2 family}
+\label{sec:family}
+
+FIPS 180-4 defines six SHA-2 hash functions \cite{fips180}. All six use the round of \eqref{eq:forward}: eight working
+words, the same Ch and Maj, and the same six shifts and two modular additions. They differ in word size, number of
+rounds, rotation amounts, constants and IV, and in how much of the final state they output.
+
+\begin{center}
+\vspace{2mm}
+\begin{tabular}{@{}lccccc@{}}
+  \toprule
+  \sffamily\bfseries Function & \sffamily\bfseries Word & \sffamily\bfseries Rounds & \sffamily\bfseries Block &
+  \sffamily\bfseries State & \sffamily\bfseries Digest \\
+  \midrule
+  SHA-224 & 32 & 64 & 512 & 256 & 224 \\
+  SHA-256 & 32 & 64 & 512 & 256 & 256 \\
+  \midrule
+  SHA-384 & 64 & 80 & 1024 & 512 & 384 \\
+  SHA-512 & 64 & 80 & 1024 & 512 & 512 \\
+  SHA-512/224 & 64 & 80 & 1024 & 512 & 224 \\
+  SHA-512/256 & 64 & 80 & 1024 & 512 & 256 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.3mm}
+{\small\itshape Table 2. The six SHA-2 functions. Sizes are in bits. The block is the key of the round chain, the
+state is its working state, and the digest is the part of the final chaining value that is output.}
+
+The 64-bit functions work modulo $2^{64}$ and use \cite[\S4.1.3]{fips180}
+\begin{align}
+  \Sigma_0(x) &= \ROTR^{28}(x) \oplus \ROTR^{34}(x) \oplus \ROTR^{39}(x), \\
+  \Sigma_1(x) &= \ROTR^{14}(x) \oplus \ROTR^{18}(x) \oplus \ROTR^{41}(x).
+\end{align}
+Nothing in \S\ref{sec:inverse} depends on these choices. The inverse \eqref{eq:shift}--\eqref{eq:h} reads six words
+directly, recomputes $T_2$ and subtracts. The proof of Proposition~1 uses only the shape of the round, never
+the word size, the rotation amounts or the constants. Every SHA-2 round is therefore a permutation of its state, and
+the 80-round chain of the 64-bit functions is a permutation of $2^{512}$ states for every fixed schedule.
+
+The block-cipher view carries over too. SHA-224 runs the SHA-256 rounds from a different IV, so its core is
+SHACAL-2 itself. The four 64-bit functions share one 80-round chain: a block cipher with a 512-bit block and a
+1024-bit key. It is not SHACAL-2, but its decryption is again the inverse of \S\ref{sec:inverse}, and the
+feed-forward of \S\ref{sec:feedforward} plays the same role. The attack papers of \S\ref{sec:attacks} cover SHA-512
+as well: meet-in-the-middle reaches 46 of its 80 steps \cite{aoki2009}, and bicliques reach 50 steps for preimages
+and 57 for pseudo-preimages of the compression function \cite{krs2012}.
+
+Truncation changes one step. Four of the six functions output only the left-most $d$ bits of the final chaining
+value, which has $n = 256$ or $512$ bits \cite[\S\S6.3, 6.5--6.7]{fips180}. For a one-block message, \eqref{eq:ends}
+then no longer gives the whole final working state. Because the feed-forward adds word by word, each complete word
+of $D$ still gives the matching word of $P_{W(M)}(\mathrm{IV})$ outright, but the other $n - d$ bits are not
+revealed. The attacker knows the IV end of the chain fully, and the other end in only about $d$ of its $n$ bits. To
+run the rounds backward, they must first fill in the missing bits. That is extra freedom, not a shortcut: any
+filling may be used, but the chain must still lead back to the IV, and generic search for a preimage costs about
+$2^d$ evaluations. The counting argument of \S\ref{sec:counting} holds for each function with its own sizes, and
+truncation only strengthens it: the same messages share fewer digests.
+
+\begin{callout}
+\textbf{One argument for six functions.} Every SHA-2 round is a permutation for fixed $W_t, K_t$, and every 64- or
+80-round chain is a block cipher keyed by the message block. What the digest hides is the key and, in the truncated
+functions, part of the final state as well.
+\end{callout}
+
+% ---------------------------------------------------------------- 7
+\newpage
 \section{Conclusion}
 
 SHA-256 has not secretly become reversible. Its compression function wraps a precisely reversible 256-bit
@@ -501,7 +566,8 @@ state, while two modular additions retain enough structure to reconstruct the ov
 is therefore a permutation for every fixed message schedule. But the schedule is the key, and the key is the message
 an attacker is looking for. Even with both ends of the chain known, as they are for a one-block message, nothing
 reveals a key that links them. The feed-forward stops the inverse rounds from stepping backward from block to block,
-and the message-to-digest map cannot be injective.
+and the message-to-digest map cannot be injective. The same holds, with other sizes, for every function of the SHA-2
+family (\S\ref{sec:family}).
 
 This makes SHA-256 a particularly vivid demonstration of a broader idea: \emph{a computation may be reversible when
 all relevant inputs are retained, even though the external function it realizes is not uniquely invertible}. An
