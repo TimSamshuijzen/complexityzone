@@ -1,13 +1,13 @@
 """Draws the gate-level SHA-256 round of sha-256-round-trip.html as a PNG circuit diagram.
 
 The gate list is not copied: Node runs the app's own buildBitCircuit(), so the image follows changes to the app. The
-values beside the wires are round 1 (t = 0) of MESSAGE, and the script checks that the drawn gates turn the input into
+values beside the wires are round 0 of MESSAGE, and the script checks that the drawn gates turn the input into
 the FIPS 180-4 round output.
 
 Needs Node.js, Python 3 with Pillow, and the Windows fonts Segoe UI, Segoe UI Symbol and Consolas.
 
 Usage (from the repository root):
-  python src/reversible-sha-256/tools/draw-circuit.py             (writes sha-256-round-1.png)
+  python src/reversible-sha-256/tools/draw-circuit.py             (writes sha-256-round-0.png)
   python src/reversible-sha-256/tools/draw-circuit.py <out.png>
 """
 import json
@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 FOLDER = Path(__file__).resolve().parent.parent
-OUT = sys.argv[1] if len(sys.argv) > 1 else FOLDER / 'sha-256-round-1.png'
+OUT = sys.argv[1] if len(sys.argv) > 1 else FOLDER / 'sha-256-round-0.png'
 MESSAGE = 'The quick brown fox jumps over the lazy dog'
 
 # ---------------------------------------------------------------- the circuit, from the app
@@ -135,7 +135,7 @@ for lay in by_layer:
 X_END = x
 W_IMG, H_IMG = X_END + RIGHT, TOP + nrows * ROW + BOTTOM
 
-# ---------------------------------------------------------------- round 1 (t = 0) of MESSAGE, checked against FIPS
+# ---------------------------------------------------------------- round 0 of MESSAGE, checked against FIPS
 
 
 def word(v, r):
@@ -223,7 +223,7 @@ for band in BANDS:
         d.text((LEFT - 380, yc), '0', font=F_HEX, fill=colour, anchor='lm')
         d.text((X_END + 90, yc), '0', font=F_HEX, fill=colour, anchor='lm')
         d.text((X_END + 240, yc), '0', font=F_REG, fill=colour, anchor='lm')
-d.text((LEFT - 380, TOP - 40), 'round 1 input', font=F_PART, fill=MUTED, anchor='ls')
+d.text((LEFT - 380, TOP - 40), 'round 0 input', font=F_PART, fill=MUTED, anchor='ls')
 d.text((X_END + 90, TOP - 40), 'output', font=F_PART, fill=MUTED, anchor='ls')
 
 # Step and phase headers.
@@ -255,9 +255,9 @@ d.text((layer_x[0] - 30, y + 22), 'layer', font=F_RULE, fill=MUTED, anchor='rt')
 # Title and legend.
 n_gates = len(C['gates'])
 n_cnot = sum(len(g['c']) == 1 for g in C['gates'])
-d.text((60, 110), 'SHA-256 round 1', font=F_TITLE, fill=INK, anchor='ls')
+d.text((60, 110), 'SHA-256 round 0', font=F_TITLE, fill=INK, anchor='ls')
 d.text((60, 165), f"{n_gates} gates ({n_cnot} CNOT, {n_gates - n_cnot} Toffoli) · {NW} wires · {C['depth']} layers · "
-       f"round 1 (t = 0) of the message \"{MESSAGE}\", K₀ = {C['K0']:08x}, W₀ = {C['W0']:08x}", font=F_SUB,
+       f"round 0 of the message \"{MESSAGE}\", K₀ = {C['K0']:08x}, W₀ = {C['W0']:08x}", font=F_SUB,
        fill=MUTED, anchor='ls')
 text(d, (60, 215), 'Every ⊞ is a Cuccaro ripple-carry adder; shaded columns are one layer of 32 gates acting at once. '
      'Right of the last gate, step 8 renames the wires.', F_SUB, MUTED)

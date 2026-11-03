@@ -171,7 +171,7 @@
   .view-row .hw-btn { min-width: 30px; }
   .view-row .oled-chip { width: 64px; }
 
-  /* Round fader: rounds 1 to 64 */
+  /* Round fader: rounds 0 to 63 */
   .fader { position: relative; height: 44px; touch-action: none; cursor: pointer; }
   .fader-track { position: absolute; left: 8px; right: 8px; top: 26px; height: 8px; border-radius: 4px; background: #050607; box-shadow: inset 0 2px 3px #000, 0 1px 0 #ffffff14; }
   .fader-fill { position: absolute; left: 14px; top: 28px; height: 4px; border-radius: 2px; background: var(--fwd); box-shadow: 0 0 6px var(--fwd-glow); }
@@ -265,9 +265,9 @@
         <section class="module round-module" aria-label="Round" style="--mark: #d8742f">
           <div class="module-head">ROUND <small>S<sub>t</sub> is the state after the rounds before it; K<sub>t</sub> and W<sub>t</sub> are only read</small></div>
           <div class="round-row">
-            <div class="fader" id="fader" role="slider" tabindex="0" aria-label="Round" aria-valuemin="1" aria-valuemax="64"></div>
+            <div class="fader" id="fader" role="slider" tabindex="0" aria-label="Round" aria-valuemin="0" aria-valuemax="63"></div>
             <div class="chips">
-              <span class="silk">ROUND</span><span class="silk" id="kLabel">K</span><span class="silk" id="wLabel">W</span>
+              <span class="silk">ROUND t</span><span class="silk" id="kLabel">K</span><span class="silk" id="wLabel">W</span>
               <span class="oled-chip" id="roundChip"></span><span class="oled-chip" id="kChip"></span><span class="oled-chip" id="wChip"></span>
             </div>
           </div>
@@ -331,9 +331,9 @@
     </ul>
     <h3>CONTROLS</h3>
     <ul>
-      <li><b>MESSAGE</b> and the <b>ROUND</b> fader pick a round. <i>W</i><sub>t</sub> comes from the first 512-bit block
-        of the padded message, and the input state <i>S</i><sub>t</sub> is the initial hash value after the rounds before
-        round t.</li>
+      <li><b>MESSAGE</b> and the <b>ROUND</b> fader pick round t, numbered 0 to 63 as in the paper.
+        <i>W</i><sub>t</sub> comes from the first 512-bit block of the padded message, and the input state
+        <i>S</i><sub>t</sub> is the initial hash value after rounds 0 to t − 1.</li>
       <li>Turn the mouse wheel over the circuit to zoom, and drag it to pan. Double-click zooms in. More detail appears
         as you zoom in: gate symbols, flipped targets, bit numbers and bits, and finally the bit on every wire.</li>
       <li>Hover over a gate to see what it does in this round. Keys on the circuit: arrows pan, + and − zoom, 0 shows
@@ -505,7 +505,7 @@ function buildBitCircuit() {
 const circuit = buildBitCircuit();
 const DEPTH = circuit.layers.length;
 
-// ---------------------------------------------------------------- layout, as in sha-256-round-1.png
+// ---------------------------------------------------------------- layout, as in sha-256-round-0.png
 // World units: one column per gate, one row per wire. Rows run from bit 31 of a at the top to bit 0 of W at the
 // bottom, with a gap row between registers. Gates go in columns layer after layer; the 32 gates of a parallel layer
 // span overlapping rows, so they cannot share a column.
@@ -1117,26 +1117,26 @@ const zoomText = () => `${view.z < 10 ? view.z.toFixed(1) : Math.round(view.z)}�
 
 const fader = $('fader');
 const FADER_PAD = 14;
-const faderPos = (r) => `calc(${FADER_PAD}px + (100% - ${2 * FADER_PAD}px) * ${(r - 1) / 63})`;
+const faderPos = (t) => `calc(${FADER_PAD}px + (100% - ${2 * FADER_PAD}px) * ${t / 63})`;
 {
   let html = '<div class="fader-track"></div><div class="fader-fill" id="faderFill"></div>';
-  for (let r = 1; r <= 64; r++) {
-    const major = r === 1 || r % 8 === 0;
-    html += `<i class="fader-tick${major ? ' major' : ''}" style="left:${faderPos(r)}"></i>`;
-    if (major) html += `<span class="fader-label" style="left:${faderPos(r)}">${r}</span>`;
+  for (let t = 0; t < 64; t++) {
+    const major = t % 8 === 0 || t === 63;
+    html += `<i class="fader-tick${major ? ' major' : ''}" style="left:${faderPos(t)}"></i>`;
+    if (major) html += `<span class="fader-label" style="left:${faderPos(t)}">${t}</span>`;
   }
   fader.innerHTML = html + '<div class="fader-cap" id="faderCap"></div>';
 }
 
 function setRound(round) {
-  const t = clamp(Math.round(round), 1, 64) - 1;
+  const t = clamp(Math.round(round), 0, 63);
   if (t === model.t && sim) return;
   model.t = t;
   update();
 }
 function roundFromPointer(ev) {
   const r = fader.getBoundingClientRect();
-  setRound(1 + ((ev.clientX - r.left - FADER_PAD) / (r.width - 2 * FADER_PAD)) * 63);
+  setRound(((ev.clientX - r.left - FADER_PAD) / (r.width - 2 * FADER_PAD)) * 63);
 }
 fader.addEventListener('pointerdown', (ev) => {
   if (ev.button !== 0) return;
@@ -1148,12 +1148,12 @@ fader.addEventListener('pointerdown', (ev) => {
   fader.addEventListener('pointerup', up);
   fader.addEventListener('pointercancel', up);
 });
-fader.addEventListener('wheel', (ev) => { ev.preventDefault(); setRound(model.t + 1 + (ev.deltaY < 0 ? 1 : -1)); }, { passive: false });
+fader.addEventListener('wheel', (ev) => { ev.preventDefault(); setRound(model.t + (ev.deltaY < 0 ? 1 : -1)); }, { passive: false });
 fader.addEventListener('keydown', (ev) => {
   const moves = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 8, PageDown: -8 };
-  if (ev.key in moves) setRound(model.t + 1 + moves[ev.key]);
-  else if (ev.key === 'Home') setRound(1);
-  else if (ev.key === 'End') setRound(64);
+  if (ev.key in moves) setRound(model.t + moves[ev.key]);
+  else if (ev.key === 'Home') setRound(0);
+  else if (ev.key === 'End') setRound(63);
   else return;
   ev.preventDefault();
 });
@@ -1262,17 +1262,17 @@ function wireTip(w, wx) {
 function update() {
   simulate();
   const t = model.t;
-  $('faderCap').style.left = faderPos(t + 1);
+  $('faderCap').style.left = faderPos(t);
   $('faderFill').style.width = `calc((100% - ${2 * FADER_PAD}px) * ${t / 63})`;
-  fader.setAttribute('aria-valuenow', t + 1);
-  fader.setAttribute('aria-valuetext', `round ${t + 1}`);
-  $('roundChip').textContent = `${t + 1} · t = ${t}`;
+  fader.setAttribute('aria-valuenow', t);
+  fader.setAttribute('aria-valuetext', `round ${t}`);
+  $('roundChip').textContent = `t = ${t}`;
   $('kLabel').innerHTML = `K<sub>${t}</sub>`;
   $('wLabel').innerHTML = `W<sub>${t}</sub>`;
   $('kChip').textContent = hex(sim.k);
   $('wChip').textContent = hex(sim.w);
   $('blockNote').textContent = `${fmt(sim.bytes)} byte${sim.bytes === 1 ? '' : 's'} · block 1 of ${sim.blocks}`;
-  $('statusMain').textContent = `ROUND ${t + 1} · t = ${t} · K${subNum(t)} ${hex(sim.k)} · W${subNum(t)} ${hex(sim.w)}`;
+  $('statusMain').textContent = `ROUND ${t} · K${subNum(t)} ${hex(sim.k)} · W${subNum(t)} ${hex(sim.w)}`;
   $('circuitSub').textContent =
     `${fmt(cols.length)} CNOT and Toffoli gates · ${NWIRES} wires · ${fmt(DEPTH)} layers · ${fmt(sim.flipped)} gates flip a bit in this round`;
   $('ledFips').classList.toggle('on', sim.fips);
