@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f11">
+<title>SHA-256 Circuit</title>
+<link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+<meta name="description" content="Every CNOT and Toffoli gate of a SHA-256 round on an instrument panel: pick one of the 64 rounds and zoom from the whole round down to single gates and bits.">
+<style>
+  :root {
+    color-scheme: dark;
+    --room: #0c0e10;
+    --panel: #15181b;
+    --panel-high: #1e2226;
+    --panel-low: #0e1012;
+    --module: #1a1e22;
+    --module-low: #14171a;
+    --silk: #e7ece8;
+    --silk-dim: #a3ada9;
+    --silk-faint: #66706c;
+    --fwd: #35c9d5;
+    --fwd-glow: #35c9d599;
+    --bwd: #ff9f4f;
+    --oled-bg: #020405;
+    --oled: #cdf2ff;
+    --oled-mid: #6fb9d2;
+    --oled-dim: #2a4a55;
+    --oled-glow: #7fdcff66;
+    --focus: #ffdf76;
+    --font-panel: "Eurostile", "Microgramma D Extended", "Michroma", "Bank Gothic", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --font-label: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Consolas, "DejaVu Sans Mono", Menlo, monospace;
+    --font-math: "Cambria Math", "STIX Two Math", Cambria, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    background: radial-gradient(1200px 700px at 50% 45%, #232a2f 0%, #121518 55%, var(--room) 100%), var(--room);
+    color: var(--silk); font-family: var(--font-label); -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  sub { font-size: 0.72em; line-height: 0; }
+
+  /* Banner: the complexity.zone bar shared with the other pages */
+  .banner { position: relative; height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner > a { color: #80cccc; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; letter-spacing: .04em; }
+  .banner .crumb { margin-left: 60px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #cccccc; font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  .banner .views { flex: none; display: flex; margin-left: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1px #5a5a5a; overflow: hidden; }
+  .banner .views a { padding: 0 12px; font: 12px/24px "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; letter-spacing: .04em; color: #cccccc; text-decoration: none; }
+  .banner .views a + a { box-shadow: inset 1px 0 0 #5a5a5a; }
+  .banner .views a:hover { background: #3f3f3f; color: #ffffff; }
+  .banner .views a[aria-current="page"] { background: #80cccc; color: #1f2a2a; }
+
+  /* Stage: the device fills the window below the banner, never narrower than its minimum width */
+  .stage { position: fixed; inset: 40px 0 0 0; padding: 12px; overflow-x: auto; overflow-y: hidden; }
+  .device {
+    position: relative; min-width: 1200px; height: 100%;
+    border-radius: 16px; box-shadow: 0 40px 80px #000c, 0 12px 24px #0009;
+  }
+  /* Cheeks: black brushed metal, with the sheen of a rounded edge mirrored on the two sides */
+  .cheek {
+    position: absolute; top: 0; bottom: 0; width: 34px;
+    background:
+      repeating-linear-gradient(90deg, #ffffff09 0 1px, #0000 1px 3px),
+      repeating-linear-gradient(90deg, #0000 0 4px, #0000003d 4px 5px, #0000 5px 7px),
+      radial-gradient(70px 160px at 50% 0, #ffffff14, #0000 70%),
+      linear-gradient(180deg, #2a2d30 0%, #16181a 5%, #0b0c0d 50%, #141618 95%, #24272a 100%);
+    box-shadow: inset 0 1px 0 #ffffff33, inset 0 -2px 4px #000c, inset 0 0 0 1px #000;
+  }
+  .cheek::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(var(--sheen), #000000b3 0%, #0000 16%, #ffffff1f 36%, #ffffff08 52%, #0000 70%, #000000d0 100%);
+  }
+  .cheek.left { left: 0; border-radius: 16px 4px 4px 16px; --sheen: 90deg; }
+  .cheek.right { right: 0; border-radius: 4px 16px 16px 4px; --sheen: 270deg; }
+  .case {
+    position: absolute; inset: 0 34px; padding: 12px 14px;
+    display: grid; grid-template-rows: 48px 86px minmax(0, 1fr); gap: 12px;
+    background:
+      linear-gradient(180deg, #ffffff0a, #0000 3px),
+      repeating-linear-gradient(90deg, #ffffff03 0 1px, #0000 1px 3px),
+      linear-gradient(180deg, var(--panel-high), var(--panel) 40%, var(--panel-low));
+    border-top: 2px solid #3a3f44; border-bottom: 2px solid #050505;
+  }
+
+  /* Masthead */
+  .masthead { position: relative; display: flex; align-items: center; gap: 18px; padding: 0 4px; min-width: 0; }
+  .logo { flex: none; width: 46px; height: 42px; filter: drop-shadow(0 2px 2px #000a); }
+  .brand { display: grid; gap: 3px; white-space: nowrap; }
+  .model { font-family: var(--font-panel); font-size: 15px; font-weight: 700; letter-spacing: .24em; color: var(--silk); }
+  .tagline { font-size: 10.5px; letter-spacing: .04em; color: var(--silk-dim); }
+  .stripes { flex: 1; min-width: 40px; display: grid; gap: 3px; }
+  .stripes i { display: block; height: 4px; border-radius: 1px; }
+  .stripes i:nth-child(1) { background: #35c9d5; }
+  .stripes i:nth-child(2) { background: #2a96a0; }
+  .stripes i:nth-child(3) { background: #d8742f; }
+  .stripes i:nth-child(4) { background: #ff9f4f; }
+  .status-oled { flex: 0 1 560px; min-width: 380px; height: 42px; padding: 4px 12px; display: grid; align-content: center; gap: 2px; }
+  .status-oled div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #statusMain { font-size: 14px; letter-spacing: .06em; }
+  #statusSub { font-size: 11px; letter-spacing: .04em; color: var(--oled-mid); }
+  .lamps { display: flex; gap: 14px; }
+  .lamp { display: grid; justify-items: center; gap: 5px; font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--silk-dim); white-space: nowrap; }
+
+  /* LEDs */
+  .led {
+    display: block; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #3a3f44, #1b1e21 60%, #0b0c0d);
+    box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43; transition: background .1s, box-shadow .1s;
+  }
+  .led.green.on { background: radial-gradient(circle at 40% 35%, #f0fff0, #4cff7a 45%, #13a03a); box-shadow: 0 0 0 2px #0a0a0a, 0 0 0 3px #3b3f43, 0 0 12px 2px #4cff7a88; }
+
+  /* Modules */
+  .module {
+    position: relative; min-width: 0; min-height: 0; border-radius: 8px; padding: 8px 10px;
+    background: linear-gradient(180deg, #ffffff08, #0000 2px), linear-gradient(180deg, var(--module), var(--module-low));
+    box-shadow: 0 0 0 1px #000, 0 0 0 2px #2a2f34, inset 0 1px 0 #ffffff10, 0 6px 14px #0007;
+  }
+  .module-head {
+    height: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0;
+    font-family: var(--font-panel); font-size: 11.5px; font-weight: 700; letter-spacing: .2em; color: var(--silk);
+  }
+  .module-head::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 1px; background: var(--mark, var(--fwd)); box-shadow: 0 0 6px var(--mark, var(--fwd)); }
+  .module-head small { overflow: hidden; text-overflow: ellipsis; font-family: var(--font-label); font-weight: 400; font-size: 10.5px; letter-spacing: .05em; color: var(--silk-faint); }
+  .silk { font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .14em; color: var(--silk-dim); white-space: nowrap; }
+
+  /* OLED displays */
+  .oled, .oled-chip {
+    position: relative; background: var(--oled-bg); border-radius: 4px;
+    box-shadow: 0 0 0 1px #000, 0 0 0 3px #2b2e31, 0 0 0 4px #0b0c0d, inset 0 0 18px #0d2a3466;
+    font-family: var(--font-mono); color: var(--oled); text-shadow: 0 0 6px var(--oled-glow); overflow: hidden;
+  }
+  .oled::after, .oled-chip::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(160deg, #ffffff12 0%, #ffffff04 38%, #0000 40%);
+  }
+  .oled-chip {
+    display: block; height: 18px; padding: 0 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #2b2e31;
+    font-size: 11.5px; line-height: 18px; text-align: center; white-space: nowrap;
+  }
+  input.oled {
+    display: block; width: 100%; height: 34px; padding: 0 10px; border: 0;
+    font: 14px var(--font-mono); letter-spacing: .04em; color: var(--oled); caret-color: var(--oled);
+    -webkit-user-select: text; user-select: text;
+  }
+  input.oled:focus { box-shadow: 0 0 0 1px #000, 0 0 0 3px #4b6f7b, 0 0 0 4px #0b0c0d, inset 0 0 18px #0d2a3466; }
+  input.oled::selection { background: #2c6b7c; }
+
+  /* Hardware buttons */
+  .hw-btn {
+    height: 26px; padding: 0 10px; border-radius: 4px; white-space: nowrap;
+    font-family: var(--font-panel); font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--silk);
+    background: linear-gradient(180deg, #41474d, #2a2e33 55%, #23272b);
+    box-shadow: 0 0 0 1px #000, 0 2px 0 1px #08090a, inset 0 1px 0 #ffffff26;
+    transition: transform .05s, box-shadow .05s;
+  }
+  .hw-btn:hover { background: linear-gradient(180deg, #4a5157, #30353a 55%, #282c31); }
+  .hw-btn:active { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 0 0 1px #08090a, inset 0 1px 0 #ffffff1a; }
+
+  /* Controls row */
+  .row-controls { display: grid; grid-template-columns: minmax(220px, 380px) minmax(580px, 1fr) auto; gap: 12px; min-height: 0; }
+  .input-module, .round-module, .view-module { display: grid; grid-template-rows: 18px 1fr; gap: 8px; }
+  .input-module input { align-self: center; }
+  .round-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: center; }
+  .chips { display: grid; grid-template-columns: 104px 84px 84px; column-gap: 10px; row-gap: 4px; align-items: center; }
+  .view-row { display: flex; align-items: center; gap: 8px; }
+  .view-row .hw-btn { min-width: 30px; }
+  .view-row .oled-chip { width: 64px; }
+
+  /* Round fader: rounds 1 to 64 */
+  .fader { position: relative; height: 44px; touch-action: none; cursor: pointer; }
+  .fader-track { position: absolute; left: 8px; right: 8px; top: 26px; height: 8px; border-radius: 4px; background: #050607; box-shadow: inset 0 2px 3px #000, 0 1px 0 #ffffff14; }
+  .fader-fill { position: absolute; left: 14px; top: 28px; height: 4px; border-radius: 2px; background: var(--fwd); box-shadow: 0 0 6px var(--fwd-glow); }
+  .fader-tick { position: absolute; top: 15px; width: 1px; height: 5px; background: var(--silk-faint); }
+  .fader-tick.major { top: 13px; height: 7px; background: var(--silk-dim); }
+  .fader-label { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--font-panel); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--silk-dim); }
+  .fader-cap {
+    position: absolute; top: 15px; width: 24px; height: 29px; margin-left: -12px; border-radius: 4px; cursor: ew-resize;
+    background: repeating-linear-gradient(90deg, #0000 0 4px, #0000004d 4px 5px, #ffffff14 5px 6px), linear-gradient(180deg, #5b6268, #2f3439 60%, #24282c);
+    box-shadow: 0 0 0 1px #000, 0 4px 6px #000c, inset 0 1px 0 #ffffff33;
+  }
+  .fader-cap::after { content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--fwd); box-shadow: 0 0 6px var(--fwd); }
+
+  /* The circuit */
+  .circuit-module { display: grid; grid-template-rows: 18px minmax(0, 1fr); gap: 8px; --mark: #e3c35a; }
+  .legend { margin-left: auto; display: flex; align-items: center; gap: 14px; font-family: var(--font-label); font-weight: 400; font-size: 10.5px; letter-spacing: .05em; color: var(--silk-dim); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend svg { display: block; }
+  .legend .hint { color: var(--silk-faint); }
+  .circuit-oled { min-height: 0; }
+  #circuit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #circuit.dragging { cursor: grabbing; }
+  #tooltip {
+    position: fixed; z-index: 10; pointer-events: none; display: none; max-width: 460px;
+    background: #050809ee; border: 1px solid #2b4650; border-radius: 5px; padding: 6px 9px;
+    font: 12px/1.5 var(--font-mono); color: var(--oled); box-shadow: 0 6px 18px #000a; white-space: nowrap;
+  }
+  #tooltip .dim { color: var(--oled-mid); }
+  #tooltip .c { color: #8fe9f1; }
+  #tooltip .a { color: #e7ece8; }
+  #tooltip .u { color: #ffc28f; }
+
+  /* About */
+  dialog {
+    width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 80px); padding: 0; border: 0; border-radius: 10px;
+    background: linear-gradient(180deg, #1e2226, #15181b); color: var(--silk); box-shadow: 0 0 0 1px #000, 0 0 0 2px #2f353a, 0 30px 80px #000;
+    -webkit-user-select: text; user-select: text;
+  }
+  dialog::backdrop { background: #000a; }
+  dialog .about { padding: 18px 24px 22px; overflow: auto; max-height: calc(100vh - 80px); font-size: 14px; line-height: 1.55; color: #d7dedb; }
+  dialog h2 { margin: 0 0 8px; font-family: var(--font-panel); font-size: 15px; letter-spacing: .2em; color: var(--silk); }
+  dialog h3 { margin: 16px 0 4px; font-family: var(--font-panel); font-size: 11.5px; letter-spacing: .18em; color: #8fe9f1; }
+  dialog p, dialog ul, dialog ol { margin: 6px 0; }
+  dialog ul, dialog ol { padding-left: 20px; }
+  dialog li { margin: 3px 0; }
+  dialog a { color: #80cccc; }
+  dialog i { font-family: var(--font-math); }
+  dialog .close { position: absolute; right: 14px; top: 12px; }
+</style>
+</head>
+<body>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">The reversible rounds of SHA-256</span><nav class="views" aria-label="View"><a href="/reversible-sha-256/">paper</a><a href="/reversible-sha-256/sha-256-round-trip.html">app</a><a href="/reversible-sha-256/sha-256-circuit.html" aria-current="page">circuit</a></nav></div>
+<div class="stage">
+  <main class="device" aria-label="SHA-256 Circuit">
+    <div class="cheek left"></div>
+    <div class="cheek right"></div>
+    <div class="case">
+      <header class="masthead">
+        <svg class="logo" viewBox="0 0 46 42" aria-hidden="true">
+          <rect x="1" y="1" width="44" height="40" rx="7" fill="#0b0d0f" stroke="#3b4146" />
+          <path d="M7 12 H39 M7 21 H39 M7 30 H39" stroke="#4b6f7b" stroke-width="1.6" />
+          <path d="M17 12 V35" stroke="#35c9d5" stroke-width="2" />
+          <circle cx="17" cy="12" r="3" fill="#35c9d5" />
+          <circle cx="17" cy="30" r="5" fill="#0b0d0f" stroke="#35c9d5" stroke-width="2" />
+          <path d="M12 30 H22" stroke="#35c9d5" stroke-width="2" />
+          <path d="M30 7 V26" stroke="#ff9f4f" stroke-width="2" />
+          <circle cx="30" cy="30" r="3" fill="#ff9f4f" />
+          <circle cx="30" cy="12" r="5" fill="#0b0d0f" stroke="#ff9f4f" stroke-width="2" />
+          <path d="M25 12 H35 M30 7 V17" stroke="#ff9f4f" stroke-width="2" />
+          <path d="M30 17 V30" stroke="#ff9f4f" stroke-width="2" />
+        </svg>
+        <div class="brand">
+          <div class="model">SHA-256 CIRCUIT</div>
+          <div class="tagline">A round in CNOT and Toffoli gates</div>
+        </div>
+        <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="oled status-oled" aria-live="polite"><div id="statusMain"></div><div id="statusSub"></div></div>
+        <div class="lamps">
+          <span class="lamp" title="The gates turn the input state into the output of the standard FIPS 180-4 round"><span class="led green" id="ledFips"></span>FIPS</span>
+          <span class="lamp" title="The scratch register and the carry bit end at 0, and K and W are unchanged"><span class="led green" id="ledClean"></span>SCRATCH = 0</span>
+          <span class="lamp"><span class="led green on"></span>POWER</span>
+        </div>
+        <button class="hw-btn" id="aboutButton">ABOUT</button>
+      </header>
+
+      <div class="row-controls">
+        <section class="module input-module" aria-label="Input">
+          <div class="module-head">INPUT <small id="blockNote"></small></div>
+          <input id="message" class="oled" type="text" value="The quick brown fox jumps over the lazy dog" maxlength="200" spellcheck="false" autocomplete="off" aria-label="Message">
+        </section>
+        <section class="module round-module" aria-label="Round" style="--mark: #d8742f">
+          <div class="module-head">ROUND <small>S<sub>t</sub> is the state after the rounds before it; K<sub>t</sub> and W<sub>t</sub> are only read</small></div>
+          <div class="round-row">
+            <div class="fader" id="fader" role="slider" tabindex="0" aria-label="Round" aria-valuemin="1" aria-valuemax="64"></div>
+            <div class="chips">
+              <span class="silk">ROUND</span><span class="silk" id="kLabel">K</span><span class="silk" id="wLabel">W</span>
+              <span class="oled-chip" id="roundChip"></span><span class="oled-chip" id="kChip"></span><span class="oled-chip" id="wChip"></span>
+            </div>
+          </div>
+        </section>
+        <section class="module view-module" aria-label="View">
+          <div class="module-head" style="--mark: #e3c35a">VIEW</div>
+          <div class="view-row">
+            <button class="hw-btn" id="zoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button>
+            <span class="oled-chip" id="zoomChip"></span>
+            <button class="hw-btn" id="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button class="hw-btn" id="fit" title="Show the whole round (0)">FIT</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="module circuit-module" aria-label="Gate-level circuit">
+        <div class="module-head">GATE LEVEL <small id="circuitSub"></small>
+          <span class="legend">
+            <span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="2.6" fill="#e7ece8" /></svg>control</span>
+            <span><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="#e7ece8" stroke-width="1.3" /><path d="M1.4 6 H10.6 M6 1.4 V10.6" stroke="#e7ece8" stroke-width="1.3" /></svg>target</span>
+            <span><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.2" fill="#e7ece8" /><path d="M1.6 6 H10.4 M6 1.6 V10.4" stroke="#020405" stroke-width="1.3" /></svg>flipped</span>
+            <span><svg width="18" height="4"><rect width="18" height="3" fill="#35c9d5" /></svg>compute</span>
+            <span><svg width="18" height="4"><rect width="18" height="3" fill="#e7ece8" /></svg>add</span>
+            <span><svg width="18" height="4"><rect width="18" height="3" fill="#ff9f4f" /></svg>uncompute</span>
+            <span><svg width="18" height="8"><path d="M0 2 H18" stroke="#78c8dd" stroke-width="2" /><path d="M0 6.5 H18" stroke="#1e3b45" stroke-width="1" /></svg>bit 1 / 0</span>
+            <span class="hint">wheel zoom · drag pan · hover a gate</span>
+          </span>
+        </div>
+        <div class="oled circuit-oled" id="circuitBox"><canvas id="circuit" tabindex="0" aria-label="The CNOT and Toffoli gates of the round on 353 wires"></canvas></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="about">
+    <button class="hw-btn close" id="aboutClose">CLOSE</button>
+    <h2 id="aboutTitle">SHA-256 CIRCUIT</h2>
+    <p>
+      Each of the 64 rounds of SHA-256 is an exactly invertible map of its eight 32-bit registers, once the round constant
+      <i>K</i><sub>t</sub> and the schedule word <i>W</i><sub>t</sub> are known. This panel shows one round built from
+      reversible gates only: 1,778 CNOT and 562 Toffoli gates on 353 wires, in 1,131 layers. It is the gate level of the
+      <a href="/reversible-sha-256/sha-256-round-trip.html">SHA-256 Round Trip</a>, drawn in full.
+    </p>
+    <h3>READING THE CIRCUIT</h3>
+    <ul>
+      <li>Each horizontal line is one wire: bit 31 to bit 0 of the registers <i>a</i> to <i>h</i>, the scratch register
+        <i>s</i>, the adder's carry, and <i>K</i><sub>t</sub> and <i>W</i><sub>t</sub>. A wire is bright where its bit is 1
+        and dim where it is 0.</li>
+      <li>A CNOT flips its target (⊕) when its control (●) is 1. A Toffoli has two controls and flips its target when
+        both are 1. A filled target is a gate that flipped its bit in this round.</li>
+      <li>Every gate has a column of its own. Gates in one layer act on different wires and could run at once; a shaded
+        band marks a layer of 32 such gates.</li>
+      <li>The seven steps add Σ₁(<i>e</i>), Ch(<i>e</i>, <i>f</i>, <i>g</i>), <i>K</i><sub>t</sub> and <i>W</i><sub>t</sub>
+        into <i>h</i>, <i>h</i> into <i>d</i>, and Σ₀(<i>a</i>) and Maj(<i>a</i>, <i>b</i>, <i>c</i>) into <i>h</i>. A
+        function is computed into <i>s</i> (teal), added with a ripple-carry adder (white), and uncomputed (amber), so
+        <i>s</i> and the carry start and end at 0. After the last gate the wires are renamed: <i>h</i> becomes
+        <i>a</i>′, and <i>a</i> to <i>g</i> become <i>b</i>′ to <i>h</i>′.</li>
+      <li>The panels on the left and right show the registers at the edges of the view: the input and output when the
+        whole round is in view, and the state after a given layer when you zoom in.</li>
+    </ul>
+    <h3>CONTROLS</h3>
+    <ul>
+      <li><b>MESSAGE</b> and the <b>ROUND</b> fader pick a round. <i>W</i><sub>t</sub> comes from the first 512-bit block
+        of the padded message, and the input state <i>S</i><sub>t</sub> is the initial hash value after the rounds before
+        round t.</li>
+      <li>Turn the mouse wheel over the circuit to zoom, and drag it to pan. Double-click zooms in. More detail appears
+        as you zoom in: gate symbols, flipped targets, bit numbers and bits, and finally the bit on every wire.</li>
+      <li>Hover over a gate to see what it does in this round. Keys on the circuit: arrows pan, + and − zoom, 0 shows
+        the whole round. Keys on the fader: arrows, Page Up, Page Down, Home and End.</li>
+    </ul>
+    <h3>REFERENCES</h3>
+    <ol>
+      <li>T. Samshuijzen, <a href="/reversible-sha-256/">The Reversible Rounds of SHA-256</a>, 2026.</li>
+      <li>S. A. Cuccaro, T. G. Draper, S. A. Kutin and D. P. Moulton, “A new quantum ripple-carry addition circuit”, 2004,
+        <a href="https://arxiv.org/abs/quant-ph/0410184">arXiv:quant-ph/0410184</a>. Its MAJ and UMA blocks, without the carry-out.</li>
+      <li>NIST, Secure Hash Standard (SHS), FIPS PUB 180-4, 2015, <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a>.</li>
+    </ol>
+  </div>
+</dialog>
+<div id="tooltip"></div>
+<script>
+'use strict';
+
+// ---------------------------------------------------------------- SHA-256 (FIPS 180-4)
+
+const ROUND_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+const IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+const bigSigma0 = (x) => (rotr(x, 2) ^ rotr(x, 13) ^ rotr(x, 22)) >>> 0;
+const bigSigma1 = (x) => (rotr(x, 6) ^ rotr(x, 11) ^ rotr(x, 25)) >>> 0;
+const smallSigma0 = (x) => (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) >>> 0;
+const smallSigma1 = (x) => (rotr(x, 17) ^ rotr(x, 19) ^ (x >>> 10)) >>> 0;
+const ch = (x, y, z) => ((x & y) ^ (~x & z)) >>> 0;
+const maj = (x, y, z) => ((x & y) ^ (x & z) ^ (y & z)) >>> 0;
+const add = (x, y) => (x + y) >>> 0;
+const hex = (x) => (x >>> 0).toString(16).padStart(8, '0');
+
+// The round as FIPS 180-4 writes it. The gates never call this: it is the reference they are checked against.
+function standardRound(s, w, k) {
+  const [a, b, c, d, e, f, g, h] = s;
+  const t1 = add(add(add(add(h, bigSigma1(e)), ch(e, f, g)), k), w);
+  const t2 = add(bigSigma0(a), maj(a, b, c));
+  return [add(t1, t2), a, b, c, add(d, t1), e, f, g];
+}
+
+// The 64-word schedule of the first 512-bit block of the padded message.
+function messageSchedule(message) {
+  const bytes = new TextEncoder().encode(message);
+  const blocks = Math.ceil((bytes.length + 9) / 64);
+  const block = new Uint8Array(64);
+  const view = new DataView(block.buffer);
+  block.set(bytes.subarray(0, 64));
+  if (bytes.length < 64) block[bytes.length] = 0x80;
+  if (blocks === 1) view.setUint32(60, bytes.length * 8);
+  const w = [];
+  for (let t = 0; t < 16; t++) w.push(view.getUint32(4 * t));
+  for (let t = 16; t < 64; t++) w.push(add(add(add(smallSigma1(w[t - 2]), w[t - 7]), smallSigma0(w[t - 15])), w[t - 16]));
+  return { w, blocks, bytes: bytes.length };
+}
+
+// ---------------------------------------------------------------- gate-level circuit (as in sha-256-round-trip.html)
+
+const A = 0, B = 1, C = 2, D = 3, E = 4, F = 5, G = 6, H = 7;
+// Bit i (0 = least significant) of register r is wire 32r + i. Registers 0-7 are a-h, 8 is the scratch register s,
+// 9 and 10 are K and W. Wire 352 is the adder's carry.
+const SCR = 8, KREG = 9, WREG = 10, CARRY = 352, NWIRES = 353;
+const REG_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 's', 'K', 'W'];
+const bit = (r, i) => 32 * r + i;
+const wireName = (w) => (w === CARRY ? 'carry' : REG_NAMES[w >> 5] + (w & 31));
+
+function buildBitCircuit() {
+  const gates = [];
+  let step = 0;
+  let part = '';
+  const cnot = (c, t) => gates.push({ c: [c], t, step, part });
+  const toffoli = (c1, c2, t) => gates.push({ c: [c1, c2], t, step, part });
+
+  // dst <- dst ⊞ src as a ripple of MAJ and UMA blocks. src and the carry come back unchanged.
+  function addInto(src, dst) {
+    part = 'add';
+    const carryIn = (i) => (i === 0 ? CARRY : bit(src, i - 1));
+    for (let i = 0; i < 31; i++) {
+      cnot(bit(src, i), bit(dst, i));
+      cnot(bit(src, i), carryIn(i));
+      toffoli(carryIn(i), bit(dst, i), bit(src, i));
+    }
+    cnot(bit(src, 31), bit(dst, 31));
+    cnot(carryIn(31), bit(dst, 31));
+    for (let i = 30; i >= 0; i--) {
+      toffoli(carryIn(i), bit(dst, i), bit(src, i));
+      cnot(bit(src, i), carryIn(i));
+      cnot(carryIn(i), bit(dst, i));
+    }
+  }
+  // h <- h ⊞ f: compute f into s, add s into h, then run the computation of f backward to clear s.
+  function addFunction(compute) {
+    const first = gates.length;
+    part = 'compute';
+    compute();
+    const computed = gates.slice(first);
+    addInto(SCR, H);
+    for (let i = computed.length - 1; i >= 0; i--) gates.push({ ...computed[i], part: 'uncompute' });
+  }
+  const forBits = (fn) => { for (let i = 0; i < 32; i++) fn(i); };
+  const sigmaInto = (src, rotations) => rotations.forEach((r) => forBits((i) => cnot(bit(src, (i + r) % 32), bit(SCR, i))));
+
+  step = 1;
+  addFunction(() => sigmaInto(E, [6, 11, 25]));
+  step = 2;
+  addFunction(() => {
+    // Ch(e, f, g) = g ⊕ (e ∧ (f ⊕ g)): one Toffoli per bit, f restored.
+    forBits((i) => cnot(bit(G, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(G, i), bit(F, i)));
+    forBits((i) => toffoli(bit(E, i), bit(F, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(G, i), bit(F, i)));
+  });
+  step = 3;
+  addInto(KREG, H);
+  step = 4;
+  addInto(WREG, H);
+  step = 5;
+  addInto(H, D);
+  step = 6;
+  addFunction(() => sigmaInto(A, [2, 13, 22]));
+  step = 7;
+  addFunction(() => {
+    // Maj(a, b, c) = a ⊕ ((a ⊕ b) ∧ (a ⊕ c)): one Toffoli per bit, b and c restored.
+    forBits((i) => cnot(bit(A, i), bit(B, i)));
+    forBits((i) => cnot(bit(A, i), bit(C, i)));
+    forBits((i) => toffoli(bit(B, i), bit(C, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(A, i), bit(SCR, i)));
+    forBits((i) => cnot(bit(A, i), bit(C, i)));
+    forBits((i) => cnot(bit(A, i), bit(B, i)));
+  });
+
+  // Each gate goes in the first layer after the last gate that shares a wire with it, so the gates of one layer act
+  // on different wires and commute. Each compute, add and uncompute phase gets layers of its own.
+  const layers = [];
+  let base = 0;
+  for (let first = 0; first < gates.length;) {
+    let last = first;
+    while (last < gates.length && gates[last].step === gates[first].step && gates[last].part === gates[first].part) last++;
+    const busy = new Int32Array(NWIRES).fill(-1);
+    let depth = 0;
+    for (const g of gates.slice(first, last)) {
+      const wires = [...g.c, g.t];
+      let layer = 0;
+      for (const w of wires) layer = Math.max(layer, busy[w] + 1);
+      for (const w of wires) busy[w] = layer;
+      (layers[base + layer] ||= []).push(g);
+      depth = Math.max(depth, layer + 1);
+    }
+    base += depth;
+    first = last;
+  }
+  const counts = [];
+  for (let s = 1; s <= 7; s++) {
+    const own = gates.filter((g) => g.step === s);
+    counts.push({ cnot: own.filter((g) => g.c.length === 1).length, toffoli: own.filter((g) => g.c.length === 2).length });
+  }
+  return { gates, layers, counts };
+}
+
+const circuit = buildBitCircuit();
+const DEPTH = circuit.layers.length;
+
+// ---------------------------------------------------------------- layout, as in sha-256-round-1.png
+// World units: one column per gate, one row per wire. Rows run from bit 31 of a at the top to bit 0 of W at the
+// bottom, with a gap row between registers. Gates go in columns layer after layer; the 32 gates of a parallel layer
+// span overlapping rows, so they cannot share a column.
+
+const BANDS = [
+  ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((name, r) => ({ name, reg: r, kind: 0, gap: r ? 1 : 0 })),
+  { name: 's', reg: SCR, kind: 1, gap: 2 },
+  { name: 'carry', wire: CARRY, kind: 1, gap: 1 },
+  { name: 'K', reg: KREG, kind: 2, gap: 2 },
+  { name: 'W', reg: WREG, kind: 2, gap: 1 },
+];
+const rowOf = new Int16Array(NWIRES);
+const wireAt = [];
+for (const band of BANDS) {
+  for (let g = 0; g < band.gap; g++) wireAt.push(-1);
+  band.wires = band.wire !== undefined ? [band.wire] : Array.from({ length: 32 }, (_, k) => bit(band.reg, 31 - k));
+  band.y0 = wireAt.length;
+  for (const w of band.wires) { rowOf[w] = wireAt.length; wireAt.push(w); }
+  band.y1 = wireAt.length;
+}
+const NROWS = wireAt.length;
+const kindOf = new Uint8Array(NWIRES);
+BANDS.forEach((band) => band.wires.forEach((w) => (kindOf[w] = band.kind)));
+
+const PHASE_GAP = 2, STEP_GAP = 5;
+const PARTS = ['compute', 'add', 'uncompute'];
+const cols = [];      // the gates in drawing order; gate.x is the centre of its column
+const layerX = [];    // left edge of each layer
+const phases = [], steps = [], parallel = [];
+{
+  let x = 0;
+  let prev = null;
+  circuit.layers.forEach((lay, l) => {
+    const { step, part } = lay[0];
+    const newPhase = !prev || step !== prev.step || part !== prev.part;
+    if (prev && newPhase) x += step !== prev.step ? STEP_GAP : PHASE_GAP;
+    if (newPhase) phases.push({ step, part, x0: x });
+    if (!prev || step !== prev.step) steps.push({ step, x0: x });
+    layerX.push(x);
+    if (lay.length > 1) parallel.push([x, x + lay.length]);
+    lay.forEach((g, k) => {
+      const rows = [...g.c, g.t].map((w) => rowOf[w]);
+      Object.assign(g, { x: x + 0.5, layer: l, k, n: lay.length, index: cols.length, phase: PARTS.indexOf(g.part),
+        y0: Math.min(...rows), y1: Math.max(...rows) });
+      cols.push(g);
+      x += 1;
+    });
+    phases[phases.length - 1].x1 = steps[steps.length - 1].x1 = x;
+    prev = lay[0];
+  });
+}
+const X_END = cols[cols.length - 1].x + 0.5;
+const WIRE_X0 = -2.5, WIRE_X1 = X_END + 2.5;   // wires stick out a little on both sides
+const X_MIN = -4, X_MAX = X_END + 4;
+const gateX = Float64Array.from(cols, (g) => g.x);
+
+// The first index whose value is not below x, in a sorted array.
+function lowerBound(a, x) {
+  let lo = 0, hi = a.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] < x) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
+// ---------------------------------------------------------------- the round, gate by gate
+
+const model = { message: '', t: 0 };
+let sim = null;
+
+// A wire's bit at world x: its input bit, flipped once for every gate left of x that flipped it.
+const bitAt = (w, x) => sim.input[w] ^ (lowerBound(sim.flips[w], x) & 1);
+const wordOf = (v, r) => { let x = 0; for (let i = 0; i < 32; i++) x |= v[bit(r, i)] << i; return x >>> 0; };
+const wordAt = (r, x) => { let v = 0; for (let i = 0; i < 32; i++) v |= bitAt(bit(r, i), x) << i; return v >>> 0; };
+
+function simulate() {
+  const { w: schedule, blocks, bytes } = messageSchedule(model.message);
+  const t = model.t;
+  let state = IV.slice();
+  for (let i = 0; i < t; i++) state = standardRound(state, schedule[i], ROUND_K[i]);
+  const k = ROUND_K[t], w = schedule[t];
+  const v = new Uint8Array(NWIRES);
+  [...state, 0, k, w].forEach((word, r) => { for (let i = 0; i < 32; i++) v[bit(r, i)] = (word >>> i) & 1; });
+  const input = v.slice();
+  const flips = Array.from({ length: NWIRES }, () => []);
+  const fired = new Uint8Array(cols.length);
+  cols.forEach((g, i) => {
+    if (v[g.c[0]] && (g.c.length === 1 || v[g.c[1]])) { v[g.t] ^= 1; fired[i] = 1; flips[g.t].push(g.x); }
+  });
+  const fips = standardRound(state, w, k);
+  sim = {
+    t, k, w, blocks, bytes, input, output: v, fired, flips: flips.map((a) => Float64Array.from(a)),
+    // The gates come before the renaming of the wires: wire a holds b′, ..., g holds h′, and h holds a′.
+    fips: [0, 1, 2, 3, 4, 5, 6, 7].every((r) => wordOf(v, r) === fips[(r + 1) % 8]),
+    clean: wordOf(v, SCR) === 0 && v[CARRY] === 0 && wordOf(v, KREG) === k && wordOf(v, WREG) === w,
+    flipped: fired.reduce((n, f) => n + f, 0),
+  };
+}
+
+// Where world x falls: how many layers lie left of it, and a name for that place.
+function placeAt(x) {
+  const n = lowerBound(gateX, x);
+  if (n === 0) return { layers: 0, name: 'INPUT' };
+  if (n === cols.length) return { layers: DEPTH, name: 'OUTPUT' };
+  const g = cols[n - 1];
+  if (g.k === g.n - 1) return { layers: g.layer + 1, name: `AFTER LAYER ${g.layer + 1}` };
+  return { layers: g.layer, name: `IN LAYER ${g.layer + 1} · ${g.k + 1}/${g.n}` };
+}
+
+// ---------------------------------------------------------------- view
+
+const $ = (id) => document.getElementById(id);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+const subNum = (n) => String(n).replace(/\d/g, (d) => SUB_DIGITS[d]);
+const fmt = (n) => n.toLocaleString('en-US');
+
+const canvas = $('circuit');
+const ctx = canvas.getContext('2d');
+const css = getComputedStyle(document.documentElement);
+const FONT = { mono: css.getPropertyValue('--font-mono'), panel: css.getPropertyValue('--font-panel'), math: css.getPropertyValue('--font-math') };
+
+// The plot sits between the register panels on the left and right, the step titles on top and the layer ruler below.
+const GUTTER_L = 176, GUTTER_R = 176, HEADER = 46, RULER = 26;
+const SX_MAX = 64;   // px per column at the deepest zoom
+const SY_MAX = 24;   // px per row: rows stop growing here while columns go on
+const size = { w: 0, h: 0, dpr: 1 };
+const plot = { x: GUTTER_L, y: HEADER, w: 0, h: 0 };
+const fit = { x: 1, y: 1 };
+// ox, oy: world point at the plot's top-left corner; sx, sy: px per column and per row. Zoom z scales both from the
+// fit, which shows the whole round; sy stops at SY_MAX.
+const view = { z: 1, ox: X_MIN, oy: 0, sx: 1, sy: 1 };
+const hover = { gate: -1, row: -1 };
+let stats = {};
+
+const PHASE_COLOUR = ['#35c9d5', '#e7ece8', '#ff9f4f'];
+// Wires by kind (state, scratch, key) and bit (0, 1).
+const WIRE_COLOUR = [['#1e3b45', '#78c8dd'], ['#3b3322', '#e3c35a'], ['#283238', '#a8bac4']];
+const LABEL_COLOUR = ['#cdf2ff', '#e3c35a', '#a8bac4'];
+const OLED_BG = '#020405';
+
+const X = (wx) => plot.x + (wx - view.ox) * view.sx;
+const Y = (wy) => plot.y + (wy - view.oy) * view.sy;
+const zMax = () => Math.max(1, SX_MAX / fit.x);
+
+function applyScale() {
+  view.sx = fit.x * view.z;
+  view.sy = clamp(fit.y * view.z, fit.y, Math.max(fit.y, SY_MAX));
+}
+function clampView() {
+  view.ox = clamp(view.ox, X_MIN, Math.max(X_MIN, X_MAX - plot.w / view.sx));
+  view.oy = clamp(view.oy, 0, Math.max(0, NROWS - plot.h / view.sy));
+}
+// Zooms to z, keeping the world point under (mx, my) in place.
+function zoomTo(z, mx = plot.x + plot.w / 2, my = plot.y + plot.h / 2) {
+  const wx = view.ox + (mx - plot.x) / view.sx;
+  const wy = view.oy + (my - plot.y) / view.sy;
+  view.z = clamp(z, 1, zMax());
+  applyScale();
+  view.ox = wx - (mx - plot.x) / view.sx;
+  view.oy = wy - (my - plot.y) / view.sy;
+  clampView();
+  requestRender();
+}
+function fitAll() {
+  view.z = 1;
+  applyScale();
+  view.ox = X_MIN;
+  view.oy = 0;
+  requestRender();
+}
+function panBy(dx, dy) {
+  view.ox -= dx / view.sx;
+  view.oy -= dy / view.sy;
+  clampView();
+  requestRender();
+}
+
+function resize() {
+  const box = $('circuitBox');
+  const w = box.clientWidth, h = box.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  if (w === size.w && h === size.h && dpr === size.dpr) return;
+  // Keep the world point at the centre of the plot where it was.
+  const first = size.w === 0;
+  const cx = view.ox + plot.w / 2 / view.sx, cy = view.oy + plot.h / 2 / view.sy;
+  Object.assign(size, { w, h, dpr });
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  plot.w = Math.max(40, w - GUTTER_L - GUTTER_R);
+  plot.h = Math.max(40, h - HEADER - RULER);
+  fit.x = plot.w / (X_MAX - X_MIN);
+  fit.y = plot.h / NROWS;
+  view.z = clamp(view.z, 1, zMax());
+  applyScale();
+  if (first) { view.ox = X_MIN; view.oy = 0; }
+  else { view.ox = cx - plot.w / 2 / view.sx; view.oy = cy - plot.h / 2 / view.sy; }
+  clampView();
+  render();
+}
+
+let frame = 0;
+function requestRender() { if (!frame) frame = requestAnimationFrame(render); }
+
+// ---------------------------------------------------------------- drawing
+// Everything is culled to the visible world rectangle, and horizontal and vertical lines are cut at the plot's edges
+// before they are drawn.
+
+// Horizontal and vertical lines on the device-pixel grid, so that thin lines stay sharp.
+const crisp = (v) => (Math.floor(v * size.dpr) + 0.5) / size.dpr;
+
+function render() {
+  frame = 0;
+  if (!sim || !size.w) return;
+  ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+  ctx.fillStyle = OLED_BG;
+  ctx.fillRect(0, 0, size.w, size.h);
+  stats = { segments: 0, gates: 0, symbols: 0, digits: 0 };
+  const vis = {
+    x0: view.ox, x1: view.ox + plot.w / view.sx,
+    r0: Math.max(0, Math.floor(view.oy)), r1: Math.min(NROWS - 1, Math.floor(view.oy + plot.h / view.sy)),
+  };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(plot.x, plot.y, plot.w, plot.h);
+  ctx.clip();
+  drawBackground(vis);
+  drawWires(vis);
+  drawGates(vis);
+  drawWireBits(vis);
+  ctx.restore();
+  drawHeader(vis);
+  drawRuler(vis);
+  drawRegisters(vis, 'left');
+  drawRegisters(vis, 'right');
+  renderReadouts(vis);
+}
+
+function drawBackground(vis) {
+  const right = plot.x + plot.w, bottom = plot.y + plot.h;
+  // Layers of 32 gates that act at once.
+  ctx.fillStyle = '#ffffff09';
+  for (const [a, b] of parallel) {
+    if (b < vis.x0 || a > vis.x1) continue;
+    const xa = Math.max(X(a), plot.x), xb = Math.min(X(b), right);
+    const inset = xb - xa > 8 ? 1 : 0;
+    if (xb - xa - 2 * inset >= 1) ctx.fillRect(xa + inset, plot.y, xb - xa - 2 * inset, plot.h);
+  }
+  // Dashed lines between the steps.
+  ctx.strokeStyle = '#ffffff1c';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  for (const s of steps.slice(1)) {
+    const wx = s.x0 - STEP_GAP / 2;
+    if (wx < vis.x0 || wx > vis.x1) continue;
+    const x = crisp(X(wx));
+    ctx.moveTo(x, plot.y);
+    ctx.lineTo(x, bottom);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // The hovered wire.
+  if (hover.row >= 0 && wireAt[hover.row] >= 0) {
+    const y = Y(hover.row + 0.5);
+    ctx.fillStyle = '#ffffff12';
+    ctx.fillRect(plot.x, y - Math.max(1.5, view.sy / 2), plot.w, Math.max(3, view.sy));
+  }
+}
+
+function drawWires(vis) {
+  const a = Math.max(vis.x0, WIRE_X0), b = Math.min(vis.x1, WIRE_X1);
+  if (b <= a) return;
+  const paths = WIRE_COLOUR.map(() => [new Path2D(), new Path2D()]);
+  const xa = X(a), xb = X(b);
+  for (let r = vis.r0; r <= vis.r1; r++) {
+    const w = wireAt[r];
+    if (w < 0) continue;
+    const y = crisp(Y(r + 0.5));
+    const flips = sim.flips[w];
+    let i = lowerBound(flips, a);
+    let v = sim.input[w] ^ (i & 1);
+    let x = xa;
+    // Split the wire where its bit flips; the first and last pieces stop at the plot's edges.
+    for (; i < flips.length && flips[i] < b; i++) {
+      const xf = X(flips[i]);
+      paths[kindOf[w]][v].moveTo(x, y);
+      paths[kindOf[w]][v].lineTo(xf, y);
+      stats.segments++;
+      x = xf;
+      v ^= 1;
+    }
+    paths[kindOf[w]][v].moveTo(x, y);
+    paths[kindOf[w]][v].lineTo(xb, y);
+    stats.segments++;
+  }
+  const thin = 1 / size.dpr;
+  const width = [view.sy < 6 ? thin : 1, view.sy < 3 ? thin : view.sy < 9 ? 1.4 : 2];
+  for (let k = 0; k < 3; k++) {
+    for (let v = 0; v < 2; v++) {
+      ctx.strokeStyle = WIRE_COLOUR[k][v];
+      ctx.lineWidth = width[v];
+      ctx.stroke(paths[k][v]);
+    }
+  }
+}
+
+function drawGates(vis) {
+  const { sx: pc, sy: pr } = view;
+  const m = Math.min(pc, pr);
+  const symbols = m >= 4;           // dots and targets
+  const marks = !symbols && m >= 1.6;   // a square at each target
+  const rT = Math.max(2, 0.42 * m), rD = Math.max(1.3, 0.2 * m);
+  const top = plot.y, bottom = plot.y + plot.h;
+  const first = lowerBound(gateX, vis.x0 - 1), last = lowerBound(gateX, vis.x1 + 1);
+  const lines = PHASE_COLOUR.map(() => new Path2D());
+  const dots = PHASE_COLOUR.map(() => new Path2D());
+  const rings = PHASE_COLOUR.map(() => new Path2D());
+  const fills = PHASE_COLOUR.map(() => new Path2D());
+  const blanks = new Path2D();
+  const pluses = PHASE_COLOUR.map(() => new Path2D());
+  const darkPluses = new Path2D();
+  const pad = symbols ? rT : 2;
+  for (let i = first; i < last; i++) {
+    const g = cols[i];
+    const ya = Y(g.y0 + 0.5), yb = Y(g.y1 + 0.5);
+    if (yb < top - pad || ya > bottom + pad) continue;
+    stats.gates++;
+    const x = pc >= 3 ? crisp(X(g.x)) : X(g.x);
+    const p = g.phase;
+    lines[p].moveTo(x, Math.max(ya, top));
+    lines[p].lineTo(x, Math.min(yb, bottom));
+    if (!symbols && !marks) continue;
+    const yt = Y(rowOf[g.t] + 0.5);
+    if (marks) {
+      if (yt > top - 2 && yt < bottom + 2) fills[p].rect(x - m * 0.42, yt - m * 0.42, m * 0.84, m * 0.84);
+      continue;
+    }
+    for (const c of g.c) {
+      const y = Y(rowOf[c] + 0.5);
+      if (y < top - rD || y > bottom + rD) continue;
+      dots[p].moveTo(x + rD, y);
+      dots[p].arc(x, y, rD, 0, 2 * Math.PI);
+      stats.symbols++;
+    }
+    if (yt < top - rT || yt > bottom + rT) continue;
+    stats.symbols++;
+    if (sim.fired[i]) {
+      fills[p].moveTo(x + rT, yt);
+      fills[p].arc(x, yt, rT, 0, 2 * Math.PI);
+      darkPluses.moveTo(x - rT * 0.72, yt); darkPluses.lineTo(x + rT * 0.72, yt);
+      darkPluses.moveTo(x, yt - rT * 0.72); darkPluses.lineTo(x, yt + rT * 0.72);
+    } else {
+      blanks.moveTo(x + rT, yt);
+      blanks.arc(x, yt, rT, 0, 2 * Math.PI);
+      rings[p].moveTo(x + rT, yt);
+      rings[p].arc(x, yt, rT, 0, 2 * Math.PI);
+      pluses[p].moveTo(x - rT, yt); pluses[p].lineTo(x + rT, yt);
+      pluses[p].moveTo(x, yt - rT); pluses[p].lineTo(x, yt + rT);
+    }
+  }
+  // Zoomed out, a column holds several gates: faint lines add up to the density of the gates.
+  ctx.globalAlpha = clamp(0.1 + 0.3 * pc, 0.22, 1);
+  ctx.lineWidth = pc < 3 ? 1 / size.dpr : symbols && m >= 12 ? 1.5 : 1;
+  PHASE_COLOUR.forEach((colour, p) => { ctx.strokeStyle = colour; ctx.stroke(lines[p]); });
+  ctx.globalAlpha = 1;
+  const stroke = Math.max(1, Math.min(2, m / 9));
+  ctx.fillStyle = OLED_BG;
+  ctx.fill(blanks);
+  PHASE_COLOUR.forEach((colour, p) => {
+    ctx.fillStyle = colour;
+    ctx.fill(dots[p]);
+    ctx.fill(fills[p]);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = stroke;
+    ctx.stroke(rings[p]);
+    ctx.stroke(pluses[p]);
+  });
+  ctx.strokeStyle = OLED_BG;
+  ctx.lineWidth = stroke;
+  ctx.stroke(darkPluses);
+  if (hover.gate >= first && hover.gate < last) drawHoveredGate(cols[hover.gate], rT, rD, symbols);
+}
+
+function drawHoveredGate(g, rT, rD, symbols) {
+  const top = plot.y, bottom = plot.y + plot.h;
+  const x = X(g.x);
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = PHASE_COLOUR[g.phase];
+  ctx.shadowBlur = 8;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, clamp(Y(g.y0 + 0.5), top, bottom));
+  ctx.lineTo(x, clamp(Y(g.y1 + 0.5), top, bottom));
+  ctx.stroke();
+  const r = symbols ? rT : 4;
+  for (const c of g.c) {
+    ctx.beginPath();
+    ctx.arc(x, Y(rowOf[c] + 0.5), symbols ? rD : 2.5, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  const yt = Y(rowOf[g.t] + 0.5);
+  ctx.beginPath();
+  ctx.arc(x, yt, r, 0, 2 * Math.PI);
+  ctx.moveTo(x - r, yt); ctx.lineTo(x + r, yt);
+  ctx.moveTo(x, yt - r); ctx.lineTo(x, yt + r);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Zoomed in far enough, every wire shows its bit at regular places between the columns.
+function drawWireBits(vis) {
+  if (view.sy < 13 || view.sx < 9) return;
+  const every = [1, 2, 5, 10, 20, 50, 100].find((n) => n * view.sx >= 120) || 100;
+  const fontSize = Math.min(11, view.sy * 0.62);
+  ctx.font = `600 ${fontSize}px ${FONT.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w2 = fontSize * 0.42, h2 = fontSize * 0.62;
+  for (let wx = Math.ceil(Math.max(vis.x0, WIRE_X0) / every) * every; wx <= Math.min(vis.x1, WIRE_X1); wx += every) {
+    const x = X(wx);
+    // The gates in the columns on either side; a bit is left out where it would cover one of their symbols.
+    const j = lowerBound(gateX, wx);
+    const near = [cols[j - 1], cols[j]].filter((g) => g && Math.abs(g.x - wx) < 1);
+    for (let r = vis.r0; r <= vis.r1; r++) {
+      const w = wireAt[r];
+      if (w < 0 || near.some((g) => g.t === w || g.c.includes(w))) continue;
+      const y = Y(r + 0.5);
+      const v = bitAt(w, wx);
+      ctx.fillStyle = OLED_BG;
+      ctx.fillRect(x - w2 - 1, y - h2, 2 * w2 + 2, 2 * h2);
+      ctx.fillStyle = WIRE_COLOUR[kindOf[w]][1];
+      ctx.globalAlpha = v ? 1 : 0.45;
+      ctx.fillText(v, x, y + 0.5);
+      ctx.globalAlpha = 1;
+      stats.digits++;
+    }
+  }
+}
+
+const STEP_TITLES = ['h ⊞ Σ₁(e)', 'h ⊞ Ch(e,f,g)', 'h ⊞ K', 'h ⊞ W', 'd ⊞ h', 'h ⊞ Σ₀(a)', 'h ⊞ Maj(a,b,c)'];
+const ADD_SOURCE = ['s', 's', 'K', 'W', 'h', 's', 's'];
+const stepTitle = (n) => STEP_TITLES[n - 1].replace(/([KW])$/, `$1${subNum(sim.t)}`);
+const partTitle = (p) => (p.part === 'add' ? `add ${ADD_SOURCE[p.step - 1]} into ${p.step === 5 ? 'd' : 'h'}` : p.part === 'compute' ? 'compute into s' : 'uncompute s');
+
+// Draws the longest of the texts that fits between xa and xb, at the left of the visible part of that span.
+function stickyText(texts, xa, xb, y) {
+  const a = Math.max(xa, plot.x), b = Math.min(xb, plot.x + plot.w);
+  for (const text of texts) {
+    const w = ctx.measureText(text).width;
+    if (w <= b - a - 4) { ctx.fillText(text, Math.min(a + 2, b - w - 2), y); return; }
+  }
+}
+
+function drawHeader(vis) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(plot.x - 1, 0, plot.w + 2, HEADER);
+  ctx.clip();
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  for (const s of steps) {
+    if (s.x1 < vis.x0 || s.x0 > vis.x1) continue;
+    const xa = X(s.x0), xb = X(s.x1);
+    const a = Math.max(xa, plot.x), b = Math.min(xb, plot.x + plot.w);
+    if (b - a < 2) continue;
+    ctx.fillStyle = '#4b6f7b';
+    ctx.fillRect(a, 20, b - a, 1);
+    const n = s.step, c = circuit.counts[n - 1];
+    ctx.fillStyle = '#cdf2ff';
+    ctx.font = `11.5px ${FONT.mono}`;
+    stickyText([`${n}  ${stepTitle(n)}  ·  ${c.cnot} CNOT · ${c.toffoli} Toffoli`, `${n}  ${stepTitle(n)}`, `${n}`], xa, xb, 15);
+  }
+  ctx.font = `10.5px ${FONT.mono}`;
+  for (const p of phases) {
+    if (p.x1 < vis.x0 || p.x0 > vis.x1) continue;
+    const xa = X(p.x0), xb = X(p.x1);
+    const a = Math.max(xa, plot.x), b = Math.min(xb, plot.x + plot.w);
+    if (b - a < 1) continue;
+    const colour = PHASE_COLOUR[PARTS.indexOf(p.part)];
+    ctx.fillStyle = colour;
+    ctx.fillRect(a, 40, b - a, 2);
+    stickyText([partTitle(p)], xa, xb, 35);
+  }
+  ctx.restore();
+}
+
+function drawRuler(vis) {
+  const y = plot.y + plot.h + 5;
+  const right = plot.x + plot.w;
+  ctx.fillStyle = '#2a4a55';
+  ctx.fillRect(Math.max(plot.x, X(0)), y, Math.min(right, X(X_END)) - Math.max(plot.x, X(0)), 1);
+  // One tick per `every` layers, a number per `label` layers; both thinned where the layers are narrow.
+  const steps = [1, 2, 5, 10, 20, 50, 100, 200];
+  const every = steps.find((n) => n * view.sx >= 5) || 200;
+  const label = steps.find((n) => n >= every && n * view.sx >= 42) || 200;
+  const first = Math.max(0, lowerBound(layerX, vis.x0) - 1), last = Math.min(DEPTH, lowerBound(layerX, vis.x1) + 1);
+  ctx.font = `10px ${FONT.mono}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  let lastLabel = -Infinity;
+  for (let l = first; l <= last; l++) {
+    if (l % every !== 0 && l !== DEPTH) continue;
+    const x = X(l === DEPTH ? X_END : layerX[l]);
+    if (x < plot.x - 0.5 || x > right + 0.5) continue;
+    const big = l % label === 0 || l === DEPTH;
+    ctx.fillStyle = big ? '#6fb9d2' : '#2a4a55';
+    ctx.fillRect(crisp(x) - 0.5, y, 1, big ? 7 : 4);
+    if (big && x - lastLabel >= 34) {
+      ctx.fillText(fmt(l), clamp(x, plot.x + 12, right - 12), y + 9);
+      lastLabel = x;
+    }
+  }
+  // A layer wide enough gets its own number, kept in the visible part of it.
+  ctx.fillStyle = '#4b6f7b';
+  for (let l = first; l < last; l++) {
+    const xa = Math.max(X(layerX[l]), plot.x), xb = Math.min(X(layerX[l] + circuit.layers[l].length), right);
+    if (xb - xa >= 150) ctx.fillText(`layer ${fmt(l + 1)} · ${circuit.layers[l].length} gates`, (xa + xb) / 2, y + 9);
+  }
+  ctx.fillStyle = '#6fb9d2';
+  ctx.textAlign = 'right';
+  ctx.font = `700 9.5px ${FONT.panel}`;
+  ctx.fillText('LAYER', plot.x - 12, y + 9);
+}
+
+// The registers at one edge of the view: names and words, and, with room, bit numbers and bits.
+function drawRegisters(vis, side) {
+  const left = side === 'left';
+  const wx = left ? vis.x0 : vis.x1;
+  const place = placeAt(wx);
+  const edge = left ? plot.x : plot.x + plot.w;
+  const dir = left ? -1 : 1;
+  const top = plot.y, bottom = plot.y + plot.h;
+  const showBits = view.sy >= 9;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left ? 0 : edge, top - 2, left ? GUTTER_L : GUTTER_R, plot.h + 4);
+  ctx.clip();
+  for (const band of BANDS) {
+    const ya = Math.max(Y(band.y0), top), yb = Math.min(Y(band.y1), bottom);
+    if (yb - ya < 1) continue;
+    const colour = LABEL_COLOUR[band.kind];
+    // A bracket beside the bit numbers.
+    ctx.fillStyle = '#2a4a55';
+    ctx.fillRect(edge + dir * 46 - 0.5, ya + 2, 1, Math.max(0, yb - ya - 4));
+    if (showBits) {
+      for (let r = Math.max(band.y0, vis.r0); r < Math.min(band.y1, vis.r1 + 1); r++) {
+        const w = wireAt[r];
+        const y = Y(r + 0.5);
+        const v = bitAt(w, wx);
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.min(11, view.sy * 0.8)}px ${FONT.mono}`;
+        ctx.fillStyle = v ? WIRE_COLOUR[band.kind][1] : '#3e5f6a';
+        ctx.fillText(v, edge + dir * 13, y + 0.5);
+        if (w !== CARRY) {
+          ctx.font = `${Math.min(9.5, view.sy * 0.7)}px ${FONT.mono}`;
+          ctx.fillStyle = '#4b6f7b';
+          ctx.textAlign = left ? 'right' : 'left';
+          ctx.fillText(w & 31, edge + dir * 26, y + 0.5);
+        }
+      }
+    }
+    // Name and word, kept in the visible part of the band.
+    const h = yb - ya;
+    const yc = (ya + yb) / 2;
+    const isCarry = band.wire !== undefined;
+    if (isCarry ? h < 9 : h < 12) continue;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colour;
+    const outName = !left && place.layers === DEPTH;
+    let name = band.name;
+    if (band.reg === KREG || band.reg === WREG) name += subNum(sim.t);
+    else if (outName && band.reg < 8) name = REG_NAMES[(band.reg + 1) % 8] + '′';
+    if (isCarry) {
+      ctx.font = `10.5px ${FONT.mono}`;
+      ctx.textAlign = left ? 'left' : 'right';
+      ctx.fillText('carry', left ? 12 : size.w - 12, yc + 0.5);
+      continue;
+    }
+    ctx.font = `italic 17px ${FONT.math}`;
+    ctx.textAlign = left ? 'left' : 'right';
+    ctx.fillText(name, left ? 12 : size.w - 12, yc + 1);
+    if (h >= 14) {
+      ctx.font = `12px ${FONT.mono}`;
+      ctx.fillStyle = band.reg === SCR ? '#e3c35a' : '#cdf2ff';
+      if (band.kind === 2) ctx.fillStyle = '#a8bac4';
+      ctx.textAlign = left ? 'left' : 'right';
+      ctx.fillText(hex(wordAt(band.reg, wx)), left ? 50 : size.w - 50, yc + 0.5);
+    }
+  }
+  ctx.restore();
+  // Where these values are.
+  ctx.font = `10.5px ${FONT.mono}`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = left ? 'left' : 'right';
+  ctx.fillStyle = '#6fb9d2';
+  ctx.fillText(place.name, left ? 12 : size.w - 12, 35);
+}
+
+function renderReadouts(vis) {
+  const a = placeAt(vis.x0), b = placeAt(vis.x1);
+  $('statusSub').textContent =
+    `VIEW · LAYERS ${fmt(a.layers)}–${fmt(b.layers)} OF ${fmt(DEPTH)} · ${fmt(stats.gates)} GATES · ZOOM ${zoomText()}`;
+  $('zoomChip').textContent = zoomText();
+}
+const zoomText = () => `${view.z < 10 ? view.z.toFixed(1) : Math.round(view.z)}×`;
+
+// ---------------------------------------------------------------- the round fader
+
+const fader = $('fader');
+const FADER_PAD = 14;
+const faderPos = (r) => `calc(${FADER_PAD}px + (100% - ${2 * FADER_PAD}px) * ${(r - 1) / 63})`;
+{
+  let html = '<div class="fader-track"></div><div class="fader-fill" id="faderFill"></div>';
+  for (let r = 1; r <= 64; r++) {
+    const major = r === 1 || r % 8 === 0;
+    html += `<i class="fader-tick${major ? ' major' : ''}" style="left:${faderPos(r)}"></i>`;
+    if (major) html += `<span class="fader-label" style="left:${faderPos(r)}">${r}</span>`;
+  }
+  fader.innerHTML = html + '<div class="fader-cap" id="faderCap"></div>';
+}
+
+function setRound(round) {
+  const t = clamp(Math.round(round), 1, 64) - 1;
+  if (t === model.t && sim) return;
+  model.t = t;
+  update();
+}
+function roundFromPointer(ev) {
+  const r = fader.getBoundingClientRect();
+  setRound(1 + ((ev.clientX - r.left - FADER_PAD) / (r.width - 2 * FADER_PAD)) * 63);
+}
+fader.addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0) return;
+  try { fader.setPointerCapture(ev.pointerId); } catch {}
+  roundFromPointer(ev);
+  const move = (e) => roundFromPointer(e);
+  const up = () => { fader.removeEventListener('pointermove', move); fader.removeEventListener('pointerup', up); fader.removeEventListener('pointercancel', up); };
+  fader.addEventListener('pointermove', move);
+  fader.addEventListener('pointerup', up);
+  fader.addEventListener('pointercancel', up);
+});
+fader.addEventListener('wheel', (ev) => { ev.preventDefault(); setRound(model.t + 1 + (ev.deltaY < 0 ? 1 : -1)); }, { passive: false });
+fader.addEventListener('keydown', (ev) => {
+  const moves = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 8, PageDown: -8 };
+  if (ev.key in moves) setRound(model.t + 1 + moves[ev.key]);
+  else if (ev.key === 'Home') setRound(1);
+  else if (ev.key === 'End') setRound(64);
+  else return;
+  ev.preventDefault();
+});
+
+// ---------------------------------------------------------------- mouse and keys on the circuit
+
+function localPoint(ev) {
+  const r = canvas.getBoundingClientRect();
+  return [ev.clientX - r.left, ev.clientY - r.top];
+}
+const inPlot = (x, y) => x >= plot.x && x <= plot.x + plot.w && y >= plot.y && y <= plot.y + plot.h;
+
+canvas.addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? size.h : 1;
+  const [x, y] = localPoint(ev);
+  if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { panBy(-ev.deltaX * unit, 0); return; }
+  const mx = clamp(x, plot.x, plot.x + plot.w), my = clamp(y, plot.y, plot.y + plot.h);
+  zoomTo(view.z * Math.exp(-ev.deltaY * unit * (ev.ctrlKey ? 0.01 : 0.0018)), mx, my);
+  updateHover(x, y, ev);
+}, { passive: false });
+
+let drag = null;
+canvas.addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0) return;
+  try { canvas.setPointerCapture(ev.pointerId); } catch {}
+  drag = { x: ev.clientX, y: ev.clientY, moved: false };
+  canvas.classList.add('dragging');
+});
+canvas.addEventListener('pointermove', (ev) => {
+  const [x, y] = localPoint(ev);
+  if (drag) {
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (dx || dy) { drag.moved = true; panBy(dx, dy); }
+    drag.x = ev.clientX;
+    drag.y = ev.clientY;
+    hideTooltip();
+    return;
+  }
+  updateHover(x, y, ev);
+});
+const endDrag = () => { drag = null; canvas.classList.remove('dragging'); };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { if (!drag) { hover.gate = hover.row = -1; hideTooltip(); requestRender(); } });
+canvas.addEventListener('dblclick', (ev) => {
+  const [x, y] = localPoint(ev);
+  if (inPlot(x, y)) zoomTo(view.z * (ev.shiftKey ? 0.4 : 2.5), x, y);
+});
+canvas.addEventListener('keydown', (ev) => {
+  const step = 80;
+  const keys = {
+    ArrowLeft: () => panBy(step, 0), ArrowRight: () => panBy(-step, 0), ArrowUp: () => panBy(0, step), ArrowDown: () => panBy(0, -step),
+    '+': () => zoomTo(view.z * 1.5), '=': () => zoomTo(view.z * 1.5), '-': () => zoomTo(view.z / 1.5), '0': fitAll,
+  };
+  if (!(ev.key in keys) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  ev.preventDefault();
+  keys[ev.key]();
+});
+
+// The gate or wire under the pointer, and a tooltip that says what it does in this round.
+function updateHover(x, y, ev) {
+  let gate = -1, row = -1;
+  if (inPlot(x, y)) {
+    const wx = view.ox + (x - plot.x) / view.sx;
+    const wy = view.oy + (y - plot.y) / view.sy;
+    row = Math.floor(wy);
+    if (row < 0 || row >= NROWS || wireAt[row] < 0) row = -1;
+    // The nearest gate column within half a column (or 4 px), if the pointer is on the gate's span.
+    const reach = Math.max(0.5, 4 / view.sx);
+    const i = lowerBound(gateX, wx);
+    for (const j of [i - 1, i]) {
+      const g = cols[j];
+      if (!g || Math.abs(g.x - wx) > reach) continue;
+      if (wy >= g.y0 - 0.5 && wy <= g.y1 + 1.5 && (gate < 0 || Math.abs(g.x - wx) < Math.abs(cols[gate].x - wx))) gate = j;
+    }
+  }
+  if (gate !== hover.gate || row !== hover.row) { hover.gate = gate; hover.row = row; requestRender(); }
+  if (gate < 0 && row < 0) { hideTooltip(); return; }
+  const tip = $('tooltip');
+  tip.innerHTML = gate >= 0 ? gateTip(cols[gate]) : wireTip(wireAt[row], view.ox + (x - plot.x) / view.sx);
+  tip.style.display = 'block';
+  tip.style.left = Math.min(ev.clientX + 16, window.innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = Math.min(ev.clientY + 18, window.innerHeight - tip.offsetHeight - 8) + 'px';
+}
+function hideTooltip() { $('tooltip').style.display = 'none'; }
+
+function gateTip(g) {
+  const cls = ['c', 'a', 'u'][g.phase];
+  const before = (w) => bitAt(w, g.x - 0.01), after = (w) => bitAt(w, g.x + 0.01);
+  const kind = g.c.length === 1 ? 'CNOT' : 'Toffoli';
+  const fired = sim.fired[g.index];
+  return `<span class="${cls}">${kind}</span> ${g.c.map(wireName).join(' ∧ ')} → ${wireName(g.t)}` +
+    `<span class="dim"> · gate ${fmt(g.index + 1)} of ${fmt(cols.length)}</span><br>` +
+    `<span class="dim">layer ${fmt(g.layer + 1)} of ${fmt(DEPTH)}${g.n > 1 ? ` (${g.n} gates)` : ''} · step ${g.step} ${stepTitle(g.step)} · ${g.part}</span><br>` +
+    `${g.c.map((c) => `${wireName(c)} = ${before(c)}`).join(', ')} · ` +
+    `${wireName(g.t)}: ${before(g.t)} → ${after(g.t)} ${fired ? '<span class="dim">(flipped)</span>' : '<span class="dim">(unchanged)</span>'}`;
+}
+function wireTip(w, wx) {
+  const place = placeAt(wx);
+  return `${wireName(w)} = ${bitAt(w, wx)}<span class="dim"> · ${place.name.toLowerCase()}</span>`;
+}
+
+// ---------------------------------------------------------------- wiring up
+
+function update() {
+  simulate();
+  const t = model.t;
+  $('faderCap').style.left = faderPos(t + 1);
+  $('faderFill').style.width = `calc((100% - ${2 * FADER_PAD}px) * ${t / 63})`;
+  fader.setAttribute('aria-valuenow', t + 1);
+  fader.setAttribute('aria-valuetext', `round ${t + 1}`);
+  $('roundChip').textContent = `${t + 1} · t = ${t}`;
+  $('kLabel').innerHTML = `K<sub>${t}</sub>`;
+  $('wLabel').innerHTML = `W<sub>${t}</sub>`;
+  $('kChip').textContent = hex(sim.k);
+  $('wChip').textContent = hex(sim.w);
+  $('blockNote').textContent = `${fmt(sim.bytes)} byte${sim.bytes === 1 ? '' : 's'} · block 1 of ${sim.blocks}`;
+  $('statusMain').textContent = `ROUND ${t + 1} · t = ${t} · K${subNum(t)} ${hex(sim.k)} · W${subNum(t)} ${hex(sim.w)}`;
+  $('circuitSub').textContent =
+    `${fmt(cols.length)} CNOT and Toffoli gates · ${NWIRES} wires · ${fmt(DEPTH)} layers · ${fmt(sim.flipped)} gates flip a bit in this round`;
+  $('ledFips').classList.toggle('on', sim.fips);
+  $('ledClean').classList.toggle('on', sim.clean);
+  requestRender();
+}
+
+$('message').addEventListener('input', (ev) => { model.message = ev.target.value; update(); });
+$('zoomIn').addEventListener('click', () => zoomTo(view.z * 1.6));
+$('zoomOut').addEventListener('click', () => zoomTo(view.z / 1.6));
+$('fit').addEventListener('click', fitAll);
+$('aboutButton').addEventListener('click', () => $('about').showModal());
+$('aboutClose').addEventListener('click', () => $('about').close());
+$('about').addEventListener('click', (ev) => { if (ev.target === $('about')) $('about').close(); });
+new ResizeObserver(resize).observe($('circuitBox'));
+window.addEventListener('resize', resize);
+
+model.message = $('message').value;
+update();
+resize();
+</script>
+</body>
+</html>
