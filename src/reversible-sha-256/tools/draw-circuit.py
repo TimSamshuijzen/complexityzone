@@ -1,4 +1,4 @@
-"""Draws the gate-level SHA-256 round of sha-256-round-trip.html as a PNG circuit diagram.
+"""Draws the gate-level SHA-256 round of the round-trip app (round-trip/index.html) as a PNG circuit diagram.
 
 The gate list is not copied: Node runs the app's own buildBitCircuit(), so the image follows changes to the app. The
 values beside the wires are round 0 of MESSAGE, and the script checks that the drawn gates turn the input into
@@ -23,7 +23,7 @@ MESSAGE = 'The quick brown fox jumps over the lazy dog'
 
 # ---------------------------------------------------------------- the circuit, from the app
 
-html = (FOLDER / 'sha-256-round-trip.html').read_text(encoding='utf-8')
+html = (FOLDER / 'round-trip' / 'index.html').read_text(encoding='utf-8')
 start = html.index('// ---------------------------------------------------------------- SHA-256 (FIPS 180-4)')
 end = html.index('const circuit = buildBitCircuit();')
 DUMP = """

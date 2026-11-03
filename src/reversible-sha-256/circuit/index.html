@@ -223,7 +223,7 @@
 </style>
 </head>
 <body>
-<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">The reversible rounds of SHA-256</span><nav class="views" aria-label="View"><a href="/reversible-sha-256/">paper</a><a href="/reversible-sha-256/sha-256-round-trip.html">round trip</a><a href="/reversible-sha-256/sha-256-circuit.html" aria-current="page">circuit</a></nav></div>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">The reversible rounds of SHA-256</span><nav class="views" aria-label="View"><a href="/reversible-sha-256/">paper</a><a href="/reversible-sha-256/round-trip/">round trip</a><a href="/reversible-sha-256/circuit/" aria-current="page">circuit</a></nav></div>
 <div class="stage">
   <main class="device" aria-label="SHA-256 Circuit">
     <div class="cheek left"></div>
@@ -310,7 +310,7 @@
       Each of the 64 rounds of SHA-256 is an exactly invertible map of its eight 32-bit registers, once the round constant
       <i>K</i><sub>t</sub> and the schedule word <i>W</i><sub>t</sub> are known. This panel shows one round built from
       reversible gates only: 1,778 CNOT and 562 Toffoli gates on 353 wires, in 1,131 layers. It is the gate level of the
-      <a href="/reversible-sha-256/sha-256-round-trip.html">SHA-256 Round Trip</a>, drawn in full.
+      <a href="/reversible-sha-256/round-trip/">SHA-256 Round Trip</a>, drawn in full.
     </p>
     <h3>READING THE CIRCUIT</h3>
     <ul>
@@ -399,7 +399,7 @@ function messageSchedule(message) {
   return { w, blocks, bytes: bytes.length };
 }
 
-// ---------------------------------------------------------------- gate-level circuit (as in sha-256-round-trip.html)
+// ---------------------------------------------------------------- gate-level circuit (as in round-trip/index.html)
 
 const A = 0, B = 1, C = 2, D = 3, E = 4, F = 5, G = 6, H = 7;
 // Bit i (0 = least significant) of register r is wire 32r + i. Registers 0-7 are a-h, 8 is the scratch register s,
