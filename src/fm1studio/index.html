@@ -431,6 +431,7 @@
                 <option value="">EXAMPLES</option>
                 <option value="keys.cpp">keys</option>
                 <option value="sine.cpp">sine</option>
+                <option value="horn.cpp">horn</option>
               </select>
             </div>
             <div class="buttons">
@@ -959,6 +960,335 @@ void audio(int32_t *out, int frames) {
 }
 
 void loop() {}
+</script>
+
+<!-- ==== Example program: horn ==== -->
+<script type="text/plain" id="horn.cpp">
+// Horn
+// Inspired by sounds of BRAAM preset of https://github.com/twochannels/AURORA/
+//
+//   Note keys      play one note at a time: the last key wins
+//   MIDI keyboard  plays the same 27 notes (F3 to G5)
+//   OCT- and OCT+  shift the octave
+//   MASTER         volume
+//   KNOB 1         throb: how much the ring modulator beats
+//   KNOB 2         drive: from clean to grit
+//   KNOB 3         tone: the high partials, and the filter of the saws
+//   KNOB 4         space: the level of the reverb
+//
+// The parts of the sound, in the sequence of the signal:
+//   pad     12 sine partials. The 6 lowest are pairs with a small pitch
+//           difference, so they shimmer. The partials start one after the
+//           other, so the sound opens: "bwaa".
+//   sub     a sine an octave below the pad
+//   ring    the pad and the sub, multiplied by a sine at 1.02 times the
+//           pitch: a slow beat
+//   saws    5 saws with a small pitch difference, through a low-pass filter
+//   drive   a soft clip of all of the above
+//   reverb  8 delay lines that feed each other
+//
+// The screen shows MASTER, the four knobs, the octave, and the partials.
+#include "fm1.h"
+#include <math.h>
+
+static const int kNotes = FM1_NOTE_KEYS;
+static const int kBar = 16;         // parts in the bar of MASTER and of each knob
+static const int kPartials = 12;
+static const int kPairs = 6;        // the lowest partials, which are pairs
+static const int kSaws = 5;
+static const int kLines = 8;        // delay lines of the reverb
+static const int kColumn = 25;      // steps in the column of a partial on the screen
+static const uint16_t kBlack = 0x0000, kGrey = 0x2104, kGreen = 0x07E0, kOrange = 0xFD20,
+                      kCyan = 0x07FF, kRed = 0xF800, kYellow = 0xFFE0, kBlue = 0x441F;
+
+static const float kRate = FM1_AUDIO_RATE;
+static const float kTwoPi = 6.2831853f;
+static const float kAttack = 1.1f;        // seconds from silence to full level, a straight line
+static const float kRelease = 0.65f;      // seconds in which the level falls to 37 %
+static const float kBloom = 0.07f;        // seconds between the starts of two partials
+static const float kDetune = 0.0025f;     // the two sines of a pair are this part above and below the pitch
+static const float kRingRatio = 1.0219f;  // pitch of the ring modulator: the beat is 0.0219 times the pitch
+static const float kPadLevel = 0.4f;      // sum of the levels of the partials
+static const float kSubLevel = 0.7f;      // level of the sub, as a part of the level of partial 1
+static const float kSawLevel = 0.067f;    // level of each saw
+static const float kSawSpread = 0.0068f;  // pitch difference between two saws, as a part of the pitch
+static const float kDamping = 1.2f;       // of the saw filter: less is more resonance
+static const float kNear = 0.95f, kFar = 0.25f;  // a partial on its own side and on the other side
+static const float kDriveLevel = 0.3f;    // the drive does not change the level of a signal this loud
+static const float kFeedback = 0.92f;     // of the reverb: more is a longer tail
+static const float kReverbTone = 0.5f;    // of the reverb: less is a darker tail
+static const float kReverbLevel = 0.15f;
+
+// The delay lines have prime lengths, so that their echoes do not fall together.
+static const int kLength[kLines] = {1423, 1789, 2153, 2647, 3119, 3671, 4219, 4801};
+
+// ---- Controls ----
+
+static int knob[4] = {10, 10, 10, 11};  // THROB, DRIVE, TONE, SPACE: 0 to kBar
+static int octave = 0;                  // -2 to 2
+static uint32_t midiNotes = 0;          // notes held on a MIDI keyboard, same bits as fm1_in.notes
+static uint32_t heldNotes = 0;          // all notes that were down in the last audio block
+static int note = 0;                    // the note key that sounds, 0 to kNotes - 1
+
+// ---- Voice ----
+
+static float pitch = 0.0f;         // cycles for each sample, glides to the pitch of `note`
+static float envelope = 0.0f;      // 0 to 1
+static float age = 0.0f;           // seconds since the note started
+static float gain = 0.0f;          // follows MASTER smoothly, to prevent clicks
+static float shape[kPartials];     // the level of each partial when it is fully open: set by TONE
+static float level[kPartials];     // the level of each partial now
+static float phase[kPartials], pairPhase[kPairs], subPhase, ringPhase;  // 0 to 1, one cycle
+static float sawPhase[kSaws] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f};
+
+struct Filter { float low, band; };
+static Filter sawFilter[2];        // left, right
+struct Blocker { float in, out; };
+static Blocker blocker[2];
+
+static float line[kLines][4801];   // the delay lines of the reverb
+static int linePos[kLines];
+static float lineTone[kLines];     // the low-pass filter in each line
+
+// The sine at `phase`. Moves the phase one sample on.
+static float sine(float &phase, float step) {
+  float value = sinf(phase * kTwoPi);
+  phase += step;
+  if (phase >= 1.0f) phase -= 1.0f;
+  return value;
+}
+
+// A low-pass filter with a little resonance. `tune` sets the cutoff.
+static float lowPass(Filter &filter, float in, float tune) {
+  filter.low += tune * filter.band;
+  filter.band += tune * (in - filter.low - kDamping * filter.band);
+  return filter.low;
+}
+
+// Removes the very low tones (below 20 Hz) that the ring modulator makes.
+static float blockLow(Blocker &blocker, float in) {
+  blocker.out = in - blocker.in + 0.997f * blocker.out;
+  blocker.in = in;
+  return blocker.out;
+}
+
+// Each line gets its own output back, minus a quarter of the sum of all outputs. This mixes
+// the lines and adds no energy. The left input goes into the even lines, the right input into
+// the odd lines, and the outputs come back the same way.
+static void reverb(float inLeft, float inRight, float &outLeft, float &outRight) {
+  float out[kLines], sum = 0.0f;
+  for (int i = 0; i < kLines; i++) {
+    lineTone[i] += (line[i][linePos[i]] - lineTone[i]) * kReverbTone;
+    out[i] = lineTone[i];
+    sum += out[i];
+  }
+  outLeft = outRight = 0.0f;
+  for (int i = 0; i < kLines; i++) {
+    float in = (i & 1 ? inRight : inLeft) + 1e-20f;  // the small number keeps a silent tail fast
+    line[i][linePos[i]] = in + (out[i] - sum * 0.25f) * kFeedback;
+    if (++linePos[i] == kLength[i]) linePos[i] = 0;
+    (i & 1 ? outRight : outLeft) += out[i] * kReverbLevel;
+  }
+}
+
+// TONE sets how fast the partials fall off. Their levels always add up to kPadLevel.
+static void setShape() {
+  float fall = 0.35f + 0.5f * knob[2] / kBar, sum = 0.0f;
+  for (int k = 0; k < kPartials; k++) {
+    shape[k] = powf(fall, k) / (2.0f + 0.5f * k);
+    sum += shape[k];
+  }
+  for (int k = 0; k < kPartials; k++) shape[k] *= kPadLevel / sum;
+}
+
+static float notePitch() {
+  return 174.614f * powf(2.0f, octave - 1 + note / 12.0f) / kRate;  // note key 0 is F3
+}
+
+static int highestNote(uint32_t notes) {
+  int n = kNotes - 1;
+  while (n > 0 && !((notes >> n) & 1u)) n--;
+  return n;
+}
+
+// ---- Screen and LEDs: each function draws one part, so that a change is fast ----
+
+static const int kKnobY[4] = {30, 50, 70, 90};
+static const uint16_t kKnobColour[4] = {kCyan, kRed, kOrange, kBlue};
+static int shownVolume = -1;        // the volume that the screen shows, 0 to kBar (-1: not drawn yet)
+static int shownNote = -1;          // the note key with its LED on (-1: none)
+static int shownLevel[kPartials];   // the column of each partial on the screen, 0 to kColumn
+
+static void drawBar(int y, int filled, uint16_t colour) {
+  for (int i = 0; i < kBar; i++)
+    fm1_lcd_fill_rect(8 + i * 14, y, 12, 14, i < filled ? colour : kGrey);
+}
+
+static void drawOctave() {
+  for (int i = 0; i < 5; i++)
+    fm1_lcd_fill_rect(8 + i * 46, 110, 40, 8, i == octave + 2 ? kCyan : kGrey);
+  fm1_led_key(FM1_BTN_OCT_DOWN, octave < 0);
+  fm1_led_key(FM1_BTN_OCT_UP, octave > 0);
+}
+
+// The column of partial k: `filled` steps from the bottom are yellow.
+static void drawPartial(int k, int filled) {
+  int x = 7 + k * 19, top = 132, split = top + (kColumn - filled) * 4;
+  fm1_lcd_fill_rect(x, top, 15, split - top, kGrey);
+  fm1_lcd_fill_rect(x, split, 15, filled * 4, kYellow);
+}
+
+// ---- Program ----
+
+void setup() {
+  setShape();
+  pitch = notePitch();
+  fm1_lcd_fill_rect(0, 0, FM1_LCD_WIDTH, FM1_LCD_HEIGHT, kBlack);
+  for (int k = 0; k < 4; k++) drawBar(kKnobY[k], knob[k], kKnobColour[k]);
+  drawOctave();
+  for (int k = 0; k < kPartials; k++) drawPartial(k, 0);
+}
+
+// Reads the MIDI messages and keeps the held notes in midiNotes.
+static void readMidi() {
+  uint32_t packet;
+  while (fm1_midi_take(&packet)) {
+    uint32_t type = FM1_MIDI_STATUS(packet) & 0xF0u;  // without the channel
+    int n = (int)FM1_MIDI_DATA1(packet) - 53;         // MIDI note 53 is F3, note key 0
+    uint32_t velocity = FM1_MIDI_DATA2(packet);
+    if (n < 0 || n >= kNotes) continue;
+    if (type == 0x90u && velocity > 0) midiNotes |= 1u << n;                  // note on
+    else if (type == 0x80u || type == 0x90u) midiNotes &= ~(1u << n);         // note off
+  }
+}
+
+// One voice: a new key takes the note. When that key goes up, the highest key that is still
+// down gets the note. A key that goes down while no key is down starts the partials again.
+static void readNotes() {
+  readMidi();
+  uint32_t notes = fm1_in.notes | midiNotes;
+  uint32_t pressed = notes & ~heldNotes;
+  if (pressed) {
+    if (!heldNotes) age = 0.0f;
+    note = highestNote(pressed);
+  } else if (notes && !((notes >> note) & 1u)) {
+    note = highestNote(notes);
+  }
+  heldNotes = notes;
+}
+
+void audio(int32_t *out, int frames) {
+  readNotes();
+  float targetPitch = notePitch();
+  float targetGain = fm1_master() / (float)FM1_MASTER_MAX;
+  float throb = knob[0] / (float)kBar;
+  float drive = 1.0f + 63.0f * knob[1] * knob[1] / (kBar * kBar);  // 1 to 64
+  float makeup = kDriveLevel / tanhf(kDriveLevel * drive);
+  float cutoff = targetPitch * (2.0f + 5.0f * knob[2] / kBar);     // the saw filter follows the note
+  float tune = 2.0f * sinf(3.1415927f * (cutoff < 0.15f ? cutoff : 0.15f));
+  float space = knob[3] / (float)kBar;
+
+  for (int i = 0; i < frames; i++) {
+    gain += (targetGain - gain) * 0.002f;
+    pitch += (targetPitch - pitch) * 0.002f;
+    age += 1.0f / kRate;
+    if (heldNotes) {
+      envelope += 1.0f / (kAttack * kRate);
+      if (envelope > 1.0f) envelope = 1.0f;
+    } else {
+      envelope -= envelope / (kRelease * kRate);
+      if (envelope < 0.00001f) envelope = 0.0f;
+    }
+
+    float left = 0.0f, right = 0.0f;
+    if (envelope > 0.0f) {
+      // Pad: the odd partials are on the left, the even partials are on the right.
+      for (int k = 0; k < kPartials; k++) {
+        float target = age >= k * kBloom ? shape[k] * envelope : 0.0f;
+        level[k] += (target - level[k]) * 0.001f;
+        float step = pitch * (k + 1);
+        float value = k < kPairs
+          ? (sine(phase[k], step * (1.0f + kDetune)) + sine(pairPhase[k], step * (1.0f - kDetune))) * 0.7071f
+          : sine(phase[k], step);
+        (k & 1 ? right : left) += value * level[k];
+      }
+      float sub = sine(subPhase, pitch * 0.5f) * level[0] * kSubLevel;
+      // Ring: at full throb, only the product stays. 1.4142 keeps the level the same.
+      float ring = 1.0f - throb + throb * 1.4142f * sine(ringPhase, pitch * kRingRatio);
+      float padLeft = (left * kNear + right * kFar + sub) * ring;
+      float padRight = (right * kNear + left * kFar + sub) * ring;
+
+      // Saws: three on the left, two on the right.
+      float saw[2] = {0.0f, 0.0f};
+      for (int s = 0; s < kSaws; s++) {
+        saw[s & 1] += 2.0f * sawPhase[s] - 1.0f;
+        sawPhase[s] += pitch * (1.0f + (s - 2) * kSawSpread);
+        if (sawPhase[s] >= 1.0f) sawPhase[s] -= 1.0f;
+      }
+      float sawGain = kSawLevel * envelope;
+      left = padLeft + lowPass(sawFilter[0], saw[0], tune) * sawGain;
+      right = padRight + lowPass(sawFilter[1], saw[1], tune) * sawGain;
+    }
+
+    left = blockLow(blocker[0], tanhf(left * drive) * makeup);
+    right = blockLow(blocker[1], tanhf(right * drive) * makeup);
+
+    float wetLeft, wetRight;
+    reverb(left, right, wetLeft, wetRight);
+    float dry = 1.0f - 0.5f * space;  // at full space, the direct sound is at half level
+    left = (left * dry + wetLeft * space) * gain;
+    right = (right * dry + wetRight * space) * gain;
+
+    if (left > 1.0f) left = 1.0f;    // clip, do not wrap
+    if (left < -1.0f) left = -1.0f;
+    if (right > 1.0f) right = 1.0f;
+    if (right < -1.0f) right = -1.0f;
+    out[2 * i] = (int32_t)(left * FM1_AUDIO_MAX);
+    out[2 * i + 1] = (int32_t)(right * FM1_AUDIO_MAX);
+  }
+}
+
+void loop() {
+  uint32_t pressed = fm1_input_edges(0);
+  int oldOctave = octave;
+  if ((pressed & (1u << FM1_BTN_OCT_DOWN)) && octave > -2) octave--;
+  if ((pressed & (1u << FM1_BTN_OCT_UP)) && octave < 2) octave++;
+  if (octave != oldOctave) drawOctave();
+
+  int volume = (int)((fm1_master() * kBar + FM1_MASTER_MAX / 2) / FM1_MASTER_MAX);
+  if (volume != shownVolume) {
+    drawBar(10, volume, kGreen);
+    shownVolume = volume;
+  }
+
+  for (int k = 0; k < 4; k++) {
+    int turned = fm1_enc_take(FM1_ENC_KNOB1 + k);
+    if (!turned) continue;
+    knob[k] += turned;
+    if (knob[k] < 0) knob[k] = 0;
+    if (knob[k] > kBar) knob[k] = kBar;
+    drawBar(kKnobY[k], knob[k], kKnobColour[k]);
+    if (k == 2) setShape();
+  }
+
+  int lit = heldNotes ? note : -1;
+  if (lit != shownNote) {
+    if (shownNote >= 0) fm1_led_key(FM1_KEY_NOTE0 + shownNote, 0);
+    if (lit >= 0) fm1_led_key(FM1_KEY_NOTE0 + lit, 1);
+    shownNote = lit;
+  }
+
+  // The columns have a scale of 60 dB. The top is the level of partial 1 when it is fully open.
+  for (int k = 0; k < kPartials; k++) {
+    float part = level[k] * envelope > 0.0f ? level[k] / shape[0] : 0.0f;
+    int filled = part > 0.001f ? (int)((1.0f + log10f(part) / 3.0f) * kColumn + 0.5f) : 0;
+    if (filled > kColumn) filled = kColumn;
+    if (filled != shownLevel[k]) {
+      drawPartial(k, filled);
+      shownLevel[k] = filled;
+    }
+  }
+}
 </script>
 
 <!-- ==== Compiler worker: started from this text by the page script ==== -->
