@@ -40,11 +40,23 @@
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   * { scrollbar-width: thin; scrollbar-color: #2f4a55 transparent; }
 
+  /* ---- Banner: the complexity.zone bar shared with the other pages ---- */
+
+  .banner { height: 40px; display: flex; align-items: center; padding: 0 14px; background: #333333; }
+  .banner a {
+    color: #80cccc; text-decoration: none; font-size: 14px; letter-spacing: 0.04em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  .banner .crumb {
+    margin-left: 60px; font-size: 12px; color: #cccccc;
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  }
+
   /* ---- The device: a case between two wooden cheeks ---- */
 
   /* The device has a fixed size. fitDevice() in the page script sets --scale, so that the device
-     is as large as the window permits. The arrangement of the panels never changes. */
-  .stage { position: fixed; inset: 0; overflow: hidden; }
+     is as large as the space below the banner permits. The arrangement of the panels never changes. */
+  .stage { position: fixed; inset: 40px 0 0 0; overflow: hidden; }
   .device {
     position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px;
     transform: translate(-50%, -50%) scale(var(--scale, 1));
@@ -378,6 +390,9 @@
 </style>
 </head>
 <body>
+<div class="banner">
+  <a href="https://complexity.zone">complexity.zone</a><span class="crumb">FM-1 STUDIO</span>
+</div>
 <div class="stage">
 <div class="device">
   <div class="cheek left"></div>
@@ -1217,13 +1232,14 @@ function svg(parent, tag, attributes, content = '') {
 // The device has a fixed size in the styles. It is scaled as a whole to the window, with a margin.
 
 const device = document.querySelector('.device');
+const stage = document.querySelector('.stage');
 const DEVICE_MARGIN = 14;
 let deviceScale = 1; // display pixels for one pixel of the device
 
 function fitDevice() {
   deviceScale = Math.min(
-    (innerWidth - 2 * DEVICE_MARGIN) / device.offsetWidth,
-    (innerHeight - 2 * DEVICE_MARGIN) / device.offsetHeight);
+    (stage.clientWidth - 2 * DEVICE_MARGIN) / device.offsetWidth,
+    (stage.clientHeight - 2 * DEVICE_MARGIN) / device.offsetHeight);
   device.style.setProperty('--scale', deviceScale);
   // The scope gets one canvas pixel for each display pixel.
   scope.width = scope.clientWidth * deviceScale * devicePixelRatio;
