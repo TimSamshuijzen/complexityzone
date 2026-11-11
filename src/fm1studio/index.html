@@ -433,18 +433,18 @@
         <section class="section project" style="--accent: var(--stripe-1)">
           <h2 class="legend">PROJECT</h2>
           <div class="project-controls">
+            <div class="field">PROJECTS
+              <div class="projects" role="group" aria-label="Load a built-in project">
+                <button class="push" data-project="keys.cpp" title="A small organ that uses the keys, buttons, knobs, LEDs and screen"><i></i>KEYS</button>
+                <button class="push" data-project="horn.cpp" title="Horn sounds, with four knobs"><i></i>HORN</button>
+              </div>
+            </div>
             <label class="field">NAME <input class="oled-input" id="project-name" spellcheck="false" autocomplete="off"></label>
             <div class="buttons">
               <button class="push" id="project-load" title="Load a project from a zip file">LOAD</button>
               <button class="push" id="project-save" title="Download the project as a zip file">SAVE</button>
               <button class="push file-buttons" id="file-new" title="Add a file to the project">+ FILE</button>
               <button class="push" id="file-delete" title="Delete the file in the editor from the project">DELETE</button>
-            </div>
-            <div class="field">PROJECTS
-              <div class="projects" role="group" aria-label="Load a built-in project">
-                <button class="push" data-project="keys.cpp" title="A small organ that uses the keys, buttons, knobs, LEDs and screen"><i></i>KEYS</button>
-                <button class="push" data-project="horn.cpp" title="Horn sounds, with four knobs"><i></i>HORN</button>
-              </div>
             </div>
           </div>
           <div class="oled tree" id="tree" aria-label="Files of the project"></div>
