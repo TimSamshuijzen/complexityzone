@@ -1576,7 +1576,8 @@ compiler.onmessage = ({ data }) => {
   if (data.type === 'log') { log(data.text); return; }
   if (data.type === 'ready') {
     setLamp('lamp-compiler', data.ok);
-    if (!$('compile').disabled) setStatus(data.ok ? 'Ready' : 'The compiler did not start: see the compiler panel');
+    if (data.ok) compile(); // so that the FM-1 can be played without a click on COMPILE
+    else if (!$('compile').disabled) setStatus('The compiler did not start: see the compiler panel');
     return;
   }
   $('compile').disabled = false;
@@ -1613,15 +1614,20 @@ let analyser = null;   // gives the samples for the scope
 let audioReady = null; // promise: the audio worklet is loaded
 let master = 768;      // position of the MASTER pot, 0 to 1023
 const stats = { blocks: 0, memory: 0 }; // audio blocks in a second, and bytes of program memory
+const BLOCKED = 'Click or press a key to play'; // the status while the browser blocks the audio
 
 // Sends a message to the audio worklet (the fm1-worklet.js block lists the messages).
 function send(message) { if (fm1) fm1.port.postMessage(message); }
 
-// Must start from a click or key press: browsers block audio until then.
+// Browsers block audio until a click or key press. Before that, the audio is made but does not run.
 function startAudio() {
   if (!audioContext) {
     audioContext = new AudioContext({ sampleRate: 44100 });
-    audioContext.onstatechange = () => setLamp('lamp-audio', audioContext.state === 'running');
+    audioContext.onstatechange = () => {
+      const on = audioContext.state === 'running';
+      setLamp('lamp-audio', on);
+      if (on && $('status').textContent === BLOCKED) setStatus('Running');
+    };
     // A data: URL, because Chrome refuses a worklet from a Blob URL on a page opened from disk.
     const worklet = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(text('fm1-worklet.js'));
     audioReady = audioContext.audioWorklet.addModule(worklet).then(() => {
@@ -1671,7 +1677,7 @@ async function runProgram() {
   const copy = wasm.slice(0);
   fm1.port.postMessage({ wasm: copy }, [copy]);
   setRunning(true);
-  setStatus('Running');
+  setStatus(audioContext.state === 'running' ? 'Running' : BLOCKED);
   flash('load', 700);
 }
 
@@ -2081,6 +2087,10 @@ fitDevice();
 addEventListener('resize', fitDevice);
 drawBoard();
 setProject('keys', new Map([['main.cpp', text('keys.cpp')]]));
+
+// The page compiles and runs the project when the compiler is ready. Browsers block audio until
+// a click or key press, so the program waits for the first one. A key such as Shift does not count.
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, startAudio);
 </script>
 </body>
 </html>
