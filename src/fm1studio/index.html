@@ -303,6 +303,7 @@
   #panel .dot { fill: #131416; }
   #panel text { text-anchor: middle; pointer-events: none; }
   #panel .label { font: 16px ui-monospace, Consolas, monospace; letter-spacing: 0.04em; fill: #c9cace; }
+  #panel #program-name { font-size: 24px; font-weight: 700; text-transform: uppercase; }
 
   .knob { cursor: ns-resize; touch-action: none; }
   .knob .ring { fill: #2b2c2f; stroke: #1a1b1d; stroke-width: 2; }
@@ -442,7 +443,6 @@
             <div class="field">PRESETS
               <div class="presets" role="group" aria-label="Load a preset project">
                 <button class="push" data-preset="keys.cpp" title="A small organ that uses the keys, buttons, knobs, LEDs and screen"><i></i>KEYS</button>
-                <button class="push" data-preset="sine.cpp" title="A sine tone: the simplest FM-1 program"><i></i>SINE</button>
                 <button class="push" data-preset="horn.cpp" title="Horn sounds, with four knobs"><i></i>HORN</button>
               </div>
             </div>
@@ -498,6 +498,7 @@
               <rect class="tray" x="558" y="174" width="422" height="146" rx="16"/>  <!-- the 12 buttons -->
               <circle class="dot" cx="769" cy="247.5" r="2.5"/>
               <rect class="tray" x="35" y="358" width="978" height="230" rx="42"/>   <!-- the note keys -->
+              <text class="label" id="program-name" x="394" y="336"></text>         <!-- below the screen -->
             </svg>
             <canvas id="screen" width="240" height="240"></canvas>
           </div>
@@ -941,33 +942,6 @@ void loop() {
     if ((changed >> n) & 1u) drawKey(n, (notes >> n) & 1u);
   shownNotes = notes;
 }
-</script>
-
-<!-- ==== Preset program: sine ==== -->
-<script type="text/plain" id="sine.cpp">
-// Sine tone: the simplest FM-1 program.
-#include "fm1.h"
-#include <math.h>
-
-static const float kFrequency = 440.0f;  // Hz
-static const float kLevel = 0.2f;        // 0 to 1, with MASTER fully right
-static float phase = 0.0f;               // 0 to 1, one cycle of the sine
-
-void setup() {}
-
-// Called for each audio block. `out` holds stereo pairs: L R L R ...
-void audio(int32_t *out, int frames) {
-  float level = fm1_master() / (float)FM1_MASTER_MAX * kLevel;  // MASTER is the volume
-  for (int i = 0; i < frames; i++) {
-    int32_t sample = (int32_t)(sinf(phase * 6.2831853f) * level * FM1_AUDIO_MAX);
-    out[2 * i] = sample;      // left
-    out[2 * i + 1] = sample;  // right
-    phase += kFrequency / FM1_AUDIO_RATE;
-    if (phase >= 1.0f) phase -= 1.0f;
-  }
-}
-
-void loop() {}
 </script>
 
 <!-- ==== Preset program: horn ==== -->
@@ -1913,6 +1887,7 @@ function compile() {
   $('compile').classList.add('lit');
   $('log').textContent = '';
   setStatus('Compiling…');
+  compilingName = project.name || 'project';
   compiler.postMessage({ files: Object.fromEntries(project.files) });
 }
 
@@ -1928,6 +1903,7 @@ compiler.onmessage = ({ data }) => {
   $('compile').classList.remove('lit');
   if (!data.wasm) { setStatus('Compile failed'); return; }
   wasm = data.wasm;
+  wasmName = compilingName;
   showStats();
   runProgram();
 };
@@ -1951,6 +1927,8 @@ document.addEventListener('keydown', (event) => {
 // ---- Program: the compiled module, which runs in the audio worklet ----
 
 let wasm = null;       // the module that the compiler made last (ArrayBuffer). It can run again.
+let wasmName = '';     // the name that its project had
+let compilingName = '';  // the name of the project in the compiler
 let running = false;
 let audioContext = null;
 let fm1 = null;        // the AudioWorkletNode that runs the program
@@ -2002,6 +1980,8 @@ function startAudio() {
 
 function setRunning(on) {
   running = on;
+  // The FM-1 shows the name of the program that runs. A long name is cut, to stay between the trays.
+  $('program-name').textContent = !on ? '' : wasmName.length > 18 ? wasmName.slice(0, 17) + '…' : wasmName;
   $('run').classList.toggle('lit', on);
   setLamp('lamp-run', on);
   $('board').classList.toggle('running', on);
