@@ -210,15 +210,15 @@
   .project-controls { display: grid; align-content: space-between; }
   .buttons { display: flex; gap: 7px; }
   .buttons .file-buttons { margin-left: auto; }
-  .presets {  /* a tray with a button for each preset. The lamp shows the preset that the project came from. */
+  .projects {  /* a tray with a button for each built-in project. The lamp shows the one that the project came from. */
     display: flex; gap: 7px; padding: 5px 6px 6px; border-radius: 6px; background: var(--panel-low);
     box-shadow: inset 0 1px 3px #000c, 0 1px 0 #ffffff14;
   }
-  .presets .push { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
-  .presets .push i {
+  .projects .push { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .projects .push i {
     width: 6px; height: 6px; border-radius: 50%; background: #3b2c10; box-shadow: 0 0 0 1px #000;
   }
-  .presets .push.lit i { background: var(--accent); box-shadow: 0 0 0 1px #000, 0 0 6px 1px var(--accent); }
+  .projects .push.lit i { background: var(--accent); box-shadow: 0 0 0 1px #000, 0 0 6px 1px var(--accent); }
   .field {
     display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px;
     font-family: var(--font-panel); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--silk-dim);
@@ -440,10 +440,10 @@
               <button class="push file-buttons" id="file-new" title="Add a file to the project">+ FILE</button>
               <button class="push" id="file-delete" title="Delete the file in the editor from the project">DELETE</button>
             </div>
-            <div class="field">PRESETS
-              <div class="presets" role="group" aria-label="Load a preset project">
-                <button class="push" data-preset="keys.cpp" title="A small organ that uses the keys, buttons, knobs, LEDs and screen"><i></i>KEYS</button>
-                <button class="push" data-preset="horn.cpp" title="Horn sounds, with four knobs"><i></i>HORN</button>
+            <div class="field">PROJECTS
+              <div class="projects" role="group" aria-label="Load a built-in project">
+                <button class="push" data-project="keys.cpp" title="A small organ that uses the keys, buttons, knobs, LEDs and screen"><i></i>KEYS</button>
+                <button class="push" data-project="horn.cpp" title="Horn sounds, with four knobs"><i></i>HORN</button>
               </div>
             </div>
           </div>
@@ -810,7 +810,7 @@ int fm1_midi_take(uint32_t *packet) {
 }
 </script>
 
-<!-- ==== Preset program: keys ==== -->
+<!-- ==== Built-in project: keys ==== -->
 <script type="text/plain" id="keys.cpp">
 // Keys: a small organ that uses the keys, buttons, knobs, LEDs and screen.
 //
@@ -944,10 +944,10 @@ void loop() {
 }
 </script>
 
-<!-- ==== Preset program: horn ==== -->
+<!-- ==== Built-in project: horn ==== -->
 <script type="text/plain" id="horn.cpp">
 // Horn
-// Extracted from the BRAAM preset in https://github.com/twochannels/AURORA/
+// C++ implementation of the BRAAM preset in https://github.com/twochannels/AURORA/
 //
 //   Note keys      play one note at a time: the last key wins
 //   MIDI keyboard  plays the same 27 notes (F3 to G5)
@@ -1620,19 +1620,20 @@ function firstFile() {
   return project.files.has('main.cpp') ? 'main.cpp' : [...project.files.keys()].sort()[0] ?? null;
 }
 
-const presetButtons = document.querySelectorAll('[data-preset]');
+const projectButtons = document.querySelectorAll('[data-project]');
 
-// `preset` is the id of the preset that the project comes from, for the lamps of the preset buttons.
-function setProject(name, files, preset = '') {
+// `builtIn` is the id of the built-in project that the project comes from, for the lamps of the project buttons.
+function setProject(name, files, builtIn = '') {
   project.name = name;
   project.files = files;
   changed = false;
   $('project-name').value = name;
-  for (const button of presetButtons) button.classList.toggle('lit', button.dataset.preset === preset);
+  for (const button of projectButtons) button.classList.toggle('lit', button.dataset.project === builtIn);
   openFile(firstFile());
 }
 
-function loadPreset(id) {
+// Loads a built-in project: the program in the text block `id`.
+function loadProject(id) {
   setProject(id.replace('.cpp', ''), new Map([['main.cpp', text(id)]]), id);
 }
 
@@ -1643,8 +1644,8 @@ $('project-name').oninput = () => {
   setChanged(true);
 };
 
-for (const button of presetButtons) {
-  button.onclick = () => { if (canReplace()) loadPreset(button.dataset.preset); };
+for (const button of projectButtons) {
+  button.onclick = () => { if (canReplace()) loadProject(button.dataset.project); };
 }
 
 $('file-new').onclick = () => {
@@ -2405,12 +2406,12 @@ addEncoder(6, 'PRESETS', 84, 209);
 addEncoder(1, 'ALGORITHM', 196, 209);
 ['KNOB1', 'KNOB2', 'KNOB3', 'KNOB4'].forEach((label, i) => addEncoder(2 + i, label, 591 + i * 117.3, 99));
 
-// ---- Start: the keys preset is the first project ----
+// ---- Start: keys is the first project ----
 
 fitDevice();
 addEventListener('resize', fitDevice);
 drawBoard();
-loadPreset('keys.cpp');
+loadProject('keys.cpp');
 
 // The page compiles and runs the project when the compiler is ready. Browsers block audio until
 // a click or key press, so the program waits for the first one. A key such as Shift does not count.
