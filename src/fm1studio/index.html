@@ -452,7 +452,7 @@
         </section>
 
         <section class="section editor-section" style="--accent: var(--stripe-2)">
-          <h2 class="legend">CODE EDITOR <small>C++14</small></h2>
+          <h2 class="legend">CODE <small>C++14</small></h2>
           <div class="module-bar">
             <input class="oled-input" id="file-path" aria-label="Path of the file in the editor" title="Change the path to rename or move the file" spellcheck="false" autocomplete="off">
             <span class="oled-chip" id="file-mode"></span>
@@ -1566,7 +1566,7 @@ let changed = false;  // the project has changes that are not saved
 function showSummary() {
   const count = project.files.size;
   $('status-sub').textContent =
-    `${project.name || 'project'}.zip · ${count} ${count === 1 ? 'file' : 'files'}${changed ? ' · not saved' : ''}`;
+    `${project.name || 'project'} · ${count} ${count === 1 ? 'file' : 'files'}${changed ? ' · not saved' : ''}`;
 }
 
 function setChanged(value) {
