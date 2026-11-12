@@ -545,6 +545,36 @@
  *
  * The screen and input functions have the names and signatures of felucca-bsp
  * (fm1_lcd.h, fm1_input.h). The button and encoder names after OCT_UP are ours.
+ *
+ * ---- The project file fm1project.json (optional) ----
+ *
+ * Without it, each .c and .cpp file of the project is compiled. With it, a
+ * project can say how it is built. All its parts are optional:
+ *
+ *   {
+ *     "sources": ["web/emu/aurora_web.c"],         compile only these files
+ *     "include": ["firmware/src", "firmware/gen"], more folders for #include
+ *     "define":  ["APP_VER=\"1.0\""],              as #define APP_VER "1.0"
+ *     "flags":   ["-Wno-unused-function"],         more options for clang
+ *     "stack":   1048576,                          stack size in bytes (default 65536)
+ *     "web":     { }                               the program has the web_ interface
+ *   }
+ *
+ * "web" is for firmware that has a browser emulator made as Felucca's
+ * (web/emu): it does not use this file, it has its own FM-1 inside and the
+ * functions web_boot, web_render, web_keys, web_buttons, web_enc, web_master,
+ * web_midi, web_screen and web_screen_draws. "web" can have:
+ *
+ *   "buttons":  [12, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+ *       the bit in web_buttons() for each button below, FM1_BTN_OCT_DOWN first
+ *       (default: the numbers below)
+ *   "encoders": [0, 1, 3, 4, 5, 6, 2]
+ *       the number in web_enc() for each encoder below, FM1_ENC_SELECT first
+ *       (default: the numbers below)
+ *   "screen":   "swapped"
+ *       web_screen() gives the two bytes of each pixel high byte first
+ *
+ * The examples for "buttons", "encoders" and "screen" are those of Felucca.
  */
 #ifndef FM1_H
 #define FM1_H
@@ -1294,6 +1324,8 @@ const CLANG_ARGS = [
   '-fno-common', // WebAssembly has no common symbols: without this, clang stops on `int x;` in C
 ];
 
+const MANIFEST = 'fm1project.json';
+
 // The functions that the audio worklet calls.
 const EXPORTS = [
   'setup', 'audio', 'loop', '__wasm_call_ctors',
@@ -1344,9 +1376,32 @@ const ready = (async () => {
 })();
 ready.then(() => postMessage({ type: 'ready', ok: true }), () => postMessage({ type: 'ready', ok: false }));
 
+// The optional project file fm1project.json (fm1.h tells what it can have).
+function readManifest(files) {
+  if (!(MANIFEST in files)) return {};
+  let manifest;
+  try {
+    manifest = JSON.parse(files[MANIFEST]);
+  } catch (error) {
+    throw new Error(`${MANIFEST}: ${error.message}`);
+  }
+  for (const name of ['sources', 'include', 'define', 'flags']) {
+    const list = manifest[name] ?? [];
+    if (!Array.isArray(list) || list.some((item) => typeof item !== 'string')) {
+      throw new Error(`${MANIFEST}: "${name}" must be a list of texts.`);
+    }
+  }
+  for (const path of manifest.sources ?? []) {
+    if (!(path in files)) throw new Error(`${MANIFEST}: the project has no file ${path}.`);
+  }
+  return manifest;
+}
+
 // `files` has the text of each project file by its path. The .cpp, .cc, .cxx and .c files are
-// compiled; the other files are there for #include.
+// compiled (or only the "sources" of fm1project.json); the other files are there for #include.
+// Returns the module, and the "web" part of fm1project.json for the audio worklet.
 async function build(files) {
+  const manifest = readManifest(files);
   folder = `fm1-build-${++builds}/`;
   const folders = new Set();
   for (const [path, text] of Object.entries(files)) {
@@ -1358,36 +1413,47 @@ async function build(files) {
     }
     addFile(folder + path, text);
   }
-  const sources = Object.keys(files).filter((path) => /\.(c|cc|cpp|cxx)$/i.test(path)).sort();
+  const sources = manifest.sources ??
+    Object.keys(files).filter((path) => /\.(c|cc|cpp|cxx)$/i.test(path)).sort();
   if (!sources.length) throw new Error('The project has no .cpp or .c file.');
+  const options = [
+    '-I', folder.slice(0, -1),
+    ...(manifest.include ?? []).flatMap((path) => ['-I', folder + path]),
+    ...(manifest.define ?? []).map((define) => '-D' + define),
+    ...(manifest.flags ?? []),
+  ];
   const objects = [];
   for (const path of sources) {
     log(`compile ${path}\n`);
     const object = `obj/${objects.length}.o`;
     const language = /\.c$/i.test(path) ? ['-x', 'c'] : ['-std=c++14', '-x', 'c++'];
-    await clang(...language, '-I', folder.slice(0, -1), '-o', object, folder + path);
+    await clang(...language, ...options, '-o', object, folder + path);
     objects.push(object);
   }
   log('link fm1.wasm\n');
+  // A program with the web_ interface has its own FM-1: it gets no runtime, and exports all its functions.
+  const link = manifest.web
+    ? ['--export-dynamic', '--export=__wasm_call_ctors', ...objects]
+    : [...EXPORTS.map((name) => '--export=' + name), ...objects, 'obj/fm1_runtime.o'];
+  if (manifest.stack) link.unshift('-z', 'stack-size=' + manifest.stack);
   await api.run(
     await api.getModule(api.lldFilename), 'wasm-ld', '--no-threads', '--no-entry',
-    ...EXPORTS.map((name) => '--export=' + name),
-    '-Llib/wasm32-wasi', ...objects, 'obj/fm1_runtime.o', '-lc', '-lc++', '-lc++abi',
+    '-Llib/wasm32-wasi', ...link, '-lc', '-lc++', '-lc++abi',
     '-o', 'fm1.wasm');
-  return api.memfs.getFileContents('fm1.wasm').slice().buffer;
+  return { wasm: api.memfs.getFileContents('fm1.wasm').slice().buffer, web: manifest.web || null };
 }
 
 onmessage = async (event) => {
-  let wasm = null;
+  let built = { wasm: null, web: null };
   try {
     await ready;
-    wasm = await build(event.data.files);
-    log(`fm1.wasm: ${wasm.byteLength} bytes\n`);
+    built = await build(event.data.files);
+    log(`fm1.wasm: ${built.wasm.byteLength} bytes\n`);
   } catch (error) {
     // A failed compiler run has already written its own message.
     if (!('code' in error)) log(`Error: ${error.message}\n`);
   }
-  postMessage({ type: 'done', wasm }, wasm ? [wasm] : []);
+  postMessage({ type: 'done', ...built }, built.wasm ? [built.wasm] : []);
 };
 </script>
 
@@ -1395,7 +1461,14 @@ onmessage = async (event) => {
 <script type="text/plain" id="fm1-worklet.js">
 // Runs a compiled FM-1 program on the browser's audio thread.
 //
-// Messages from the page:  { wasm }  start a program (null: stop)
+// A program has one of two interfaces:
+//   fm1.h   setup(), audio() and loop(), with the fm1_sim_ functions of fm1_runtime.c
+//   web_    the functions of the browser emulators of Felucca and the firmware made from it
+//           (web_boot, web_render, web_keys, ...). Such a program has its own FM-1 inside, with its
+//           own clock: web_render(n) runs it until it has n frames of sound.
+//
+// Messages from the page:  { wasm, web }  start a program (null: stop). `web` is that part of
+//                              fm1project.json, for a program with the web_ interface
 //                          { key, down }  a key or button changed (0 to 40, as in fm1.h)
 //                          { enc, steps } an encoder turned
 //                          { master }  the position of the MASTER pot, 0 to 1023
@@ -1410,11 +1483,18 @@ const REPORT_QUANTA = 32;     // report the level each 32 render quanta (about 9
 const SCREEN_BLOCKS = 6;      // send the screen at most each 6 blocks (about 29 times a second)
 const SCREEN_PIXELS = 240 * 240;
 const KEYS = 41;
+const BUTTONS = 14;           // key ids 0 to 13 are the buttons, the others are the note keys
+const WEB_HOLD_MS = 24;       // web_ interface: a key or button change stays this long, in the time of
+                              // the program, before the next one. A shorter press is not seen by the firmware.
 
 class Fm1Processor extends AudioWorkletProcessor {
   constructor() {
     super();
     this.program = null; // exports of the running program
+    this.web = null;     // for a program with the web_ interface: the "web" part of fm1project.json
+    this.queue = [];     // web_ interface: the key and button changes that wait, each [function name, bits]
+    this.nextChange = 0; // web_ interface: the time of the program when the next change can go in
+    this.draws = -1;     // web_ interface: the count of screen draws when the screen was sent
     this.samples = null; // the current audio block
     this.pos = BLOCK;    // read position in the current block
     this.blocks = 0;     // audio blocks since the screen was sent
@@ -1425,11 +1505,12 @@ class Fm1Processor extends AudioWorkletProcessor {
     this.count = 0;
     this.quanta = 0;
     this.port.onmessage = ({ data }) => {
-      if ('wasm' in data) { this.load(data.wasm); return; }
+      if ('wasm' in data) { this.load(data.wasm, data.web); return; }
       if ('master' in data) this.master = data.master;
       if ('key' in data) this.keys[data.key] = data.down ? 1 : 0;
       const program = this.program;
       if (!program) return;
+      if (this.web) { this.webInput(program, data); return; }
       if ('key' in data) program.fm1_sim_key(data.key, data.down);
       else if ('enc' in data) program.fm1_sim_enc(data.enc, data.steps);
       else if ('master' in data) program.fm1_sim_master(data.master);
@@ -1438,8 +1519,9 @@ class Fm1Processor extends AudioWorkletProcessor {
   }
 
   // Starts a new program. Without `wasm`, stops the current one.
-  load(wasm) {
+  load(wasm, web) {
     this.program = null;
+    this.web = null;
     this.pos = BLOCK;
     this.blocks = SCREEN_BLOCKS;
     this.leds.fill(0);
@@ -1453,15 +1535,86 @@ class Fm1Processor extends AudioWorkletProcessor {
         if (kind === 'function') (imports[from] ||= {})[name] = () => 52; // ENOSYS
       }
       const program = new WebAssembly.Instance(module, imports).exports;
-      program.__wasm_call_ctors();
-      program.fm1_sim_master(this.master);
-      this.keys.forEach((down, id) => { if (down) program.fm1_sim_key(id, 1); });
-      program.setup();
+      (program.__wasm_call_ctors || program._initialize)(); // _initialize: a module that another compiler made
+      if (program.web_render) {
+        this.web = web || {};
+        this.queue = [];
+        this.nextChange = 0;
+        this.draws = -1;
+        if (program.web_nor_erase) program.web_nor_erase(); // an empty flash is all 0xFF
+        program.web_master(this.master);
+        program.web_boot();
+        if (this.keys.some(Boolean)) { this.webKeys(true); this.webKeys(false); }
+      } else {
+        program.fm1_sim_master(this.master);
+        this.keys.forEach((down, id) => { if (down) program.fm1_sim_key(id, 1); });
+        program.setup();
+      }
       this.program = program;
     } catch (error) {
       this.port.postMessage({ error: String(error) });
     }
   }
+
+  // ---- The web_ interface ----
+
+  // The number that the program has for button `id` of fm1.h. `list` is "buttons" or "encoders".
+  webId(list, id) { return this.web[list]?.[id] ?? id; }
+
+  // Puts the buttons, or the note keys, that are down now in the queue: one bit for each.
+  webKeys(buttons) {
+    let bits = 0;
+    if (buttons) for (let id = 0; id < BUTTONS; id++) bits |= this.keys[id] << this.webId('buttons', id);
+    else for (let id = BUTTONS; id < KEYS; id++) bits |= this.keys[id] << (id - BUTTONS);
+    this.queue.push([buttons ? 'web_buttons' : 'web_keys', bits]);
+  }
+
+  webInput(program, data) {
+    if ('key' in data) this.webKeys(data.key < BUTTONS);
+    else if ('enc' in data) program.web_enc(this.webId('encoders', data.enc), data.steps);
+    else if ('master' in data) program.web_master(data.master);
+    else if ('midi' in data) program.web_midi((data.midi >> 8) & 0xFF, (data.midi >> 16) & 0xFF, data.midi >>> 24);
+  }
+
+  // One render quantum of `left.length` frames.
+  webProcess(program, left, right) {
+    const now = program.web_now_ms();
+    if (this.queue.length && now - this.nextChange >= 0) {
+      const [name, bits] = this.queue.shift();
+      program[name](bits);
+      this.nextChange = now + WEB_HOLD_MS;
+    }
+    const frames = left.length;
+    program.web_render(frames);
+    const memory = program.memory.buffer;
+    left.set(new Float32Array(memory, program.web_out_l(), frames));
+    right.set(new Float32Array(memory, program.web_out_r(), frames));
+    for (let i = 0; i < frames; i++) this.peak = Math.max(this.peak, Math.abs(left[i]), Math.abs(right[i]));
+    this.count += frames / BLOCK;
+    this.blocks += frames / BLOCK;
+    if (this.blocks < SCREEN_BLOCKS) return;
+    this.blocks = 0;
+    const draws = program.web_screen_draws();
+    if (draws !== this.draws) {
+      this.draws = draws;
+      const screen = new Uint16Array(memory, program.web_screen(), SCREEN_PIXELS).slice();
+      // Felucca keeps the two bytes of a pixel in the sequence that the display gets them.
+      if (this.web.screen === 'swapped') for (let i = 0; i < SCREEN_PIXELS; i++) screen[i] = screen[i] >> 8 | screen[i] << 8;
+      this.port.postMessage({ screen: screen.buffer }, [screen.buffer]);
+    }
+    // The LEDs that are fully on. The dim levels of Felucca are not shown.
+    const buttons = (program.web_leds_buttons || program.web_lit_buttons)();
+    const keys = (program.web_leds_keys || program.web_lit_keys)();
+    let changed = false;
+    for (let id = 0; id < KEYS; id++) {
+      const led = id < BUTTONS ? (buttons >> this.webId('buttons', id)) & 1 : (keys >> (id - BUTTONS)) & 1;
+      if (led !== this.leds[id]) changed = true;
+      this.leds[id] = led;
+    }
+    if (changed) this.port.postMessage({ leds: this.leds.slice() });
+  }
+
+  // ---- The fm1.h interface ----
 
   // Sends the screen and the LEDs to the page when the program changed them.
   report(program) {
@@ -1483,7 +1636,8 @@ class Fm1Processor extends AudioWorkletProcessor {
     const program = this.program;
     if (program) {
       try {
-        for (let i = 0; i < left.length; i++) {
+        if (this.web) this.webProcess(program, left, right);
+        else for (let i = 0; i < left.length; i++) {
           if (this.pos === BLOCK) {
             program.loop();
             this.report(program);
@@ -1904,6 +2058,7 @@ compiler.onmessage = ({ data }) => {
   $('compile').classList.remove('lit');
   if (!data.wasm) { setStatus('Compile failed'); return; }
   wasm = data.wasm;
+  wasmWeb = data.web;
   wasmName = compilingName;
   showStats();
   runProgram();
@@ -1928,6 +2083,7 @@ document.addEventListener('keydown', (event) => {
 // ---- Program: the compiled module, which runs in the audio worklet ----
 
 let wasm = null;       // the module that the compiler made last (ArrayBuffer). It can run again.
+let wasmWeb = null;    // the "web" part of the fm1project.json that its project had, or null
 let wasmName = '';     // the name that its project had
 let compilingName = '';  // the name of the project in the compiler
 let running = false;
@@ -2000,7 +2156,7 @@ async function runProgram() {
     return;
   }
   const copy = wasm.slice(0);
-  fm1.port.postMessage({ wasm: copy }, [copy]);
+  fm1.port.postMessage({ wasm: copy, web: wasmWeb }, [copy]);
   setRunning(true);
   setStatus(audioContext.state === 'running' ? 'Running' : BLOCKED);
   flash('load', 700);
