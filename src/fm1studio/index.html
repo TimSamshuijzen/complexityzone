@@ -452,7 +452,7 @@
         </section>
 
         <section class="section editor-section" style="--accent: var(--stripe-2)">
-          <h2 class="legend">CODE <small>C++14</small></h2>
+          <h2 class="legend">CODE</h2>
           <div class="module-bar">
             <input class="oled-input" id="file-path" aria-label="Path of the file in the editor" title="Change the path to rename or move the file" spellcheck="false" autocomplete="off">
             <span class="oled-chip" id="file-mode"></span>
@@ -468,7 +468,7 @@
         </section>
 
         <section class="section compiler" style="--accent: var(--stripe-3)">
-          <h2 class="legend">COMPILER <small>CLANG 8 TO WEBASSEMBLY</small></h2>
+          <h2 class="legend">COMPILER</h2>
           <div class="transport">
             <button class="big-button red chip" id="compile" title="Compile the project and run the program (Ctrl+Enter)"><i></i>COMPILE</button>
           </div>
@@ -1312,6 +1312,23 @@ void loop() {
 
 const TOOLS = 'https://binji.github.io/wasm-clang/';
 importScripts(TOOLS + 'shared.js'); // defines API
+
+// The compiler asks for the time: for __DATE__ and __TIME__, and when it stops on an error.
+// shared.js gives it no clock, and the compiler then stops with no message of its own.
+// shared.js starts each tool with WebAssembly.instantiate: the clock goes in there.
+const instantiate = WebAssembly.instantiate;
+WebAssembly.instantiate = async (module, imports) => {
+  let memory = null;
+  if (imports && imports.wasi_unstable) {
+    imports.wasi_unstable.clock_time_get = (clock, precision, timeOut) => {
+      new DataView(memory.buffer).setBigUint64(timeOut, BigInt(Date.now()) * 1000000n, true); // nanoseconds
+      return 0;
+    };
+  }
+  const instance = await instantiate(module, imports);
+  memory = instance.exports.memory;
+  return instance;
+};
 
 const CLANG_ARGS = [
   '-cc1', '-emit-obj', '-disable-free',
