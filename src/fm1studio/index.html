@@ -1886,6 +1886,14 @@ function loadExtras(url) {
   });
 }
 
+// JSON as text, with each list on one line.
+function formatJson(value, indent = '') {
+  if (Array.isArray(value)) return `[${value.map((item) => JSON.stringify(item)).join(', ')}]`;
+  if (!value || typeof value !== 'object') return JSON.stringify(value);
+  const lines = Object.entries(value).map(([name, part]) => `${indent}  ${JSON.stringify(name)}: ${formatJson(part, indent + '  ')}`);
+  return lines.length ? `{\n${lines.join(',\n')}\n${indent}}` : '{}';
+}
+
 const githubFiles = new Map();  // id -> the files of a firmware that was loaded before
 let githubBusy = false;
 
@@ -1903,7 +1911,7 @@ async function loadGitHub(entry, button) {
       setStatus(`${entry.label} from GitHub…`);
       await Promise.all(entry.sources.map((source) => loadGitHubSource(source, files, progress)));
       if (entry.extras) for (const [path, content] of Object.entries(await loadExtras(entry.extras))) files.set(path, content);
-      files.set(MANIFEST, JSON.stringify(entry.manifest, null, 2) + '\n');
+      files.set(MANIFEST, formatJson(entry.manifest) + '\n');
       githubFiles.set(entry.id, files);
     }
     const { repo } = entry.sources[0];
@@ -1957,7 +1965,7 @@ const KEYWORDS = new Set(('alignas alignof auto bool break case catch char char1
 const TYPE = /^(u?int(8|16|32|64)_t|u?intptr_t|size_t|fm1_\w+_t)$/;
 // Groups: 1 comment, 2 string or character, 3 preprocessor line start, 4 number, 5 word.
 const TOKEN = new RegExp([
-  /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))/,
+  /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|(?![\s\S])))/, // a comment that is not closed goes to the end of the text
   /("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)/,
   /(^[ \t]*#[ \t]*[a-z]+(?:[ \t]*<[^>\n]*>)?)/,
   /\b(\d(?:[\w.]|'(?=\w))*)/,
