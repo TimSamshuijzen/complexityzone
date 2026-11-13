@@ -221,6 +221,8 @@
     font-family: var(--font-panel); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--silk-dim);
   }
   .field .oled-chip { overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-weight: 400; }
+  .field .oled-chip a { color: var(--oled); text-decoration: underline; text-underline-offset: 3px; }
+  .field .oled-chip a:hover { color: #fff; }
   /* The files as a list, one below the other. A folder opens and closes with a click. */
   .tree { padding: 5px 4px; font-size: 12px; line-height: 19px; overflow-x: hidden; overflow-y: auto; }
   .tree .dir, .tree .file {
@@ -1602,7 +1604,20 @@ function setProject(name, files, from, github = '') {
   project.github = github;
   changed = false;
   $('project-name').value = name;
-  $('project-from').textContent = $('project-from').title = from;
+  // FROM: for a firmware from GitHub, a link to that version of its repository.
+  const display = $('project-from');
+  const source = GITHUB_PROJECTS.find((entry) => entry.id === github)?.sources[0];
+  display.textContent = from;
+  display.title = from;
+  if (source) {
+    const link = document.createElement('a');
+    link.href = `https://github.com/${source.repo}/tree/${source.ref}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = from;
+    display.title = `Open ${link.href} in a new tab`;
+    display.replaceChildren(link);
+  }
   for (const button of $('github').children) button.classList.toggle('lit', button.dataset.github === github);
   // A large project starts with its folders closed. openFile() opens those of the first file.
   closed.clear();
