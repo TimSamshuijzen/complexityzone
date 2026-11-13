@@ -1,8 +1,0 @@
-{
-  "sources": ["AURORA-main/web/emu/aurora_web.c"],
-  "include": ["AURORA-main/firmware/src", "AURORA-main/firmware/gen"],
-  "define": ["APP_VER=\"0.9.1\""],
-  "flags": ["-std=gnu99", "-Wno-unused-function"],
-  "stack": 1048576,
-  "web": {}
-}
