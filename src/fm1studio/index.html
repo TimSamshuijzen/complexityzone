@@ -1350,15 +1350,14 @@ const EXPORTS = [
   'fm1_sim_key', 'fm1_sim_leds', 'fm1_sim_enc', 'fm1_sim_master', 'fm1_sim_midi',
 ];
 
-// The compiler's file system cannot delete a file. Thus each compile gets the project files in a
-// new folder: a file that the user deleted or renamed is not there.
-let builds = 0;
-let folder = ''; // the folder of the current compile, with '/' at its end
+const FOLDER = 'project/'; // the folder of the project files in the compiler's file system
+const ROOM = 570;          // about the count of project files and folders that this file system has room for
 
-// Shows compiler output without colour codes, the folder of the compile, and the tool commands.
+// Shows compiler output without colour codes, the folder of the project, and the tool commands.
+let quiet = false; // true while a new file system is made: its messages are not shown
 function log(text) {
-  text = text.replace(/\x1b\[[0-9;]*m/g, '').replaceAll(folder, '');
-  if (!/^> (clang|wasm-ld) /.test(text)) postMessage({ type: 'log', text });
+  text = text.replace(/\x1b\[[0-9;]*m/g, '').replaceAll(FOLDER, '');
+  if (!quiet && !/^> (clang|wasm-ld) /.test(text)) postMessage({ type: 'log', text });
 }
 
 async function fetchOk(url) {
@@ -1367,15 +1366,34 @@ async function fetchOk(url) {
   return response;
 }
 
-const api = new API({
-  readBuffer: async (url) => (await fetchOk(url)).arrayBuffer(),
-  compileStreaming: async (url) => WebAssembly.compile(await (await fetchOk(url)).arrayBuffer()),
-  hostWrite: log,
-  clang: TOOLS + 'clang',
-  lld: TOOLS + 'lld',
-  memfs: TOOLS + 'memfs',
-  sysroot: TOOLS + 'sysroot.tar',
-});
+// Each file of the compiler site is loaded one time.
+const loaded = {}; // url -> promise
+const loadOnce = (url, load) => (loaded[url] ||= load(url));
+
+// The compiler's file system has room for about 1000 files and folders, of which the C and C++
+// libraries use 445, and it cannot delete one. Thus each compile gets a new file system: a file
+// that the user deleted or renamed is not there, and a large project can be compiled again.
+let api = null;
+const modules = {}; // the compiled tools, for each file system
+let runtime = null; // obj/fm1_runtime.o: the simulator runtime, compiled one time
+
+async function newFileSystem() {
+  api = new API({
+    readBuffer: (url) => loadOnce(url, async () => (await fetchOk(url)).arrayBuffer()),
+    compileStreaming: (url) => loadOnce(url, async () => WebAssembly.compile(await (await fetchOk(url)).arrayBuffer())),
+    hostWrite: log,
+    clang: TOOLS + 'clang',
+    lld: TOOLS + 'lld',
+    memfs: TOOLS + 'memfs',
+    sysroot: TOOLS + 'sysroot.tar',
+  });
+  api.moduleCache = modules;
+  await api.ready;
+  api.memfs.addDirectory('fm1');
+  api.memfs.addDirectory('obj');
+  addFile('fm1/fm1.h', FILES['fm1.h']);
+  if (runtime) api.memfs.addFile('obj/fm1_runtime.o', runtime);
+}
 
 const addFile = (path, text) => api.memfs.addFile(path, new TextEncoder().encode(text));
 
@@ -1383,13 +1401,12 @@ async function clang(...args) {
   await api.run(await api.getModule(api.clangFilename), 'clang', ...CLANG_ARGS, ...args);
 }
 
-// Done one time: load the FM-1 header and compile the simulator runtime.
+// Done one time: load the compiler and compile the simulator runtime.
 const ready = (async () => {
-  await api.ready;
-  api.memfs.addDirectory('fm1');
-  api.memfs.addDirectory('obj');
-  for (const name of ['fm1.h', 'fm1_runtime.c']) addFile('fm1/' + name, FILES[name]);
+  await newFileSystem();
+  addFile('fm1/fm1_runtime.c', FILES['fm1_runtime.c']);
   await clang('-x', 'c', '-o', 'obj/fm1_runtime.o', 'fm1/fm1_runtime.c');
+  runtime = api.memfs.getFileContents('obj/fm1_runtime.o').slice();
 })();
 ready.then(() => postMessage({ type: 'ready', ok: true }), () => postMessage({ type: 'ready', ok: false }));
 
@@ -1419,23 +1436,40 @@ function readManifest(files) {
 // Returns the module, and the "web" part of fm1project.json for the audio worklet.
 async function build(files) {
   const manifest = readManifest(files);
-  folder = `fm1-build-${++builds}/`;
+  quiet = true;
+  try {
+    await newFileSystem();
+  } finally {
+    quiet = false;
+  }
   const folders = new Set();
-  for (const [path, text] of Object.entries(files)) {
-    const parts = (folder + path).split('/');
-    for (let depth = 1; depth < parts.length; depth++) {
-      const parent = parts.slice(0, depth).join('/');
-      if (!folders.has(parent)) api.memfs.addDirectory(parent);
-      folders.add(parent);
+  let count = 0;
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      // A file that is not text (a picture, a sound) has NUL characters. The compiler cannot use it.
+      if (text.includes('\0')) continue;
+      const parts = (FOLDER + path).split('/');
+      for (let depth = 1; depth < parts.length; depth++) {
+        const parent = parts.slice(0, depth).join('/');
+        if (folders.has(parent)) continue;
+        api.memfs.addDirectory(parent);
+        folders.add(parent);
+        count++;
+      }
+      addFile(FOLDER + path, text);
+      count++;
     }
-    addFile(folder + path, text);
+  } catch (error) {
+    // The file system stops with a trap when it is full.
+    throw new Error(`The project has too many files for the compiler: it stopped after ${count} text ` +
+      `files and folders. There is room for about ${ROOM}.`);
   }
   const sources = manifest.sources ??
     Object.keys(files).filter((path) => /\.(c|cc|cpp|cxx)$/i.test(path)).sort();
   if (!sources.length) throw new Error('The project has no .cpp or .c file.');
   const options = [
-    '-I', folder.slice(0, -1),
-    ...(manifest.include ?? []).flatMap((path) => ['-I', folder + path]),
+    '-I', FOLDER.slice(0, -1),
+    ...(manifest.include ?? []).flatMap((path) => ['-I', FOLDER + path]),
     ...(manifest.define ?? []).map((define) => '-D' + define),
     ...(manifest.flags ?? []),
   ];
@@ -1444,7 +1478,7 @@ async function build(files) {
     log(`compile ${path}\n`);
     const object = `obj/${objects.length}.o`;
     const language = /\.c$/i.test(path) ? ['-x', 'c'] : ['-std=c++14', '-x', 'c++'];
-    await clang(...language, ...options, '-o', object, folder + path);
+    await clang(...language, ...options, '-o', object, FOLDER + path);
     objects.push(object);
   }
   log('link fm1.wasm\n');
