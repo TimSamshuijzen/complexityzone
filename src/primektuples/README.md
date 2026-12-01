@@ -1,0 +1,59 @@
+# Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial
+
+`ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf` is generated from the
+`.tex` file with the same name and `references.bib`. Edit those files, then regenerate the PDF. Never edit the PDF
+directly.
+
+## Requirements
+
+- [Node.js](https://nodejs.org/) (runs the build script).
+- [Tectonic](https://tectonic-typesetting.github.io/), a self-contained XeLaTeX engine. The build script looks for it in
+  this order:
+
+  1. the path in the `TECTONIC` environment variable;
+  2. `tectonic` on the `PATH`;
+  3. `%LOCALAPPDATA%\Programs\tectonic\tectonic.exe` (Windows).
+
+  On Windows, download `tectonic-<version>-x86_64-pc-windows-msvc.zip` from the
+  [Tectonic releases](https://github.com/tectonic-typesetting/tectonic/releases) and extract `tectonic.exe` into
+  `%LOCALAPPDATA%\Programs\tectonic\`.
+
+No other TeX installation or font installation is needed. On its first run, Tectonic downloads the LaTeX packages and
+fonts it needs and caches them. Later builds take about 30 seconds.
+
+## Regenerate the PDF
+
+From the repository root:
+
+```bash
+npm run build:pdf:primektuples
+```
+
+This runs `tools/build-pdf.mjs`, which builds every `.tex` file in this folder and writes each PDF next to its source,
+overwriting the existing PDF.
+
+Or call Tectonic directly:
+
+```bash
+tectonic --outdir src/primektuples src/primektuples/ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex
+```
+
+The message `Fontconfig error: Cannot load default config file` is harmless on Windows.
+
+## Keeping the original look
+
+The paper was first typeset with pdfLaTeX and biber. The first lines of the `.tex` file make Tectonic give the same
+result:
+
+- `\usepackage[OT1]{fontenc}` and the three `\...default` lines select the Computer Modern fonts of pdfLaTeX. Without
+  them, XeTeX uses Latin Modern, and the line breaks change.
+- Those fonts have no Unicode characters. Each non-ASCII character in the text needs a `\newunicodechar` line (now: `‘`,
+  `’` and `–`). A character without such a line does not show in the PDF. As an alternative, type the LaTeX form:
+  `` ` ``, `'`, `--`.
+- `backend=bibtex` uses the BibTeX that is built into Tectonic. In `references.bib`, write page ranges without spaces
+  (`1--70`).
+
+## After editing
+
+- Look through the whole PDF: added or removed text can move figures and page breaks.
+- Everything in `src/` is published by the site's deploy workflow, including this folder's `.tex` source and `tools/`.

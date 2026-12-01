@@ -1,4 +1,14 @@
 \documentclass{article}
+% The PDF is built with Tectonic (XeTeX): see README.md. These lines keep the look of the original pdfLaTeX build:
+% Computer Modern in OT1 encoding (XeTeX would use Latin Modern), and the Unicode punctuation that OT1 does not have.
+\usepackage[OT1]{fontenc}
+\renewcommand{\rmdefault}{cmr}
+\renewcommand{\sfdefault}{cmss}
+\renewcommand{\ttdefault}{cmtt}
+\usepackage{newunicodechar}
+\newunicodechar{‘}{\textquoteleft}
+\newunicodechar{’}{\textquoteright}
+\newunicodechar{–}{\textendash}
 \usepackage{graphicx} % Required for inserting images
 \usepackage[dvipsnames]{xcolor}
 \usepackage{amsfonts}
@@ -16,7 +26,7 @@
 \usepackage{tikz}
 \usepackage{tikz-3dplot}
 \usepackage[
-  backend=biber,
+  backend=bibtex, % Tectonic has BibTeX built in; biber would be a separate install
   style=numeric,
   sorting=none
 ]{biblatex}

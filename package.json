@@ -5,6 +5,7 @@
   "main": "index.html",
   "scripts": {
     "build:pdf": "node src/reversible-sha-256/tools/build-pdf.mjs",
+    "build:pdf:primektuples": "node src/primektuples/tools/build-pdf.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Tim Samshuijzen",
