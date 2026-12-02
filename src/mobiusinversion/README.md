@@ -4,6 +4,10 @@
 series of a square wave and the Möbius inversion of that series. This file describes what the page shows, and then
 gives one way to read it: as a sieve on overtones.
 
+`sieve-overtones.html` is a second self-contained page. It shows that sieve one step at a time, for the wheels up to
+105. `sieve-overtones-sawtooth.html` does the same for the sawtooth wave, for the wheels up to 50.
+`index-sawtooth.html` is the page with the wheels for the sawtooth wave.
+
 ![The bottom-right panel: a circle made with square wheels](img/mobiusinversion.png)
 
 ## What the page shows
@@ -41,6 +45,10 @@ wheels" to "a circle made with square wheels", change the shape of the wheels an
 
 Call the circular wheel that turns N times for each turn of wheel 1 "overtone N". Overtone 1 is the fundamental. It is
 the circle that the bottom-right panel must make.
+
+`sieve-overtones.html` shows the steps below as a table, with a column for each overtone and a row for each wheel. It
+has two orders for the wheels: "wheel by wheel" is the section "Run the sieve", and "prime by prime" is the section
+"One prime at a time". It also shows the height and the path of the tip after each step.
 
 ### A square wheel is a set of multiples
 
@@ -151,6 +159,74 @@ not only the odd ones, so that sieve also uses the prime 2:
 ```text
 Σ μ(n)·{nx}/n = -(1/π)·sin(2πx)        where {x} = x - ⌊x⌋ - 1/2
 ```
+
+`sieve-overtones-sawtooth.html` shows this sieve with sawtooth wheels. It uses the same series in another scale:
+sin(t) = (π/2)·Σ μ(n)·saw(nt)/n, where saw(t) goes down from +1 to -1 in each turn. Two things are different from the
+square wheels:
+
+- **The prime 2 is the first step.** The wheels at 1 and 2 together contain only the odd overtones, so their sum is a
+  square wave. The sieve with the square wheels continues from there.
+- **The tip slides between its jumps.** Each sawtooth wheel has the same slope between its jumps: down for a + wheel
+  and up for a - wheel. Thus the slope of the sum is proportional to the sum of the signs of the wheels. For the
+  wheels 1 to n, that sum is the Mertens function M(n). When it is 0, the tip only jumps, as with the square wheels.
+
+## The wheels for the sawtooth wave
+
+`index-sawtooth.html` is the sawtooth version of `index.html`: "construct a sawtooth with circular wheels" and
+"construct a circle with sawtooth wheels". It uses the harmonics 1 to 500.
+
+- **The horizontal position is the vertical position of a quarter of a turn later.** A cosine is a sine of a quarter of
+  a turn later, so this rule gives a circle for one harmonic. `index.html` obeys the same rule: it is the cause of the
+  alternating directions of its wheels.
+- **An odd harmonic is one circular wheel, and an even harmonic is two.** With that rule, an even harmonic moves along
+  a diagonal line. That movement is the sum of two wheels of the same size that turn in opposite directions.
+- **A sawtooth wheel is the outline of two triangles.** The tip slides along the sloped sides and jumps along the
+  other sides. The shape depends on the harmonic modulo 4. For the harmonics 4, 8, 12, ... it is one diagonal line.
+- **The bottom-left stack is large.** Without μ, the sawtooth wheels can all point in the same direction. The tip then
+  goes to approximately 10 times the radius of the first circular wheel, and that distance increases with the
+  logarithm of the number of harmonics. Thus the page draws each stack only in its own quarter of the canvas.
+
+### The top-right stack passes the origin
+
+In `index-sawtooth.html`, the tip of the top-right stack (the circular wheels multiplied by μ) passes the origin one
+time in each turn, at seven eighths of the turn (the angle 7π/4). With all the harmonics, the tip is then exactly on
+the origin. With the 500 harmonics of the page, its distance to the origin is 0.0002 times the radius of the first
+wheel.
+
+The tip is at (Y(θ + π/2), Y(θ)), where Y is the height of the tip:
+
+```text
+Y(θ) = Σ μ(n)·sin(nθ)/n
+```
+
+At θ = 7π/4 the two coordinates are Y(π/4) and -Y(π/4). Thus the tip passes the origin because Y(π/4) = 0. These are
+the steps to that result:
+
+1. Each even wheel is an odd wheel with two times the speed, half of the size and the opposite sign, because
+   μ(2m) = -μ(m) for an odd m. Thus Y(θ) = Y_odd(θ) - ½·Y_odd(2θ), where Y_odd is the same sum for the odd n only.
+   Y_odd is the height of the tip of the top-right stack of `index.html`.
+2. For the odd n = 1, 3, 5, 7, ... the values of sin(nπ/2) are the signs +, -, +, -, ... and the values of sin(nπ/4)
+   are √½ multiplied by the signs +, +, -, -, ...
+3. Without μ, the two sums are the square wave on its flat part, so they are equal:
+   Σ sin(nπ/2)/n = Σ sin(nπ/4)/n = π/4, for the odd n.
+4. The two patterns of signs are completely multiplicative: the sign of a product is the product of the signs. For
+   such a pattern, the sum with μ is 1 divided by the sum without μ. This is the same inversion that the pages show.
+5. For the first pattern, the sum without μ is π/4. Thus Y_odd(π/2) = 1/(π/4) = 4/π.
+6. For the second pattern, the sum without μ is (π/4)/√½, and the sum with μ is √½/(π/4). Thus
+   Y_odd(π/4) = √½·√½/(π/4) = 2/π. The factor √½ occurs two times and gives ½, which is also the size of the wheel
+   at 2.
+7. Then Y(π/4) = Y_odd(π/4) - ½·Y_odd(π/2) = 2/π - ½·4/π = 0.
+
+The cause is the prime 2. `index.html` has no wheel at 2 that can cancel the odd wheels. With 500 harmonics, the tip of
+its top-right stack stays at a distance of 0.63 times the radius of the first wheel, or more, from the origin.
+
+At each eighth of a turn, the tip is on a grid with a spacing of 4/π times the radius of the first wheel (89 pixels in
+the page). This table gives the positions as multiples of that spacing, with x to the right and y up. With 500
+harmonics, the positions are within approximately 1.5% of these values.
+
+| Angle | 0      | π/4    | π/2    | 3π/4    | π       | 5π/4    | 3π/2    | 7π/4   |
+| ----- | ------ | ------ | ------ | ------- | ------- | ------- | ------- | ------ |
+| Tip   | (1, 0) | (1, 0) | (0, 1) | (-1, 1) | (-1, 0) | (0, -1) | (0, -1) | (0, 0) |
 
 ## Reference
 

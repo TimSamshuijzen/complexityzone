@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Möbius Inversion of a Sawtooth Wave</title>
+  <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+  <style>
+    body {
+      font-family: Calibri, Arial, helvetica, sans-serif;
+      font-size: 18px;
+      background-color: #333333;
+      color: #cccccc;
+      margin: 0px;
+      padding: 0px;
+    }
+    div {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      white-space: normal;
+      text-align: left;
+    }
+    div span {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    a, a:link, a:visited, a:hover, a:active {
+      text-decoration: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      background-color: inherit;
+      color: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div id="headerpanel" style="position: relative; height: 50px; background-color: #333333;">
+    <div style="position: absolute; left: 20px; top: 0px; width: 160px; height: 40px; color: #cccccc;">
+      <a href="https://complexity.zone/"><span style="color: #80cccc; font-size: 16px; line-height: 40px;">complexity.zone</span></a>
+    </div>
+    <div style="position: absolute; left: 200px; top: 0px; width: 390px; height: 40px; font-size: 22px; line-height: 40px; color: #cccccc; white-space: nowrap;">
+      Möbius Inversion of a Sawtooth Wave
+    </div>
+  </div>
+  <div style="position: relative; width: 1050px; height: 840px; background-color: #000000; margin-left: auto; margin-right: auto;">
+    <div width="1050" height="840" style="display: block; position: absolute; left: 0px; top: 0px; width: 1050px; height: 840px;">
+      <canvas id="canvas" width="1050" height="840" style="display: block; position: absolute; left: 0px; top: 0px; width: 1050px; height: 840px;"></canvas>
+      <div style="position: absolute; left: 89px; top: 59px; width: 280px; height: 280px; border: 1px solid #ffffff; background-color: transparent;">
+      </div>
+      <div style="position: absolute; left: 89px; top: 29px; width: 280px; height: 30px; border: 1px solid #ffffff; background-color: #ffffff; color: #000000; font-size: 15px; text-align: center; line-height: 30px;">
+        construct a sawtooth with circular wheels
+      </div>
+      <div style="position: absolute; left: 679px; top: 509px; width: 280px; height: 280px; border: 1px solid #ffffff; background-color: transparent; visibility: visible;">
+      </div>
+      <div style="position: absolute; left: 679px; top: 479px; width: 280px; height: 30px; border: 1px solid #ffffff; background-color: #ffffff; color: #000000; font-size: 15px; text-align: center; line-height: 30px; visibility: visible;">
+        construct a circle with sawtooth wheels
+      </div>
+      <div style="position: absolute; left: 210px; top: 370px; width: 40px; height: 80px; background-color: transparent;">
+        <svg width="40" height="80">
+          <line x1="20" y1="0" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="10" y1="50" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="30" y1="50" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 250px; top: 380px; width: 200px; height: 60px; background-color: transparent; color: #a0a0a0; font-size: 18px; white-space: nowrap; overflow: visible;">
+        replace circular wheels<br />
+        with sawtooth wheels
+      </div>
+      <div style="position: absolute; left: 800px; top: 370px; width: 40px; height: 80px; background-color: transparent;">
+        <svg width="40" height="80">
+          <line x1="20" y1="0" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="10" y1="50" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="30" y1="50" x2="20" y2="70" style="stroke:#ffffff; stroke-width:1" />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 840px; top: 380px; width: 200px; height: 60px; background-color: transparent; color: #a0a0a0; font-size: 18px; white-space: nowrap; overflow: visible;">
+        replace circular wheels<br />
+        with sawtooth wheels
+      </div>
+      <div style="position: absolute; left: 445px; top: 175px; width: 170px; height: 40px; background-color: transparent;">
+        <svg width="170" height="40">
+          <line x1="0" y1="20" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="140" y1="10" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="140" y1="30" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 445px; top: 215px; width: 200px; height: 60px; background-color: transparent; color: #a0a0a0; font-size: 18px; white-space: nowrap; overflow: visible;">
+        multiply wheels with<br />
+        Möbius function μ
+      </div>
+      <div style="position: absolute; left: 445px; top: 625px; width: 170px; height: 40px; background-color: transparent;">
+        <svg width="170" height="40">
+          <line x1="0" y1="20" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="140" y1="10" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+          <line x1="140" y1="30" x2="160" y2="20" style="stroke:#ffffff; stroke-width:1" />
+        </svg>
+      </div>
+      <div style="position: absolute; left: 445px; top: 665px; width: 200px; height: 60px; background-color: transparent; color: #a0a0a0; font-size: 18px; white-space: nowrap; overflow: visible;">
+        multiply wheels with<br />
+        Möbius function μ
+      </div>
+    </div>
+  </div>
+  <div style="height: 70px; padding: 10px; padding-left: 20px; background-color: #333333; font-size: 16px; line-height: 24px; color: #a0a0a0;">
+    The same with a square wave: <a href="index.html"><span style="color: #80cccc;">Möbius Inversion of a Square Wave</span></a><br />
+    The series as a sieve: <a href="sieve-overtones-sawtooth.html"><span style="color: #80cccc;">Sieve on Overtones, Sawtooth Version</span></a>
+  </div>
+  <script>
+
+// Möbius inversion of a sawtooth wave as a sum of sinusoidal waves, into a sinusoidal wave as a sum of sawtooth waves.
+// The inversion is the series of Davenport (1937): sin(t) = (pi / 2) * sum of mu(n) * saw(n * t) / n.
+// This is the sawtooth version of index.html. A square wave has only the odd harmonics. A sawtooth wave has all of them.
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const canvasWidth = 1050;
+const canvasHeight = 840;
+class Waves {
+  constructor() {
+    this.angle = 0;
+    this.radius = 1;
+    this.x = 0;
+    this.y = 0;
+    this.circles = []; // the circular wheels, for the two panels at the top
+    this.sawtooths = []; // the sawtooth wheels, for the two panels at the bottom
+    this.lastPoints = [];
+    this.maxLastPoints = 1000;
+    for (let frequency = 1; frequency <= Waves.harmonicCount; frequency++) {
+      // Fourier series of a sawtooth wave in the complex plane.
+      // The horizontal position is the vertical position of a quarter of a turn later (a cosine is a sine of a
+      // quarter of a turn later). Thus harmonic n projects sin(n * angle) on the imaginary axis and
+      // sin(n * (angle + pi / 2)) on the real axis, and the series projects sawtooth waves on the two axes.
+      const quarter = (frequency % 4);
+      if (quarter === 1) {
+        // One wheel that turns anti-clockwise.
+        this.addCircle(frequency, 1, 0, 1);
+      } else if (quarter === 3) {
+        // One wheel that turns clockwise. The odd harmonics alternate, the same as for the square wave.
+        this.addCircle(frequency, -1, Math.PI, 1);
+      } else if (quarter === 2) {
+        // An even harmonic moves along a diagonal line: (-sin, sin). That is the sum of two smaller wheels that turn
+        // in opposite directions.
+        this.addCircle(frequency, 1, (Math.PI / 4), Math.SQRT1_2);
+        this.addCircle(frequency, -1, (5 * (Math.PI / 4)), Math.SQRT1_2);
+      } else {
+        // The other diagonal line: (sin, sin).
+        this.addCircle(frequency, 1, -(Math.PI / 4), Math.SQRT1_2);
+        this.addCircle(frequency, -1, (3 * (Math.PI / 4)), Math.SQRT1_2);
+      }
+      // A sawtooth wheel replaces the sines of a harmonic with sawtooth waves:
+      // saw(n * angle) on the imaginary axis and saw(n * (angle + pi / 2)) on the real axis.
+      this.sawtooths.push({
+        harmonic: frequency,
+        shift: (quarter * (Math.PI / 2)), // n * pi / 2, modulo a full turn
+        radius: 0,
+        muRadius: 0,
+        centerX: 0,
+        centerY: 0,
+        centerMuX: 0,
+        centerMuY: 0,
+        x: 0,
+        y: 0,
+        muX: 0,
+        muY: 0
+      });
+    }
+    this.setRadius(this.radius); // also sets angle
+  }
+  addCircle(harmonic, direction, phase, size) {
+    this.circles.push({
+      harmonic: harmonic,
+      frequency: (harmonic * direction),
+      phase: phase,
+      size: size,
+      angle: 0,
+      radius: 0,
+      muRadius: 0,
+      centerX: 0,
+      centerY: 0,
+      centerMuX: 0,
+      centerMuY: 0,
+      x: 0,
+      y: 0,
+      muX: 0,
+      muY: 0
+    });
+  }
+  setRadius(radius) {
+    this.radius = radius;
+    for (let ci = 0; ci < this.circles.length; ci++) {
+      const circle = this.circles[ci];
+      circle.radius = ((this.radius / circle.harmonic) * circle.size);
+      circle.muRadius = (circle.radius * Waves.mu(circle.harmonic));
+    }
+    for (let si = 0; si < this.sawtooths.length; si++) {
+      const sawtooth = this.sawtooths[si];
+      // A sawtooth wave with an amplitude of pi / 2 has a first harmonic with an amplitude of 1.
+      sawtooth.radius = ((this.radius / sawtooth.harmonic) * (Math.PI / 2));
+      sawtooth.muRadius = (sawtooth.radius * Waves.mu(sawtooth.harmonic));
+    }
+    this.setAngle(this.angle);
+  }
+  setAngle(angle) {
+    this.angle = angle;
+    while (this.angle > (Math.PI * 2)) {
+      this.angle -= (Math.PI * 2);
+    }
+    // circular wheels
+    let x = this.x;
+    let y = this.y;
+    let muX = this.x;
+    let muY = this.y;
+    for (let ci = 0; ci < this.circles.length; ci++) {
+      const circle = this.circles[ci];
+      circle.centerX = x;
+      circle.centerY = y;
+      circle.centerMuX = muX;
+      circle.centerMuY = muY;
+      circle.angle = (circle.phase + (circle.frequency * this.angle));
+      // orientation: horizontal axis is real, vertical axis is imaginary, rotating anti-clockwise:
+      const cosx = Math.cos(circle.angle);
+      const siny = -Math.sin(circle.angle);
+      // without mu
+      circle.x = x + (circle.radius * cosx);
+      circle.y = y + (circle.radius * siny);
+      x = circle.x;
+      y = circle.y;
+      // with mu
+      circle.muX = muX + (circle.muRadius * cosx);
+      circle.muY = muY + (circle.muRadius * siny);
+      muX = circle.muX;
+      muY = circle.muY;
+    }
+    // sawtooth wheels
+    let sawX = this.x;
+    let sawY = this.y;
+    let sawMuX = this.x;
+    let sawMuY = this.y;
+    for (let si = 0; si < this.sawtooths.length; si++) {
+      const sawtooth = this.sawtooths[si];
+      sawtooth.centerX = sawX;
+      sawtooth.centerY = sawY;
+      sawtooth.centerMuX = sawMuX;
+      sawtooth.centerMuY = sawMuY;
+      const sawx = Waves.saw((sawtooth.harmonic * this.angle) + sawtooth.shift);
+      const sawy = -Waves.saw(sawtooth.harmonic * this.angle);
+      // without mu
+      sawtooth.x = sawX + (sawtooth.radius * sawx);
+      sawtooth.y = sawY + (sawtooth.radius * sawy);
+      sawX = sawtooth.x;
+      sawY = sawtooth.y;
+      // with mu
+      sawtooth.muX = sawMuX + (sawtooth.muRadius * sawx);
+      sawtooth.muY = sawMuY + (sawtooth.muRadius * sawy);
+      sawMuX = sawtooth.muX;
+      sawMuY = sawtooth.muY;
+    }
+    this.lastPoints.push({
+      x : x,
+      y : y,
+      muX : muX,
+      muY : muY,
+      sawX : sawX,
+      sawY : sawY,
+      sawMuX : sawMuX,
+      sawMuY : sawMuY
+    });
+    if (this.lastPoints.length > this.maxLastPoints) {
+      this.lastPoints.splice(0, (this.lastPoints.length - this.maxLastPoints));
+    }
+  }
+  draw(canvasCtx, x, y, sawtoothed, muified) {
+    let tipX = x;
+    let tipY = y;
+    if (sawtoothed) {
+      for (let si = 0; si < this.sawtooths.length; si++) {
+        const sawtooth = this.sawtooths[si];
+        const radius = (muified ? sawtooth.muRadius : sawtooth.radius);
+        const centerX = x + (muified ? sawtooth.centerMuX : sawtooth.centerX);
+        const centerY = y + (muified ? sawtooth.centerMuY : sawtooth.centerY);
+        tipX = x + (muified ? sawtooth.muX : sawtooth.x);
+        tipY = y + (muified ? sawtooth.muY : sawtooth.y);
+        if (radius !== 0) {
+          // sawtooth wheel: the two lines along which the tip slides, and the two lines along which it jumps.
+          // Together they are the outline of two triangles: a tooth of a saw.
+          const turns = (sawtooth.shift / Math.PI); // the part of a half turn that the horizontal wave is ahead
+          canvasCtx.fillStyle = 'rgb(50, 50, 50)';
+          canvasCtx.strokeStyle = 'rgb(255, 255, 255)';
+          canvasCtx.beginPath();
+          canvasCtx.moveTo((centerX + (radius * (1 - turns))), (centerY - radius));
+          canvasCtx.lineTo((centerX - radius), (centerY + (radius * (1 - turns))));
+          if (turns > 0) {
+            canvasCtx.lineTo((centerX + radius), (centerY + (radius * (1 - turns))));
+            canvasCtx.lineTo((centerX + (radius * (1 - turns))), (centerY + radius));
+            canvasCtx.closePath();
+            canvasCtx.fill();
+          }
+          canvasCtx.stroke();
+          canvasCtx.beginPath();
+          canvasCtx.moveTo(centerX, centerY);
+          canvasCtx.lineTo(tipX, tipY);
+          canvasCtx.stroke();
+        }
+      }
+    } else {
+      for (let ci = 0; ci < this.circles.length; ci++) {
+        const circle = this.circles[ci];
+        const radius = (muified ? circle.muRadius : circle.radius);
+        const amplitude = ((radius >= 0) ? radius : -radius);
+        const centerX = x + (muified ? circle.centerMuX : circle.centerX);
+        const centerY = y + (muified ? circle.centerMuY : circle.centerY);
+        tipX = x + (muified ? circle.muX : circle.x);
+        tipY = y + (muified ? circle.muY : circle.y);
+        if (radius !== 0) {
+          // circular wheel
+          canvasCtx.fillStyle = 'rgb(50, 50, 50)';
+          canvasCtx.beginPath();
+          canvasCtx.ellipse(centerX, centerY, amplitude, amplitude, 0, 0, (2 * Math.PI));
+          canvasCtx.fill();
+          canvasCtx.strokeStyle = 'rgb(255, 255, 255)';
+          canvasCtx.beginPath();
+          canvasCtx.ellipse(centerX, centerY, amplitude, amplitude, 0, 0, (2 * Math.PI));
+          canvasCtx.stroke();
+          canvasCtx.beginPath();
+          canvasCtx.moveTo(centerX, centerY);
+          canvasCtx.lineTo(tipX, tipY);
+          canvasCtx.stroke();
+        }
+      }
+    }
+    // tip of the last wheel
+    canvasCtx.lineWidth = 2;
+    canvasCtx.strokeStyle = 'rgb(244, 241, 0)';
+    canvasCtx.beginPath();
+    canvasCtx.ellipse(tipX, tipY, 10, 10, 0, 0, (2 * Math.PI));
+    canvasCtx.stroke();
+    canvasCtx.lineWidth = 1;
+    // lastPoints
+    if (sawtoothed) {
+      // dots
+      for (let i = 0; i < this.lastPoints.length; i++) {
+        canvasCtx.strokeStyle = 'rgba(0, 199, 225, ' + (i / this.lastPoints.length) + ')';
+        let lastPointX = x;
+        let lastPointY = y;
+        if (muified) {
+          lastPointX += this.lastPoints[i].sawMuX;
+          lastPointY += this.lastPoints[i].sawMuY;
+        } else {
+          lastPointX += this.lastPoints[i].sawX;
+          lastPointY += this.lastPoints[i].sawY;
+        }
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(lastPointX, lastPointY);
+        canvasCtx.lineTo(lastPointX + 1, lastPointY);
+        canvasCtx.stroke();
+      }
+    } else {
+      // lines
+      for (let i = 1; i < this.lastPoints.length; i++) {
+        canvasCtx.strokeStyle = 'rgba(0, 199, 225, ' + (i / this.lastPoints.length) + ')';
+        let prevLastPointX = x;
+        let prevLastPointY = y;
+        let lastPointX = x;
+        let lastPointY = y;
+        if (muified) {
+          prevLastPointX += this.lastPoints[i-1].muX;
+          prevLastPointY += this.lastPoints[i-1].muY;
+          lastPointX += this.lastPoints[i].muX;
+          lastPointY += this.lastPoints[i].muY;
+        } else {
+          prevLastPointX += this.lastPoints[i-1].x;
+          prevLastPointY += this.lastPoints[i-1].y;
+          lastPointX += this.lastPoints[i].x;
+          lastPointY += this.lastPoints[i].y;
+        }
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(prevLastPointX, prevLastPointY);
+        canvasCtx.lineTo(lastPointX, lastPointY);
+        canvasCtx.stroke();
+      }
+    }
+  }
+}
+// The number of harmonics: 1, 2, 3, ... More harmonics give more precision, at the cost of slow running.
+Waves.harmonicCount = 500;
+// The Möbius function of 1 ... harmonicCount, from a sieve:
+// each prime changes the sign of its multiples, and the multiples of its square become 0.
+Waves.mobius = [];
+Waves.composite = [];
+for (let n = 0; n <= Waves.harmonicCount; n++) {
+  Waves.mobius.push(1);
+  Waves.composite.push(false);
+}
+for (let p = 2; p <= Waves.harmonicCount; p++) {
+  if (!Waves.composite[p]) {
+    // p is a prime: it is not a multiple of a smaller prime.
+    for (let n = p; n <= Waves.harmonicCount; n += p) {
+      Waves.composite[n] = (n > p);
+      Waves.mobius[n] = ((Waves.mobius[n] === 0) ? 0 : -Waves.mobius[n]);
+    }
+    for (let n = (p * p); n <= Waves.harmonicCount; n += (p * p)) {
+      Waves.mobius[n] = 0;
+    }
+  }
+}
+Waves.mu = (x) => {
+  let u = 0;
+  if (x < Waves.mobius.length) {
+    u = Waves.mobius[x];
+  }
+  return u;
+};
+// The sawtooth wave: it goes down from +1 to -1 in each turn, and then it jumps back to +1.
+Waves.saw = (x) => {
+  const turns = (x / (2 * Math.PI));
+  return (1 - (2 * (turns - Math.floor(turns))));
+};
+const centerX1 = 230;
+const centerY1 = 200;
+const centerX2 = centerX1 + 590;
+const centerY2 = centerY1;
+const centerX3 = centerX1;
+const centerY3 = (centerY1 + 450);
+const centerX4 = centerX2;
+const centerY4 = centerY3;
+const rotationPerAnimation = 0.004;
+const primaryRadius = 70;
+const waves = new Waves();
+waves.setRadius(primaryRadius);
+waves.setAngle(0);
+waves.maxLastPoints = ((4.6 / rotationPerAnimation) | 0);
+// Each stack of wheels is drawn in its own quarter of the canvas.
+// The stack of sawtooth wheels without mu is much larger than its quarter: it grows with the logarithm of the number of harmonics.
+const drawQuarter = (centerX, centerY, sawtoothed, muified) => {
+  const halfWidth = (canvasWidth / 2);
+  const halfHeight = (canvasHeight / 2);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(((centerX < halfWidth) ? 0 : halfWidth), ((centerY < halfHeight) ? 0 : halfHeight), halfWidth, halfHeight);
+  ctx.clip();
+  waves.draw(ctx, centerX, centerY, sawtoothed, muified);
+  ctx.restore();
+};
+const animate = () => {
+  ctx.fillStyle = 'rgb(0, 0, 0)';
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+  waves.setAngle(waves.angle + rotationPerAnimation);
+  drawQuarter(centerX1, centerY1, false, false);
+  drawQuarter(centerX2, centerY2, false, true);
+  drawQuarter(centerX3, centerY3, true, false);
+  drawQuarter(centerX4, centerY4, true, true);
+  window.requestAnimationFrame(animate);
+}
+animate();
+
+// DOWNLOADLINKSTART
+// This code is removed in the downloaded html file.
+if (window.location.protocol === 'https:') {
+  const headerpanel = document.getElementById('headerpanel');
+  const headerpaneldownloadlink = document.createElement('div');
+  Object.assign(headerpaneldownloadlink.style, {
+    position: 'absolute',
+    left: '590px',
+    top: '0px',
+    width: '370px',
+    height: '40px'
+  });
+  headerpanel.appendChild(headerpaneldownloadlink);
+  const downloadlink = document.createElement('div');
+  downloadlink.title = 'Download html file with all the code, if you want to run it offline and tinker with the code.';
+  Object.assign(downloadlink.style, {
+    position: 'absolute',
+    left: '10px',
+    top: '8px',
+    width: '350px',
+    height: '24px',
+    cursor: 'pointer'
+  });
+  headerpaneldownloadlink.appendChild(downloadlink);
+  const downloadlink_svg = document.createElement('div');
+  Object.assign(downloadlink_svg.style, {
+    position: 'absolute',
+    left: '0px',
+    top: '4px',
+    width: '20px',
+    height: '20px',
+    cursor: 'pointer'
+  });
+  downloadlink_svg.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+      <path fill="#cccccc" d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+    </svg>
+  `;
+  downloadlink.appendChild(downloadlink_svg);
+  const downloadlink_text = document.createElement('div');
+  Object.assign(downloadlink_text.style, {
+    position: 'absolute',
+    left: '25px',
+    top: '4px',
+    width: '315px',
+    height: '20px',
+    color: '#cccccc',
+    fontSize: '13px',
+    lineHeight: '20px',
+    whiteSpace: 'nowrap'
+  });
+  downloadlink_text.innerHTML = 'Download';
+  downloadlink.appendChild(downloadlink_text);
+  let downloaded = false;
+  downloadlink.addEventListener('click', async () => {
+    if (downloaded) {
+      return;
+    }
+    downloaded = true;
+    downloadlink.title = '';
+    downloadlink.style.cursor = 'default';
+    downloadlink_svg.style.display = 'none';
+    downloadlink_text.innerHTML = 'downloading html file...';
+    try {
+      const response = await fetch(window.location.href);
+      let html = await response.text();
+      html = html.replace(/\/\/ DOWNLOADLINKSTART[\s\S]*?\/\/ DOWNLOADLINKEND/g, '');
+      const blob = new Blob([html], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateYYYYMMDD = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.href = url;
+      a.download = `MobiusInversionOfASawtoothWave_${dateYYYYMMDD}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      downloadlink_text.innerHTML = 'downloaded to your Downloads folder';
+      setTimeout(() => {
+        downloadlink_text.innerHTML = '';
+      }, 2000);
+    } catch (error) {
+      downloadlink_text.innerHTML = 'download error';
+      setTimeout(() => {
+        downloadlink_text.innerHTML = '';
+      }, 2000);
+    }
+  });
+}
+// DOWNLOADLINKEND
+
+  </script>
+</body>
+</html>

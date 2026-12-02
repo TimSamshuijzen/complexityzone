@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sieve on Overtones, Sawtooth Version - Möbius Inversion of a Square Wave</title>
+  <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+  <style>
+    body {
+      font-family: Calibri, Arial, helvetica, sans-serif;
+      font-size: 18px;
+      background-color: #333333;
+      color: #cccccc;
+      margin: 0px;
+      padding: 0px;
+    }
+    a, a:link, a:visited, a:hover, a:active {
+      text-decoration: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      background-color: inherit;
+      color: inherit;
+    }
+    canvas {
+      display: block;
+    }
+    #main {
+      width: 1234px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 12px 20px 16px 20px;
+      background-color: #000000;
+    }
+    #intro {
+      height: 24px;
+      font-size: 15px;
+      line-height: 20px;
+      color: #a0a0a0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    #columns {
+      display: flex;
+      gap: 20px;
+    }
+    #leftcolumn {
+      width: 874px;
+    }
+    #rightcolumn {
+      width: 340px;
+    }
+    #legend {
+      height: 22px;
+      font-size: 13px;
+      line-height: 22px;
+      color: #a0a0a0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    #legend span.swatch {
+      display: inline-block;
+      width: 11px;
+      height: 7px;
+      margin-left: 14px;
+      margin-right: 5px;
+    }
+    #inspector {
+      height: 54px;
+      font-size: 14px;
+      line-height: 18px;
+      color: #cccccc;
+      overflow: hidden;
+    }
+    #note {
+      height: 54px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 18px;
+      color: #a0a0a0;
+      overflow: hidden;
+    }
+    .link {
+      color: #80cccc;
+    }
+    .caption {
+      height: 18px;
+      font-size: 13px;
+      line-height: 18px;
+      color: #a0a0a0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .buttonrow {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    button {
+      flex: 1;
+      height: 30px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 26px;
+      padding: 0px;
+      border: 1px solid #ffffff;
+      background-color: #000000;
+      color: #cccccc;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #333333;
+    }
+    button.selected, button.selected:hover {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    button:disabled, button:disabled:hover {
+      border-color: #555555;
+      background-color: #000000;
+      color: #555555;
+      cursor: default;
+    }
+    #stepslider {
+      display: block;
+      width: 100%;
+      height: 22px;
+      margin: 0px;
+      accent-color: #80cccc;
+    }
+    #steplabel {
+      height: 20px;
+      font-size: 14px;
+      line-height: 20px;
+      color: #a0a0a0;
+      text-align: center;
+    }
+    #narration {
+      height: 214px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 1px solid #ffffff;
+      box-sizing: border-box;
+      font-size: 14px;
+      line-height: 18px;
+      color: #cccccc;
+      overflow-y: auto;
+    }
+    #narration b, #inspector b {
+      color: #ffffff;
+    }
+    .plus {
+      color: rgb(0, 199, 225);
+    }
+    .minus {
+      color: rgb(255, 120, 70);
+    }
+    .now {
+      color: rgb(244, 241, 0);
+    }
+  </style>
+</head>
+<body>
+  <div id="headerpanel" style="position: relative; height: 50px; background-color: #333333; overflow: hidden;">
+    <div style="position: absolute; left: 20px; top: 0px; width: 160px; height: 40px; color: #cccccc;">
+      <a href="https://complexity.zone/"><span style="color: #80cccc; font-size: 16px; line-height: 40px;">complexity.zone</span></a>
+    </div>
+    <div style="position: absolute; left: 200px; top: 0px; width: 760px; height: 40px; font-size: 22px; line-height: 40px; color: #cccccc; white-space: nowrap;">
+      <a href="index.html" title="Go to the page with the wheels"><span class="link">Möbius Inversion of a Square Wave</span></a>: <a href="sieve-overtones.html" title="Go to the version with the square wheels"><span class="link">Sieve on Overtones</span></a>: Sawtooth Version
+    </div>
+  </div>
+  <div id="main">
+    <div id="intro">
+      A sawtooth wheel contains one copy of each multiple of its frequency. Put the wheels in one at a time and count the copies. Only overtone 1, the circle, must stay.
+    </div>
+    <div id="columns">
+      <div id="leftcolumn">
+        <canvas id="ledger"></canvas>
+        <div id="legend">
+          Each row is one sawtooth wheel.
+          <span class="swatch" style="background-color: rgb(0, 199, 225);"></span>+ wheel: adds one copy
+          <span class="swatch" style="background-color: rgb(255, 120, 70);"></span>&minus; wheel: removes one copy
+          <span class="swatch" style="box-sizing: border-box; border: 1px solid #808080;"></span>no wheel necessary
+          <span class="swatch" style="height: 2px; vertical-align: 1px; background-color: #cccccc;"></span>final count
+        </div>
+        <div id="inspector"></div>
+        <div id="note">
+          This is the series of <a href="https://doi.org/10.1093/qmath/os-8.1.8"><span class="link">Davenport (1937)</span></a>: sin(t) = (&pi;/2) &middot; &Sigma; &mu;(n) &middot; saw(nt) / n. Here saw(t) goes down from +1 to &minus;1 in each turn, and &mu;(n) is the sign of wheel n (0: no wheel).
+          The sieve by 2 gives a square wave. <a href="sieve-overtones.html"><span class="link">The page with the square wheels</span></a> starts from there, and sieves by the odd primes.
+        </div>
+      </div>
+      <div id="rightcolumn">
+        <div class="caption">Order of the wheels</div>
+        <div class="buttonrow">
+          <button id="orderfrequency" title="Put in the wheels in the order 1, 2, 3, 4, ...">wheel by wheel</button>
+          <button id="orderprime" title="Put in the wheels for one prime at a time: 2, 3, 5, 7, ...">prime by prime</button>
+        </div>
+        <div class="buttonrow">
+          <button id="stepfirst" title="Go to the start (Home)">|&#9664;</button>
+          <button id="stepprevious" title="One step back (left arrow)">&#9664;</button>
+          <button id="stepplay" title="Play or pause (space bar)">play</button>
+          <button id="stepnext" title="One step forward (right arrow)">&#9654;</button>
+          <button id="steplast" title="Go to the end (End)">&#9654;|</button>
+        </div>
+        <input type="range" id="stepslider" min="0" max="1" step="1" value="0">
+        <div id="steplabel"></div>
+        <div id="narration"></div>
+        <div class="caption">
+          Height of the tip:
+          <span style="color: #ffffff;">- - goal</span>&nbsp;
+          <span class="plus">&mdash; all wheels</span>&nbsp;
+          <span class="now">&mdash; this step</span>
+        </div>
+        <canvas id="wave" title="The height of the tip of the last wheel, during one turn of wheel 1"></canvas>
+        <div id="slope" class="caption" title="Between its jumps, each + wheel goes down with a slope of 1/2, and each &minus; wheel goes up with a slope of 1/2. M(n) is the sum of the signs of the wheels 1 to n: the Mertens function."></div>
+        <div class="caption" style="margin-top: 8px;">
+          Path of the tip:
+          <span style="color: #ffffff;">- - goal</span>&nbsp;
+          <span class="plus">&mdash; all wheels</span>
+        </div>
+        <canvas id="shape" title="The path of the tip of the last wheel, during one turn of wheel 1"></canvas>
+      </div>
+    </div>
+  </div>
+  <div style="height: 20px; background-color: #333333;">
+  </div>
+  <script>
+
+// Sieve on overtones, sawtooth version: the Möbius inversion of a sawtooth wave, shown as a sieve.
+// This is the series of Davenport (1937): sin(t) = (pi/2) * sum of mu(n) * saw(n * t) / n.
+//
+// Overtone N is the circular wheel that turns N times for each turn of wheel 1.
+// The sawtooth wheel at frequency k, with a size of 1/k, contains one copy of each multiple N of k,
+// and each copy has a size of 1/N. Thus a sawtooth wheel adds or removes one copy of each of its multiples.
+// The wheel at frequency n has the sign of the Möbius function mu(n).
+// A square wave has only the odd overtones, and a sawtooth wave has all of them. Thus this sieve also uses the prime 2.
+
+const maxOvertone = 50;
+const overtones = [];
+for (let n = 1; n <= maxOvertone; n++) {
+  overtones.push(n);
+}
+const indexOf = (n) => (n - 1);
+
+// Prime factors of a number, in increasing order.
+const primeFactors = (n) => {
+  const factors = [];
+  for (let p = 2; (p * p) <= n; p++) {
+    while ((n % p) === 0) {
+      factors.push(p);
+      n /= p;
+    }
+  }
+  if (n > 1) {
+    factors.push(n);
+  }
+  return factors;
+};
+const isPrime = (n) => (primeFactors(n).length === 1);
+const mu = (n) => {
+  const factors = primeFactors(n);
+  for (let i = 1; i < factors.length; i++) {
+    if (factors[i] === factors[i - 1]) {
+      return 0;
+    }
+  }
+  return (((factors.length % 2) === 0) ? 1 : -1);
+};
+
+// A step puts in the wheels of its rows. A row with sign 0 is an overtone that needs no wheel.
+const buildSteps = (order) => {
+  const steps = [];
+  if (order === 'frequency') {
+    // One wheel for each step: 1, 2, 3, 4, ...
+    for (const n of overtones) {
+      steps.push({ n: n, rows: [{ n: n, sign: mu(n) }] });
+    }
+  } else {
+    // First wheel 1, then for each prime p all the wheels that have p as their largest prime factor.
+    // Together, the wheels of the primes up to p remove each overtone that has a prime factor up to p.
+    steps.push({ p: 1, rows: [{ n: 1, sign: 1 }] });
+    for (const p of overtones) {
+      if (isPrime(p)) {
+        const rows = [];
+        for (const n of overtones) {
+          const factors = primeFactors(n);
+          if ((mu(n) !== 0) && (factors[factors.length - 1] === p)) {
+            rows.push({ n: n, sign: mu(n) });
+          }
+        }
+        steps.push({ p: p, rows: rows });
+      }
+    }
+  }
+  return steps;
+};
+
+let order = 'frequency';
+let steps = [];
+let allRows = [];
+let countsByStep = []; // countsByStep[s]: the copies of each overtone after s steps
+let stepCount = 0; // the number of steps that are done
+let state = null;
+let hoverColumn = -1;
+let hoverRow = -1;
+let playTimer = null;
+
+// The number of copies of each overtone after 'count' steps.
+const countsAfter = (count) => {
+  return overtones.map((N) => {
+    let copies = 0;
+    for (const row of allRows) {
+      if ((row.step < count) && ((N % row.n) === 0)) {
+        copies += row.sign;
+      }
+    }
+    return copies;
+  });
+};
+// A count is final when no later step changes it.
+const isFinal = (column) => {
+  for (let count = (stepCount + 1); count <= steps.length; count++) {
+    if (countsByStep[count][column] !== countsByStep[stepCount][column]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+// The sawtooth wave: it goes down from +1 to -1 in each turn, and then it jumps back.
+const saw = (angle) => {
+  const turns = (angle / (2 * Math.PI));
+  return (1 - (2 * (turns - Math.floor(turns))));
+};
+// Height of the tip: the sum of the sawtooth waves of the wheels.
+const waveAt = (wheels, t) => {
+  let y = 0;
+  for (const wheel of wheels) {
+    y += (wheel.sign * saw(wheel.n * t)) / wheel.n;
+  }
+  return (y * (Math.PI / 2));
+};
+// Between its jumps, each wheel has the same slope: -1/2 for a + wheel and +1/2 for a - wheel.
+// Thus the slope of the sum is -1/2 times the sum of the signs.
+const slopeOf = (wheels) => {
+  let signs = 0;
+  for (const wheel of wheels) {
+    signs += wheel.sign;
+  }
+  return (-signs / 2);
+};
+
+// The path of the tip during one turn, as a list of strokes. Between two jumps the tip slides along a stroke.
+// The horizontal position is the height a quarter of a turn later: a sine and a cosine, which make a circle.
+// Each jump is horizontal or vertical.
+const tipPath = (wheels) => {
+  const turns = [];
+  for (const wheel of wheels) {
+    for (let k = 0; k < wheel.n; k++) {
+      const turn = (k / wheel.n);
+      turns.push(turn); // a jump of the height
+      turns.push((turn < 0.25) ? (turn + 0.75) : (turn - 0.25)); // a jump of the horizontal position
+    }
+  }
+  turns.sort((a, b) => (a - b));
+  const jumps = [];
+  for (const turn of turns) {
+    if ((jumps.length === 0) || ((turn - jumps[jumps.length - 1]) > 1e-9)) {
+      jumps.push(turn);
+    }
+  }
+  const slope = slopeOf(wheels);
+  const strokes = [];
+  for (let i = 0; i < jumps.length; i++) {
+    const next = (((i + 1) < jumps.length) ? jumps[i + 1] : (jumps[0] + 1));
+    const angle = ((jumps[i] + next) * Math.PI); // halfway between two jumps
+    const half = ((next - jumps[i]) * Math.PI * slope); // the slide in half of the time between the two jumps
+    const x = waveAt(wheels, (angle + (Math.PI / 2)));
+    const y = waveAt(wheels, angle);
+    strokes.push({ x0: (x - half), y0: (y - half), x1: (x + half), y1: (y + half) });
+  }
+  return strokes;
+};
+
+const update = () => {
+  const visibleRows = allRows.filter((row) => (row.step < stepCount));
+  const wheels = visibleRows.filter((row) => (row.sign !== 0));
+  state = {
+    before: countsByStep[Math.max(0, (stepCount - 1))],
+    after: countsByStep[stepCount],
+    visibleRows: visibleRows,
+    wheels: wheels,
+    addedWheels: wheels.filter((row) => (row.step === (stepCount - 1))),
+    path: tipPath(wheels)
+  };
+  if (hoverRow >= visibleRows.length) {
+    hoverRow = -1;
+  }
+  drawLedger();
+  drawWave();
+  drawShape();
+  showTexts();
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Text
+// ---------------------------------------------------------------------------------------------------------------------
+
+const listText = (values, limit) => {
+  if (values.length > limit) {
+    return (values.slice(0, limit).join(', ') + ' and so on');
+  }
+  if (values.length < 2) {
+    return values.join('');
+  }
+  return (values.slice(0, -1).join(', ') + ' and ' + values[values.length - 1]);
+};
+const signText = (sign) => ((sign > 0) ? '<span class="plus">+</span>' : '<span class="minus">&minus;</span>');
+const wheelText = (row) => (signText(row.sign) + ' ' + row.n);
+const copiesText = (copies) => {
+  if (copies === 1) {
+    return '1 copy';
+  }
+  return (((copies < 0) ? ('&minus;' + (-copies)) : copies) + ' copies');
+};
+const factorText = (n) => primeFactors(n).join(' &middot; ');
+const multiplesOf = (n) => overtones.filter((N) => ((N % n) === 0));
+// The wheels that changed overtone N in the first 'count' steps.
+const contributionText = (N, count) => {
+  const parts = [];
+  for (const row of allRows) {
+    if ((row.step < count) && (row.sign !== 0) && ((N % row.n) === 0)) {
+      parts.push(((row.sign > 0) ? '+1' : '&minus;1') + ' from wheel ' + row.n);
+    }
+  }
+  return ((parts.length > 0) ? parts.join(', ') : 'no wheel contains it');
+};
+
+const firstWheelText = '<b>Put in the <span class="plus">+</span> wheel at 1.</b> A sawtooth wheel is not one overtone. It contains one copy of each overtone: 1, 2, 3, 4, ... One copy of overtone N has a size of 1/N. Only overtone 1 must stay: it is the circle. The tip of a sawtooth wheel slides down, and jumps back up one time in each turn.';
+const squareText = 'The wheels at 1 and 2 together contain only the odd overtones: the height is now a square wave. <a href="sieve-overtones.html"><span class="link">The page with the square wheels</span></a> starts here. ';
+const endText = '<b>Only overtone 1 stays.</b> The overtones above ' + maxOvertone + ' are not in this table. The wheels up to ' + maxOvertone + ' cannot remove all of them, and that is why the path is not a perfect circle.';
+
+const narrateFrequency = (stepIndex) => {
+  const n = steps[stepIndex].n;
+  const sign = steps[stepIndex].rows[0].sign;
+  if (n === 1) {
+    return firstWheelText;
+  }
+  const copies = state.before[indexOf(n)];
+  let text = 'Overtone ' + n + ' has ' + copiesText(copies) + '. ';
+  if (isPrime(n)) {
+    text += n + ' is a prime, so only wheel 1 contains it. ';
+  } else {
+    text += n + ' = ' + factorText(n) + ': ' + contributionText(n, stepIndex) + '. ';
+  }
+  if (sign === 0) {
+    text += '<b>No wheel at ' + n + '.</b> ';
+  } else if (sign < 0) {
+    text += '<b>Put in a <span class="minus">&minus;</span> wheel at ' + n + '.</b> It removes one copy of ' + listText(multiplesOf(n), 8) + '. ';
+    const negative = overtones.filter((N) => ((N > n) && ((N % n) === 0) && (state.after[indexOf(N)] < 0)));
+    if (negative.length > 0) {
+      text += 'Now ' + listText(negative, 8) + ((negative.length === 1) ? ' has' : ' have') + ' a negative count: removed too many times. Later wheels correct this. ';
+    }
+  } else {
+    text += '<b>Put in a <span class="plus">+</span> wheel at ' + n + '.</b> It adds one copy of ' + listText(multiplesOf(n), 8) + '. ';
+  }
+  if (n === 2) {
+    text += 'Overtone 2 is now at 0. No later wheel changes it. ' + squareText;
+  } else {
+    text += 'Overtones 2 to ' + n + ' are now at 0. No later wheel changes them. ';
+  }
+  if (stepIndex === (steps.length - 1)) {
+    text += endText;
+  }
+  return text;
+};
+
+const narratePrime = (stepIndex) => {
+  const p = steps[stepIndex].p;
+  const rows = steps[stepIndex].rows;
+  if (p === 1) {
+    return (firstWheelText + ' The next steps sieve by one prime at a time.');
+  }
+  const struck = overtones.filter((N) => ((state.before[indexOf(N)] === 1) && (state.after[indexOf(N)] === 0)));
+  let text = '<b>Sieve by ' + p + '.</b> Strike each multiple of ' + p + ' that still stands: ' + listText(struck, 10) + '. ';
+  if ((p * p) > maxOvertone) {
+    text += p + ' is larger than &radic;' + maxOvertone + ', so only ' + p + ' itself still stood. ';
+  }
+  if (rows.length === 1) {
+    text += 'One wheel does this: ' + wheelText(rows[0]) + '. ';
+  } else {
+    const already = overtones.filter((N) => (((N % p) === 0) && (state.before[indexOf(N)] === 0)));
+    text += 'Wheels: ' + rows.map(wheelText).join(', ') + '. The <span class="minus">&minus;</span> wheel at ' + p + ' removes one copy of each multiple of ' + p + '. The other wheels correct the multiples that were struck already (' + listText(already, 8) + '), so their count stays 0. ';
+  }
+  const lowest = overtones.find((N) => ((N > 1) && (state.after[indexOf(N)] !== 0)));
+  if (lowest !== undefined) {
+    text += 'The lowest overtone above 1 that still stands is ' + lowest + ', the next prime. ';
+  }
+  if (p === 2) {
+    text += squareText;
+  }
+  const nextPrime = overtones.find((N) => ((N > p) && isPrime(N)));
+  if (((p * p) <= maxOvertone) && (nextPrime !== undefined) && ((nextPrime * nextPrime) > maxOvertone)) {
+    text += 'The sieve of Eratosthenes stops here: ' + p + ' is the last prime below &radic;' + maxOvertone + ', and all that still stands is 1 and the primes. This sieve continues, and removes the primes too. ';
+  }
+  if (stepIndex === (steps.length - 1)) {
+    text += endText;
+  }
+  return text;
+};
+
+const inspectText = () => {
+  const lines = [];
+  if (hoverColumn >= 0) {
+    const N = overtones[hoverColumn];
+    let text = '<b>Overtone ' + N + '</b>';
+    if (N === 1) {
+      text += ' (the circle)';
+    } else if (isPrime(N)) {
+      text += ' (a prime)';
+    } else {
+      text += ' = ' + factorText(N);
+    }
+    text += ': ' + contributionText(N, stepCount) + '. That is ' + copiesText(state.after[hoverColumn]) + ' of size 1/' + N + '.';
+    const later = allRows.filter((row) => ((row.step >= stepCount) && (row.sign !== 0) && ((N % row.n) === 0)));
+    if (later.length > 0) {
+      text += ' Wheels that come later: ' + later.map(wheelText).join(', ') + '.';
+    }
+    lines.push(text);
+  }
+  if (hoverRow >= 0) {
+    const row = state.visibleRows[hoverRow];
+    if (row.sign === 0) {
+      lines.push('<b>No wheel at ' + row.n + '</b>: overtone ' + row.n + ' had 0 copies already.');
+    } else {
+      lines.push('<b>' + signText(row.sign) + ' wheel at ' + row.n + '</b> ' + ((row.sign > 0) ? 'adds' : 'removes') + ' one copy of each multiple of ' + row.n + ': ' + listText(multiplesOf(row.n), 12) + '.');
+    }
+  }
+  if (lines.length === 0) {
+    lines.push('<span style="color: #a0a0a0;">Point at a column to see which wheels changed that overtone. Point at a row to see what that wheel contains.</span>');
+  }
+  return lines.join('<br>');
+};
+
+const showTexts = () => {
+  let label = 'start';
+  let narration = 'No wheels yet. The goal is a pure circle: overtone 1, and no other overtone. Push &#9654; to put in the first sawtooth wheel.';
+  if (stepCount > 0) {
+    const step = steps[stepCount - 1];
+    if (order === 'frequency') {
+      label = 'step ' + stepCount + ' of ' + steps.length + ': ' + ((step.rows[0].sign === 0) ? 'no wheel at ' : 'wheel ') + step.n;
+      narration = narrateFrequency(stepCount - 1);
+    } else {
+      label = 'step ' + stepCount + ' of ' + steps.length + ': ' + ((step.p === 1) ? 'wheel 1' : ('prime ' + step.p));
+      narration = narratePrime(stepCount - 1);
+    }
+  }
+  document.getElementById('steplabel').innerHTML = label;
+  document.getElementById('narration').innerHTML = narration;
+  document.getElementById('inspector').innerHTML = inspectText();
+  // The slope between the jumps. In the order 1, 2, 3, ... the sum of the signs is the Mertens function M(n).
+  const slope = slopeOf(state.wheels);
+  let slopeText = 'Slope between the jumps: &minus;&frac12; &middot; ';
+  if ((order === 'frequency') && (stepCount > 0)) {
+    slopeText += 'M(' + steps[stepCount - 1].n + ')';
+  } else {
+    slopeText += '(sum of the signs)';
+  }
+  slopeText += ' = ' + ((slope < 0) ? '&minus;' : ((slope > 0) ? '+' : '')) + Math.abs(slope);
+  document.getElementById('slope').innerHTML = slopeText;
+  document.getElementById('stepslider').max = steps.length;
+  document.getElementById('stepslider').value = stepCount;
+  document.getElementById('stepfirst').disabled = (stepCount === 0);
+  document.getElementById('stepprevious').disabled = (stepCount === 0);
+  document.getElementById('stepnext').disabled = (stepCount === steps.length);
+  document.getElementById('steplast').disabled = (stepCount === steps.length);
+  document.getElementById('stepplay').innerHTML = ((playTimer === null) ? 'play' : 'pause');
+  document.getElementById('orderfrequency').className = ((order === 'frequency') ? 'selected' : '');
+  document.getElementById('orderprime').className = ((order === 'prime') ? 'selected' : '');
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------------------------------------------------
+
+const colorPlus = 'rgb(0, 199, 225)';
+const colorMinus = 'rgb(255, 120, 70)';
+const colorNow = 'rgb(244, 241, 0)';
+const fontFamily = 'Calibri, Arial, helvetica, sans-serif';
+
+// The table: a column for each overtone, a row for each wheel.
+const labelWidth = 74;
+const columnWidth = 16;
+const ledgerWidth = (labelWidth + (overtones.length * columnWidth));
+const sizeBase = 58; // base line of the bars that show the size
+const sizeScale = 50; // height of a bar with size 1
+const numberTop = 66;
+const numberHeight = 18;
+const countTop = 86;
+const countHeight = 22;
+const rowsTop = 116;
+const rowHeight = 11;
+const ledgerHeight = (rowsTop + (overtones.length * rowHeight) + 6);
+const waveWidth = 340;
+const waveHeight = 130;
+const shapeWidth = 340;
+const shapeHeight = 250;
+
+const canvasLedger = document.getElementById('ledger');
+const canvasWave = document.getElementById('wave');
+const canvasShape = document.getElementById('shape');
+let ctxLedger = null;
+let ctxWave = null;
+let ctxShape = null;
+
+const setupCanvas = (canvas, width, height) => {
+  const ratio = (window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  canvas.style.width = width + 'px';
+  canvas.style.height = height + 'px';
+  const canvasCtx = canvas.getContext('2d');
+  canvasCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return canvasCtx;
+};
+const setupCanvases = () => {
+  ctxLedger = setupCanvas(canvasLedger, ledgerWidth, ledgerHeight);
+  ctxWave = setupCanvas(canvasWave, waveWidth, waveHeight);
+  ctxShape = setupCanvas(canvasShape, shapeWidth, shapeHeight);
+};
+
+const drawLedger = () => {
+  const c = ctxLedger;
+  c.fillStyle = 'rgb(0, 0, 0)';
+  c.fillRect(0, 0, ledgerWidth, ledgerHeight);
+  c.lineWidth = 1;
+  c.textBaseline = 'middle';
+  const currentRows = [];
+  for (let i = 0; i < state.visibleRows.length; i++) {
+    if (state.visibleRows[i].step === (stepCount - 1)) {
+      currentRows.push(i);
+    }
+  }
+  // The rows of this step, and the row and the column that the pointer is on.
+  for (const i of currentRows) {
+    c.fillStyle = 'rgba(244, 241, 0, 0.16)';
+    c.fillRect(0, (rowsTop + (i * rowHeight)), ledgerWidth, rowHeight);
+  }
+  if (hoverRow >= 0) {
+    c.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    c.fillRect(0, (rowsTop + (hoverRow * rowHeight)), ledgerWidth, rowHeight);
+  }
+  if (hoverColumn >= 0) {
+    c.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    c.fillRect((labelWidth + (hoverColumn * columnWidth)), 0, columnWidth, ledgerHeight);
+  }
+  // Labels on the left.
+  c.font = '13px ' + fontFamily;
+  c.textAlign = 'right';
+  c.fillStyle = '#a0a0a0';
+  c.fillText('size', (labelWidth - 10), (sizeBase - 22));
+  c.fillText('overtone', (labelWidth - 10), (numberTop + (numberHeight / 2)));
+  c.fillText('copies', (labelWidth - 10), (countTop + (countHeight / 2)));
+  // Base line of the sizes.
+  c.strokeStyle = '#444444';
+  c.beginPath();
+  c.moveTo(labelWidth, (sizeBase + 0.5));
+  c.lineTo(ledgerWidth, (sizeBase + 0.5));
+  c.stroke();
+  for (let i = 0; i < overtones.length; i++) {
+    const N = overtones[i];
+    const x = (labelWidth + (i * columnWidth));
+    const copies = state.after[i];
+    const changed = (copies !== state.before[i]);
+    // A line from the row of this step to each count that it changed.
+    if (changed && (currentRows.length > 0)) {
+      c.strokeStyle = 'rgba(244, 241, 0, 0.3)';
+      c.beginPath();
+      c.moveTo((x + (columnWidth / 2)), (countTop + countHeight));
+      c.lineTo((x + (columnWidth / 2)), (rowsTop + (currentRows[currentRows.length - 1] * rowHeight)));
+      c.stroke();
+    }
+    // Size: one copy of overtone N has a size of 1/N.
+    const oneCopy = (sizeScale / N);
+    c.fillStyle = '#2c2c2c';
+    c.fillRect((x + 3), (sizeBase - oneCopy), (columnWidth - 6), oneCopy);
+    if (copies > 0) {
+      c.fillStyle = colorPlus;
+      c.fillRect((x + 3), (sizeBase - Math.max(1, (copies * oneCopy))), (columnWidth - 6), Math.max(1, (copies * oneCopy)));
+    } else if (copies < 0) {
+      c.fillStyle = colorMinus;
+      c.fillRect((x + 3), (sizeBase + 1), (columnWidth - 6), Math.max(1, (-copies * oneCopy)));
+    }
+    // Number of the overtone.
+    c.font = ((N < 100) ? '10px ' : '8.5px ') + fontFamily;
+    c.textAlign = 'center';
+    c.fillStyle = ((N === 1) ? '#ffffff' : (isPrime(N) ? '#dddddd' : '#808080'));
+    c.fillText(N, (x + (columnWidth / 2)), (numberTop + (numberHeight / 2) + 1));
+    // Number of copies.
+    c.fillStyle = ((copies === 0) ? '#161616' : ((copies > 0) ? colorPlus : ((copies === -1) ? colorMinus : 'rgb(255, 50, 50)')));
+    c.fillRect((x + 1), countTop, (columnWidth - 2), countHeight);
+    c.font = ((copies === 0) ? '10px ' : 'bold 10px ') + fontFamily;
+    c.fillStyle = ((copies === 0) ? '#606060' : '#000000');
+    c.fillText(((copies < 0) ? ('−' + (-copies)) : copies), (x + (columnWidth / 2)), (countTop + (countHeight / 2) + 1));
+    if (changed) {
+      c.strokeStyle = colorNow;
+      c.strokeRect((x + 0.5), (countTop - 0.5), (columnWidth - 1), (countHeight + 1));
+    } else if (N === 1) {
+      c.strokeStyle = '#ffffff';
+      c.strokeRect((x + 0.5), (countTop - 0.5), (columnWidth - 1), (countHeight + 1));
+    }
+    // A line below a count that is final: no later step changes it.
+    if (isFinal(i)) {
+      c.fillStyle = '#cccccc';
+      c.fillRect((x + 1), (countTop + countHeight + 3), (columnWidth - 2), 2);
+    }
+  }
+  // Rows: one for each wheel, with a mark at each overtone that the wheel contains.
+  for (let i = 0; i < state.visibleRows.length; i++) {
+    const row = state.visibleRows[i];
+    const y = (rowsTop + (i * rowHeight));
+    c.font = '10px ' + fontFamily;
+    c.textAlign = 'right';
+    if (row.sign === 0) {
+      c.fillStyle = '#707070';
+      c.fillText(row.n, (labelWidth - 10), (y + (rowHeight / 2) + 1));
+      c.strokeStyle = '#808080';
+      c.strokeRect((labelWidth + (indexOf(row.n) * columnWidth) + 2.5), (y + 2.5), (columnWidth - 5), (rowHeight - 5));
+    } else {
+      c.fillStyle = ((row.sign > 0) ? colorPlus : colorMinus);
+      c.fillText((((row.sign > 0) ? '+ ' : '− ') + row.n), (labelWidth - 10), (y + (rowHeight / 2) + 1));
+      for (let N = row.n; N <= maxOvertone; N += row.n) {
+        c.fillRect((labelWidth + (indexOf(N) * columnWidth) + 2), (y + 2), (columnWidth - 4), (rowHeight - 4));
+      }
+    }
+  }
+};
+
+const drawWave = () => {
+  const c = ctxWave;
+  c.fillStyle = 'rgb(0, 0, 0)';
+  c.fillRect(0, 0, waveWidth, waveHeight);
+  const left = 6;
+  const right = (waveWidth - 6);
+  const middle = (waveHeight / 2);
+  const scale = 38;
+  c.lineWidth = 1;
+  c.strokeStyle = '#444444';
+  c.beginPath();
+  c.moveTo(left, (middle + 0.5));
+  c.lineTo(right, (middle + 0.5));
+  c.stroke();
+  const samples = ((right - left) * 3);
+  const plot = (f, color, lineWidth, dash) => {
+    c.strokeStyle = color;
+    c.lineWidth = lineWidth;
+    c.setLineDash(dash);
+    c.beginPath();
+    for (let i = 0; i < samples; i++) {
+      const fraction = ((i + 0.5) / samples);
+      const x = (left + (fraction * (right - left)));
+      const y = (middle - (f(fraction * 2 * Math.PI) * scale));
+      if (i === 0) {
+        c.moveTo(x, y);
+      } else {
+        c.lineTo(x, y);
+      }
+    }
+    c.stroke();
+    c.setLineDash([]);
+  };
+  if (state.addedWheels.length > 0) {
+    plot((t) => waveAt(state.addedWheels, t), 'rgba(244, 241, 0, 0.7)', 1, []);
+  }
+  plot(Math.sin, '#ffffff', 1, [3, 3]);
+  if (state.wheels.length > 0) {
+    plot((t) => waveAt(state.wheels, t), colorPlus, 1.5, []);
+  }
+};
+
+const drawShape = () => {
+  const c = ctxShape;
+  c.fillStyle = 'rgb(0, 0, 0)';
+  c.fillRect(0, 0, shapeWidth, shapeHeight);
+  const centerX = (shapeWidth / 2);
+  const centerY = (shapeHeight / 2);
+  const radius = 76;
+  c.lineWidth = 1;
+  c.strokeStyle = '#444444';
+  c.beginPath();
+  c.moveTo((centerX - 122), (centerY + 0.5));
+  c.lineTo((centerX + 122), (centerY + 0.5));
+  c.moveTo((centerX + 0.5), (centerY - 122));
+  c.lineTo((centerX + 0.5), (centerY + 122));
+  c.stroke();
+  c.strokeStyle = '#ffffff';
+  c.setLineDash([3, 3]);
+  c.beginPath();
+  c.ellipse(centerX, centerY, radius, radius, 0, 0, (2 * Math.PI));
+  c.stroke();
+  c.setLineDash([]);
+  if (state.path.length === 0) {
+    return;
+  }
+  const toX = (x) => (centerX + (x * radius));
+  const toY = (y) => (centerY - (y * radius));
+  // The jumps of the tip: from the end of each stroke to the start of the next stroke.
+  const many = (state.path.length > 600);
+  c.strokeStyle = (many ? 'rgba(0, 199, 225, 0.3)' : 'rgba(0, 199, 225, 0.55)');
+  c.beginPath();
+  for (let i = 0; i < state.path.length; i++) {
+    const stroke = state.path[i];
+    const next = state.path[(i + 1) % state.path.length];
+    c.moveTo(toX(stroke.x1), toY(stroke.y1));
+    c.lineTo(toX(next.x0), toY(next.y0));
+  }
+  c.stroke();
+  // The strokes, where the tip slides. A stroke that is too short to see is a dot: the tip stays there.
+  const dot = (many ? 1.5 : ((state.path.length > 100) ? 2 : 4));
+  c.strokeStyle = colorPlus;
+  c.fillStyle = colorPlus;
+  c.lineWidth = 2;
+  c.beginPath();
+  for (const stroke of state.path) {
+    const length = (Math.hypot((stroke.x1 - stroke.x0), (stroke.y1 - stroke.y0)) * radius);
+    if (length < dot) {
+      c.fillRect((toX((stroke.x0 + stroke.x1) / 2) - (dot / 2)), (toY((stroke.y0 + stroke.y1) / 2) - (dot / 2)), dot, dot);
+    } else {
+      c.moveTo(toX(stroke.x0), toY(stroke.y0));
+      c.lineTo(toX(stroke.x1), toY(stroke.y1));
+    }
+  }
+  c.stroke();
+  c.lineWidth = 1;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Controls
+// ---------------------------------------------------------------------------------------------------------------------
+
+const stopPlay = () => {
+  if (playTimer !== null) {
+    window.clearInterval(playTimer);
+    playTimer = null;
+  }
+};
+const goTo = (count) => {
+  stepCount = Math.max(0, Math.min(steps.length, count));
+  if (stepCount === steps.length) {
+    stopPlay();
+  }
+  update();
+};
+const setOrder = (newOrder) => {
+  stopPlay();
+  order = newOrder;
+  steps = buildSteps(order);
+  allRows = [];
+  for (let i = 0; i < steps.length; i++) {
+    for (const row of steps[i].rows) {
+      allRows.push({ n: row.n, sign: row.sign, step: i });
+    }
+  }
+  countsByStep = [];
+  for (let count = 0; count <= steps.length; count++) {
+    countsByStep.push(countsAfter(count));
+  }
+  hoverRow = -1;
+  goTo(1);
+};
+const togglePlay = () => {
+  if (playTimer !== null) {
+    stopPlay();
+    update();
+    return;
+  }
+  if (stepCount === steps.length) {
+    stepCount = 0;
+  }
+  playTimer = window.setInterval(() => {
+    goTo(stepCount + 1);
+  }, 1000);
+  goTo(stepCount + 1);
+};
+// A manual step also stops the automatic steps.
+const manualGoTo = (count) => {
+  stopPlay();
+  goTo(count);
+};
+
+document.getElementById('orderfrequency').addEventListener('click', () => setOrder('frequency'));
+document.getElementById('orderprime').addEventListener('click', () => setOrder('prime'));
+document.getElementById('stepfirst').addEventListener('click', () => manualGoTo(0));
+document.getElementById('stepprevious').addEventListener('click', () => manualGoTo(stepCount - 1));
+document.getElementById('stepnext').addEventListener('click', () => manualGoTo(stepCount + 1));
+document.getElementById('steplast').addEventListener('click', () => manualGoTo(steps.length));
+document.getElementById('stepplay').addEventListener('click', togglePlay);
+document.getElementById('stepslider').addEventListener('input', (event) => manualGoTo(parseInt(event.target.value, 10)));
+document.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+  if (event.key === 'ArrowRight') {
+    manualGoTo(stepCount + 1);
+  } else if (event.key === 'ArrowLeft') {
+    manualGoTo(stepCount - 1);
+  } else if (event.key === 'Home') {
+    manualGoTo(0);
+  } else if (event.key === 'End') {
+    manualGoTo(steps.length);
+  } else if (event.key === ' ') {
+    togglePlay();
+  } else {
+    return;
+  }
+  event.preventDefault();
+  // Keep the keys with this handler: a button or the slider with the focus must not also react.
+  if (document.activeElement && (document.activeElement !== document.body)) {
+    document.activeElement.blur();
+  }
+});
+
+const setHover = (column, row) => {
+  if ((column !== hoverColumn) || (row !== hoverRow)) {
+    hoverColumn = column;
+    hoverRow = row;
+    drawLedger();
+    document.getElementById('inspector').innerHTML = inspectText();
+  }
+};
+canvasLedger.addEventListener('mousemove', (event) => {
+  const bounds = canvasLedger.getBoundingClientRect();
+  const x = (event.clientX - bounds.left);
+  const y = (event.clientY - bounds.top);
+  let column = Math.floor((x - labelWidth) / columnWidth);
+  if ((x < labelWidth) || (column < 0) || (column >= overtones.length)) {
+    column = -1;
+  }
+  let row = Math.floor((y - rowsTop) / rowHeight);
+  if ((y < rowsTop) || (row < 0) || (row >= state.visibleRows.length)) {
+    row = -1;
+  }
+  setHover(column, row);
+});
+canvasLedger.addEventListener('mouseleave', () => setHover(-1, -1));
+window.addEventListener('resize', () => {
+  // The zoom of the browser changes the pixel ratio.
+  setupCanvases();
+  update();
+});
+
+setupCanvases();
+setOrder('frequency');
+
+// DOWNLOADLINKSTART
+// This code is removed in the downloaded html file.
+if (window.location.protocol === 'https:') {
+  const headerpanel = document.getElementById('headerpanel');
+  const headerpaneldownloadlink = document.createElement('div');
+  Object.assign(headerpaneldownloadlink.style, {
+    position: 'absolute',
+    left: '960px',
+    top: '0px',
+    width: '370px',
+    height: '40px'
+  });
+  headerpanel.appendChild(headerpaneldownloadlink);
+  const downloadlink = document.createElement('div');
+  downloadlink.title = 'Download html file with all the code, if you want to run it offline and tinker with the code.';
+  Object.assign(downloadlink.style, {
+    position: 'absolute',
+    left: '10px',
+    top: '8px',
+    width: '350px',
+    height: '24px',
+    cursor: 'pointer'
+  });
+  headerpaneldownloadlink.appendChild(downloadlink);
+  const downloadlink_svg = document.createElement('div');
+  Object.assign(downloadlink_svg.style, {
+    position: 'absolute',
+    left: '0px',
+    top: '4px',
+    width: '20px',
+    height: '20px',
+    cursor: 'pointer'
+  });
+  downloadlink_svg.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+      <path fill="#cccccc" d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+    </svg>
+  `;
+  downloadlink.appendChild(downloadlink_svg);
+  const downloadlink_text = document.createElement('div');
+  Object.assign(downloadlink_text.style, {
+    position: 'absolute',
+    left: '25px',
+    top: '4px',
+    width: '315px',
+    height: '20px',
+    color: '#cccccc',
+    fontSize: '13px',
+    lineHeight: '20px',
+    whiteSpace: 'nowrap'
+  });
+  downloadlink_text.innerHTML = 'Download';
+  downloadlink.appendChild(downloadlink_text);
+  let downloaded = false;
+  downloadlink.addEventListener('click', async () => {
+    if (downloaded) {
+      return;
+    }
+    downloaded = true;
+    downloadlink.title = '';
+    downloadlink.style.cursor = 'default';
+    downloadlink_svg.style.display = 'none';
+    downloadlink_text.innerHTML = 'downloading html file...';
+    try {
+      const response = await fetch(window.location.href);
+      let html = await response.text();
+      html = html.replace(/\/\/ DOWNLOADLINKSTART[\s\S]*?\/\/ DOWNLOADLINKEND/g, '');
+      const blob = new Blob([html], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateYYYYMMDD = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.href = url;
+      a.download = `SieveOnOvertonesSawtooth_${dateYYYYMMDD}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      downloadlink_text.innerHTML = 'downloaded to your Downloads folder';
+      setTimeout(() => {
+        downloadlink_text.innerHTML = '';
+      }, 2000);
+    } catch (error) {
+      downloadlink_text.innerHTML = 'download error';
+      setTimeout(() => {
+        downloadlink_text.innerHTML = '';
+      }, 2000);
+    }
+  });
+}
+// DOWNLOADLINKEND
+
+  </script>
+</body>
+</html>
