@@ -228,6 +228,89 @@ harmonics, the positions are within approximately 1.5% of these values.
 | ----- | ------ | ------ | ------ | ------- | ------- | ------- | ------- | ------ |
 | Tip   | (1, 0) | (1, 0) | (0, 1) | (-1, 1) | (-1, 0) | (0, -1) | (0, -1) | (0, 0) |
 
+### Other variations that pass the origin
+
+The sawtooth wave is one case of a rule. In a variation, each wheel n has a sign c(n): +, - or 0 (no wheel). The sign
+of a product must be the product of the signs. The tip of the top-right stack is then at (Y(θ + π/2), Y(θ)), with
+
+```text
+Y(θ) = Σ μ(n)·c(n)·sin(nθ)/n
+```
+
+The tip passes the origin when Y has two zeros that are a quarter of a turn apart. Y(-θ) = -Y(θ), so that occurs when
+Y is 0 at 45°, at 135° or at 90°.
+
+| Y is 0 at | The tip passes the origin at  |
+| --------- | ----------------------------- |
+| 45°       | 7/8 of a turn                 |
+| 135°      | 3/8 of a turn                 |
+| 90°       | 0, 1/4, 1/2 and 3/4 of a turn |
+
+Let W be the plain wave of the odd wheels only, W(θ) = Σ c(n)·sin(nθ)/n for the odd n. Let s be the sign of the wheel
+at 2, with s = 0 if there are no even wheels. The steps of the section before this one then give:
+
+```text
+Y(45°)  = ½·[1/W(45°) - s/W(90°)]
+Y(135°) = ½·[1/W(45°) + s/W(90°)]
+Y(90°)  = 1/W(90°)
+```
+
+Thus there are three ways to pass the origin:
+
+- **W has the same height at 45° and at 90°, and there is a wheel at 2.** The tip passes one time in each turn: at 7/8
+  of a turn if the wheel at 2 has the sign +, and at 3/8 of a turn if it has the sign -. For the sawtooth wave, W is
+  the square wave. The square wave is flat, so the two heights are equal.
+- **W is infinite at 90°.** The tip passes four times in each turn, at 0, 1/4, 1/2 and 3/4 of a turn.
+- **W is infinite at 45°, and there are no even wheels.** The tip passes four times in each turn, at 1/8, 3/8, 5/8 and
+  7/8 of a turn.
+
+This table gives the result for some variations.
+
+| Variation                                                                    | Does the tip pass the origin?   |
+| ---------------------------------------------------------------------------- | ------------------------------- |
+| All the wheels (the sawtooth wave)                                           | Yes, at 7/8 of a turn           |
+| No multiples of primes that are 1 or 7 modulo 8 (7, 17, 23, 31, 41, 47, ...) | Yes, at 7/8 of a turn           |
+| No multiples of a prime that is 3 or 5 modulo 8 (3, 5, 11, 13, 19, 29, ...)  | No                              |
+| No even wheels (the square wave of `index.html`)                             | No                              |
+| Odd wheels only, with the signs +, -, +, -, ...                              | Yes, at 0, 1/4, 1/2 and 3/4     |
+| Odd wheels only, with the signs +, +, -, -, ...                              | Yes, at 1/8, 3/8, 5/8 and 7/8   |
+| All the wheels, with the sizes 1/n^1.5, 1/n² or 1/n³                         | No                              |
+
+- **Primes that are 1 or 7 modulo 8.** Without the multiples of p, the wave W is the square wave minus a square wave
+  that is p times as fast and has 1/p of the size. Its height at 45° has the factor 1 - (the sign of sin(p·45°))/p,
+  and its height at 90° has the factor 1 - (the sign of sin(p·90°))/p. The two signs are equal when p is 1 or 7
+  modulo 8. Then the heights stay equal, for each set of such primes. A set that contains primes that are 3 or 5
+  modulo 8 passes the origin only if their factors cancel exactly. No set of up to four such primes below 400 does.
+- **The signs +, -, +, -, ...** W(90°) is the sum of 1/n for the odd n, which is infinite. Thus Y(90°), the sum of
+  μ(n)/n for the odd n, is 0. That is the sum of the section "Why the circle closes".
+- **The signs +, +, -, -, ...** The same sum occurs at 45°.
+- **Not a closed shape.** For these two patterns of signs, the plain wave is not limited in size, so the top-left stack
+  does not make a shape of a limited size.
+- **Other sizes.** The flat top of the square wave is a property of the sizes 1/n. With all the wheels and the sizes
+  1/n^1.5, 1/n² and 1/n³, the lowest distances of the tip to the origin are 0.34, 0.55 and 0.79 times the radius of
+  the first wheel.
+- **Some other patterns of signs.** The Kronecker symbol (D/n) gives a pattern of signs for each discriminant D. Some
+  of these pass the origin one time in each turn: (33/n) and (57/n) at 7/8 of a turn, (17/n) without the multiples of
+  3 at 7/8 of a turn, and (5/n) without the multiples of 3 and (13/n) without the multiples of 5 at 3/8 of a turn. For
+  these, the equal heights are a relation between class numbers, for example h(-264) = 2·h(-132) for D = 33.
+
+Some variations are not on the origin at 7/8 of a turn, but their tip comes near the origin at an angle close to it.
+Without the multiples of 13, the tip comes to approximately 0.02 times the radius of the first wheel from the origin
+(1.4 pixels in the page). Without the multiples of 29 that distance is 0.007, and without the multiples of 11 and 13
+it is approximately 0.002.
+
+The height of the tip of the top-right stack of `index.html` is 0 at 1/16, 7/16, 9/16 and 15/16 of a turn. These
+zeros are an eighth or three eighths of a turn apart, not a quarter. Thus that tip passes the horizontal axis there,
+at 2√2/π (0.90) times the radius of the first wheel from the origin, and it does not pass the origin.
+
+These results are from two calculations. The first gives the exact value of Y at an angle that is a fraction of a
+turn, from Dirichlet L-functions. The second is a numeric scan of a full turn with 32768 harmonics. The scan agrees
+with the rule for the 232 sets of up to three primes below 32: 205 sets agree directly, and for the other 27 sets the
+tip comes near the origin but the exact value at 7/8 of a turn is not 0. The patterns (D/n) were calculated exactly at
+45°, 90° and 135° for each fundamental discriminant D up to 120 in absolute value. The scan cannot show the
+difference between a tip that comes very near the origin and a tip that passes it at an angle that is not a simple
+fraction of a turn. Thus such passes are possible, but none is known.
+
 ## Reference
 
 H. Davenport, "On some infinite series involving arithmetical functions", The Quarterly Journal of Mathematics 8
