@@ -32,8 +32,9 @@ build and stops the build if they change.
 | 1 | `window_supply` | Sections 6, 8, 9: "statistically representative" | infinitely many windows `[p_n², p_{n+1}²)` contain a candidate tuple | **equivalent to the conjecture itself** (proved: `windowSupply_iff`) |
 | 2 | `hardy_littlewood_asymptotic` | title and conclusion | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` it is the prime number theorem. The constant `𝔖(H)` is proved to exist. |
 
-A third `sorry`, equation (15) of the paper (`eliminator_mean_half`), was removed on
-4 December 2026: nothing needs it (see [Equation (15)](#equation-15-is-not-in-the-project)).
+A third `sorry` (`eliminator_mean_half`: the mean of `J_p / p` tends to 1/2) was removed on
+4 December 2026, from this project and from the paper: nothing needs it (see
+[The eliminator mean was removed](#the-eliminator-mean-was-removed)).
 
 So the honest summary is: the formalization verifies the sieve, the counting, the constants
 and the limits of the paper, and it shows precisely that the remaining step is not a detail
@@ -50,7 +51,7 @@ but the whole difficulty of the conjecture.
 | `BitstringSieve/SieveBound.lean` | §6 | `p_n · ρ(p_n) → ∞` by an elementary argument | 0 |
 | `BitstringSieve/Border.lean` | §6 | border of candidate elimination; `A_{k,p_n} → ∞` | 0 |
 | `BitstringSieve/Bitmatrix.lean` | §7, §8 | bitmatrix, `J`, eq. (14), row index of elimination | 0 |
-| `BitstringSieve/RowBalance.lean` | §8 | eq. (16) with an error bound and as a limit | 0 |
+| `BitstringSieve/RowBalance.lean` | §8 | eq. (15) with an error bound and as a limit | 0 |
 | `BitstringSieve/SingularSeries.lean` | §5 | the constant of the conjecture exists, for every pattern | 0 |
 | `BitstringSieve/Main.lean` | §6, §8, §9 | the final step; the two `sorry`s | 2 |
 | `BitstringSieve/Audit.lean` | | counts the `sorry`s, checks the axioms | 0 |
@@ -78,14 +79,15 @@ but the whole difficulty of the conjecture.
 | §8 | Row index of elimination `R(c) = 1 + ((J·c) mod p_n)`. | `eliminated_row_iff` |
 | §8 | A manipulated `J` does not change the first row. | `first_row_independent_of_J` |
 | §8 | All rows together eliminate `φ(p_{n−1}#)` candidates. | `sum_rowElims` |
-| eq. (16), corrected | Every row eliminates `φ(p_{n−1}#) / p_n` candidates up to an error of at most `2^{n−1}`; the ratio tends to 1, for every choice of rows. | `rowElims_balance`, `rowElims_ratio_tendsto` |
+| eq. (15), corrected | Every row eliminates `φ(p_{n−1}#) / p_n` candidates up to an error of at most `2^{n−1}`; the ratio tends to 1, for every choice of rows. | `rowElims_balance`, `rowElims_ratio_tendsto` |
 | §9 | If the windows are statistically representative, there are infinitely many prime tuples. | `infinitelyMany_of_representative` |
 | §9 | "Infinitely many windows contain a candidate tuple" ⇔ "infinitely many prime tuples". | `windowSupply_iff` |
 
 Three of these proofs are not in the paper. `A_{k,p_n} → ∞` is stated in the paper without
 proof; the proof here (`SieveBound.lean`) needs neither Mertens' theorem nor the prime
-number theorem. Equation (16) was argued statistically in the paper; here it is a theorem
-(Legendre's inclusion–exclusion, `resCount_bound`), and it does not use equation (15). The
+number theorem. Equation (15) was argued statistically in the paper; here it is a theorem
+(Legendre's inclusion–exclusion, `resCount_bound`), and it does not use the mean of
+`J_p / p`. The
 paper computes the constant for twin primes; `SingularSeries.lean` proves that the same
 limit exists for every pattern (each prime `p > k²` gives a factor between `1 − k²/p²` and
 1, `tuple_factor_bounds`).
@@ -211,10 +213,10 @@ The constants are right because in the ratio `G_{p_n,1}^k / G_{p_n,k}` of equati
 factors `e^{−γ}` cancel. The frequency is wrong because the sieve heuristic at the level
 `√x` is not exact (Pólya, *Heuristic reasoning in the theory of numbers*, 1959).
 
-## Equation (15) is not in the project
+## The eliminator mean was removed
 
-Equation (15) of the paper says that the mean of `J_{p_n} / p_n` over the first `n` primes
-tends to 1/2. Until 4 December 2026 the project had this statement as a third `sorry`:
+Until December 2026 the paper had an equation (15) that said: the mean of `J_{p_n} / p_n`
+over the first `n` primes tends to 1/2. The project had this statement as a third `sorry`:
 
 ```lean
 theorem eliminator_mean_half :
@@ -223,9 +225,10 @@ theorem eliminator_mean_half :
       atTop (𝓝 (1 / 2))
 ```
 
-It was removed, because the proof does not need it.
+On 4 December 2026 it was removed from the project and from the paper, because the proof
+does not need it. The equation that is now (15) in the paper was (16) until then.
 
-* The paper uses it to argue that the rows of the bitmatrix get equal numbers of
+* The paper used it to argue that the rows of the bitmatrix get equal numbers of
   eliminations. That is proved for *every* residue class and therefore for every possible
   value of `J` (`resCount_bound`, `rowElims_balance`). The "demon" paragraph of the paper
   is a theorem.
@@ -234,8 +237,6 @@ It was removed, because the proof does not need it.
   number per prime (`−(p_{n−1}#)⁻¹ mod p_n`), with no family to average over. Problems of
   this kind (for example the distribution of `((p−1)/2)!` or of the Wilson quotients modulo
   `p`) are open, and "primes do not divide each other" does not give it.
-* The revision of December 2026 of the paper calls it an observation and says that the
-  rest does not depend on it.
 
 ## Corrections to the paper
 
@@ -266,13 +267,13 @@ PDF); each item says how.
    eliminations per row of `M_11` are `5, 4, 4, 5, 3, 6, 3, 5, 4, 4, 5` (`table_M11`), and
    the first row has 5 eliminations for every `J`, not 4. *In the paper now:* the table
    has the values of the formula (`checks/table1.py`); every column adds up to 48.
-4. **Equation (16)** had `n` on the right of a limit over `n`. The correct statement is
+4. **Equation (15)** (it was equation (16)) had `n` on the right of a limit over `n`. The correct statement is
    "the ratio tends to 1" (`rowElims_ratio_tendsto`). *In the paper now:* the limit of the
    ratio, and the bound `2^{n−1}` on the difference (`rowElims_balance`).
-5. **Equation (15)** was stated without proof and is not needed (see
-   [above](#equation-15-is-not-in-the-project)). *In the
-   paper now:* it is called an observation, with the measured mean 0.5008, and the text
-   says that the rest does not depend on it.
+5. **The mean of `J_p / p`** (it was equation (15)) was stated without proof and is not
+   needed (see [above](#the-eliminator-mean-was-removed)). *In the paper now:* the equation
+   and the comparison with dice are removed; the paragraph that followed says that it
+   holds for every possible value of `J`.
 6. **Equations (10) and (12)**: the sign `≈` hides a factor `(e^γ/2)^k` (see `sorry` 1,
    point 3). *In the paper now:* a paragraph after equation (10) and a sentence after
    equation (12) give this factor.

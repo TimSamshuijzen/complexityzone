@@ -1,10 +1,11 @@
 import BitstringSieve.Bitmatrix
 
 /-!
-# Section 8, equation (16): every row gets its fair share of eliminations
+# Section 8, equation (15): every row gets its fair share of eliminations
 
-The paper states equation (16) as a limit whose right-hand side still depends on `n`, and
-argues for it statistically.  The statement that is meant is: the number of candidate primes
+Up to its revision of July 2026 the paper stated this equation (then numbered (16)) as a
+limit whose right-hand side still depends on `n`, and argued for it statistically.  The
+statement that is meant is: the number of candidate primes
 eliminated in a row of the bitmatrix is asymptotically `φ(p_{n-1}#) / p_n`, the same for
 every row.  That statement is true, and it is proved here, with an explicit error bound and
 without any statistical assumption.
@@ -12,14 +13,14 @@ without any statistical assumption.
 * `resCount_bound`: among the numbers below `x`, the candidate primes of `S_{p_n}` in one
   residue class modulo a prime `q > p_n` number `(x / q) · φ(p_n#) / p_n#`, with an error of
   at most `2 ^ n` (Legendre's inclusion–exclusion, written as an induction on `n`).
-* `rowElims_balance`: **equation (16) with an error bound**.  Every row of the bitmatrix
+* `rowElims_balance`: **equation (15) with an error bound**.  Every row of the bitmatrix
   `M_{p_{n+1}}` eliminates `φ(p_n#) / p_{n+1}` candidate primes, up to an error of at most
   `2 ^ n`.
-* `rowElims_ratio_tendsto`: **equation (16) as a limit**.  The number of eliminations in a
+* `rowElims_ratio_tendsto`: **equation (15) as a limit**.  The number of eliminations in a
   row, divided by `φ(p_n#) / p_{n+1}`, tends to `1`, whichever row is chosen for each `n`.
 
-In particular equation (15), the statement about the average of `J_p / p`, is not needed
-for equation (16).
+In particular the statement that the average of `J_p / p` tends to `1/2` is not needed for
+it.  That statement was an equation of the paper until December 2026; it had no proof.
 
 Everything in this file is proved.
 -/
@@ -217,7 +218,7 @@ theorem rowElims_eq_resCount (n r' : ℕ) (hn : 1 ≤ n) :
     rw [hc0, Nat.coprime_zero_left] at hcop
     omega
 
-/-- **Equation (16), with an explicit error bound.**  Every row of the bitmatrix
+/-- **Equation (15), with an explicit error bound.**  Every row of the bitmatrix
 `M_{p_{n+1}}` eliminates `φ(p_n#) / p_{n+1}` candidate primes, up to an error of at most
 `2 ^ n`. -/
 theorem rowElims_balance (n r' : ℕ) :
@@ -249,7 +250,7 @@ theorem rowElims_balance (n r' : ℕ) :
     rw [hmain] at h
     exact h
 
-/-! ### The limit form of equation (16) -/
+/-! ### The limit form of equation (15) -/
 
 theorem prm_succ_le_two_mul (n : ℕ) : prm (n + 1) ≤ 2 * prm n := by
   obtain ⟨p, hp, hlt, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (prm n) (prm_pos n).ne'
@@ -275,7 +276,7 @@ theorem factorial_le_totient_primorial (n : ℕ) :
     have := lt_prm (n + 1)
     exact Nat.mul_le_mul ih (by omega)
 
-/-- **Equation (16) as a limit.**  The number of candidate primes eliminated in a row of the
+/-- **Equation (15) as a limit.**  The number of candidate primes eliminated in a row of the
 bitmatrix `M_{p_{n+1}}`, divided by `φ(p_n#) / p_{n+1}`, tends to `1`; the row may be chosen
 freely for each `n`. -/
 theorem rowElims_ratio_tendsto (r : ℕ → ℕ) :

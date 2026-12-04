@@ -1,4 +1,5 @@
-# Numerical check of equation (15): mean of J_p / p over the first n primes.
+# Numerical check of the statement "the mean of J_p / p over the first n primes tends to
+# 1/2".  It was equation (15) of the paper until it was removed in December 2026.
 import numpy as np
 
 def primes_upto(m):

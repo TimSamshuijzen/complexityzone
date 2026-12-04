@@ -38,9 +38,10 @@ There are two, and they are both in this file.
 `twin_prime_asymptotic` on the second.  Nothing else in the project depends on a `sorry`;
 `Audit.lean` checks this.
 
-Equation (15) of the paper (the average of `J_p / p` over the primes tends to `1/2`) is not
-stated in this project.  It is an observation without a proof, and nothing needs it:
-equation (16) is proved without it in `RowBalance.lean`.
+Until December 2026 the paper and this project had one more statement: the average of
+`J_p / p` over the primes tends to `1/2`.  It had no proof and nothing needs it (the balance
+of the rows, equation (15), is proved without it in `RowBalance.lean`), so it was removed
+from both.
 -/
 
 open scoped BigOperators Topology

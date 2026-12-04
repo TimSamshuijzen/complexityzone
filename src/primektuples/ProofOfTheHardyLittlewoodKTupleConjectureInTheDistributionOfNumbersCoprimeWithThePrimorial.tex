@@ -8063,19 +8063,7 @@ J_{13} &= 10 \\
 \end{flushleft}
 
 \begin{flushleft}
-In the long run, with ever increasing $n$, the distribution of $J_{p_{n}}$ over $n$ appears to be statistically the same as the distribution of throwing $(p_{n} - 1)$-sided dice. We have no proof of this, it is an observation. For the first $20000$ primes the average below is $0.5008$. The observation is:
-\end{flushleft}
-
-\begin{flushleft}
-\begin{equation}
-\begin{aligned}
-\lim_{n\to\infty} \frac{\sum_{q=1}^{n} \frac{J_{p_{q}}}{p_{q}}}{n} &= \frac{1}{2} \\
-\end{aligned}
-\end{equation}
-\end{flushleft}
-
-\begin{flushleft}
-What follows does not depend on this observation, it holds for every possible value of $J_{p_{n}}$. On average, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations, implying that there cannot emerge a sustained bias for near-future eliminations over far-future eliminations, and therefore it is impossible for some everlasting rogue wave of bias to appear after some large prime, that somehow purposely eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$. Furthermore, even if the values of $J_{p_{n}}$ were not stochastic, its impact is not enough to create any significant bias. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
+For every possible value of $J_{p_{n}}$, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations, implying that there cannot emerge a sustained bias for near-future eliminations over far-future eliminations, and therefore it is impossible for some everlasting rogue wave of bias to appear after some large prime, that somehow purposely eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
 \end{flushleft}
 
 \begin{flushleft}
@@ -8113,7 +8101,7 @@ In the above table for bitmatrix $M_{11}$, with $11$ being a low prime, the diff
 \end{flushleft}
 
 \begin{flushleft}
-We can summarize this as follows. Let $E_{p_{n}, row(r)}$ be the number of eliminations in row index $r \in \mathbb{N};r \ge 1, r \le p_{n}$ in bitmatrix $M_{p_{n}}$. Then, as $n$ increases, the number of eliminations in each row, divided by the average value $\frac{p_{n-1}\#_{1}}{p_{n}} = \frac{1}{p_{n}} \prod_{i=1}^{n-1} (p_{i} - 1)$, converges to $1$:
+We can summarize this as follows. Let $E_{p_{n}, row(r)}$ be the number of eliminations in row index $r \in \mathbb{N};r \ge 1, r \le p_{n}$ in bitmatrix $M_{p_{n}}$. Then, as $n$ increases, the ratio of $E_{p_{n}, row(r)}$ to the average value $\frac{p_{n-1}\#_{1}}{p_{n}}$ converges to $1$:
 \end{flushleft}
 
 \begin{flushleft}
@@ -8125,7 +8113,7 @@ We can summarize this as follows. Let $E_{p_{n}, row(r)}$ be the number of elimi
 \end{flushleft}
 
 \begin{flushleft}
-This holds for every choice of the row $r$ for each $n$. For every row, the difference between $E_{p_{n}, row(r)}$ and the average value is at most $2^{n-1}$, which follows from the inclusion-exclusion principle over the $2^{n-1}$ divisors of $p_{n-1}\#$.
+This holds for every choice of the row $r$ for each $n$: by inclusion-exclusion, the difference between $E_{p_{n}, row(r)}$ and the average value is at most $2^{n-1}$.
 \end{flushleft}
 
 \begin{flushleft}
