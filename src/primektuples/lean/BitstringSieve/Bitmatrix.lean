@@ -17,8 +17,8 @@ The bitmatrix `M_{p_{n+1}}` is the bitstring `S_{p_{n+1}}` written as `p_{n+1}` 
   so the *average* number of eliminations per row is exactly `φ(p_{n-1}#) / p_n`.
 * `table_M11`: the number of eliminations per row of `M_11`.
 
-Everything in this file is proved.  The statistical claims of Section 8 (equations (15) and
-(16)) are in `RowBalance.lean` and `Main.lean`.
+Everything in this file is proved.  Equation (16) of Section 8 is in `RowBalance.lean`.
+Equation (15), an observation without a proof, is not part of the project; nothing needs it.
 -/
 
 set_option maxRecDepth 100000

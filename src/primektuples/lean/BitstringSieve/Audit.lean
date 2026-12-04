@@ -6,12 +6,12 @@ import BitstringSieve.Main
 This file proves nothing.  When it is compiled it inspects every declaration of the project
 and stops the build with an error unless all of the following hold.
 
-* Exactly three declarations contain a `sorry`: `eliminator_mean_half`, `window_supply` and
+* Exactly two declarations contain a `sorry`: `window_supply` and
   `hardy_littlewood_asymptotic`.
 * Exactly three more theorems depend on one of them: `infinitely_many_prime_tuples`,
   `twin_prime_conjecture` and `twin_prime_asymptotic`.
 * The project uses no axioms other than Lean's three standard ones (`propext`,
-  `Classical.choice`, `Quot.sound`) and, for the six theorems above, `sorryAx`.  In
+  `Classical.choice`, `Quot.sound`) and, for the five theorems above, `sorryAx`.  In
   particular there is no `native_decide`.
 
 It then prints the numbers.
@@ -89,7 +89,6 @@ run_cmd do
   -- 1. the declarations that contain a `sorry`
   let direct := (names.filter (containsSorry env)).qsort Name.lt
   let expectedDirect : Array Name := (#[
-    `BitstringSieve.eliminator_mean_half,
     `BitstringSieve.window_supply,
     `BitstringSieve.hardy_littlewood_asymptotic] : Array Name).qsort Name.lt
   unless direct == expectedDirect do
@@ -98,7 +97,6 @@ run_cmd do
   let (flags, _) := Id.run ((thms.mapM (reachesSorry env)).run {})
   let dependent := (((thms.zip flags).filter (·.2)).map (·.1)).qsort Name.lt
   let expectedDependent : Array Name := (#[
-    `BitstringSieve.eliminator_mean_half,
     `BitstringSieve.window_supply,
     `BitstringSieve.hardy_littlewood_asymptotic,
     `BitstringSieve.infinitely_many_prime_tuples,

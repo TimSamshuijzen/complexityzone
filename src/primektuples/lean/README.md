@@ -15,23 +15,25 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 211 |
+| Theorems in the project | 210 |
 | Proved completely (no `sorry`) | 205 |
-| Theorems that contain a `sorry` | **3** |
-| Theorems that depend on one of those three | 3 |
+| Theorems that contain a `sorry` | **2** |
+| Theorems that depend on one of those two | 3 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
 
 These numbers are not typed by hand: `BitstringSieve/Audit.lean` computes them during the
 build and stops the build if they change.
 
 **Sections 2 to 8 of the paper are proved**, some of them in a corrected form (see
-[Corrections](#corrections-to-the-paper)). **The last step is not.** The three `sorry`s are:
+[Corrections](#corrections-to-the-paper)). **The last step is not.** The two `sorry`s are:
 
 | # | Lean name | Paper | What it says | Status |
 | --- | --- | --- | --- | --- |
-| 1 | `eliminator_mean_half` | eq. (15) | the mean of `J_p / p` tends to 1/2 | open problem; not needed for anything |
-| 2 | `window_supply` | Sections 6, 8, 9: "statistically representative" | infinitely many windows `[p_n², p_{n+1}²)` contain a candidate tuple | **equivalent to the conjecture itself** (proved: `windowSupply_iff`) |
-| 3 | `hardy_littlewood_asymptotic` | title and conclusion | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` it is the prime number theorem. The constant `𝔖(H)` is proved to exist. |
+| 1 | `window_supply` | Sections 6, 8, 9: "statistically representative" | infinitely many windows `[p_n², p_{n+1}²)` contain a candidate tuple | **equivalent to the conjecture itself** (proved: `windowSupply_iff`) |
+| 2 | `hardy_littlewood_asymptotic` | title and conclusion | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` it is the prime number theorem. The constant `𝔖(H)` is proved to exist. |
+
+A third `sorry`, equation (15) of the paper (`eliminator_mean_half`), was removed on
+4 December 2026: nothing needs it (see [Equation (15)](#equation-15-is-not-in-the-project)).
 
 So the honest summary is: the formalization verifies the sieve, the counting, the constants
 and the limits of the paper, and it shows precisely that the remaining step is not a detail
@@ -50,7 +52,7 @@ but the whole difficulty of the conjecture.
 | `BitstringSieve/Bitmatrix.lean` | §7, §8 | bitmatrix, `J`, eq. (14), row index of elimination | 0 |
 | `BitstringSieve/RowBalance.lean` | §8 | eq. (16) with an error bound and as a limit | 0 |
 | `BitstringSieve/SingularSeries.lean` | §5 | the constant of the conjecture exists, for every pattern | 0 |
-| `BitstringSieve/Main.lean` | §6, §8, §9 | the final step; the three `sorry`s | 3 |
+| `BitstringSieve/Main.lean` | §6, §8, §9 | the final step; the two `sorry`s | 2 |
 | `BitstringSieve/Audit.lean` | | counts the `sorry`s, checks the axioms | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
@@ -88,30 +90,9 @@ paper computes the constant for twin primes; `SingularSeries.lean` proves that t
 limit exists for every pattern (each prime `p > k²` gives a factor between `1 − k²/p²` and
 1, `tuple_factor_bounds`).
 
-## The three `sorry`s, and how to tackle them
+## The two `sorry`s, and how to tackle them
 
-### 1. `eliminator_mean_half` — equation (15)
-
-```lean
-theorem eliminator_mean_half :
-    Tendsto (fun n : ℕ =>
-      (∑ i ∈ Finset.Icc 1 n, (J (prm i) (primorial (prm (i - 1))) : ℝ) / prm i) / n)
-      atTop (𝓝 (1 / 2))
-```
-
-* **Advice: remove it from the proof.** It is not needed. The paper uses it to argue that
-  the rows of the bitmatrix get equal numbers of eliminations. That is now proved for
-  *every* residue class and therefore for every possible value of `J`
-  (`resCount_bound`, `rowElims_balance`). The "demon" paragraph of the paper is a theorem.
-* As a statement of its own it is believable: the mean over the first 20 000 primes is
-  0.5008 (`checks/eliminator_mean.py`). But it is an equidistribution statement about one
-  number per prime (`−(p_{n−1}#)⁻¹ mod p_n`), with no family to average over. Problems of
-  this kind (for example the distribution of `((p−1)/2)!` or of the Wilson quotients modulo
-  `p`) are open, and "primes do not divide each other" does not give it.
-* If you keep it in the paper, call it an observation or a conjecture. (The revision of
-  December 2026 calls it an observation.)
-
-### 2. `window_supply` — the missing step
+### 1. `window_supply` — the missing step
 
 ```lean
 theorem window_supply (H : Finset ℕ) (hadm : Admissible H) : WindowSupply H
@@ -204,7 +185,7 @@ What can be done:
   symmetric countermodel of point 1, (b) does not predict "actual ≈ expected"
   with ratio 1, and (c) does not also apply to the short windows of point 4.
 
-### 3. `hardy_littlewood_asymptotic` — the asymptotic frequency
+### 2. `hardy_littlewood_asymptotic` — the asymptotic frequency
 
 ```lean
 theorem hardy_littlewood_asymptotic (H : Finset ℕ) (hne : H.Nonempty) (hadm : Admissible H) :
@@ -221,7 +202,7 @@ theorem hardy_littlewood_asymptotic (H : Finset ℕ) (hne : H.Nonempty) (hadm : 
   number theorem. It is not in Mathlib v4.19, but it has been formalized in Lean (the
   PrimeNumberTheoremAnd project). With that project as a dependency this case can be
   proved.
-* **`k ≥ 2`** is open, and it implies `sorry` 2.
+* **`k ≥ 2`** is open, and it implies `sorry` 1.
 
 Note that the paper derives the right *constants* but not the right *frequency*. If the
 estimates (10) and (12) are added up over all windows, the result is `(2e^{−γ})^k` times the
@@ -229,6 +210,32 @@ Hardy–Littlewood prediction (1.123 for primes, 1.261 for twin primes; see the 
 The constants are right because in the ratio `G_{p_n,1}^k / G_{p_n,k}` of equation (9) the
 factors `e^{−γ}` cancel. The frequency is wrong because the sieve heuristic at the level
 `√x` is not exact (Pólya, *Heuristic reasoning in the theory of numbers*, 1959).
+
+## Equation (15) is not in the project
+
+Equation (15) of the paper says that the mean of `J_{p_n} / p_n` over the first `n` primes
+tends to 1/2. Until 4 December 2026 the project had this statement as a third `sorry`:
+
+```lean
+theorem eliminator_mean_half :
+    Tendsto (fun n : ℕ =>
+      (∑ i ∈ Finset.Icc 1 n, (J (prm i) (primorial (prm (i - 1))) : ℝ) / prm i) / n)
+      atTop (𝓝 (1 / 2))
+```
+
+It was removed, because the proof does not need it.
+
+* The paper uses it to argue that the rows of the bitmatrix get equal numbers of
+  eliminations. That is proved for *every* residue class and therefore for every possible
+  value of `J` (`resCount_bound`, `rowElims_balance`). The "demon" paragraph of the paper
+  is a theorem.
+* As a statement of its own it is believable: the mean over the first 20 000 primes is
+  0.5008 (`checks/eliminator_mean.py`). But it is an equidistribution statement about one
+  number per prime (`−(p_{n−1}#)⁻¹ mod p_n`), with no family to average over. Problems of
+  this kind (for example the distribution of `((p−1)/2)!` or of the Wilson quotients modulo
+  `p`) are open, and "primes do not divide each other" does not give it.
+* The revision of December 2026 of the paper calls it an observation and says that the
+  rest does not depend on it.
 
 ## Corrections to the paper
 
@@ -262,16 +269,17 @@ PDF); each item says how.
 4. **Equation (16)** had `n` on the right of a limit over `n`. The correct statement is
    "the ratio tends to 1" (`rowElims_ratio_tendsto`). *In the paper now:* the limit of the
    ratio, and the bound `2^{n−1}` on the difference (`rowElims_balance`).
-5. **Equation (15)** was stated without proof and is not needed (see `sorry` 1). *In the
+5. **Equation (15)** was stated without proof and is not needed (see
+   [above](#equation-15-is-not-in-the-project)). *In the
    paper now:* it is called an observation, with the measured mean 0.5008, and the text
    says that the rest does not depend on it.
-6. **Equations (10) and (12)**: the sign `≈` hides a factor `(e^γ/2)^k` (see `sorry` 2,
+6. **Equations (10) and (12)**: the sign `≈` hides a factor `(e^γ/2)^k` (see `sorry` 1,
    point 3). *In the paper now:* a paragraph after equation (10) and a sentence after
    equation (12) give this factor.
 
 Not changed in the paper: the sentences of Sections 6, 8 and 9 and of the conclusion that
 call the region ahead of `p_n²` statistically representative and the conjecture proved.
-That step is `sorry` 2 (`window_supply`), and what to do with it is for the author to
+That step is `sorry` 1 (`window_supply`), and what to do with it is for the author to
 decide.
 
 Two misprints in the paragraph about prime quadruplets of Section 4 are corrected in the
@@ -300,6 +308,6 @@ lake exe cache get
 lake build
 ```
 
-`lake build` prints three `declaration uses 'sorry'` warnings (all in `Main.lean`) and one
+`lake build` prints two `declaration uses 'sorry'` warnings (all in `Main.lean`) and one
 line that starts with `AUDIT:`. On this computer the toolchain is in WSL (Ubuntu): the build
 folder is `~/primektuples-lean` and `~/sync-build.sh` copies the sources and builds.

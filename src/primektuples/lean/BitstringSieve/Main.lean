@@ -26,19 +26,21 @@ above.  This file makes the missing step precise.
 
 ## The `sorry`s
 
-There are three, and they are all in this file.
+There are two, and they are both in this file.
 
-1. `eliminator_mean_half` – equation (15).  Stated in the paper without proof.  Not used by
-   anything else: equation (16) is proved without it in `RowBalance.lean`.
-2. `window_supply` – the missing step.  By `windowSupply_iff` it is equivalent to the
+1. `window_supply` – the missing step.  By `windowSupply_iff` it is equivalent to the
    infinitude of prime tuples for every admissible pattern.
-3. `hardy_littlewood_asymptotic` – the conjecture of the title in its quantitative form.
+2. `hardy_littlewood_asymptotic` – the conjecture of the title in its quantitative form.
    The constant in it is not part of the `sorry`: it exists and it is positive
    (`SingularSeries.lean`).
 
-`infinitely_many_prime_tuples` and `twin_prime_conjecture` depend on the second `sorry`,
-`twin_prime_asymptotic` on the third.  Nothing else in the project depends on a `sorry`;
+`infinitely_many_prime_tuples` and `twin_prime_conjecture` depend on the first `sorry`,
+`twin_prime_asymptotic` on the second.  Nothing else in the project depends on a `sorry`;
 `Audit.lean` checks this.
+
+Equation (15) of the paper (the average of `J_p / p` over the primes tends to `1/2`) is not
+stated in this project.  It is an observation without a proof, and nothing needs it:
+equation (16) is proved without it in `RowBalance.lean`.
 -/
 
 open scoped BigOperators Topology
@@ -151,21 +153,7 @@ theorem infinitelyMany_of_representative {H : Finset ℕ} (h : StatisticallyRepr
     InfinitelyManyPrimeTuples H :=
   infinitelyMany_of_windowSupply (windowSupply_of_representative h)
 
-/-! ### Sorry 1: equation (15) -/
-
-/-- **Equation (15)** (`sorry`): the average of `J_{p_q} / p_q` over the first `n` primes
-tends to `1/2`.
-
-The paper justifies this by a comparison with throwing dice.  It is an equidistribution
-statement about the residues of `-(p_{n-1}#)⁻¹` modulo `p_n`, and no proof is known.
-Nothing depends on it: equation (16) is proved without it (`rowElims_ratio_tendsto`). -/
-theorem eliminator_mean_half :
-    Tendsto (fun n : ℕ =>
-      (∑ i ∈ Finset.Icc 1 n, (J (prm i) (primorial (prm (i - 1))) : ℝ) / prm i) / n)
-      atTop (𝓝 (1 / 2)) := by
-  sorry
-
-/-! ### Sorry 2: the missing step -/
+/-! ### Sorry 1: the missing step -/
 
 /-- **The missing step** (`sorry`): for an admissible pattern, infinitely many of the
 windows between `p_n²` and `p_{n+1}²` contain a candidate tuple of `S_{p_n}`.
@@ -189,7 +177,7 @@ theorem twin_prime_conjecture : ∀ B : ℕ, ∃ p, B ≤ p ∧ p.Prime ∧ (p +
   obtain ⟨a, ha, hp⟩ := infinitely_many_prime_tuples {0, 2} twins_admissible B
   exact ⟨a, ha, by simpa using hp 0 (by simp), hp 2 (by simp)⟩
 
-/-! ### Sorry 3: the asymptotic frequency -/
+/-! ### Sorry 2: the asymptotic frequency -/
 
 /-- The number of prime tuples with pattern `H` that start at or before `x`. -/
 def tupleCount (H : Finset ℕ) (x : ℕ) : ℕ :=
