@@ -50,7 +50,7 @@
 {\large Wageningen, Netherlands} \\
 \vspace{0.15cm}
 {\large January 2025} \\
-{\small Revision July 2026} \\
+{\small Revision December 2026} \\
 \end{center}
 
 \begin{flushleft}
@@ -1213,11 +1213,11 @@ p_{n}\#_{2} &= \prod_{i=2}^{n} (p_{i} - 2) \\
 \end{flushleft}
 
 \begin{flushleft}
-A bitstring $S_{p_{n}}$ represents the periodic pattern of least prime factors over the entire natural number line, beyond the length of the bitstring, so we include in our count the candidate twin prime that would be formed at index $1$ and index $(p_{n}\# - 1)$. Note that $p_{1}\#_{2} = 1$, because in $S_{2}$ we encounter $(3,5)$ when wrapping around in modular fashion. The sequence of $p_{n}\#_{2}$ per $n$ is listed in \href{https://oeis.org/A059861}{OEIS A059861}. In addition to counting the number of candidate twin primes, $p_{n}\#_{2}$ also counts the number of \textit{candidate cousin primes}, that is, occurrences of bit pattern $(1,0,0,0,1)$, and also the number of \textit{candidate sexy primes}, that is, occurrences of bit pattern $(1,0,0,0,0,0,1)$.
+A bitstring $S_{p_{n}}$ represents the periodic pattern of least prime factors over the entire natural number line, beyond the length of the bitstring, so we include in our count the candidate twin prime that would be formed at index $1$ and index $(p_{n}\# - 1)$. Note that $p_{1}\#_{2} = 1$, because in $S_{2}$ we encounter $(3,5)$ when wrapping around in modular fashion. The sequence of $p_{n}\#_{2}$ per $n$ is listed in \href{https://oeis.org/A059861}{OEIS A059861}. In addition to counting the number of candidate twin primes, $p_{n}\#_{2}$ also counts the number of \textit{candidate cousin primes}, that is, occurrences of bit pattern $(1,0,0,0,1)$.
 \end{flushleft}
 
 \begin{flushleft}
-The bit sequence (1,0,1,0,0,0,1,0,1) is a \textit{candidate prime quadruplet}. For example, this sequence can be found in $S_{5}$ starting at index 11, corresponding with prime quadruplet $(11,13,17,19)$, a constellation of the form $(p, p+2, p+6, p+8)$. This candidate prime quadruplet is copied $7$ times into $S_{7}$, of which $(7 - (4\cdot 1)) = 3$ survive, at indices $11, 101, 191$. These $3$ candidate prime quadruplets are copied $11$ times into $S_{11}$, of which $(33 - (4\cdot 3)) = 21$ survive. These $21$ candidate prime sextuplets then are copied $13$ times into $S_{13}$, of which $189$ survive. In general, the number of candidate prime quadruplets in $S_{p_{n}}$, where $p_{n} > 4$, denoted as $p_{n}\#_{4}$, is as follows:
+The bit sequence (1,0,1,0,0,0,1,0,1) is a \textit{candidate prime quadruplet}. For example, this sequence can be found in $S_{5}$ starting at index 11, corresponding with prime quadruplet $(11,13,17,19)$, a constellation of the form $(p, p+2, p+6, p+8)$. This candidate prime quadruplet is copied $7$ times into $S_{7}$, of which $(7 - (4\cdot 1)) = 3$ survive, at indices $11, 101, 191$. These $3$ candidate prime quadruplets are copied $11$ times into $S_{11}$, of which $(33 - (4\cdot 3)) = 21$ survive. These $21$ candidate prime quadruplets then are copied $13$ times into $S_{13}$, of which $189$ survive. In general, the number of candidate prime quadruplets in $S_{p_{n}}$, where $p_{n} > 4$, denoted as $p_{n}\#_{4}$, is as follows:
 \end{flushleft}
 
 \begin{flushleft}
@@ -1229,7 +1229,7 @@ p_{n}\#_{4} &= \prod_{i=3}^{n} (p_{i} - 4) \\
 \end{flushleft}
 
 \begin{flushleft}
-We define $2\#_{3} = 1$ and $3\#_{3} = 1$, because in $S_{2}$ we encounter $(3,5,7,9,11)$, and in $S_{3}$ we encounter $(5,7,11,13)$. The sequence of $p_{n}\#_{4}$ per $n$ is listed in \href{https://oeis.org/A059863}{OEIS A059863}. 
+We define $2\#_{4} = 1$ and $3\#_{4} = 1$, because in $S_{2}$ we encounter $(3,5,7,9,11)$, and in $S_{3}$ we encounter $(5,7,11,13)$. The sequence of $p_{n}\#_{4}$ per $n$ is listed in \href{https://oeis.org/A059863}{OEIS A059863}. 
 \end{flushleft}
 
 \begin{flushleft}
@@ -1253,23 +1253,23 @@ In general, for all \textit{candidate prime k-tuples}, in the bitstrings we obse
 \end{flushleft}
 
 \begin{adjustwidth}{0.5cm}{0.5cm}
-\textit{Whatever pattern of $1$s and $0$s can be found in bitstring $S_{p_{n}}$, all occurrences of this pattern is copied $p_{n+1}$ times into $S_{p_{n+1}}$, and eliminated as many times as the number of occurrences of this pattern in the original $S_{p_{n}}$ multiplied by the number of $1$s in the pattern.}
+\textit{Whatever pattern of $1$s can be found in bitstring $S_{p_{n}}$, all occurrences of this pattern is copied $p_{n+1}$ times into $S_{p_{n+1}}$, and eliminated as many times as the number of occurrences of this pattern in the original $S_{p_{n}}$ multiplied by the number of different residues modulo $p_{n+1}$ of the positions of the $1$s in the pattern.}
 \end{adjustwidth}
 
 \begin{flushleft}
-The number of candidate prime k-tuples in bitstring $S_{p_{n}}$, denoted as $p_{n}\#_{k}$, where $k > 0$ is the number of $1$s in the common pattern, is as follows:
+For a pattern with $k > 0$ $1$s, let $\nu_{i}$ be the number of different residues modulo $p_{i}$ of the positions of its $1$s. The pattern then occurs $\prod_{i=1}^{n} (p_{i} - \nu_{i})$ times in $S_{p_{n}}$. For the patterns above, $\nu_{i} = p_{i} - 1$ when $p_{i} \le k$, and $\nu_{i} = k$ when $p_{i} > k$. The number of these candidate prime k-tuples in bitstring $S_{p_{n}}$, denoted as $p_{n}\#_{k}$, where $k > 0$ is the number of $1$s in the common pattern, is as follows:
 \end{flushleft}
 
 \begin{flushleft}
 \begin{equation}
 \begin{aligned}
-p_{n}\#_{k} &= \prod_{i=\pi(k+1)}^{n} (p_{i} - k) \\
+p_{n}\#_{k} &= \prod_{i=\pi(k)+1}^{n} (p_{i} - k) \\
 \end{aligned}
 \end{equation}
 \end{flushleft}
 
 \begin{flushleft}
-A candidate prime k-tuple is any pattern in a bitstring $S_{p_{n}}$ that is counted by the function $p_{n}\#_{k}$. For any $k > 1$ there may be more than one pattern that is counted, such as when $k = 2$ it counts candidate twin primes, candidate cousin primes, candidate sexy primes, and so on.
+A candidate prime k-tuple is any pattern in a bitstring $S_{p_{n}}$ that is counted by the function $p_{n}\#_{k}$. For any $k > 1$ there may be more than one pattern that is counted, such as when $k = 2$ it counts candidate twin primes and candidate cousin primes. It does not count the \textit{candidate sexy primes}, that is, pairs of $1$s at a distance of $6$: these two $1$s have the same residue modulo $3$, so their number is $2\cdot p_{n}\#_{2}$. Any other pattern of $k$ $1$s occurs $p_{n}\#_{k}$ times a constant as soon as $p_{n}$ is greater than its length, and a positive constant factor does not change the limits in the sections that follow.
 \end{flushleft}
 
 \section{Density of candidate prime k-tuples and the Twin Prime Constant}
@@ -1282,10 +1282,10 @@ The average distance between the centers of two nearest candidate prime k-tuples
 \begin{equation}
 \begin{aligned}
 G_{p_{n},k} &= \frac{p_{n}\#}{p_{n}\#_{k}} \\
-&= \frac{ \prod_{i=1}^{n} p_{i} }{\prod_{i=\pi(k+1)}^{n} (p_{i} - k)} \\
-&= \frac{ p_{(\pi(k+1)-1)}\# \cdot \prod_{i=\pi(k+1)}^{n} p_{i} }{\prod_{i=\pi(k+1)}^{n} (p_{i} - k)} \\
-&= p_{(\pi(k+1)-1)}\# \cdot \prod_{i=\pi(k+1)}^{n} \frac{p_{i}}{p_{i} - k} \\
-&= p_{(\pi(k+1)-1)}\# \cdot \prod_{i=\pi(k+1)}^{n} \frac{ 1 }{1 - \frac{k}{p_{i}}} \\
+&= \frac{ \prod_{i=1}^{n} p_{i} }{\prod_{i=\pi(k)+1}^{n} (p_{i} - k)} \\
+&= \frac{ p_{\pi(k)}\# \cdot \prod_{i=\pi(k)+1}^{n} p_{i} }{\prod_{i=\pi(k)+1}^{n} (p_{i} - k)} \\
+&= p_{\pi(k)}\# \cdot \prod_{i=\pi(k)+1}^{n} \frac{p_{i}}{p_{i} - k} \\
+&= p_{\pi(k)}\# \cdot \prod_{i=\pi(k)+1}^{n} \frac{ 1 }{1 - \frac{k}{p_{i}}} \\
 \end{aligned}
 \end{equation}
 \end{flushleft}
@@ -1301,7 +1301,7 @@ When $k = 1$, i.e. 1-tuples, $G_{p_{n},1}$ equals the average distance between c
 \begin{flushleft}
 \begin{displaymath}
 \begin{aligned}
-G_{p_{n},1} &= p_{(\pi(2)-1)}\# \cdot \prod_{i=\pi(2)}^{n} \frac{ 1 }{1 - \frac{1}{p_{i}}} \\
+G_{p_{n},1} &= p_{\pi(1)}\# \cdot \prod_{i=\pi(1)+1}^{n} \frac{ 1 }{1 - \frac{1}{p_{i}}} \\
 &= p_{0}\# \cdot \prod_{i=1}^{n} \frac{ 1 }{1 - \frac{1}{p_{i}}} \\
 &= \prod_{i=1}^{n} \frac{ 1 }{1 - \frac{1}{p_{i}}} \\
 \end{aligned}
@@ -1321,7 +1321,7 @@ Let $\rho_{p_{n},k}$ be the reciprocal of $G_{p_{n},k}$, such that $\rho_{p_{n},
 \begin{aligned}
 \rho_{p_{n},k} &= \frac{1}{G_{p_{n},k}} \\
 &= \frac{p_{n}\#_{k}}{p_{n}\#} \\
-&= \frac{1}{ p_{(\pi(k+1)-1)}\#} \cdot \prod_{i=\pi(k+1)}^{n} (1 - \frac{k}{p_{i}}) \\
+&= \frac{1}{ p_{\pi(k)}\#} \cdot \prod_{i=\pi(k)+1}^{n} (1 - \frac{k}{p_{i}}) \\
 \end{aligned}
 \end{equation}
 \end{flushleft}
@@ -1334,7 +1334,7 @@ The density of candidate prime k-tuples tends to zero as $n$ goes to infinity. F
 \begin{flushleft}
 \begin{displaymath}
 \begin{aligned}
-\lim_{n\to\infty} \rho_{p_{n},k} &= \lim_{n\to\infty} \frac{1}{p_{(\pi(k+1)-1)}\#}\cdot \prod_{i=\pi(k+1)}^{n} (1 - \frac{k}{p_{i}}) = 0
+\lim_{n\to\infty} \rho_{p_{n},k} &= \lim_{n\to\infty} \frac{1}{p_{\pi(k)}\#}\cdot \prod_{i=\pi(k)+1}^{n} (1 - \frac{k}{p_{i}}) = 0
 \end{aligned}
 \end{displaymath}
 \end{flushleft}
@@ -1403,7 +1403,7 @@ Where $C_{2}$ is the Hardy-Littlewood twin prime constant, and $2$ is for aligni
 \begin{aligned}
 C_{2} &= \lim_{n\to\infty} \frac{1}{2} \cdot G_{p_{n},1}^{2} \cdot \frac{ 1 }{ G_{p_{n},2} } \\
 &= \lim_{n\to\infty} \frac{1}{2} \cdot \biggl( \frac{p_{n}\#}{p_{n}\#_{1}} \biggr)^{2} \cdot \frac{ p_{n}\#_{2} }{ p_{n}\# } \\
-&= \lim_{n\to\infty} \frac{1}{2} \cdot \biggl( \prod_{i=1}^{n} \frac{p_{i}}{p_{i} - 1} \biggr)^{2} \cdot 2 \cdot \prod_{i=2}^{n} \frac{p_{i} - 2}{p_{i}} \\
+&= \lim_{n\to\infty} \frac{1}{2} \cdot \biggl( \prod_{i=1}^{n} \frac{p_{i}}{p_{i} - 1} \biggr)^{2} \cdot \frac{1}{2} \cdot \prod_{i=2}^{n} \frac{p_{i} - 2}{p_{i}} \\
 &\equiv \prod_{i=2}^{\infty} \frac{ p_{i} }{p_{i} - 1} \cdot \prod_{i=2}^{\infty} \frac{ p_{i} }{p_{i} - 1} \cdot \prod_{i=2}^{\infty} \frac{ p_{i} - 2 }{p_{i}} \\
 &\equiv \prod_{i=2}^{\infty} \frac{ p_{i} }{p_{i} - 1} \cdot \prod_{i=2}^{\infty} \frac{ p_{i} - 2 }{p_{i} - 1} \\
 &\equiv \prod_{i=2}^{\infty} \frac{ p_{i} \cdot (p_{i} - 2) }{(p_{i} - 1)^{2}} \\
@@ -1514,6 +1514,8 @@ The average number of candidate twin primes per randomly selected region of size
 \begin{flushleft}
 Where $\pi_{2}(x)$ is the actual number of twin primes less than $x$.
 
+This estimate has the right order of magnitude, but it is too high by a constant factor. For single primes, Mertens' theorem gives $\prod_{i=1}^{n} (1 - \frac{1}{p_{i}}) \sim \frac{e^{-\gamma}}{\ln p_{n}}$, where $\gamma$ is the Euler-Mascheroni constant, and the Prime Number Theorem gives a density of primes near $p_{n}^{2}$ of $\frac{1}{2 \ln p_{n}}$. So the actual number of primes in the region is, on average, $\frac{e^{\gamma}}{2} \approx 0.89$ times the estimate. For twin primes the corresponding factor, as predicted by Hardy and Littlewood, is $(\frac{e^{\gamma}}{2})^{2} \approx 0.79$, and for prime k-tuples of size $k$ it is $(\frac{e^{\gamma}}{2})^{k}$. Counting up to $10^{8}$ gives $0.892$ for primes and $0.795$ for twin primes. This factor is a constant, so it does not change the limits below.
+
 On average, assuming a uniform distribution of candidate twin primes throughout bitstring $S_{p_{n}}$, the region swept by $p_{n}^{2}$ captures ever more candidate twin primes as $n$ increases.
 \end{flushleft}
 
@@ -1539,13 +1541,13 @@ Let $A_{k,p_{n}}$ be the average number of candidate prime k-tuples in a bitstri
 A_{k,p_{n}} &= \frac{p_{n+1}^{2} - p_{n}^{2}}{G_{p_{n},k}} \\
 &= \frac{p_{n+1}^{2} - p_{n}^{2}}{\frac{p_{n}\#}{p_{n}\#_{k}}} \\
 &= (p_{n+1}^{2} - p_{n}^{2})\cdot \frac{p_{n}\#_{k}}{p_{n}\#} \\
-&= \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{(\pi(k+1) - 1)}\#} \cdot \prod_{i=\pi(k+1)}^{n} \frac{ p_{i} - k }{p_{i}} \\
+&= \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{\pi(k)}\#} \cdot \prod_{i=\pi(k)+1}^{n} \frac{ p_{i} - k }{p_{i}} \\
 \end{aligned}
 \end{equation}
 \end{flushleft}
 
 \begin{flushleft}
-Where $\pi_{k}(x)$ is the actual number of prime k-tuples of size $k$ with a center index less than $x$.
+Where $\pi_{k}(x)$ is the actual number of prime k-tuples of size $k$ with a center index less than $x$. As for the twin primes, the actual number is expected to be $(\frac{e^{\gamma}}{2})^{k}$ times this estimate, on average.
 \end{flushleft}
 
 \begin{flushleft}
@@ -1555,7 +1557,7 @@ $A_{k,p_{n}}$ increases with increasing $n$, albeit slowly for large $k$. On ave
 \begin{flushleft}
 \begin{equation}
 \begin{aligned}
-\lim_{n\to\infty} A_{k,p_{n}} &= \lim_{n\to\infty} \biggl( \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{(\pi(k+1) - 1)}\#} \cdot \prod_{i=\pi(k+1)}^{n} \frac{ p_{i} - k }{p_{i}} \biggr) = \infty
+\lim_{n\to\infty} A_{k,p_{n}} &= \lim_{n\to\infty} \biggl( \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{\pi(k)}\#} \cdot \prod_{i=\pi(k)+1}^{n} \frac{ p_{i} - k }{p_{i}} \biggr) = \infty
 \end{aligned}
 \end{equation}
 \end{flushleft}
@@ -8061,7 +8063,7 @@ J_{13} &= 10 \\
 \end{flushleft}
 
 \begin{flushleft}
-In the long run, with ever increasing $n$, the distribution of $J_{p_{n}}$ over $n$ is statistically the same as the distribution of throwing $(p_{n} - 1)$-sided dice, because, by definition, primes do not divide each other. The distribution of $J_{p_{n}}$ is stochastic, such that:
+In the long run, with ever increasing $n$, the distribution of $J_{p_{n}}$ over $n$ appears to be statistically the same as the distribution of throwing $(p_{n} - 1)$-sided dice. We have no proof of this, it is an observation. For the first $20000$ primes the average below is $0.5008$. The observation is:
 \end{flushleft}
 
 \begin{flushleft}
@@ -8073,7 +8075,7 @@ In the long run, with ever increasing $n$, the distribution of $J_{p_{n}}$ over 
 \end{flushleft}
 
 \begin{flushleft}
-On average, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations, implying that there cannot emerge a sustained bias for near-future eliminations over far-future eliminations, and therefore it is impossible for some everlasting rogue wave of bias to appear after some large prime, that somehow purposely eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$. Furthermore, even if the values of $J_{p_{n}}$ were not stochastic, its impact is not enough to create any significant bias. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
+What follows does not depend on this observation, it holds for every possible value of $J_{p_{n}}$. On average, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations, implying that there cannot emerge a sustained bias for near-future eliminations over far-future eliminations, and therefore it is impossible for some everlasting rogue wave of bias to appear after some large prime, that somehow purposely eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$. Furthermore, even if the values of $J_{p_{n}}$ were not stochastic, its impact is not enough to create any significant bias. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
 \end{flushleft}
 
 \begin{flushleft}
@@ -8090,17 +8092,17 @@ To illustrate this, imagine there is a demon in the sieve that manipulates the v
 && \multicolumn{9}{c}{manipulated $J$} & $J_{11}$\\
 && $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ \\
 \hline
-row & $1$  & $4$ & $4$ & $4$ & $4$ & $4$ & $4$ & $4$ & $4$ & $4$ & $4$ \\
-    & $2$  & $4$ & $5$ & $6$ & $3$ & $5$ & $5$ & $4$ & $4$ & $3$ & $4$ \\
-    & $3$  & $5$ & $4$ & $4$ & $5$ & $4$ & $6$ & $3$ & $3$ & $4$ & $5$ \\
-    & $4$  & $3$ & $4$ & $4$ & $5$ & $3$ & $5$ & $5$ & $4$ & $6$ & $4$ \\
-    & $5$  & $6$ & $5$ & $3$ & $4$ & $3$ & $4$ & $4$ & $5$ & $5$ & $4$ \\
-    & $6$  & $3$ & $4$ & $5$ & $6$ & $4$ & $4$ & $4$ & $5$ & $3$ & $5$ \\
-    & $7$  & $5$ & $3$ & $5$ & $4$ & $4$ & $4$ & $6$ & $5$ & $4$ & $3$ \\
-    & $8$  & $4$ & $5$ & $5$ & $4$ & $4$ & $3$ & $4$ & $3$ & $5$ & $6$ \\
-    & $9$  & $4$ & $6$ & $4$ & $5$ & $5$ & $3$ & $5$ & $4$ & $4$ & $3$ \\
-    & $10$ & $5$ & $4$ & $3$ & $3$ & $6$ & $4$ & $5$ & $4$ & $4$ & $5$ \\
-    & $11$ & $4$ & $3$ & $4$ & $4$ & $5$ & $5$ & $3$ & $6$ & $5$ & $4$ \\
+row & $1$  & $5$ & $5$ & $5$ & $5$ & $5$ & $5$ & $5$ & $5$ & $5$ & $5$ \\
+    & $2$  & $5$ & $6$ & $5$ & $4$ & $4$ & $4$ & $5$ & $3$ & $3$ & $4$ \\
+    & $3$  & $4$ & $5$ & $5$ & $6$ & $3$ & $5$ & $3$ & $4$ & $4$ & $4$ \\
+    & $4$  & $4$ & $3$ & $5$ & $4$ & $3$ & $6$ & $4$ & $4$ & $5$ & $5$ \\
+    & $5$  & $5$ & $4$ & $3$ & $5$ & $4$ & $5$ & $4$ & $6$ & $4$ & $3$ \\
+    & $6$  & $3$ & $5$ & $4$ & $5$ & $5$ & $4$ & $3$ & $4$ & $4$ & $6$ \\
+    & $7$  & $6$ & $4$ & $4$ & $3$ & $4$ & $5$ & $5$ & $4$ & $5$ & $3$ \\
+    & $8$  & $3$ & $4$ & $6$ & $4$ & $5$ & $4$ & $5$ & $3$ & $4$ & $5$ \\
+    & $9$  & $5$ & $5$ & $4$ & $4$ & $6$ & $3$ & $4$ & $5$ & $3$ & $4$ \\
+    & $10$ & $4$ & $4$ & $4$ & $3$ & $5$ & $3$ & $6$ & $5$ & $5$ & $4$ \\
+    & $11$ & $4$ & $3$ & $3$ & $5$ & $4$ & $4$ & $4$ & $5$ & $6$ & $5$ \\
 \end{tabular}
 \caption{Number of candidate prime eliminations per row in $M_{11}$} per manipulation of $J$. Actual value of $J_{11} = 10$.
 \end{table}
@@ -8111,16 +8113,19 @@ In the above table for bitmatrix $M_{11}$, with $11$ being a low prime, the diff
 \end{flushleft}
 
 \begin{flushleft}
-We can summarize this as follows. Let $E_{p_{n}, row(r)}$ be the number of eliminations in row index $r \in \mathbb{N};r \ge 1, r \le p_{n}$ in bitmatrix $M_{p_{n}}$. Then, as $n$ increases, the number of eliminations in each row converges to the same value:
+We can summarize this as follows. Let $E_{p_{n}, row(r)}$ be the number of eliminations in row index $r \in \mathbb{N};r \ge 1, r \le p_{n}$ in bitmatrix $M_{p_{n}}$. Then, as $n$ increases, the number of eliminations in each row, divided by the average value $\frac{p_{n-1}\#_{1}}{p_{n}} = \frac{1}{p_{n}} \prod_{i=1}^{n-1} (p_{i} - 1)$, converges to $1$:
 \end{flushleft}
 
 \begin{flushleft}
 \begin{equation}
 \begin{aligned}
-\lim_{n\to\infty} E_{p_{n}, row(x)} &= \frac{p_{n-1}\#_{1}}{p_{n}} \\
-&= \frac{1}{p_{n}} \prod_{i=1}^{n-1} (p_{i} - 1)
+\lim_{n\to\infty} \biggl( E_{p_{n}, row(r)} \cdot \frac{p_{n}}{p_{n-1}\#_{1}} \biggr) &= 1
 \end{aligned}
 \end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+This holds for every choice of the row $r$ for each $n$. For every row, the difference between $E_{p_{n}, row(r)}$ and the average value is at most $2^{n-1}$, which follows from the inclusion-exclusion principle over the $2^{n-1}$ divisors of $p_{n-1}\#$.
 \end{flushleft}
 
 \begin{flushleft}
@@ -8140,7 +8145,7 @@ $A_{k,p_{n}}$, the average number of prime k-tuples of size $k$ in $S_{p_{n}}$ b
 \begin{flushleft}
 \begin{displaymath}
 \begin{aligned}
-\lim_{n\to\infty} A_{k,p_{n}} &= \lim_{n\to\infty} \biggl( \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{(\pi(k+1) - 1)}\#} \cdot \prod_{i=\pi(k+1)}^{n} \frac{ p_{i} - k }{p_{i}} \biggr) = \infty
+\lim_{n\to\infty} A_{k,p_{n}} &= \lim_{n\to\infty} \biggl( \frac{p_{n+1}^{2} - p_{n}^{2}}{p_{\pi(k)}\#} \cdot \prod_{i=\pi(k)+1}^{n} \frac{ p_{i} - k }{p_{i}} \biggr) = \infty
 \end{aligned}
 \end{displaymath}
 \end{flushleft}
