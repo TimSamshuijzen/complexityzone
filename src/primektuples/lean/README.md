@@ -4,7 +4,7 @@ Lean 4 / Mathlib formalization of
 
 > Tim Samshuijzen, *Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of
 > Numbers Coprime with the Primorial* (January 2025),
-> `../../ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex`
+> `../ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex`
 
 The formalization follows the paper section by section. It was made from the revision of
 July 2026. The [corrections](#corrections-to-the-paper) that it found are in the revision
@@ -132,9 +132,11 @@ Why the argument of the paper does not prove it:
    or a whole row (length `p_{n−1}#`). The window has a length of about `4·p_n`. "Uniform at
    the primorial scale" is true, but it says nothing about one window that is an
    `e^{−p_n}`-th part of the period. The average over *all* positions of the window is
-   `A_{k,p_n}`; the question is about *one* position. The earlier audit
-   (`../2026-09-05-gpt6-astra-primorial-lean`, `arbitrarily_large_mean_with_empty_window`)
-   has a periodic and symmetric pattern with the same averages and an empty window.
+   `A_{k,p_n}`; the question is about *one* position. A periodic and symmetric pattern can
+   have a large average and an empty window: with period `4L` and 1s exactly at the
+   positions `L` to `3L`, the window `[0, L)` is empty, but the average number of 1s in a
+   window of that length is more than `L/2`. (This countermodel is
+   `arbitrarily_large_mean_with_empty_window` of the [earlier audit](#earlier-lean-work).)
 2. **The error term.** The exact tool to count candidates in an interval is the
    inclusion–exclusion of `resCount_bound`. Its error is `2^n` (one unit for each of the
    `2^n` divisors of `p_n#`). In the window the main term `A_{1,p_n}` is about `1.1 · p_n`
@@ -181,7 +183,7 @@ What can be done:
   `infinitelyMany_of_windowSupply` and `infinitelyMany_of_representative` are complete,
   machine-checked theorems, and the paper is a correct derivation of the constants plus one
   clearly named hypothesis. In Lean this means: change the `sorry` into a `def … : Prop`
-  (as the earlier audit did with `LocalTupleSupply`).
+  (as the [earlier audit](#earlier-lean-work) did with `LocalTupleSupply`).
 * **Use a hypothesis that can be true.** Replace "statistically representative" (ratio → 1)
   by "ratio → `(e^γ/2)^k`", or by "at least `c · A_{k,p_n}` for some `c > 0`".
 * **Prove what is within reach.** These are real theorems in the same framework:
@@ -199,7 +201,7 @@ What can be done:
     infinitely often. Chen (1973): infinitely many primes `p` such that `p + 2` has at most
     two prime factors. Nobody can do "all `k` members prime" for any `k ≥ 2`.
 * **A test for any new argument.** Before you trust it, check that it (a) fails for the
-  symmetric countermodel of the earlier audit, (b) does not predict "actual ≈ expected"
+  symmetric countermodel of point 1, (b) does not predict "actual ≈ expected"
   with ratio 1, and (c) does not also apply to the short windows of point 4.
 
 ### 3. `hardy_littlewood_asymptotic` — the asymptotic frequency
@@ -276,13 +278,16 @@ Two misprints in the paragraph about prime quadruplets of Section 4 are correcte
 same revision: "`2#_3 = 1` and `3#_3 = 1`" is now `#_4`, and "These 21 candidate prime
 sextuplets" is now "quadruplets".
 
-## Compared with the earlier Lean folders
+## Earlier Lean work
 
-* `../2026-08-08-gpt`: a sketch with 8 `sorry`s; it was not compiled.
-* `../2026-09-05-gpt6-astra-primorial-lean`: an audit with 0 `sorry`s; the open claims are
-  definitions. It models the sieve arithmetically and has the corrected count and the
-  countermodel. Its Chinese-remainder proof is reused in `Counting.lean`.
-* This folder: the bitstring operations of the paper themselves, all limits of Sections 5
+Two earlier Lean folders were removed from the repository on 4 December 2026. They are in
+the git history: commit `64f4f61` is the last one that has them, in `src/primektuples/lean/`.
+
+* `2026-08-08-gpt`: a sketch with 8 `sorry`s; it was not compiled.
+* `2026-09-05-gpt6-astra-primorial-lean` (`PrimorialAudit.lean`): an audit with 0 `sorry`s;
+  the open claims are definitions. It models the sieve arithmetically and has the corrected
+  count and the countermodel. Its Chinese-remainder proof is reused in `Counting.lean`.
+* This project: the bitstring operations of the paper themselves, all limits of Sections 5
   to 8, the bitmatrix, and the equivalence that locates the gap.
 
 ## Build

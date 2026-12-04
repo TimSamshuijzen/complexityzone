@@ -22,8 +22,9 @@ Main results (all proved):
   its revision of July 2026.
 
 The Chinese-remainder part of this file (from `Candidate` to `candidateCount_primorial`) is
-taken, with small changes, from the earlier formalization
-`../2026-09-05-gpt6-astra-primorial-lean/PrimorialAudit.lean`.
+taken, with small changes, from the earlier formalization `PrimorialAudit.lean` (folder
+`2026-09-05-gpt6-astra-primorial-lean`, removed from the repository on 4 December 2026; it is
+in the git history, commit `64f4f61`).
 -/
 
 set_option maxRecDepth 4096
