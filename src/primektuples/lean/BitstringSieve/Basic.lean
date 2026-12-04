@@ -3,8 +3,9 @@ import Mathlib
 /-!
 # Conventions: the primes `p_n` and the primorial `p_n#`
 
-Paper: Tim Samshuijzen, *Proof of the Hardy-Littlewood k-Tuple Conjecture in the
-Distribution of Numbers Coprime with the Primorial* (January 2025, revision July 2026).
+Paper: Tim Samshuijzen, *The Hardy-Littlewood k-Tuple Conjecture in the Distribution of
+Numbers Coprime with the Primorial* (January 2025, revision July 2026; until December 2026
+the title began with "Proof of").
 
 * `prm n` is the paper's `p_n`, with the paper's convention `p_0 = 1`
   ("We can regard 1 as the zeroth prime").  So `prm 1 = 2`, `prm 2 = 3`, `prm 3 = 5`, ...

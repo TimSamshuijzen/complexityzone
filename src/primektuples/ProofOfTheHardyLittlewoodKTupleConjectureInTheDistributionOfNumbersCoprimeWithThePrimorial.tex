@@ -32,7 +32,7 @@
 ]{biblatex}
 \addbibresource{references.bib}
 
-\title{Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial}
+\title{The Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial}
 \author{Tim Samshuijzen}
 \date{January 2025}
 
@@ -41,7 +41,11 @@
 \setlength{\fboxsep}{0pt}
 % \maketitle
 \begin{center}
-{\LARGE Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial} \\
+% The title is one paragraph with two forced line breaks (\break, not \\, which would end
+% the paragraph inside the \LARGE group and change the line distance). The second line has
+% no letter that goes below the baseline; \vphantom{p} gives it the depth of the other
+% lines, so that the three lines get the same distance.
+{\LARGE The Hardy-Littlewood k-Tuple Conjecture\break in the Distribution of Numbers\vphantom{p}\break Coprime with the Primorial} \\
 \vspace{0.5cm}
 {\large Tim Samshuijzen} \\
 \vspace{0.15cm}
@@ -58,7 +62,7 @@
 \section*{Abstract}
 
 \begin{flushleft}
-In the distribution of numbers that are coprime with the primorial we find proof of the Hardy-Littlewood k-Tuple Conjecture and, consequently, the Twin Prime Conjecture. Using a primorial-based sieve, called the \textit{bitstring sieve}, we prove that the number of prime k-tuples of size $k$ between $p_{n}^2$ and $p_{n+1}^2$, where $p_{n}$ is the $n$-th prime, increases on average with increasing $n$. There exist infinitely many twin primes and prime k-tuples, occurring at asymptotic frequency, as predicted by Hardy and Littlewood.
+In the distribution of numbers that are coprime with the primorial we find the constants of the Hardy-Littlewood k-Tuple Conjecture. Using a primorial-based sieve, called the \textit{bitstring sieve}, we prove that the expected number of candidate prime k-tuples between $p_{n}^2$ and $p_{n+1}^2$, where $p_{n}$ is the $n$-th prime, tends to infinity. If this region is, on average, statistically representative, then there exist infinitely many twin primes and prime k-tuples, occurring at asymptotic frequency, as predicted by Hardy and Littlewood. This hypothesis is not proved here.
 \end{flushleft}
 
 \section{Introduction}
@@ -68,7 +72,7 @@ The Hardy-Littlewood k-Tuple Conjecture, or the First Hardy–Littlewood Conject
 \end{flushleft}
 
 \begin{flushleft}
-In this paper, we present a proof of the Hardy-Littlewood k-Tuple Conjecture. The tool we use for our proof is the \textit{bitstring sieve}. The bitstring sieve is the smallest program of binary digit instructions that generates the primes, given a digital computing machine with unlimited memory. The bitstring sieve is similar in mechanism to the Sieve of Pritchard, or wheel sieve, and identical to the sieve first conceived by Pete Quinn \cite{quinn}, posted on \href{https://www.primegrid.com/forum_thread.php?id=2991}{primegrid.com} in 2011.
+In this paper, we derive the Hardy-Littlewood k-Tuple Conjecture from one hypothesis. The tool we use is the \textit{bitstring sieve}. The bitstring sieve is the smallest program of binary digit instructions that generates the primes, given a digital computing machine with unlimited memory. The bitstring sieve is similar in mechanism to the Sieve of Pritchard, or wheel sieve, and identical to the sieve first conceived by Pete Quinn \cite{quinn}, posted on \href{https://www.primegrid.com/forum_thread.php?id=2991}{primegrid.com} in 2011.
 \end{flushleft}
 
 \begin{flushleft}
@@ -1500,7 +1504,7 @@ The distance between $p_{n}^2$ and $p_{n+1}^2$, or the sequence \href{https://oe
 \end{flushleft}
 
 \begin{flushleft}
-The average number of candidate twin primes per randomly selected region of size $(p_{n+1}^{2} - p_{n}^{2})$ increases with increasing $n$. As $n$ increases, we expect ever more candidate twin primes to survive the border of candidate elimination at $p_{n}^{2}$. Assuming a uniform distribution of candidate twin primes throughout a bitstring, which on the primorial scale is so, then an estimate for the average number of candidate twin primes exist in the region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is as follows:
+The average number of candidate twin primes per randomly selected region of size $(p_{n+1}^{2} - p_{n}^{2})$ increases on average with increasing $n$. As $n$ increases, we expect ever more candidate twin primes to survive the border of candidate elimination at $p_{n}^{2}$. Assuming a uniform distribution of candidate twin primes throughout a bitstring, which on the primorial scale is so, then an estimate for the average number of candidate twin primes exist in the region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is as follows:
 \end{flushleft}
 
 \begin{flushleft}
@@ -1551,7 +1555,7 @@ Where $\pi_{k}(x)$ is the actual number of prime k-tuples of size $k$ with a cen
 \end{flushleft}
 
 \begin{flushleft}
-$A_{k,p_{n}}$ increases with increasing $n$, albeit slowly for large $k$. On average, assuming a uniform distribution of candidate prime k-tuples throughout $S_{p_{n}}$, which on the primorial scale is so, the region swept by $p_{n}^{2}$ captures ever more candidate prime k-tuples as $n$ increases. For any prime k-tuple of size $k > 0$:
+$A_{k,p_{n}}$ tends to infinity with $n$, albeit slowly for large $k$. On average, assuming a uniform distribution of candidate prime k-tuples throughout $S_{p_{n}}$, which on the primorial scale is so, the region swept by $p_{n}^{2}$ captures ever more candidate prime k-tuples as $n$ increases. For any prime k-tuple of size $k > 0$:
 \end{flushleft}
 
 \begin{flushleft}
@@ -1563,15 +1567,15 @@ $A_{k,p_{n}}$ increases with increasing $n$, albeit slowly for large $k$. On ave
 \end{flushleft}
 
 \begin{flushleft}
-This result gets us to the proof of the k-Tuple Conjecture. Suppose we apply proof-by-contradiction and assume the k-tuple conjecture to be false. For simplicity we focus on twin primes, the reasoning is the same for all k-tuples.
+This result is about averages, it does not yet give the k-Tuple Conjecture. Suppose the k-tuple conjecture is false. For simplicity we focus on twin primes, the reasoning is the same for all k-tuples.
 \end{flushleft}
 
 \begin{flushleft}
-Let $p_{2max}$ and $p_{2max} + 2$ be the largest twin prime. Then for all primes $p_{n}$ where $p_{n} > \sqrt{p_{2max}}$, there exist no candidate twin primes between $p_{n}^{2}$ and $p_{n+1}^{2}$. Considering that the average or expected number of candidate twin primes increases in such a region (of that size), it implies there must be an everlasting wave of bias of eliminating all candidate twin primes just ahead of $p_{n+1}^2$, thus preventing any of them from becoming twin primes. However, this would be absurd, there is no component in the mechanism of the bitstring sieve that accounts for such a phenomenon.
+Let $p_{2max}$ and $p_{2max} + 2$ be the largest twin prime. Then for all primes $p_{n}$ where $p_{n} > \sqrt{p_{2max}}$, there exist no candidate twin primes between $p_{n}^{2}$ and $p_{n+1}^{2}$. Considering that the average or expected number of candidate twin primes increases in such a region (of that size), it implies there must be an everlasting wave of bias of eliminating all candidate twin primes just ahead of $p_{n+1}^2$, thus preventing any of them from becoming twin primes. This looks absurd, there is no visible component in the mechanism of the bitstring sieve that accounts for such a phenomenon.
 \end{flushleft}
 
 \begin{flushleft}
-Saying that something is absurd does not constitute a proof. To complete the proof of the k-Tuple Conjecture, we shall prove that the relatively small region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is, on average, statistically representative of the whole bitstring with length $p_{n}\#$. Our approach is to look deeper into the candidate elimination process, by rearranging the bitstrings into \textit{bitmatrices}.
+Saying that something is absurd does not constitute a proof. What is missing is a proof that the relatively small region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is, on average, statistically representative of the whole bitstring with length $p_{n}\#$. Section 9 states this as a hypothesis. First we look deeper into the candidate elimination process, by rearranging the bitstrings into \textit{bitmatrices}.
 \end{flushleft}
 
 \section{The Bitmatrix Sieve}
@@ -8063,7 +8067,7 @@ J_{13} &= 10 \\
 \end{flushleft}
 
 \begin{flushleft}
-For every possible value of $J_{p_{n}}$, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations, implying that there cannot emerge a sustained bias for near-future eliminations over far-future eliminations, and therefore it is impossible for some everlasting rogue wave of bias to appear after some large prime, that somehow purposely eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
+For every possible value of $J_{p_{n}}$, especially so when $p_{n}$ is large, each row in a bitmatrix will have near-equal numbers of eliminations. Between the rows there is no sustained bias for near-future eliminations over far-future eliminations. This does not yet exclude a wave of bias inside the first row, that eliminates all candidate prime k-tuples of chosen size $k > 0$ just ahead of $p_{n}^{2}$: the region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is only a very small part of the first row. The value of $J_{p_{n}}$, particularly when $n$ is large, has very little impact on the distribution of eliminations per row in the bitmatrix. With increasing $n$, whatever the behavior is of $J_{p_{n}}$, the number of eliminations in each row approaches the average value of $\frac{p_{n-1}\#_{1}}{p_{n}}$. 
 \end{flushleft}
 
 \begin{flushleft}
@@ -8117,17 +8121,17 @@ This holds for every choice of the row $r$ for each $n$: by inclusion-exclusion,
 \end{flushleft}
 
 \begin{flushleft}
-The numbers that have $p_{n}$ as its least prime factor are uniformly distributed at the primorial scale, as is visible in the sequence of least prime factors. This rules out any possibility for a sustained local phenomenon to appear after some large prime. This means that, in the long run, the density of a $k$-tuple in bitstring $S_{p_{n}}$ just ahead of $p_{n}^2$ is statistically representative of the density of the same pattern throughout the entire bitstring. Therefore, the number of prime k-tuples of size $k$ between $p_{n}^{2}$ and $p_{n+1}^{2}$ increases on average with increasing $n$. There exist infinitely many prime k-tuples.
+The numbers that have $p_{n}$ as its least prime factor are uniformly distributed at the primorial scale, as is visible in the sequence of least prime factors. At the scale of the rows of the bitmatrix this rules out a sustained local phenomenon. The region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is much smaller than a row. That, in the long run, the density of a $k$-tuple in bitstring $S_{p_{n}}$ just ahead of $p_{n}^2$ is statistically representative of the density of the same pattern throughout the entire bitstring, does not follow from the uniformity of the rows. It is the hypothesis of the next section. Under that hypothesis there exist infinitely many prime k-tuples.
 \end{flushleft}
 
-\section{Proof of the Hardy-Littlewood k-Tuple Conjecture}
+\section{The k-Tuple Conjecture under a Hypothesis}
 
 \begin{flushleft}
-In the recurrence relation that defines the primes, symmetry and uniformity of  candidate primes (coprimes with the primorial) and candidate k-tuples is conserved at the primorial scale. While the number of iterations increases, the density of candidate primes in the bitstrings gradually decreases, and the average distance between nearest candidate prime k-tuples gradually increases, resulting in ever sparser clusters of intact candidate prime k-tuples, of which a deterministic number survive in each iteration. The \textit{border of candidate prime elimination} passes over this structure with a ''speed'' of $p_{n}^2$, faster than candidate primes and candidate k-tuples are getting eliminated, therefore capturing ever more intact prime k-tuples.
+In the recurrence relation that defines the primes, symmetry and uniformity of  candidate primes (coprimes with the primorial) and candidate k-tuples is conserved at the primorial scale. While the number of iterations increases, the density of candidate primes in the bitstrings gradually decreases, and the average distance between nearest candidate prime k-tuples gradually increases, resulting in ever sparser clusters of intact candidate prime k-tuples, of which a deterministic number survive in each iteration. The \textit{border of candidate prime elimination} passes over this structure with a ''speed'' of $p_{n}^2$, faster than candidate primes and candidate k-tuples are getting eliminated, so the expected number of intact candidate k-tuples that it captures keeps growing.
 \end{flushleft}
 
 \begin{flushleft}
-$A_{k,p_{n}}$, the average number of prime k-tuples of size $k$ in $S_{p_{n}}$ between $p_{n}^2$ and $p_{n+1}^2$, increases with increasing $n$.
+$A_{k,p_{n}}$, the average number of candidate prime k-tuples of size $k$ in a region of $S_{p_{n}}$ of size $p_{n+1}^{2} - p_{n}^{2}$, tends to infinity with increasing $n$.
 \end{flushleft}
 
 \begin{flushleft}
@@ -8143,13 +8147,41 @@ As $n$ increases, the region between $p_{n}^2$ and $p_{n+1}^2$ contains ever mor
 \end{flushleft}
 
 \begin{flushleft}
-The symmetry and uniformity maintained by the recurrence relation prohibit any possibility of a sustained local phenomenon, such as a rogue ''bow wave'' of elimination, to somehow emerge ahead of $p_{n}^2$ after some large $n$. Such sustained local phenomena are guaranteed not to happen, guaranteed by the fact that primes do not divide each other. In the recurrence relation that defines the primes there is no mechanism to target and stop all candidate k-tuples of size $k$ from becoming definitely prime at $p_{n}^{2}$.
+All of this is about averages. $A_{k,p_{n}}$ is the number of candidate prime k-tuples in a region of size $p_{n+1}^{2} - p_{n}^{2}$, averaged over all $p_{n}\#$ positions of such a region. The conjecture is about one position, the region between $p_{n}^{2}$ and $p_{n+1}^{2}$. We have no proof that connects the two, so we state it as a hypothesis.
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Hypothesis.} For the pattern of the k-tuple there is a constant $c > 0$ such that the actual number of prime k-tuples before $p_{n+1}^{2}$, divided by the sum of the expected numbers of the regions up to there, converges to $c$:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\lim_{n\to\infty} \frac{\pi_{k}(p_{n+1}^{2})}{\sum_{i=1}^{n} A_{k,p_{i}}} &= c
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+This is what we mean by ''on average, statistically representative''. The hypothesis allows the constant factor of Section 6. It is weaker than the same statement for every single region, which asks too much: for single primes that statement implies a prime between $p_{n}^{2}$ and $p_{n+1}^{2}$ for all large $n$, an open problem.
+\end{flushleft}
+
+\begin{flushleft}
+If the hypothesis holds, then there exist infinitely many prime k-tuples of the pattern: the expected numbers tend to infinity, so their sum does, and then so does $\pi_{k}(p_{n+1}^{2})$. If the hypothesis holds with $c = (\frac{e^{\gamma}}{2})^{k}$, then by Mertens' theorem and the Prime Number Theorem the prime k-tuples occur at the asymptotic frequency predicted by Hardy and Littlewood, $\pi_{k}(x) \sim C \cdot x / (\ln x)^{k}$, where $C$ is the limit of $G_{p_{n},1}^{k} / G_{p_{n},k}$, which is $2 \cdot C_{2}$ for twin primes. The converse also holds, so the hypothesis with this constant is another form of the conjecture. For single primes it is the Prime Number Theorem.
+\end{flushleft}
+
+\begin{flushleft}
+The step from the average to the one region is where the difficulty lies, as three facts show. Like the counts, the limits and the balance of the rows in the sections before, they are verified with the Lean proof assistant, in a formalization that accompanies this paper. First, long regions are statistically representative. By inclusion-exclusion, the number of candidate prime k-tuples in a region of $S_{p_{n}}$ differs from the expected number by at most $2 \cdot (k+1)^{n}$, at every position and for every length. So for a region that is $(k+2)^{n}$ times as long as the region between $p_{n}^{2}$ and $p_{n+1}^{2}$, the actual number divided by the expected number converges to $1$. Second, short regions need not be. In $S_{p_{n}}$ there are no candidate primes from $2$ to $p_{n+1} - 1$, while the expected number of candidate prime k-tuples in that region tends to infinity. Symmetry and uniformity at the primorial scale do not prevent an empty region with a length of about $p_{n}$. The region between $p_{n}^{2}$ and $p_{n+1}^{2}$, with a length of $4p_{n} + 4$ or more, lies between these two cases. Third, the weakest form of the hypothesis, that infinitely many of the regions contain a candidate prime k-tuple, says exactly the same as the conclusion that there exist infinitely many prime k-tuples.
+\end{flushleft}
+
+\begin{flushleft}
+The hypothesis says that the symmetry and uniformity maintained by the recurrence relation leave no room for a sustained local phenomenon, such as a rogue ''bow wave'' of elimination, to somehow emerge ahead of $p_{n}^2$ after some large $n$. In the recurrence relation that defines the primes we see no mechanism to target and stop all candidate k-tuples of size $k$ from becoming definitely prime at $p_{n}^{2}$. That is a reason to believe the hypothesis. It is not a proof of it.
 \end{flushleft}
 
 \section{Conclusion}
 
 \begin{flushleft}
-In the recurrence relation that defines the primes there is no mechanism to target and stop all candidate k-tuples of size $k$ from becoming definite primes at $p_{n}^{2}$. There exist infinitely many twin primes and prime k-tuples, occurring at asymptotic frequency, as predicted by Hardy and Littlewood.
+In the recurrence relation that defines the primes we find the constants of the Hardy-Littlewood k-Tuple Conjecture, and we see no mechanism to target and stop all candidate k-tuples of size $k$ from becoming definite primes at $p_{n}^{2}$. The expected number of candidate prime k-tuples between $p_{n}^{2}$ and $p_{n+1}^{2}$ tends to infinity. If this region is, on average, statistically representative of the whole bitstring, then there exist infinitely many twin primes and prime k-tuples, occurring at asymptotic frequency, as predicted by Hardy and Littlewood. That hypothesis remains to be proved.
 \end{flushleft}
 
 \break

@@ -6,6 +6,8 @@ import BitstringSieve.SieveBound
 import BitstringSieve.Border
 import BitstringSieve.Bitmatrix
 import BitstringSieve.RowBalance
+import BitstringSieve.Legendre
+import BitstringSieve.Tests
 import BitstringSieve.SingularSeries
 import BitstringSieve.Main
 import BitstringSieve.Audit

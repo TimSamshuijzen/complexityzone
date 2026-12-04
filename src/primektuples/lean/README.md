@@ -2,8 +2,9 @@
 
 Lean 4 / Mathlib formalization of
 
-> Tim Samshuijzen, *Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of
-> Numbers Coprime with the Primorial* (January 2025),
+> Tim Samshuijzen, *The Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers
+> Coprime with the Primorial* (January 2025; until December 2026 the title began with
+> "Proof of"),
 > `../ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex`
 
 The formalization follows the paper section by section. It was made from the revision of
@@ -15,30 +16,38 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 210 |
-| Proved completely (no `sorry`) | 205 |
-| Theorems that contain a `sorry` | **2** |
-| Theorems that depend on one of those two | 3 |
+| Theorems in the project | 255 |
+| Proved completely (no `sorry`) | 255 |
+| Theorems that contain or depend on a `sorry` | **0** |
+| Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
 
 These numbers are not typed by hand: `BitstringSieve/Audit.lean` computes them during the
 build and stops the build if they change.
 
-**Sections 2 to 8 of the paper are proved**, some of them in a corrected form (see
-[Corrections](#corrections-to-the-paper)). **The last step is not.** The two `sorry`s are:
+**"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
+are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
+The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
+it was a theorem with a `sorry`. It is a **hypothesis** now: a definition of type `Prop`,
+which every theorem about prime tuples takes as an assumption. The paper does the same from
+its revision of December 2026 (Section 9, equation (16)).
 
-| # | Lean name | Paper | What it says | Status |
-| --- | --- | --- | --- | --- |
-| 1 | `window_supply` | Sections 6, 8, 9: "statistically representative" | infinitely many windows `[p_n², p_{n+1}²)` contain a candidate tuple | **equivalent to the conjecture itself** (proved: `windowSupply_iff`) |
-| 2 | `hardy_littlewood_asymptotic` | title and conclusion | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` it is the prime number theorem. The constant `𝔖(H)` is proved to exist. |
+The open statements, from strong to weak:
 
-A third `sorry` (`eliminator_mean_half`: the mean of `J_p / p` tends to 1/2) was removed on
-4 December 2026, from this project and from the paper: nothing needs it (see
-[The eliminator mean was removed](#the-eliminator-mean-was-removed)).
+| Lean name | What it says | Status |
+| --- | --- | --- |
+| `StatisticallyRepresentative H` | in the single windows `[p_n², p_{n+1}²)`: actual / expected → 1 | **false on average** for `k = 1` (the limit is `e^γ/2`); what the paper said until December 2026 |
+| `WindowRatio H c` | in the single windows: actual / expected → `c` | for `k = 1` it implies an open problem (`prime_between_squares_of_windowRatio`) |
+| `AverageWindowRatio H c` | summed over the first `N` windows: actual / expected → `c` | **the Hypothesis of the paper** (eq. (16)); true for `k = 1` with `c = e^γ/2`; with `c = (e^γ/2)^k` it is the Hardy–Littlewood conjecture |
+| `WindowLowerBound H` | infinitely many windows contain at least `c · A_{k,p_n}` candidate tuples, for some `c > 0` | open for `k ≥ 2` |
+| `WindowSupply H` | infinitely many windows contain a candidate tuple | **equivalent to the next line** (`windowSupply_iff`) |
+| `InfinitelyManyPrimeTuples H` | infinitely many prime tuples with pattern `H` | for `{0, 2}` the twin prime conjecture |
+| `HardyLittlewood H` | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` the prime number theorem. The constant `𝔖(H)` is proved to exist. |
 
 So the honest summary is: the formalization verifies the sieve, the counting, the constants
-and the limits of the paper, and it shows precisely that the remaining step is not a detail
-but the whole difficulty of the conjecture.
+and the limits of the paper; it proves that long windows are statistically representative
+and that short ones need not be; and it shows precisely that the remaining step is not a
+detail but the whole difficulty of the conjecture.
 
 ## Files
 
@@ -53,8 +62,10 @@ but the whole difficulty of the conjecture.
 | `BitstringSieve/Bitmatrix.lean` | §7, §8 | bitmatrix, `J`, eq. (14), row index of elimination | 0 |
 | `BitstringSieve/RowBalance.lean` | §8 | eq. (15) with an error bound and as a limit | 0 |
 | `BitstringSieve/SingularSeries.lean` | §5 | the constant of the conjecture exists, for every pattern | 0 |
-| `BitstringSieve/Main.lean` | §6, §8, §9 | the final step; the two `sorry`s | 2 |
-| `BitstringSieve/Audit.lean` | | counts the `sorry`s, checks the axioms | 0 |
+| `BitstringSieve/Legendre.lean` | §6, §9 | candidate tuples in an interval at any position: the mean over all positions, Legendre's bound, long windows, an upper bound for the window | 0 |
+| `BitstringSieve/Tests.lean` | §9 | the empty stretch before `p_{n+1}`; the symmetric countermodel | 0 |
+| `BitstringSieve/Main.lean` | §6, §8, §9 | the hypotheses and what follows from them | 0 |
+| `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
 ## What is proved
@@ -74,72 +85,105 @@ but the whole difficulty of the conjecture.
 | eq. (9), every pattern | `G_{p_n,1}^k / G_{p_n,k}` converges for every pattern with `k` offsets. The limit is positive for every admissible pattern. It is 1 for single primes and `2·C₂` for twin primes. | `singularPartial_tendsto`, `singularSeries_pos`, `singularSeries_single`, `singularSeries_twin` |
 | §6 | A candidate prime of `S_{p_n}` before `p_{n+1}²` is a prime; the candidate tuples between `p_n²` and `p_{n+1}²` are exactly the prime tuples there. | `prime_of_candidate_lt_sq`, `windowStarts_eq` |
 | eq. (11), (13) | `A_{k,p_n} → ∞` for every admissible pattern. | `expectedCount_tendsto_atTop` |
+| §6, §9 | `A_{k,p_n}` is exactly the mean over all positions: an interval of length `L` that takes each of the `p_n#` positions once meets `L · p_n#_k` candidate tuples in total. | `sum_intervalCount_period` |
 | §7 | Bitmatrix; every black column has exactly one white square; centrosymmetry. | `matEntry_eq_true_iff`, `black_column_unique_zero`, `bitmatrix_centrosymmetric` |
 | eq. (14) | `1 + J_{p_n} · p_{n−1}# ≡ 0 (mod p_n)`; `J = 1, 1, 4, 3, 10, 10` for the first six primes. | `J_spec`, `J_values` |
 | §8 | Row index of elimination `R(c) = 1 + ((J·c) mod p_n)`. | `eliminated_row_iff` |
 | §8 | A manipulated `J` does not change the first row. | `first_row_independent_of_J` |
 | §8 | All rows together eliminate `φ(p_{n−1}#)` candidates. | `sum_rowElims` |
 | eq. (15), corrected | Every row eliminates `φ(p_{n−1}#) / p_n` candidates up to an error of at most `2^{n−1}`; the ratio tends to 1, for every choice of rows. | `rowElims_balance`, `rowElims_ratio_tendsto` |
-| §9 | If the windows are statistically representative, there are infinitely many prime tuples. | `infinitelyMany_of_representative` |
-| §9 | "Infinitely many windows contain a candidate tuple" ⇔ "infinitely many prime tuples". | `windowSupply_iff` |
+| §9, first fact | In an interval of length `L`, at **any** position, the number of candidate tuples of `S_{p_n}` is `L · ρ` up to an error of at most `2 · (k+1)^n` (Legendre's sieve for tuples, in residue classes). | `classCount_bound`, `intervalCount_bound`, `intervalCount_bound_pow` |
+| §9, first fact | **Long windows are statistically representative**: for a window at least `(k+2)^n` times as long as the window of the paper, actual / expected → 1, at every position. | `longWindow_ratio_tendsto` |
+| §9, second fact | **A short stretch can be empty**: no candidate tuple of `S_{p_n}` starts in `[2, p_{n+1} − w)`, and the expected number in that stretch tends to infinity. | `intervalCount_before_next_prime`, `expected_before_next_prime_tendsto` |
+| | An upper bound for the window of the paper: at most `(p_{n+1}² − p_n²) · ρ(p_m) + 2 · (k+1)^m`, for every `m ≤ n`. | `windowStarts_card_le` |
+| §9 | The Hypothesis (eq. (16)) with any `c > 0` gives infinitely many prime tuples. | `infinitelyMany_of_averageWindowRatio` |
+| §9 | The same statement for the single windows implies the Hypothesis. | `averageWindowRatio_of_windowRatio` |
+| §9 | For single primes, the statement for the single windows implies a prime between `p_n²` and `p_{n+1}²` for all large `n`. | `prime_between_squares_of_windowRatio` |
+| §9, third fact | "Infinitely many windows contain a candidate tuple" ⇔ "infinitely many prime tuples". For `{0, 2}`: ⇔ the twin prime conjecture. | `windowSupply_iff`, `windowSupply_twin_iff` |
+| §9 | The asymptotic frequency of Hardy and Littlewood gives infinitely many prime tuples; for `{0, 2}` it is `π₂(x) ~ 2·C₂·x/(ln x)²`. | `infinitelyMany_of_hardyLittlewood`, `twin_prime_asymptotic_of_hardyLittlewood` |
 
-Three of these proofs are not in the paper. `A_{k,p_n} → ∞` is stated in the paper without
+Several of these proofs are not in the paper. `A_{k,p_n} → ∞` is stated in the paper without
 proof; the proof here (`SieveBound.lean`) needs neither Mertens' theorem nor the prime
 number theorem. Equation (15) was argued statistically in the paper; here it is a theorem
 (Legendre's inclusion–exclusion, `resCount_bound`), and it does not use the mean of
-`J_p / p`. The
-paper computes the constant for twin primes; `SingularSeries.lean` proves that the same
-limit exists for every pattern (each prime `p > k²` gives a factor between `1 − k²/p²` and
-1, `tuple_factor_bounds`).
+`J_p / p`. The paper computes the constant for twin primes; `SingularSeries.lean` proves
+that the same limit exists for every pattern (each prime `p > k²` gives a factor between
+`1 − k²/p²` and 1, `tuple_factor_bounds`). The three facts of Section 9 were found here.
 
-## The two `sorry`s, and how to tackle them
-
-### 1. `window_supply` — the missing step
+## The hypothesis, and why it is a hypothesis
 
 ```lean
-theorem window_supply (H : Finset ℕ) (hadm : Admissible H) : WindowSupply H
--- WindowSupply H := ∀ N, ∃ n, N ≤ n ∧ (windowStarts H n).Nonempty
+def AverageWindowRatio (H : Finset ℕ) (c : ℝ) : Prop :=
+  Tendsto (fun N : ℕ =>
+    (∑ n ∈ Finset.range N, ((windowStarts H n).card : ℝ)) /
+      (∑ n ∈ Finset.range N, expectedCount H n)) atTop (𝓝 c)
+
+theorem infinitelyMany_of_averageWindowRatio (hadm : Admissible H) (hc : 0 < c)
+    (h : AverageWindowRatio H c) : InfinitelyManyPrimeTuples H
 ```
 
-This is the weakest statement that makes the paper's conclusion follow: for infinitely many
-`n`, at least one candidate tuple of `S_{p_n}` lies between `p_n²` and `p_{n+1}²`.
+`windowStarts H n` are the candidate tuples of `S_{p_n}` between `p_n²` and `p_{n+1}²`, and
+`expectedCount H n` is the paper's `A_{k,p_n}`. The paper writes the numerator as
+`π_k(p_{n+1}²)`; the two differ by a bounded number, which does not change the limit.
 
-**It is equivalent to the conclusion** (`windowSupply_iff`, proved). For `H = {0, 2}` this
-`sorry` *is* the twin prime conjecture. For single primes it is true and proved
+The weakest form, `WindowSupply H` (infinitely many windows contain a candidate tuple), **is
+equivalent to the conclusion** (`windowSupply_iff`, proved). For `H = {0, 2}` it *is* the
+twin prime conjecture (`windowSupply_twin_iff`). For single primes it is true and proved
 (`window_supply_single`, from Euclid's theorem). So no further work on Sections 2 to 8 can
-close it. A new mathematical idea is necessary.
+prove it. A new mathematical idea is necessary.
 
-Why the argument of the paper does not prove it:
+### Why the argument of the paper does not prove it
 
 1. **Scale.** Everything that is proved is about a whole period (length `p_n# ≈ e^{p_n}`)
    or a whole row (length `p_{n−1}#`). The window has a length of about `4·p_n`. "Uniform at
    the primorial scale" is true, but it says nothing about one window that is an
-   `e^{−p_n}`-th part of the period. The average over *all* positions of the window is
-   `A_{k,p_n}`; the question is about *one* position. A periodic and symmetric pattern can
-   have a large average and an empty window: with period `4L` and 1s exactly at the
-   positions `L` to `3L`, the window `[0, L)` is empty, but the average number of 1s in a
-   window of that length is more than `L/2`. (This countermodel is
-   `arbitrarily_large_mean_with_empty_window` of the [earlier audit](#earlier-lean-work).)
-2. **The error term.** The exact tool to count candidates in an interval is the
-   inclusion–exclusion of `resCount_bound`. Its error is `2^n` (one unit for each of the
-   `2^n` divisors of `p_n#`). In the window the main term `A_{1,p_n}` is about `1.1 · p_n`
-   on average. From `n = 5` the bound on the error is larger than the main term; near
-   `p_n = 100` it is `2^25` against about 100. Sieve theory (Brun, Selberg) exists to
-   reduce this error, and it succeeds when the sieving primes are below `x^{1/u}` for a
-   large fixed `u`. It does not reach `x^{1/2}`, which is where the border of candidate
-   elimination is. Selberg's *parity problem* explains why: there are sets of numbers (for
-   example the numbers with an even number of prime factors) that give the same counts in
-   residue classes as the primes, within the available error, but contain no primes. The
-   bitmatrix analysis uses only counts in residue classes, so it cannot tell these sets
-   apart.
-3. **The assumption is measurably not true as stated.** By the prime number theorem the
-   density of primes near `x = p_n²` is `1 / ln x = 1 / (2 ln p_n)`. By Mertens' theorem the
-   density of candidate primes in `S_{p_n}` is `∏ (1 − 1/p) ≈ e^{−γ} / ln p_n`. The ratio
-   is `e^γ / 2 ≈ 0.8905`, not 1. So about 11 % of the expected candidates are missing in the
-   windows, for ever. For twin primes it is about 21 %, `(e^γ/2)² ≈ 0.7931`. This is a
-   permanent, systematic deviation exactly at the border, which is the thing that Section 8
-   says cannot exist. (For `k = 1` this is a theorem; for `k = 2` it is what Hardy and
-   Littlewood predict and what the numbers show.)
+   `e^{−p_n}`-th part of the period. The mean over *all* positions of the window is exactly
+   `A_{k,p_n}` (`sum_intervalCount_period`); the question is about *one* position. The
+   numbers for twin primes show the spread (`checks/intervals.py`; an interval with the
+   length of the window, at every position of the period):
+
+   | `p_n` | length | mean = `A_{2,p_n}` | min | max | the window itself |
+   | --- | --- | --- | --- | --- | --- |
+   | 7 | 72 | 5.14 | 3 | 7 | 4 |
+   | 11 | 48 | 2.81 | 1 | 5 | 2 |
+   | 13 | 120 | 5.93 | 2 | 9 | 7 |
+   | 17 | 72 | 3.14 | **0** | 7 | 2 |
+   | 19 | 168 | 6.56 | 1 | 11 | 4 |
+
+   In `S_17` there are positions where an interval of that length contains no candidate
+   twin prime at all. (The paper says the same in Section 6: the largest distance between
+   candidate twin primes in `S_17` is 108, more than `19² − 17² = 72`.) In general, a
+   periodic and symmetric pattern can have a large mean and an empty window
+   (`arbitrarily_large_mean_with_empty_window` in `Tests.lean`: period `4L`, 1s exactly at
+   the positions `L` to `3L`, window `[0, L)`).
+2. **The error term.** The exact tool to count candidate tuples in an interval is
+   inclusion–exclusion (Legendre's sieve). It is proved here for tuples
+   (`classCount_bound`): the error is at most `2 · (k+1)^n`, one unit for each term of the
+   inclusion–exclusion, and it does not get smaller when the interval gets shorter. For the
+   window of the paper the bound is useless: for twin primes at `p_n = 19` the expected
+   number is 6.56 and the bound is 8748. Sieve theory (Brun, Selberg) exists to reduce this
+   error, and it succeeds when the sieving primes are below `x^{1/u}` for a large fixed `u`.
+   It does not reach `x^{1/2}`, which is where the border of candidate elimination is.
+   Selberg's *parity problem* explains why: there are sets of numbers (for example the
+   numbers with an even number of prime factors) that give the same counts in residue
+   classes as the primes, within the available error, but contain no primes. The bitmatrix
+   analysis uses only counts in residue classes, so it cannot tell these sets apart.
+3. **There is a sustained local phenomenon ahead of the border, and for single primes it is
+   known exactly.** By the prime number theorem the density of primes near `x = p_n^u` is
+   `1 / (u · ln p_n)` for `1 ≤ u ≤ 2`. By Mertens' theorem the density of candidate primes
+   in the whole bitstring `S_{p_n}` is `∏ (1 − 1/p) ≈ e^{−γ} / ln p_n`. So in `S_{p_n}` the
+   local density of 1s, divided by the mean density, is
+
+   | position | `[2, p_n]` | just after `p_n` | `p_n^{1.78}` | just before `p_n²` |
+   | --- | --- | --- | --- | --- |
+   | local density / mean density | 0 | `e^γ ≈ 1.78` | 1 | `e^γ/2 ≈ 0.89` |
+
+   The start of every bitstring is not uniform at all: it is empty up to `p_n`, then it has
+   78 % more 1s than the mean, and at the border it has 11 % less, for ever. For twin
+   primes the deficit at the border is about 21 %, `(e^γ/2)² ≈ 0.7931` (this is what Hardy
+   and Littlewood predict and what the numbers show). This is the kind of thing that
+   Section 8 of the paper said could not exist. It has a simple cause: position 0 is the one
+   place where the multiples of all primes are in phase.
 
    | up to `x` | primes / `Σ A_1` | twin primes / `Σ A_2` |
    | --- | --- | --- |
@@ -150,68 +194,123 @@ Why the argument of the paper does not prove it:
    | limit | 0.8905 | 0.7931 |
 
    (`checks/windows.py`. Up to 10⁸ every window contains a twin prime, so the *conclusion*
-   is in good health; it is the *reason* that fails.)
-4. **The argument proves too much.** It uses the length of the window only through
-   "the expected number tends to infinity". Rankin (1938) proved that there are infinitely
-   many gaps between consecutive primes that are longer than `ln x · f(x)` with
-   `f(x) → ∞`. At least half of such a gap lies between some `p_n²` and `p_{n+1}²`. That
-   half contains no candidate of `S_{p_n}`, and its expected number of candidates, about
-   `e^{−γ} · f(x)`, tends to infinity. So "large expected number and no mechanism against
-   it" does not imply "not empty". A correct proof must use the length `4·p_n` in a
-   quantitative way.
+   is in good health; it is the *reason* that fails.) Beyond `p_n²` the ratio is
+   `e^γ · ω(u)` with Buchstab's function `ω`, and it tends to 1 very fast as `u` grows. So
+   "statistically representative" is true far from the start of the bitstring, and it is
+   not true at `p_n²`, where the paper needs it.
+4. **The argument proves too much.** It uses the length of the window only through "the
+   expected number tends to infinity". Two cases show that this is not enough.
+   * *Proved here.* No candidate tuple of `S_{p_n}` starts in `[2, p_{n+1} − w)`, where `w`
+     is the width of the pattern (`intervalCount_before_next_prime`), and the expected
+     number of candidate tuples in that stretch tends to infinity
+     (`expected_before_next_prime_tendsto`). The stretch has length about `p_n`; the window
+     has length `4·p_n + 4` or more.
+   * *From the literature.* Rankin (1938) proved that there are infinitely many gaps
+     between consecutive primes that are longer than `ln x · f(x)` with `f(x) → ∞`. At
+     least half of such a gap lies between some `p_n²` and `p_{n+1}²`. That half contains
+     no candidate of `S_{p_n}`, and its expected number of candidates, about
+     `e^{−γ} · f(x)`, tends to infinity.
 
-What can be done:
+   So "large expected number and no mechanism against it" does not imply "not empty". A
+   correct proof must use the length `4·p_n` in a quantitative way.
 
-* **Make the paper conditional.** State the missing step as a hypothesis. Then
-  `infinitelyMany_of_windowSupply` and `infinitelyMany_of_representative` are complete,
-  machine-checked theorems, and the paper is a correct derivation of the constants plus one
-  clearly named hypothesis. In Lean this means: change the `sorry` into a `def … : Prop`
-  (as the [earlier audit](#earlier-lean-work) did with `LocalTupleSupply`).
-* **Use a hypothesis that can be true.** Replace "statistically representative" (ratio → 1)
-  by "ratio → `(e^γ/2)^k`", or by "at least `c · A_{k,p_n}` for some `c > 0`".
-* **Prove what is within reach.** These are real theorems in the same framework:
-  * *Longer windows.* For a window of length `p_n^u` with a large fixed `u`, the number of
-    candidate tuples is `(1 + O(e^{−u}))` times the expected number, at every position (the
-    "fundamental lemma" of sieve theory). This is the true form of "statistically
-    representative". It gives tuples of *almost-primes* (Brun 1919: infinitely many `n` such
-    that `n` and `n + 2` have at most 9 prime factors each).
-  * *Upper bounds.* The number of candidate tuples in the window is at most a constant times
-    `A_{k,p_n}` (Selberg). So `π_2(x) = O(x / ln² x)`, and the sum of the reciprocals of the
-    twin primes converges. Mathlib has the start of the Selberg sieve
-    (`Mathlib/NumberTheory/SelbergSieve.lean`).
-  * *State of the art.* Zhang (2013), Maynard and Tao (2013), Polymath8b (2014): for every
-    admissible pattern with 50 members, at least *two* members are prime at the same time,
-    infinitely often. Chen (1973): infinitely many primes `p` such that `p + 2` has at most
-    two prime factors. Nobody can do "all `k` members prime" for any `k ≥ 2`.
-* **A test for any new argument.** Before you trust it, check that it (a) fails for the
-  symmetric countermodel of point 1, (b) does not predict "actual ≈ expected"
-  with ratio 1, and (c) does not also apply to the short windows of point 4.
+### What was done about it (4 December 2026)
 
-### 2. `hardy_littlewood_asymptotic` — the asymptotic frequency
+The earlier version of this file gave four pieces of advice under "What can be done". They
+are carried out as follows.
+
+* **Make the paper conditional.** Done, in Lean and in the paper. The two `sorry`s
+  (`window_supply`, `hardy_littlewood_asymptotic`) are definitions now (`WindowSupply`,
+  `HardyLittlewood`), and the theorems that depended on them have them as assumptions
+  (`infinitelyMany_of_windowSupply`, `windowSupply_twin_iff`,
+  `twin_prime_asymptotic_of_hardyLittlewood`, …). The paper states the Hypothesis in
+  Section 9 and says in the abstract, in Sections 6, 8 and 9 and in the conclusion that it
+  is not proved. Its title no longer begins with "Proof of".
+* **Use a hypothesis that can be true.** Done, with a correction. The advice was to
+  replace "ratio → 1" by "ratio → `(e^γ/2)^k`" or by "at least `c · A_{k,p_n}`". Both are
+  in Lean (`WindowRatio`, `WindowLowerBound`). But the ratio for the *single* windows is
+  too strong, already for single primes: it implies that there is a prime between `p_n²`
+  and `p_{n+1}²` for all large `n` (`prime_between_squares_of_windowRatio`). That is
+  weaker than Brocard's conjecture (four primes there) and it follows from Legendre's
+  conjecture, but it is open, and the Riemann hypothesis is not known to give it: where
+  `p_n` and `p_{n+1}` are close, the window has length about `4·√x`, and the Riemann
+  hypothesis gives a prime only in intervals of length about `√x · ln x`. The paper says
+  "on average", and that is the right form: `AverageWindowRatio H c`, the ratio of the
+  *sums* over the first `N` windows. It follows from the form for single windows
+  (`averageWindowRatio_of_windowRatio`), for `k = 1` it is true with `c = e^γ/2` (prime
+  number theorem and Mertens' theorem; not formalized, they are not in Mathlib v4.19), and
+  with `c = (e^γ/2)^k` it is the Hardy–Littlewood conjecture (see
+  [below](#the-asymptotic-frequency)).
+* **Prove what is within reach.**
+  * *Longer windows:* done at the level of Legendre's sieve. For a window that is
+    `(k+2)^n` times as long as the window of the paper, the ratio tends to 1 at every
+    position (`longWindow_ratio_tendsto`). Such a window is still a vanishing part of the
+    period (for twin primes it is shorter than the period from `p_n = 23` on, and its share
+    tends to 0), so this is a real statement below the primorial scale. *Not done:* the
+    "fundamental lemma" of sieve theory, which gives the same for windows of length `p_n^u`
+    with a large fixed `u`. It needs Brun's sieve, which is not in Mathlib.
+  * *Upper bounds:* partly done. `windowStarts_card_le` bounds the number of candidate
+    tuples in the window of the paper by the sieve with fewer primes; with a good choice of
+    `m` that is about `A_{k,p_n} · (ln p_n / ln ln p_n)^k`. *Not done:* Selberg's bound
+    (a constant times `A_{k,p_n}`), and with it `π_2(x) = O(x / ln² x)` and Brun's theorem.
+    `Mathlib/NumberTheory/SelbergSieve.lean` in Mathlib v4.19 has the definitions and the
+    inequality for a general upper-bound weight, but not Selberg's weights or the final
+    bound.
+  * *State of the art* (not formalized): Zhang (2013), Maynard and Tao (2013), Polymath8b
+    (2014): for every admissible pattern with 50 members, at least *two* members are prime
+    at the same time, infinitely often. Chen (1973): infinitely many primes `p` such that
+    `p + 2` has at most two prime factors. Nobody can do "all `k` members prime" for any
+    `k ≥ 2`.
+* **A test for any new argument.** Two of the three tests are theorems now (`Tests.lean`).
+  Before you trust an argument that the window contains candidate tuples, check that it
+  1. fails for the symmetric countermodel (`arbitrarily_large_mean_with_empty_window`);
+  2. does not predict "actual ≈ expected" with ratio 1 (point 3 above);
+  3. does not also apply to the stretch `[2, p_{n+1} − w)` of `S_{p_n}`
+     (`intervalCount_before_next_prime`), or to the long gaps of Rankin.
+
+  The argument of Sections 8 and 9 of the paper, as it was until December 2026, fails all
+  three.
+
+Where the window of the paper lies, in one line:
+
+| stretch of `S_{p_n}` | length | actual / expected |
+| --- | --- | --- |
+| `[2, p_{n+1} − w)` | about `p_n` | 0 for every `n` (proved: `ratio_before_next_prime`) |
+| the window `[p_n², p_{n+1}²)` | `4·p_n + 4` or more | **the Hypothesis**; expected limit on average `(e^γ/2)^k` |
+| any position | `(k+2)^n` times the window | → 1 (proved: `longWindow_ratio_tendsto`) |
+
+## The asymptotic frequency
 
 ```lean
-theorem hardy_littlewood_asymptotic (H : Finset ℕ) (hne : H.Nonempty) (hadm : Admissible H) :
-    Tendsto (fun x : ℕ =>
-      (tupleCount H x : ℝ) / (singularSeries H * x / Real.log x ^ H.card)) atTop (𝓝 1)
+def HardyLittlewood (H : Finset ℕ) : Prop :=
+  Tendsto (fun x : ℕ =>
+    (tupleCount H x : ℝ) / (singularSeries H * x / Real.log x ^ H.card)) atTop (𝓝 1)
 ```
 
 `singularSeries H` is the limit of `ρ_H / ρ_1^k`, the paper's `G_{p_n,1}^k / G_{p_n,k}`.
 
-* **The constant exists and is positive.** This was part of the `sorry`; it is now proved
-  for every admissible pattern (`singularPartial_tendsto`, `singularSeries_pos`). So the
-  `sorry` is only about the count of prime tuples.
+* **The constant exists and is positive**, for every admissible pattern
+  (`singularPartial_tendsto`, `singularSeries_pos`). So the open statement is only about the
+  count of prime tuples.
+* **It gives infinitely many prime tuples** (`infinitelyMany_of_hardyLittlewood`).
 * **`k = 1`**: the constant is 1 (`singularSeries_single`) and the statement is the prime
   number theorem. It is not in Mathlib v4.19, but it has been formalized in Lean (the
-  PrimeNumberTheoremAnd project). With that project as a dependency this case can be
-  proved.
-* **`k ≥ 2`** is open, and it implies `sorry` 1.
+  PrimeNumberTheoremAnd project). With that project as a dependency `HardyLittlewood {0}`
+  can be proved.
+* **`k ≥ 2`** is open.
+* **It is the Hypothesis of the paper with `c = (e^γ/2)^k`** (not formalized). By Mertens'
+  theorem `ρ_H(p_n) ~ 𝔖(H) · (e^{−γ} / ln p_n)^k`. Added up over the windows up to
+  `x = p_{n+1}²`, the expected numbers give `Σ A_{k,p_i} ~ (2e^{−γ})^k · 𝔖(H) · x / (ln x)^k`.
+  So `π_k(x) / Σ A_{k,p_i} → c` says `π_k(x) ~ c · (2e^{−γ})^k · 𝔖(H) · x / (ln x)^k`,
+  which is the conjecture exactly when `c = (e^γ/2)^k`.
 
-Note that the paper derives the right *constants* but not the right *frequency*. If the
-estimates (10) and (12) are added up over all windows, the result is `(2e^{−γ})^k` times the
-Hardy–Littlewood prediction (1.123 for primes, 1.261 for twin primes; see the table above).
-The constants are right because in the ratio `G_{p_n,1}^k / G_{p_n,k}` of equation (9) the
-factors `e^{−γ}` cancel. The frequency is wrong because the sieve heuristic at the level
-`√x` is not exact (Pólya, *Heuristic reasoning in the theory of numbers*, 1959).
+Note that the paper derives the right *constants* but that the estimates (10) and (12),
+read with ratio 1, give the wrong *frequency*: added up over all windows they are
+`(2e^{−γ})^k` times the Hardy–Littlewood prediction (1.123 for primes, 1.261 for twin
+primes; see the table above). The constants are right because in the ratio
+`G_{p_n,1}^k / G_{p_n,k}` of equation (9) the factors `e^{−γ}` cancel. The frequency needs
+the factor because the sieve heuristic at the level `√x` is not exact (Pólya, *Heuristic
+reasoning in the theory of numbers*, 1959). The paper has this factor since December 2026.
 
 ## The eliminator mean was removed
 
@@ -241,7 +340,7 @@ does not need it. The equation that is now (15) in the paper was (16) until then
 ## Corrections to the paper
 
 Found while formalizing the revision of July 2026. All of them are checked in Lean or by
-the scripts in `checks/`. All six are applied in the revision of December 2026 (`.tex` and
+the scripts in `checks/`. All are applied in the revision of December 2026 (`.tex` and
 PDF); each item says how.
 
 1. **Equation (4)**, which was `p_n#_k = ∏_{i=π(k+1)}^{n} (p_i − k)`.
@@ -267,21 +366,43 @@ PDF); each item says how.
    eliminations per row of `M_11` are `5, 4, 4, 5, 3, 6, 3, 5, 4, 4, 5` (`table_M11`), and
    the first row has 5 eliminations for every `J`, not 4. *In the paper now:* the table
    has the values of the formula (`checks/table1.py`); every column adds up to 48.
-4. **Equation (15)** (it was equation (16)) had `n` on the right of a limit over `n`. The correct statement is
-   "the ratio tends to 1" (`rowElims_ratio_tendsto`). *In the paper now:* the limit of the
-   ratio, and the bound `2^{n−1}` on the difference (`rowElims_balance`).
+4. **Equation (15)** (it was equation (16)) had `n` on the right of a limit over `n`. The
+   correct statement is "the ratio tends to 1" (`rowElims_ratio_tendsto`). *In the paper
+   now:* the limit of the ratio, and the bound `2^{n−1}` on the difference
+   (`rowElims_balance`).
 5. **The mean of `J_p / p`** (it was equation (15)) was stated without proof and is not
    needed (see [above](#the-eliminator-mean-was-removed)). *In the paper now:* the equation
    and the comparison with dice are removed; the paragraph that followed says that it
    holds for every possible value of `J`.
-6. **Equations (10) and (12)**: the sign `≈` hides a factor `(e^γ/2)^k` (see `sorry` 1,
-   point 3). *In the paper now:* a paragraph after equation (10) and a sentence after
-   equation (12) give this factor.
+6. **Equations (10) and (12)**: the sign `≈` hides a factor `(e^γ/2)^k` (see point 3
+   [above](#why-the-argument-of-the-paper-does-not-prove-it)). *In the paper now:* a
+   paragraph after equation (10) and a sentence after equation (12) give this factor.
+7. **The final step** (Sections 6, 8, 9, abstract, conclusion) was presented as proved. It
+   is not: the row balance of Section 8 is about rows of length `p_{n−1}#`, and the window
+   is a very small part of the first row. *In the paper now:*
+   * Section 9 is called "The k-Tuple Conjecture under a Hypothesis". It states the
+     Hypothesis as a new equation (16), says what follows from it (infinitely many prime
+     k-tuples for every `c > 0`; the frequency of Hardy and Littlewood for
+     `c = (e^γ/2)^k`), and gives the three proved facts that show where the difficulty is
+     (long regions, the empty region before `p_{n+1}`, the equivalence).
+   * The sentences that said that symmetry and uniformity "prohibit" or "rule out" a
+     sustained local phenomenon ahead of `p_n²`, and that this is "guaranteed by the fact
+     that primes do not divide each other", are replaced: the rows are balanced, the region
+     is much smaller than a row, and "we see no mechanism" is a reason to believe the
+     Hypothesis, not a proof of it.
+   * The abstract, the second paragraph of the introduction, the end of Section 6, the end
+     of Section 8 and the conclusion say that the result is conditional.
+   * The title was "Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of
+     Numbers Coprime with the Primorial". "Proof of" is dropped, in the paper and on the
+     web pages.
+8. **"`A_{k,p_n}` increases with increasing `n`"** is not true as written: `A_{k,p_n}`
+   depends on the gap `p_{n+1} − p_n` and goes up and down (for twin primes
+   `5.14, 2.81, 5.93, 3.14, 6.56` at `p_n = 7, …, 19`; `checks/intervals.py`). What is
+   proved is that it tends to infinity. *In the paper now:* "tends to infinity" in
+   Sections 6 and 9, "increases on average" in the sentence before equation (10).
 
-Not changed in the paper: the sentences of Sections 6, 8 and 9 and of the conclusion that
-call the region ahead of `p_n²` statistically representative and the conjecture proved.
-That step is `sorry` 1 (`window_supply`), and what to do with it is for the author to
-decide.
+Not changed: the **file names** of the paper. They still begin with `ProofOf…`, so that the
+web page `../index.html` and existing links to the PDF keep working.
 
 Two misprints in the paragraph about prime quadruplets of Section 4 are corrected in the
 same revision: "`2#_3 = 1` and `3#_3 = 1`" is now `#_4`, and "These 21 candidate prime
@@ -294,10 +415,13 @@ the git history: commit `64f4f61` is the last one that has them, in `src/primekt
 
 * `2026-08-08-gpt`: a sketch with 8 `sorry`s; it was not compiled.
 * `2026-09-05-gpt6-astra-primorial-lean` (`PrimorialAudit.lean`): an audit with 0 `sorry`s;
-  the open claims are definitions. It models the sieve arithmetically and has the corrected
-  count and the countermodel. Its Chinese-remainder proof is reused in `Counting.lean`.
+  the open claims are definitions (its `LocalTupleSupply` is `WindowSupply` here). It
+  models the sieve arithmetically and has the corrected count and the countermodel. Its
+  Chinese-remainder proof is reused in `Counting.lean` and its countermodel in
+  `Tests.lean`.
 * This project: the bitstring operations of the paper themselves, all limits of Sections 5
-  to 8, the bitmatrix, and the equivalence that locates the gap.
+  to 8, the bitmatrix, Legendre's sieve for tuples, and the equivalence that locates the
+  gap.
 
 ## Build
 
@@ -309,6 +433,6 @@ lake exe cache get
 lake build
 ```
 
-`lake build` prints two `declaration uses 'sorry'` warnings (all in `Main.lean`) and one
-line that starts with `AUDIT:`. On this computer the toolchain is in WSL (Ubuntu): the build
-folder is `~/primektuples-lean` and `~/sync-build.sh` copies the sources and builds.
+`lake build` prints no `declaration uses 'sorry'` warning and one line that starts with
+`AUDIT:`. On this computer the toolchain is in WSL (Ubuntu): the build folder is
+`~/primektuples-lean` and `~/sync-build.sh` copies the sources and builds.

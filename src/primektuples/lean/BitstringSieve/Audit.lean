@@ -1,20 +1,22 @@
 import BitstringSieve.Main
 
 /-!
-# Audit: which results depend on a `sorry`
+# Audit: no `sorry`, no extra axioms, and the open statements are definitions
 
 This file proves nothing.  When it is compiled it inspects every declaration of the project
 and stops the build with an error unless all of the following hold.
 
-* Exactly two declarations contain a `sorry`: `window_supply` and
-  `hardy_littlewood_asymptotic`.
-* Exactly three more theorems depend on one of them: `infinitely_many_prime_tuples`,
-  `twin_prime_conjecture` and `twin_prime_asymptotic`.
+* No declaration contains a `sorry`, and no theorem depends on one.
 * The project uses no axioms other than Lean's three standard ones (`propext`,
-  `Classical.choice`, `Quot.sound`) and, for the five theorems above, `sorryAx`.  In
-  particular there is no `native_decide`.
+  `Classical.choice`, `Quot.sound`).  In particular there is no `native_decide`.
+* The statements that the paper needs and that nobody can prove (the hypotheses about the
+  window, and the conjecture itself) are *definitions*, not theorems.
 
 It then prints the numbers.
+
+"No `sorry`" does not mean that the conjecture is proved.  Until 4 December 2026 the missing
+step was a theorem with a `sorry`; it is a hypothesis now (`Main.lean`), and every theorem
+about prime tuples has it, or a stronger one, as an assumption.
 -/
 
 open Lean Elab Command
@@ -88,32 +90,39 @@ run_cmd do
   let thms := names.filter isThm
   -- 1. the declarations that contain a `sorry`
   let direct := (names.filter (containsSorry env)).qsort Name.lt
-  let expectedDirect : Array Name := (#[
-    `BitstringSieve.window_supply,
-    `BitstringSieve.hardy_littlewood_asymptotic] : Array Name).qsort Name.lt
+  let expectedDirect : Array Name := #[]
   unless direct == expectedDirect do
     throwError "unexpected set of declarations with a sorry: {direct}"
   -- 2. the theorems that depend on a `sorry`
   let (flags, _) := Id.run ((thms.mapM (reachesSorry env)).run {})
   let dependent := (((thms.zip flags).filter (·.2)).map (·.1)).qsort Name.lt
-  let expectedDependent : Array Name := (#[
-    `BitstringSieve.window_supply,
-    `BitstringSieve.hardy_littlewood_asymptotic,
-    `BitstringSieve.infinitely_many_prime_tuples,
-    `BitstringSieve.twin_prime_conjecture,
-    `BitstringSieve.twin_prime_asymptotic] : Array Name).qsort Name.lt
+  let expectedDependent : Array Name := #[]
   unless dependent == expectedDependent do
     throwError "unexpected set of theorems that depend on a sorry: {dependent}"
   -- 3. the axioms (starting from the declarations written in the source files; names that
   --    the compiler generates for executable code are not part of any proof)
   let roots := names.filter fun n => !n.isInternal
   let (_, st) := Id.run ((roots.forM (collectAx env)).run {})
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound, ``sorryAx]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let bad := st.axioms.filter fun a => !allowed.contains a
   unless bad.isEmpty do
     throwError "unexpected axioms: {bad}"
+  -- 4. the open statements are definitions, not theorems
+  let hypotheses : Array Name := #[
+    `BitstringSieve.StatisticallyRepresentative,
+    `BitstringSieve.WindowRatio,
+    `BitstringSieve.AverageWindowRatio,
+    `BitstringSieve.WindowLowerBound,
+    `BitstringSieve.WindowSupply,
+    `BitstringSieve.HardyLittlewood,
+    `BitstringSieve.InfinitelyManyPrimeTuples]
+  for h in hypotheses do
+    match env.find? h with
+    | some (.defnInfo _) => pure ()
+    | _ => throwError "{h} is expected to be a definition"
   logInfo m!"AUDIT: {thms.size} theorems; {thms.size - dependent.size} proved without sorry; \
     {direct.size} contain a sorry; {dependent.size - direct.size} more depend on a sorry. \
+    {hypotheses.size} open statements are definitions, not theorems: {hypotheses}. \
     Axioms used by the whole project: {st.axioms.qsort Name.lt}"
 
 #print axioms BitstringSieve.sieve_correct
@@ -121,7 +130,8 @@ run_cmd do
 #print axioms BitstringSieve.twin_constant_limit
 #print axioms BitstringSieve.expectedCount_tendsto_atTop
 #print axioms BitstringSieve.rowElims_ratio_tendsto
+#print axioms BitstringSieve.longWindow_ratio_tendsto
+#print axioms BitstringSieve.intervalCount_before_next_prime
 #print axioms BitstringSieve.windowSupply_iff
-#print axioms BitstringSieve.infinitely_many_prime_tuples
-#print axioms BitstringSieve.twin_prime_conjecture
-#print axioms BitstringSieve.twin_prime_asymptotic
+#print axioms BitstringSieve.infinitelyMany_of_averageWindowRatio
+#print axioms BitstringSieve.infinitelyMany_of_hardyLittlewood

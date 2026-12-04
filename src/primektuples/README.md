@@ -1,4 +1,4 @@
-# Proof of the Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial
+# The Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial
 
 `ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf` is generated from the
 `.tex` file with the same name and `references.bib`. Edit those files, then regenerate the PDF. Never edit the PDF
