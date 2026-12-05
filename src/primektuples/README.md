@@ -1,6 +1,6 @@
 # The Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers Coprime with the Primorial
 
-`ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf` is generated from the
+`TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf` is generated from the
 `.tex` file with the same name and `references.bib`. Edit those files, then regenerate the PDF. Never edit the PDF
 directly.
 
@@ -35,7 +35,7 @@ overwriting the existing PDF.
 Or call Tectonic directly:
 
 ```bash
-tectonic --outdir src/primektuples src/primektuples/ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex
+tectonic --outdir src/primektuples src/primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex
 ```
 
 The message `Fontconfig error: Cannot load default config file` is harmless on Windows.

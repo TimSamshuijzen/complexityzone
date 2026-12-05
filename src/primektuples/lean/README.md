@@ -5,7 +5,7 @@ Lean 4 / Mathlib formalization of
 > Tim Samshuijzen, *The Hardy-Littlewood k-Tuple Conjecture in the Distribution of Numbers
 > Coprime with the Primorial* (January 2025; until December 2026 the title began with
 > "Proof of"),
-> `../ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex`
+> `../TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.tex`
 
 The formalization follows the paper section by section. It was made from the revision of
 July 2026. The [corrections](#corrections-to-the-paper) that it found are in the revision
@@ -401,8 +401,8 @@ PDF); each item says how.
    proved is that it tends to infinity. *In the paper now:* "tends to infinity" in
    Sections 6 and 9, "increases on average" in the sentence before equation (10).
 
-Not changed: the **file names** of the paper. They still begin with `ProofOf…`, so that the
-web page `../index.html` and existing links to the PDF keep working.
+The **file names** of the paper follow the new title since 5 December 2026: the names of
+the `.tex` and the `.pdf` began with `ProofOfThe…` and begin with `The…` now.
 
 Two misprints in the paragraph about prime quadruplets of Section 4 are corrected in the
 same revision: "`2#_3 = 1` and `3#_3 = 1`" is now `#_4`, and "These 21 candidate prime
