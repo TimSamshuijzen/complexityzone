@@ -5,7 +5,9 @@ then regenerate the PDF. Never edit the PDF directly.
 
 The text is the article as published on
 [Medium](https://timsamshuijzen.medium.com/the-implicit-information-hypothesis-5768341a68e3) on 17 September 2021,
-unchanged (including its typos). The four photographs of the original are replaced by TikZ illustrations, one at the
+revised: typos and slips of grammar corrected, the weight of an instance of implicit information added (Chapter 3),
+the consciousness step marked as an identification, and the passages on the second law of thermodynamics,
+Landauer's principle and quantum states made precise. The four photographs of the original are replaced by TikZ illustrations, one at the
 start of each chapter.
 
 ## Requirements

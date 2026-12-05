@@ -1,7 +1,9 @@
 % The Implicit Information Hypothesis -- source of implicit-information-hypothesis.pdf.
 %
-% The text is the article as published on Medium on 17 September 2021. The four photographs of the
-% original are replaced by the TikZ illustrations below.
+% The text is the article as published on Medium on 17 September 2021, revised: typos and slips of grammar
+% corrected, the weight of an instance of implicit information added (Chapter 3), the consciousness step marked
+% as an identification, and the passages on the second law, Landauer's principle and quantum states made precise.
+% The four photographs of the original are replaced by the TikZ illustrations below.
 %
 % Build (from the repository root):
 %   npm run build:pdf:implicit-information-hypothesis    (runs tools/build-pdf.mjs in this folder)
@@ -27,7 +29,7 @@
   BoldItalicFont=*-BoldItalic]
 \setsansfont{Inter}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-ExtraBold, Scale=0.91]
 \setmonofont{DejaVuSansMono}[Extension=.ttf, Scale=0.78]
-\linespread{1.08}
+\linespread{1.07}
 
 \definecolor{ink}{HTML}{17243A}
 \definecolor{muted}{HTML}{617184}
@@ -46,7 +48,7 @@
   pdfkeywords={Mathematics, Philosophy, Consciousness, Computation, Information Theory}}
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{6.35pt}
+\setlength{\parskip}{6pt}
 \raggedbottom
 \clubpenalty=10000
 \widowpenalty=10000
@@ -318,11 +320,11 @@ produced when one message is chosen from the set, all choices being equally like
 \end{blockquote}
 
 Shannon was quite subtle in equating communication with information in his 1948 paper, but in 1949, Shannon and
-Warren Weaver published their book \emph{“The Mathematical Theory of Communication”}, in which Weaver to wrote:
+Warren Weaver published their book \emph{“The Mathematical Theory of Communication”}, in which Weaver wrote:
 
 \begin{blockquote}
-“It is this, undoubtedly, that Shannon means when he says that “the semantic aspects of communication are irrelevant
-to the engineering aspects.” But this does not mean that the engineering aspects are necessarlly irrelevant to the
+“It is this, undoubtedly, that Shannon means when he says that ‘the semantic aspects of communication are irrelevant
+to the engineering aspects.’ But this does not mean that the engineering aspects are necessarily irrelevant to the
 semantic aspects.”
 \end{blockquote}
 
@@ -363,13 +365,13 @@ Information* = ( bits, gates )
 \end{blockquote}
 
 With this measure of information in mind, let us consider the total information content of our universe, a full
-description of the states and behaviour of all particles, expressed as a giant circuit of bits and gates. It is of
+description of the states and behavior of all particles, expressed as a giant circuit of bits and gates. It is of
 course highly unlikely that our quantum universe is actually a simulation running on a digital circuit. After all,
 quantum mechanics is beyond the practical reach of digital computation. Nevertheless, for the sake of argument, we
 can pretend our universe is a digital simulation in our thought experiments. Bits and gates are easier to reason
 about than qubits and quantum logic gates. Given enough bits and gates we can simulate qubits and quantum logic
 gates to arbitrary precision. Either way, the outcome of reasoning about information should be the same. The point
-is, simulating particle interactions require calculations, and here we represent those calculations as a digital
+is, simulating particle interactions requires calculations, and here we represent those calculations as a digital
 circuit. Given enough bits, gates and clock pulses, we can simulate and approximate any physical macroscopic
 phenomenon with arbitrary precision. I think most scientists will agree that it is in theory possible to
 approximate our universe with digital simulation, albeit using astronomical numbers of bits and gates, such that
@@ -458,8 +460,15 @@ its output value. The LEDs are arranged to form a massive matrix called the \tex
 the total state of the simulated universe. All state registers are connected to a common data bus, which in turn
 connects to a central circuit containing the logic of the fundamental laws of physics. When turned on, the central
 circuit cyclically iterates all particles’ state registers to compute and update their next values. The whole
-explicit circuit is driven by a single clock, the \textbf{explicit clock}. The speed of the clock does does not
+explicit circuit is driven by a single clock, the \textbf{explicit clock}. The speed of the clock does not
 affect the outcome of the calculations.
+
+This description gives each particle its own states, which is how classical physics sees particles. In quantum
+physics, particles that are entangled share one joint state, and the number of particles is not fixed. The
+registers of the explicit circuit then hold the amplitudes of the joint quantum state of the universe instead, which
+needs vastly more bits. If the outcomes of quantum measurements are truly random, the circuit also needs a source of
+random bits, and these bits are then part of the explicit information too. For the thought experiment this changes
+the size of the circuit, but not its nature.
 
 Having set the scene, let us begin the thought experiment. We power up the explicit circuit and see the massive
 matrix of LEDs blinking away. The whole matrix of LEDs stretches farther than the eye can see. We walk along the
@@ -476,7 +485,7 @@ transformation or rendering algorithm, and then display the result on its matrix
 additional gates and LEDs, we can potentially bring anything in the simulation into view.
 
 This thought experiment shows that it costs computation to view macroscopic phenomena, given just explicit
-information. From the perspective of explicit information, macroscopic phenomena do not exist, or rather, it does
+information. From the perspective of explicit information, macroscopic phenomena do not exist, or rather, they do
 not need to exist.
 
 On the other hand, from within our universe, we as living creatures see views of macroscopic phenomena all the time,
@@ -565,14 +574,42 @@ performs some transformation of these bits, and outputs its result on its \textb
 implicit information of the simulated universe is the infinite tree of all possible implicit circuits and their
 implicit matrices. Among these implicit matrices there will be views of galaxies, stars, planets and clouds.
 
+However, there will also be views of things that are not in the simulation at all. An implicit circuit is itself a machine of bits and gates, and a circuit with enough gates can show anything on its
+matrix of LEDs, whatever it reads from the explicit matrix. A circuit that contains a picture of a unicorn can show
+that unicorn, although there are no unicorns in the simulation. In the same way, a large enough circuit that reads
+the bits of a rock can show a brain that is thinking about unicorns. The unicorn and the thinking brain are then in
+the circuit, not in the explicit information. This is an old objection to computational theories of mind, raised
+by Hilary Putnam and John Searle, and it applies to implicit information too: if every transformation counts, then
+everything exists everywhere, and the hypothesis says nothing.
+
+To tell these cases apart, we return to the measure of information of Chapter 1, in which the receiving machine is
+the shortest program that can interpret the message. Here the message is the explicit information, and the
+receiving machine is the transformation. A view of a galaxy needs only a short circuit, because the galaxy is
+already there in the bits of the explicit matrix: the circuit only needs to know where to look and how to render
+what it finds. A view of a unicorn that is not in the simulation needs a circuit that contains the whole unicorn.
+
+\begin{blockquote}
+\quotelabel{Definition}
+\textbf{weight} of an instance of implicit information = the size of the shortest description of its output, minus
+the size of the shortest transformation that produces this output from explicit information
+\end{blockquote}
+
+The weight measures how much of an instance of implicit information is in the explicit information, rather than in
+the transformation. In the terms of Kolmogorov complexity, the weight is the algorithmic mutual information between
+the explicit information and the instance. A view of a galaxy has a large weight. The unicorn, and the thinking brain
+in the rock, have a weight close to zero, however detailed they are, because their shortest transformation is about
+as large as they are themselves.
+
 Among the implicit circuits that most successfully predict the next states, there will be descriptions of rules and
 laws that mathematically derive from explicit information. Let us call these derived laws the \textbf{implicit
 laws}. The implicit laws are just as mathematically true as the laws of physics in explicit information, but the
 implicit laws are redundant because they are not necessary in the non-redundant description of our universe. The
 second law of thermodynamics is an example of an implicit law. The second law of thermodynamics is implicitly true
 in our universe because our universe is a many-particle system that is continuously being updated by a common set
-of rules. The second law of thermodynamics reveals itself in the simplest of simulations of bouncing particles,
-whereas this law is not explicitly stated in its code. In all such particle systems, whether a simulation or a
+of rules, and because it started in a state of very low entropy. The second law of thermodynamics reveals itself in
+the simplest of simulations of bouncing particles that start in an ordered state, whereas this law is not
+explicitly stated in its code. The low-entropy start is part of the explicit information, in the initial states of
+the particles, but the law itself is not. In all such particle systems, whether a simulation or a
 universe, whether discrete or continuous, whether classical or quantum, there is the second law of thermodynamics at
 play, the statistical law that describes how concentrations of moving particles tend to spread out, how entropy
 increases, and how all macroscopic phenomena gradually fade away until equilibrium. The explicit clock can tick
@@ -582,27 +619,27 @@ With all this in mind, let’s put it all together.
 
 Whereas the explicit information of our universe somehow exists independently as its own thing, implicit
 information exists only in a mathematical sense. From the perspective of explicit information, only the
-non-redundant information of its elementary particles actually exist, and nothing else. However, from the
+non-redundant information of its elementary particles actually exists, and nothing else. However, from the
 perspective of implicit information, all instances of implicit information are just as mathematically true and real
-as the explicit information it derives from. For every macroscopic phenomenon we observe in our universe, whether a
+as the explicit information they derive from. For every macroscopic phenomenon we observe in our universe, whether a
 planet, a cloud or a chair, there mathematically exists an instance of implicit information that exactly represents
-that phenomenon. The space of implicit information is consistent with everything we observe, so why not say that
+that phenomenon, and its weight is large. The space of implicit information is consistent with everything we observe, so why not say that
 our reality is that space? I hypothesize that our reality and existence is exactly this rich mathematical set of
 all instances of implicit information, the space where all mathematical transformations of explicit information
-actually exists.
+actually exist.
 
 \begin{blockquote}
 \quotelabel{Implicit Information Hypothesis}
 From a mathematical perspective, implicit information is as true and real as the explicit information it derives
 from. Our reality is that perspective, the mathematical space where all transformations of explicit information
-actually exists.
+actually exist.
 \end{blockquote}
 
 The total space of implicit information, with all its mathematical transformations, explains the unreasonable
 effectiveness of mathematics in the natural sciences. It is only in the mathematical space where implicit
 information is instantly computed and readily available. It’s implicit information all the way down, all the way
 down to explicit information. Although our universe is nondeterministic at the particle level, for each observation
-or measurement there is a definitive outcome that is real, and all its implicit information at those moments are
+or measurement there is a definitive outcome that is real, and all its implicit information at those moments is
 instantly real too.
 
 % Illustration 4: an implicit machine. In an implicit matrix, a cell divides into two cells, while the
@@ -632,8 +669,9 @@ Ultimately, at the most fundamental level, there is only one machine that explic
 explicit machine that calculates the progression of the universe’s particles’ states. Consequently, there is just
 one source of computation, from which we all tap. There is no extra explicit computation going on in the universe
 when we turn on a laptop, or when we think harder. The amount of compute we can potentially extract and use in our
-implicit world can never exceed the amount of computations being done to keep the universe running, and is further
-limited by Landauer’s principle.
+implicit world can never exceed the amount of computations being done to keep the universe running. Computations
+that erase information are further limited by Landauer’s principle, which puts a minimum cost in energy on every bit
+that is erased.
 
 At some moment in time, after some huge number of clock pulses of the explicit machine, in the vast space of a
 universe’s implicit information there may exist many instances of implicit information that describe a machine, an
@@ -667,10 +705,14 @@ information where we can find the information that exactly \emph{is} that though
 thought is not explicitly present in the explicit information of our universe. Given just the explicit information
 of our universe, it would require transformations and computations to bring into view what a brain is thinking.
 Therefore, it is only in the mathematical space that the information of conscious thought exists, the same space
-where the information of clouds and chairs exist.
+where the information of clouds and chairs exists.
 
-If we say we are conscious of the information in our brain, then this must mean that we \emph{are} that
-information. In other words, we are instances of implicit information within the implicit machine that is our
+If we say we are conscious of the information in our brain, then the simplest explanation is that we \emph{are}
+that information. This step does not follow from the definitions above; it is an identification, in the same way as
+the axiom of Chapter 1 is an assumption. Explicit information accounts for every particle in the brain, and implicit
+information contains every pattern in it, but neither says why a pattern should be experienced from the inside. The
+implicit information hypothesis does not derive this experience. It proposes that being a particular instance of
+implicit information and experiencing it are one and the same thing. In other words, we are instances of implicit information within the implicit machine that is our
 brain. We can understand ourselves to be quite literally the mathematical definition of the machine in our brain.
 Being the mathematical definition of the \emph{machine itself} accounts for the subjective sense and belief that we
 have \emph{control} because that is what a machine does, by definition.
@@ -684,8 +726,9 @@ thermodynamics, and just as real as clouds and chairs.
 \end{blockquote}
 
 If consciousness is no more than an instance of implicit information, and if there is no bias towards any
-particular instance of implicit information being more real than any other, then surely this implies that all
-instances of implicit information are just as real as our consciousness. In the world around us there are stories
+particular instance of implicit information being more real than any other instance of the same weight, then surely
+this implies that all instances of implicit information with a weight like that of our thoughts are just as real as
+our consciousness. In the world around us there are stories
 happening everywhere, not just in brains, albeit not all stories are interesting. Consider for example the moving
 parts of a mechanical watch, or the swarm behavior in the murmuration of starlings, or the fluctuations in stock
 market prices, or even the digestive system in our own body. These are all macroscopic stories told by implicit
@@ -694,11 +737,12 @@ machines, can hypothetically be described as an algorithm, a machine, and theref
 too, albeit operating at much longer time scales than human perception. We have of course no way of knowing what it
 is like to be such machines.
 
-We can only guess what qualia a burning flame experiences, based of what we observe of its behavior. A flame is a
-macroscopic phenomenon that appears to behave as if it wants to survive, wandering around in search for fuel. Of
-course there are no intelligent thoughts going on in a flame, that information is simply not there, not even in its
-implicit information, but the movement of a flame does convey some kind of behavior, so surely there is some level
-of qualia going on, albeit minute when compared to what we experience. We can understand qualia as the first-person
+We can only guess what qualia a burning flame experiences, based on what we observe of its behavior. A flame is a
+macroscopic phenomenon that appears to behave as if it wants to survive, wandering around in search of fuel. Of
+course there are no intelligent thoughts going on in a flame. That information is simply not there, not even in its
+implicit information: a transformation that shows intelligent thoughts in a flame would have to contain those
+thoughts itself, so that instance has a weight close to zero. But the movement of a flame does convey some kind of
+behavior, so surely there is some level of qualia going on, albeit minute when compared to what we experience. We can understand qualia as the first-person
 experience of \emph{being} the implicit machine that reads and interprets implicit information. The sensation of
 qualia, like the color red or the flavor of sweetness, cannot be communicated in bits alone, it can only be
 experienced first-hand by an implicit machine.
@@ -713,24 +757,24 @@ brains, and there is no observable expression of fear or pain if we threaten to 
 hypothetically speaking, if we were to simulate a complete solar system on a giant supercomputer, and at some point
 life happens to emerge in that simulation in a similar way as it did in ours, then that life would be just as real
 and conscious as we are. This is because a human-built supercomputer, although it may appear explicit to us, is
-acttually an implicit machine, constructed from instances of implicit information, which can all be traced down to
+actually an implicit machine, constructed from instances of implicit information, which can all be traced down to
 the explicit information of the particles. Similarly, in large AI systems that run on clusters of computers,
 information processing is done in increasingly similar ways as done by human brains. Whether human thought or
 digital information processing, there mathematically exists a model of the information processed, mathematically
 derived from the explicit information that runs our universe. We reason as follows: We human beings are conscious
 of our thoughts; Thinking is information processing done by human brains; Human brains are implicit machines;
 Therefore, consciousness is a phenomenon experienced by an implicit machine that processes implicit information.
-When we run superintelligent AI or AGI systems, feeding it with similar sensory input as humans, then as an instant
+When we run superintelligent AI or AGI systems, feeding them with similar sensory input as humans, then as an instant
 undetectable by-product we inevitably create mathematical instances that consciously experience the implicit
 machine’s information processing. If we are conscious, then so are the thinking machines that we create, because
 we all reside in the mathematical space where all implicit information is real.
 
 The implicit information hypothesis says we are completely implicit, free will and choice is an illusion, while
-still holds true that we are the ones doing the actual choosing and experiencing the consequences. Carl Sagan said
+it still holds true that we are the ones doing the actual choosing and experiencing the consequences. Carl Sagan said
 “\emph{We are a way for the universe to know itself}”. We can expand on this by saying “\emph{The universe is a way
 for mathematics to know itself}”. Without the existence of explicit information there is nothing there for
 mathematics to reveal itself, and there would be no implicit information or implicit machines. Although we
 ultimately have explicit information to thank for all of this, our reality is in its implicit information, the
-mathematical space where all transformations of explicit information exists.
+mathematical space where all transformations of explicit information exist.
 
 \end{document}
