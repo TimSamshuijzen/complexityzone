@@ -9,7 +9,8 @@
 % information, following Dennett, instead of an illusion (Chapter 4); Sagan quote
 % corrected ("cosmos"); an abstract (title page), a paragraph on what would show the hypothesis to be false (end
 % of Chapter 3) and a References list added.
-% The four photographs of the original are replaced by the TikZ illustrations below.
+% The four photographs of the original are replaced by the TikZ illustrations below, each with a caption (the
+% same captions as on Medium, where this revised text was republished on 5 December 2026).
 %
 % Build (from the repository root):
 %   npm run build:pdf:implicit-information-hypothesis    (runs tools/build-pdf.mjs in this folder)
@@ -59,17 +60,21 @@
 \clubpenalty=10000
 \widowpenalty=10000
 
-% Every chapter opens with an illustration, followed by the heading:
+% Every chapter opens with an illustration and its caption, followed by the heading:
 %   \illustration{<height>} <tikzpicture>
+%   \figcaption{<caption>}
 %   \chapter{<number>}{<title>}
-% \illustration starts a new page unless the illustration, the heading and a few lines of text fit on
-% this one; illustration and heading are never separated. No negative penalties here: with \raggedbottom,
+% \illustration starts a new page unless the illustration, its caption, the heading and a few lines of text
+% fit on this one; illustration, caption and heading are never separated. No negative penalties here: with \raggedbottom,
 % TeX would break the page at such a penalty even when the page is far from full. The \penalty9999 is a
 % breakpoint TeX never prefers over an ordinary one, but it makes TeX break the previous page now, if the last
 % lines of text overflow it, so that \pagetotal counts only what is on this page.
 \newcommand{\illustration}[1]{\par\penalty9999
-  \ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1+36mm\relax\newpage\fi
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1+44mm\relax\newpage\fi
   \vspace{4pt}\noindent}
+% The caption under an illustration: small, muted and centred, as on Medium.
+\newcommand{\figcaption}[1]{\par\nopagebreak\vspace{-2pt}\nopagebreak
+  {\centering\sffamily\footnotesize\color{muted}#1\par}\nopagebreak}
 \newcommand{\chapter}[2]{\par\pdfbookmark[1]{Chapter #1. #2}{chapter#1}\nopagebreak\vspace{12pt}\nopagebreak
   {\sffamily\bfseries\Large\textcolor{accent}{Chapter #1.} #2\par}\nopagebreak\vspace{6pt}}
 
@@ -324,6 +329,7 @@ and Daniel Dennett, and says what would show it to be false.\par}
       arc[start angle=-42, end angle=42, radius=\r];
   \node[caption, anchor=north] at (131,-31) {meaning};
 \end{tikzpicture}\par
+\figcaption{A message of bits means something only together with the machine that reads it.}
 
 \chapter{1}{What is information?}
 
@@ -454,6 +460,8 @@ information: explicit information and implicit information.
   \draw[arrow] (45,-46.5) -- (57.6,-46.5);
   \node[caption, anchor=north] at (38,-52.4) {explicit clock};
 \end{tikzpicture}\par
+\figcaption{The explicit circuit: the explicit matrix holds the states of all particles, and a circuit of
+  reversible gates applies the laws of physics at each tick of the explicit clock.}
 
 \chapter{2}{Explicit information}
 
@@ -579,6 +587,8 @@ real to us?
   \screen{80}{-71}{40}{5}{2.2}{\ledgrid{40}{5}{2.2}{0.66}{rnd < 0.36}}
   \node[caption, anchor=east, align=right] at (33.6,-71) {explicit\\information};
 \end{tikzpicture}\par
+\figcaption{Implicit information: transformations of the explicit information show a galaxy, a planet and a
+  cloud, and transformations of those views show more, without end.}
 
 \chapter{3}{Implicit information}
 
@@ -753,6 +763,7 @@ is an identification, which no observation from the outside can confirm or refut
     \foreach \k in {1,...,36} { -- ++(0,2.6) -- ++(2,0) -- ++(0,-2.6) -- ++(2,0) };
   \node[caption, anchor=north west] at (8,-38.4) {explicit clock};
 \end{tikzpicture}\par
+\figcaption{An implicit machine: a cell divides in an implicit matrix, while the explicit clock ticks on.}
 
 \chapter{4}{Implicit machines}
 

@@ -19,7 +19,10 @@ revised:
 - an abstract on the title page, and a paragraph on what would show the hypothesis to be false (end of Chapter 3);
 - the Sagan quote corrected ("cosmos", not "universe"), and a References list added.
 
-The four photographs of the original are replaced by TikZ illustrations, one at the start of each chapter.
+The four photographs of the original are replaced by TikZ illustrations, one at the start of each chapter, each
+with a caption.
+
+The revised text, illustrations and captions were republished on Medium on 5 December 2026; keep the two in step.
 
 ## Requirements
 
@@ -49,6 +52,7 @@ The message `Fontconfig error: Cannot load default config file` is harmless on W
 
 - The LED matrices are drawn by `\ledgrid` (LEDs on where a pgfmath condition holds, or at random) and `\ledbitmap`
   (pixel art, written in the preamble as rows of `X` and `.`).
-- Each chapter starts with `\illustration{<height>}`, the `tikzpicture`, and `\chapter{<number>}{<title>}`. The
-  illustration and the heading stay together; if they do not fit with a few lines of text, they move to the next page.
+- Each chapter starts with `\illustration{<height>}`, the `tikzpicture`, `\figcaption{<caption>}` and
+  `\chapter{<number>}{<title>}`. The illustration, its caption and the heading stay together; if they do not fit with
+  a few lines of text, they move to the next page.
 - After editing, look through the whole PDF: changed text or illustrations can move the page breaks.
