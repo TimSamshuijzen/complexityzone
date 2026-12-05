@@ -24,7 +24,7 @@ with a caption.
 
 The revised text, illustrations and captions were republished on Medium on 5 December 2026; keep the two in step.
 
-`index.html` is the essay's page on complexity.zone: it shows the PDF and links to Medium. Its panel on the home page
+`index.html` is the essay's page on complexity.zone: it shows the PDF. Its panel on the home page
 (`src/index.html`) uses `implicit-information-hypothesis.png`, illustration 3 at 600 pixels wide.
 
 ## Requirements
