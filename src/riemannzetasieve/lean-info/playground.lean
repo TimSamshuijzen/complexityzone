@@ -1,7 +1,7 @@
 /-
-The Riemann zeta sieve: the Lean 4 proof, in one file.
+The Riemann Zeta Sieve: the Lean 4 proof, in one file.
 
-Paper: Tim Samshuijzen, "The Riemann zeta sieve" (June 2026, revised December 2026),
+Paper: Tim Samshuijzen, "The Riemann Zeta Sieve" (June 2026, revised December 2026),
 https://complexity.zone/riemannzetasieve/
 
 This is the Lean project src/riemannzetasieve/lean of
@@ -17,7 +17,7 @@ import Mathlib
 /-!
 # The primes `p_n`, the primorial `p_n#` and the numbers coprime with it
 
-Paper: Tim Samshuijzen, *The Riemann zeta sieve* (June 2026, revised December 2026),
+Paper: Tim Samshuijzen, *The Riemann Zeta Sieve* (June 2026, revised December 2026),
 `../RiemannZetaSieve.tex`.
 
 * `prm n` is the paper's `p_n`, with `p_0 = 1` ("the zeroth prime").

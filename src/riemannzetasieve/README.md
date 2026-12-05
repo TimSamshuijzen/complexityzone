@@ -1,4 +1,4 @@
-# The Riemann zeta sieve
+# The Riemann Zeta Sieve
 
 `RiemannZetaSieve.pdf` is generated from `RiemannZetaSieve.tex`. Edit the `.tex` file, then regenerate the PDF. Never
 edit the PDF directly.

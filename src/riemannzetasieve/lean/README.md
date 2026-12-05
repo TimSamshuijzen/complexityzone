@@ -1,8 +1,8 @@
-# The Riemann zeta sieve: Lean 4 formalization
+# The Riemann Zeta Sieve: Lean 4 formalization
 
 Lean 4 / Mathlib formalization of
 
-> Tim Samshuijzen, *The Riemann zeta sieve* (June 2026, revised December 2026),
+> Tim Samshuijzen, *The Riemann Zeta Sieve* (June 2026, revised December 2026),
 > `../RiemannZetaSieve.tex`
 
 The formalization was made from the revision of 5 December 2026. It follows the paper
