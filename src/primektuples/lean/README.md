@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 255 |
-| Proved completely (no `sorry`) | 255 |
+| Theorems in the project | 258 |
+| Proved completely (no `sorry`) | 258 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -37,7 +37,7 @@ The open statements, from strong to weak:
 | Lean name | What it says | Status |
 | --- | --- | --- |
 | `StatisticallyRepresentative H` | in the single windows `[p_n², p_{n+1}²)`: actual / expected → 1 | **false on average** for `k = 1` (the limit is `e^γ/2`); what the paper said until December 2026 |
-| `WindowRatio H c` | in the single windows: actual / expected → `c` | for `k = 1` it implies an open problem (`prime_between_squares_of_windowRatio`) |
+| `WindowRatio H c` | in the single windows: actual / expected → `c` | for `k = 1` it implies Brocard's conjecture for all large `n`, an open problem (`brocard_of_windowRatio`) |
 | `AverageWindowRatio H c` | summed over the first `N` windows: actual / expected → `c` | **the Hypothesis of the paper** (eq. (16)); true for `k = 1` with `c = e^γ/2`; with `c = (e^γ/2)^k` it is the Hardy–Littlewood conjecture |
 | `WindowLowerBound H` | infinitely many windows contain at least `c · A_{k,p_n}` candidate tuples, for some `c > 0` | open for `k ≥ 2` |
 | `WindowSupply H` | infinitely many windows contain a candidate tuple | **equivalent to the next line** (`windowSupply_iff`) |
@@ -98,7 +98,7 @@ detail but the whole difficulty of the conjecture.
 | | An upper bound for the window of the paper: at most `(p_{n+1}² − p_n²) · ρ(p_m) + 2 · (k+1)^m`, for every `m ≤ n`. | `windowStarts_card_le` |
 | §9 | The Hypothesis (eq. (16)) with any `c > 0` gives infinitely many prime tuples. | `infinitelyMany_of_averageWindowRatio` |
 | §9 | The same statement for the single windows implies the Hypothesis. | `averageWindowRatio_of_windowRatio` |
-| §9 | For single primes, the statement for the single windows implies a prime between `p_n²` and `p_{n+1}²` for all large `n`. | `prime_between_squares_of_windowRatio` |
+| §9 | For single primes, the statement for the single windows implies that the number of primes between `p_n²` and `p_{n+1}²` tends to infinity. So for all large `n` there is at least one prime there, and at least four (Brocard's conjecture). | `primes_between_squares_of_windowRatio`, `prime_between_squares_of_windowRatio`, `brocard_of_windowRatio` |
 | §9, third fact | "Infinitely many windows contain a candidate tuple" ⇔ "infinitely many prime tuples". For `{0, 2}`: ⇔ the twin prime conjecture. | `windowSupply_iff`, `windowSupply_twin_iff` |
 | §9 | The asymptotic frequency of Hardy and Littlewood gives infinitely many prime tuples; for `{0, 2}` it is `π₂(x) ~ 2·C₂·x/(ln x)²`. | `infinitelyMany_of_hardyLittlewood`, `twin_prime_asymptotic_of_hardyLittlewood` |
 
@@ -229,12 +229,14 @@ are carried out as follows.
 * **Use a hypothesis that can be true.** Done, with a correction. The advice was to
   replace "ratio → 1" by "ratio → `(e^γ/2)^k`" or by "at least `c · A_{k,p_n}`". Both are
   in Lean (`WindowRatio`, `WindowLowerBound`). But the ratio for the *single* windows is
-  too strong, already for single primes: it implies that there is a prime between `p_n²`
-  and `p_{n+1}²` for all large `n` (`prime_between_squares_of_windowRatio`). That is
-  weaker than Brocard's conjecture (four primes there) and it follows from Legendre's
-  conjecture, but it is open, and the Riemann hypothesis is not known to give it: where
-  `p_n` and `p_{n+1}` are close, the window has length about `4·√x`, and the Riemann
-  hypothesis gives a prime only in intervals of length about `√x · ln x`. The paper says
+  too strong, already for single primes: it implies that the number of primes between
+  `p_n²` and `p_{n+1}²` tends to infinity (`primes_between_squares_of_windowRatio`), so
+  that Brocard's conjecture (at least four primes there) holds for all large `n`
+  (`brocard_of_windowRatio`). Brocard's conjecture is open. Even one prime there for all
+  large `n` (`prime_between_squares_of_windowRatio`) is open. It follows from Legendre's
+  conjecture, but the Riemann hypothesis is not known to give it: where `p_n` and
+  `p_{n+1}` are close, the window has length about `4·√x`, and the Riemann hypothesis
+  gives a prime only in intervals of length about `√x · ln x`. The paper says
   "on average", and that is the right form: `AverageWindowRatio H c`, the ratio of the
   *sums* over the first `N` windows. It follows from the form for single windows
   (`averageWindowRatio_of_windowRatio`), for `k = 1` it is true with `c = e^γ/2` (prime

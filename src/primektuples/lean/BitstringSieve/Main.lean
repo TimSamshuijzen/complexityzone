@@ -48,6 +48,9 @@ And the conjecture of the title: `HardyLittlewood H`.
   open problem (it is weaker than Brocard's conjecture and stronger than what the Riemann
   hypothesis gives).  So the hypothesis for single windows is too strong, already for
   `k = 1`; the averaged form is the right one.
+* `primes_between_squares_of_windowRatio`, `brocard_of_windowRatio`: it implies more: the
+  number of primes between `p_n²` and `p_{n+1}²` tends to infinity, so Brocard's conjecture
+  (at least four primes there) holds for all large `n`.
 * `infinitelyMany_of_hardyLittlewood`: the asymptotic frequency gives infinitely many prime
   tuples.
 
@@ -410,6 +413,46 @@ theorem prime_between_squares_of_windowRatio {c : ℝ} (hc : 0 < c) (h : WindowR
   unfold InWindow at hw
   rw [hwidth] at hw
   exact ⟨a, by simpa using hp, by simpa using hw.1, by simpa using hw.2⟩
+
+/-- If the single windows have a positive limit ratio, then the number of candidate tuples
+in the window tends to infinity: it is the ratio times the expected number, and the expected
+number tends to infinity (`expectedCount_tendsto_atTop`). -/
+theorem windowStarts_card_tendsto_of_windowRatio {H : Finset ℕ} (hadm : Admissible H)
+    {c : ℝ} (hc : 0 < c) (h : WindowRatio H c) :
+    Tendsto (fun n : ℕ => ((windowStarts H n).card : ℝ)) atTop atTop := by
+  have hE := expectedCount_tendsto_atTop hadm
+  refine (h.pos_mul_atTop hc hE).congr' ?_
+  filter_upwards [hE.eventually_gt_atTop 0] with n hn
+  have hne : expectedCount H n ≠ 0 := hn.ne'
+  field_simp
+
+/-- **For single primes, the hypothesis for single windows implies much more than one
+prime.**  The number of primes between `p_n²` and `p_{n+1}²` exceeds every bound `B`, for
+all large `n`.  So `prime_between_squares_of_windowRatio` is an understatement. -/
+theorem primes_between_squares_of_windowRatio {c : ℝ} (hc : 0 < c) (h : WindowRatio {0} c)
+    (B : ℕ) :
+    ∀ᶠ n : ℕ in atTop,
+      B ≤ ((Finset.Ico (prm n ^ 2) (prm (n + 1) ^ 2)).filter Nat.Prime).card := by
+  have hT := windowStarts_card_tendsto_of_windowRatio single_admissible hc h
+  filter_upwards [hT.eventually_ge_atTop (B : ℝ)] with n hn
+  have hB : B ≤ (windowStarts {0} n).card := by exact_mod_cast hn
+  refine hB.trans (Finset.card_le_card ?_)
+  intro a ha
+  obtain ⟨_, hw, _⟩ := mem_windowStarts.mp ha
+  have hp := prime_of_windowStart ha 0 (by simp)
+  have hwidth : width {0} = 0 := by simp [width]
+  unfold InWindow at hw
+  rw [hwidth] at hw
+  rw [Finset.mem_filter, Finset.mem_Ico]
+  exact ⟨⟨by simpa using hw.1, by simpa using hw.2⟩, by simpa using hp⟩
+
+/-- **Brocard's conjecture for all large `n`**, from the hypothesis for single windows: at
+least four primes between `p_n²` and `p_{n+1}²`.  Brocard's conjecture is open, and so is
+the weaker statement with one prime in place of four. -/
+theorem brocard_of_windowRatio {c : ℝ} (hc : 0 < c) (h : WindowRatio {0} c) :
+    ∀ᶠ n : ℕ in atTop,
+      4 ≤ ((Finset.Ico (prm n ^ 2) (prm (n + 1) ^ 2)).filter Nat.Prime).card :=
+  primes_between_squares_of_windowRatio hc h 4
 
 /-! ### The asymptotic frequency -/
 
