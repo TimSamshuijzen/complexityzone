@@ -13,8 +13,9 @@ revised:
   but not add any, and its output follows an implicit law (Chapter 3);
 - the consciousness step marked as an identification;
 - the passages on the second law of thermodynamics, Landauer's principle and quantum states made precise;
-- Dennett's real patterns and Game of Life (Chapter 3) and his view of free will (Chapter 4), and a comparison with
-  Tegmark's Mathematical Universe Hypothesis (end of Chapter 3) added;
+- Dennett's real patterns and Game of Life (Chapter 3), and a comparison with Tegmark's Mathematical Universe
+  Hypothesis (end of Chapter 3) added;
+- free will is now real at the level of implicit information, following Dennett, instead of an illusion (Chapter 4);
 - the Sagan quote corrected ("cosmos", not "universe"), and a References list added.
 
 The four photographs of the original are replaced by TikZ illustrations, one at the start of each chapter.
