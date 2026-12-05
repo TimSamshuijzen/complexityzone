@@ -59,3 +59,9 @@ same result:
 
 - Look through the whole PDF: added or removed text can move the page breaks.
 - Everything in `src/` is published by the site's deploy workflow, including this folder's `.tex` source and `tools/`.
+
+## Lean formalization
+
+`lean/` holds a Lean 4 / Mathlib proof of the paper's statements (no `sorry`). See
+[`lean/README.md`](lean/README.md) for what is proved and how to build it. If you change a
+statement in the paper, check it against the Lean statements.
