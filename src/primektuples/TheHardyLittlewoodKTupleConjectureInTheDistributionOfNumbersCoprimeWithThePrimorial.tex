@@ -1504,6 +1504,34 @@ The distance between $p_{n}^2$ and $p_{n+1}^2$, or the sequence \href{https://oe
 \end{flushleft}
 
 \begin{flushleft}
+For single candidate primes there is no easy proof either. The largest distance between two consecutive $1$s in $S_{p_{n}}$ is known as Jacobsthal's function of the primorial $p_{n}\#$, denoted here as $h(n)$ and listed in \href{https://oeis.org/A048670}{OEIS A048670}. The bitstring is read as a circle: the distance from the last $1$, at index $p_{n}\# - 1$, around the end to the first $1$ is $2$. For $S_{2}$ to $S_{31}$ the values of $h(n)$ are $2, 4, 6, 10, 14, 22, 26, 34, 40, 46, 58$. No closed formula is known, and at the time of this revision the exact values are known only up to $n = 71$.
+\end{flushleft}
+
+\begin{flushleft}
+The recurrence relation shows how $h(n+1)$ follows from $S_{p_{n}}$. Let $g_{1}, g_{2}, \dots, g_{m}$ be the distances between consecutive $1$s in $S_{p_{n}}$, in the order of the bitstring, where $m = p_{n}\#_{1}$ and $g_{m} = 2$ is the distance around the end. The $CONCAT$ function outputs this sequence $p_{n+1}$ times. A $1$ at index $c$ in $S_{p_{n}}$ has its copies at the indices $c, c + p_{n}\#, \dots, c + (p_{n+1} - 1) \cdot p_{n}\#$. These are all different modulo $p_{n+1}$, so exactly one of them is a multiple of $p_{n+1}$: the $NOT$-$STRETCH$ operation eliminates every $1$ of $S_{p_{n}}$ in exactly one of the $p_{n+1}$ copies. When a $1$ is eliminated, the two distances at its sides become one distance, their sum. Two $1$s next to each other are eliminated in the same copy only if their distance is a multiple of $p_{n+1}$. So $h(n+1)$ is the largest sum of consecutive distances $g_{i} + \dots + g_{j}$ of $S_{p_{n}}$ in which every distance between the first and the last is a multiple of $p_{n+1}$. If no distance in $S_{p_{n}}$ is a multiple of $p_{n+1}$, which is certain when $h(n) < 2p_{n+1}$, then every sum of two neighbouring distances occurs exactly once as a distance in $S_{p_{n+1}}$, and:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{displaymath}
+\begin{aligned}
+h(n+1) &= \max_{1 \leq i \leq m} \bigl( g_{i} + g_{i+1} \bigr) \quad \text{where } g_{m+1} = g_{1} \\
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+With the known values of $h(n)$, this is the case for all $n \leq 18$. For example, the distances in $S_{5}$ are $6, 4, 2, 4, 2, 4, 6, 2$, so $h(4) = 6 + 4 = 10$. It follows that $h(n+1) \geq h(n) + 2$ for all $n$. The largest distance in the next bitstring depends on the largest pair of neighbouring distances, which in turn depends on the runs of three distances in the bitstring before, and so on. This is why the rule gives no closed formula.
+\end{flushleft}
+
+\begin{flushleft}
+A lower bound is $h(n) \geq 2p_{n-1}$, for $n \geq 3$: there is an index $x$ such that $x$ is a multiple of $p_{n-2}\#$, $x - 1$ is a multiple of $p_{n-1}$ and $x + 1$ is a multiple of $p_{n}$, and then no index from $x - p_{n-1} + 1$ to $x + p_{n-1} - 1$ is coprime with $p_{n}\#$. In $S_{3}$ to $S_{19}$ the largest distance is exactly $2p_{n-1}$. In $S_{23}$ it is not: $h(9) = 40$.
+\end{flushleft}
+
+\begin{flushleft}
+For large $n$ the largest distance is greater than any fixed multiple of $p_{n}$: Ford, Green, Konyagin, Maynard and Tao \cite{fgkmt} proved that $h(n) \geq c \cdot p_{n} \cdot \ln p_{n} \cdot \ln \ln \ln p_{n} / \ln \ln p_{n}$ for a constant $c > 0$ and all large $n$. The best known upper bound, by Iwaniec \cite{iwaniec}, is $h(n) \leq C \cdot p_{n}^{2}$ for a constant $C$, and Maier and Pomerance \cite{maier-pomerance} conjecture that $h(n)$ is at most $p_{n} \cdot (\ln p_{n})^{2 + o(1)}$. So from some $n$ on, the largest distance between candidate primes in $S_{p_{n}}$ is greater than $4p_{n} + 4$. Up to $n = 71$ this does not happen yet: $h(71) = 1298$, which is less than $4 \cdot 353 + 4 = 1416$.
+\end{flushleft}
+
+\begin{flushleft}
 The average number of candidate twin primes per randomly selected region of size $(p_{n+1}^{2} - p_{n}^{2})$ increases on average with increasing $n$. As $n$ increases, we expect ever more candidate twin primes to survive the border of candidate elimination at $p_{n}^{2}$. Assuming a uniform distribution of candidate twin primes throughout a bitstring, which on the primorial scale is so, then an estimate for the average number of candidate twin primes exist in the region between $p_{n}^{2}$ and $p_{n+1}^{2}$ is as follows:
 \end{flushleft}
 
