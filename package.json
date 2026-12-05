@@ -5,6 +5,7 @@
   "main": "index.html",
   "scripts": {
     "build:pdf": "node src/reversible-sha-256/tools/build-pdf.mjs",
+    "build:pdf:implicit-information-hypothesis": "node src/implicit-information-hypothesis/tools/build-pdf.mjs",
     "build:pdf:primektuples": "node src/primektuples/tools/build-pdf.mjs",
     "build:pdf:riemannzetasieve": "node src/riemannzetasieve/tools/build-pdf.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"

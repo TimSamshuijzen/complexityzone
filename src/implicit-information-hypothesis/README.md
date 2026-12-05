@@ -1,0 +1,41 @@
+# The Implicit Information Hypothesis
+
+`implicit-information-hypothesis.pdf` is generated from `implicit-information-hypothesis.tex`. Edit the `.tex` file,
+then regenerate the PDF. Never edit the PDF directly.
+
+The text is the article as published on
+[Medium](https://timsamshuijzen.medium.com/the-implicit-information-hypothesis-5768341a68e3) on 17 September 2021,
+unchanged (including its typos). The four photographs of the original are replaced by TikZ illustrations, one at the
+start of each chapter.
+
+## Requirements
+
+- [Node.js](https://nodejs.org/) (runs the build script).
+- [Tectonic](https://tectonic-typesetting.github.io/), a self-contained XeLaTeX engine. The build script looks for it in
+  this order:
+
+  1. the path in the `TECTONIC` environment variable;
+  2. `tectonic` on the `PATH`;
+  3. `%LOCALAPPDATA%\Programs\tectonic\tectonic.exe` (Windows).
+
+No other TeX installation or font installation is needed. On its first run, Tectonic downloads the LaTeX packages and
+fonts it needs and caches them.
+
+## Regenerate the PDF
+
+From the repository root:
+
+```bash
+npm run build:pdf:implicit-information-hypothesis
+```
+
+This runs `tools/build-pdf.mjs`, which builds every `.tex` file in this folder and writes each PDF next to its source.
+The message `Fontconfig error: Cannot load default config file` is harmless on Windows.
+
+## The illustrations
+
+- The LED matrices are drawn by `\ledgrid` (LEDs on where a pgfmath condition holds, or at random) and `\ledbitmap`
+  (pixel art, written in the preamble as rows of `X` and `.`).
+- Each chapter starts with `\illustration{<height>}`, the `tikzpicture`, and `\chapter{<number>}{<title>}`. The
+  illustration and the heading stay together; if they do not fit with a few lines of text, they move to the next page.
+- After editing, look through the whole PDF: changed text or illustrations can move the page breaks.

@@ -1,0 +1,736 @@
+% The Implicit Information Hypothesis -- source of implicit-information-hypothesis.pdf.
+%
+% The text is the article as published on Medium on 17 September 2021. The four photographs of the
+% original are replaced by the TikZ illustrations below.
+%
+% Build (from the repository root):
+%   npm run build:pdf:implicit-information-hypothesis    (runs tools/build-pdf.mjs in this folder)
+%
+% Needs XeTeX (Tectonic or TeX Live) and the TeX Live fonts STIX, Inter and DejaVu Sans Mono.
+
+\documentclass[11pt]{article}
+
+\usepackage[a4paper, top=25mm, bottom=25mm, left=25mm, right=25mm, headheight=12pt, headsep=5.6mm,
+  footskip=5.8mm]{geometry}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[skins]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.gates.logic.US}
+\usepackage{hyperref}
+
+% Fonts, all looked up by file name so that they come from the TeX distribution.
+\setmainfont{STIX}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic]
+\setsansfont{Inter}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-ExtraBold, Scale=0.91]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, Scale=0.78]
+\linespread{1.08}
+
+\definecolor{ink}{HTML}{17243A}
+\definecolor{muted}{HTML}{617184}
+\definecolor{accent}{HTML}{008D99}
+\definecolor{accentdark}{HTML}{006E84}
+\definecolor{warm}{HTML}{D87834}
+\definecolor{panel}{HTML}{EFF6F8}
+\definecolor{screen}{HTML}{1B2738}
+\definecolor{ledon}{HTML}{F29A45}
+\definecolor{ledoff}{HTML}{34445A}
+\color{ink} % before \begin{document}, so that \normalcolor (headers, footers) is ink too
+
+\hypersetup{colorlinks, linkcolor=accentdark, urlcolor=accentdark,
+  pdftitle={The Implicit Information Hypothesis}, pdfauthor={Tim Samshuijzen},
+  pdfsubject={A theory of reality.},
+  pdfkeywords={Mathematics, Philosophy, Consciousness, Computation, Information Theory}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.35pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+% Every chapter opens with an illustration, followed by the heading:
+%   \illustration{<height>} <tikzpicture>
+%   \chapter{<number>}{<title>}
+% \illustration starts a new page unless the illustration, the heading and a few lines of text fit on
+% this one; illustration and heading are never separated. No negative penalties here: with \raggedbottom,
+% TeX would break the page at such a penalty even when the page is far from full.
+\newcommand{\illustration}[1]{\par
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1+36mm\relax\newpage\fi
+  \vspace{4pt}\noindent}
+\newcommand{\chapter}[2]{\par\pdfbookmark[1]{Chapter #1. #2}{chapter#1}\nopagebreak\vspace{12pt}\nopagebreak
+  {\sffamily\bfseries\Large\textcolor{accent}{Chapter #1.} #2\par}\nopagebreak\vspace{6pt}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\runningfont}{\sffamily\scriptsize\color{muted}}
+\fancyhead[L]{\runningfont THE IMPLICIT INFORMATION HYPOTHESIS}
+\fancyhead[R]{\runningfont TIM SAMSHUIJZEN}
+\fancyfoot[L]{\runningfont 17 SEPTEMBER 2021}
+\fancyfoot[R]{\runningfont \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% The article's block quotes: a panel with a bar on the left. \quotelabel is the bold first line of a
+% labelled quote (Axiom, Definition, ...), \nextquotepar separates the paragraphs inside one quote.
+\newtcolorbox{blockquote}{enhanced, arc=2.5mm, boxrule=0pt, boxsep=0pt, left=16pt, right=16pt, top=10pt,
+  bottom=10pt, before upper=\strut, after upper=\strut, before skip=9.1pt, after skip=10pt,
+  colframe=panel, colback=panel,
+  overlay={\draw[accent, line width=3pt] ([xshift=1.5pt]frame.north west) -- ([xshift=1.5pt]frame.south west);}}
+\newcommand{\quotelabel}[1]{{\sffamily\bfseries\color{accentdark}#1}\par\vspace{3pt}\strut\ignorespaces}
+\newcommand{\nextquotepar}{\par\vspace{4pt}\strut\ignorespaces}
+
+% ---------------------------------------------------------------- illustrations
+% Every illustration is drawn in millimetres on a rounded panel as wide as the text (160 mm).
+\tikzset{
+  wire/.style={accent, line width=0.6pt},
+  bus/.style={accent, line width=1.6pt},
+  junction/.style={circle, fill=accent, inner sep=0, minimum size=1.3mm},
+  gate/.style={draw=accent, fill=white, line width=0.6pt, logic gate inputs=nn, inner sep=0,
+    minimum height=4.6mm, minimum width=5.6mm},
+  caption/.style={font=\sffamily\scriptsize, text=muted, inner sep=0, align=center},
+  arrow/.style={accent, line width=0.8pt, -{Stealth[length=1.6mm, width=1.3mm, inset=0.5mm]}},
+}
+
+% LED matrices. The first LED is at (0,0), columns go to the right and rows downwards.
+%
+% \ledgrid{columns}{rows}{pitch}{radius}{condition}: the condition is a pgfmath expression in \i (column)
+% and \j (row); the LED is on where it is true. Between the columns \ledfadestart and \ledfadeend the LEDs
+% fade into the panel colour (mixed colours, no transparency), along the curve of \fademix.
+%
+% \fademix{t}: the percentage of the original colour at the fraction t of a fade (smoothstep, so that the
+% fade has no visible start or end); the result is in \fadepercent.
+\newcommand{\fademix}[1]{%
+  \pgfmathsetmacro{\fadet}{max(0, min(1, #1))}%
+  \pgfmathtruncatemacro{\fadepercent}{100*(1-\fadet*\fadet*(3-2*\fadet))}}
+\newcommand{\ledfadestart}{1000}
+\newcommand{\ledfadeend}{1001}
+\newcommand{\ledgrid}[5]{%
+  \pgfmathtruncatemacro{\ledlastcolumn}{#1-1}%
+  \pgfmathtruncatemacro{\ledlastrow}{#2-1}%
+  \foreach \i in {0,...,\ledlastcolumn} {%
+    \fademix{(\i-\ledfadestart)/(\ledfadeend-\ledfadestart)}\let\ledmix\fadepercent
+    \foreach \j in {0,...,\ledlastrow} {%
+      \pgfmathtruncatemacro{\ledlit}{(#5) ? 1 : 0}%
+      \ifnum\ledlit=1 \fill[ledon!\ledmix!panel] (\i*#3, -\j*#3) circle[radius=#4];%
+      \else \fill[ledoff!\ledmix!panel] (\i*#3, -\j*#3) circle[radius=#4];\fi
+    }%
+  }%
+}
+%
+% \ledbitmap{pitch}{radius}{bitmap}: the bitmap is a macro holding the rows, separated by commas; in a row,
+% X is an LED that is on and . one that is off.
+% (LaTeX's \@for, not \foreach, which would read the dots as a range.)
+\newcount\ledrowindex
+\newcount\ledcolumn
+\makeatletter
+\newcommand{\ledbitmap}[3]{%
+  \ledrowindex=0
+  \@for\ledrow:=#3\do{%
+    \ledcolumn=0
+    \edef\ledloop{\noexpand\@tfor\noexpand\ledchar:=\ledrow}%
+    \ledloop\do{%
+      \if X\ledchar \fill[ledon] (\the\ledcolumn*#1, -\the\ledrowindex*#1) circle[radius=#2];%
+      \else \fill[ledoff] (\the\ledcolumn*#1, -\the\ledrowindex*#1) circle[radius=#2];\fi
+      \advance\ledcolumn by 1
+    }%
+    \advance\ledrowindex by 1
+  }%
+}
+\makeatother
+%
+% \screen{x}{y}{columns}{rows}{pitch}{leds}: a dark screen centred on (x,y) with room for the given matrix;
+% leds is the \ledgrid or \ledbitmap command that draws it.
+\newcommand{\screen}[6]{%
+  \begin{scope}[shift={({#1-(#3-1)*#5/2}, {#2+(#4-1)*#5/2})}]
+    \fill[screen, rounded corners=1.2mm] ({-#5/2-0.9}, {#5/2+0.9}) rectangle
+      ({(#3-1)*#5+#5/2+0.9}, {-(#4-1)*#5-#5/2-0.9});
+    #6
+  \end{scope}%
+}
+
+% Pixel art for illustration 3: views of the explicit matrix (19 x 13) and views of those views (11 x 7).
+\def\bitmapgalaxy{%
+  ...................,%
+  .....XXXXX.........,%
+  .XXXXX...XXXX......,%
+  .X..........XX.....,%
+  ......XXXXX..XX....,%
+  .....XX...XX..X....,%
+  ....XX.XXXXX.XX....,%
+  ....X..XX...XX.....,%
+  ....XX..XXXXX......,%
+  .....XX..........X.,%
+  ......XXXX...XXXXX.,%
+  .........XXXXX.....,%
+  ...................}
+\def\bitmapplanet{%
+  ...................,%
+  ...................,%
+  .......XXXXX.......,%
+  ......XXXXXXX......,%
+  .....XXXXXXXXX.....,%
+  ..XX.XXXXXXXXX.XX..,%
+  .X...............X.,%
+  ..XXXXXXXXXXXXXXX..,%
+  ...................,%
+  ......XXXXXXX......,%
+  .......XXXXX.......,%
+  ...................,%
+  ...................}
+\def\bitmapcloud{%
+  ...................,%
+  ...................,%
+  ...................,%
+  .......XXXX........,%
+  ......XXXXXX.......,%
+  .....XXXXXXX.XXX...,%
+  ..XX.XXXXXXXXXXXX..,%
+  .XXXXXXXXXXXXXXXXX.,%
+  .XXXXXXXXXXXXXXXXX.,%
+  .XXXXXXXXXXXXXXXXX.,%
+  ..XXXXXXXXXXXXXXX..,%
+  ...................,%
+  ...................}
+\def\bitmapstar{%
+  .....X.....,%
+  .....X.....,%
+  ....XXX....,%
+  .XXXXXXXXX.,%
+  ....XXX....,%
+  .....X.....,%
+  .....X.....}
+\def\bitmapstarfield{%
+  .X......X..,%
+  .....X....X,%
+  ...X.......,%
+  X......X...,%
+  ....X....X.,%
+  ..X........,%
+  ......X..X.}
+\def\bitmaporbit{%
+  ...XXXXX...,%
+  .XX.....XX.,%
+  X.........X,%
+  X....X....X,%
+  X.........X,%
+  .XX.....XX.,%
+  ...XXXXX...}
+\def\bitmapentropy{%
+  .......XXXX,%
+  .....XX....,%
+  ....X......,%
+  ...X.......,%
+  ..X........,%
+  .X.........,%
+  X..........}
+\def\bitmaprain{%
+  ..X...X...X,%
+  .X...X...X.,%
+  ...........,%
+  X...X...X..,%
+  ...X...X...,%
+  ...........,%
+  .X...X...X.}
+\def\bitmapwave{%
+  ...........,%
+  ..XX.......,%
+  .X..X......,%
+  X....X....X,%
+  ......X..X.,%
+  .......XX..,%
+  ...........}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\thispagestyle{empty}
+\vspace*{14mm}
+{\sffamily\bfseries\fontsize{29}{31}\selectfont The Implicit Information\\ Hypothesis\par}
+\vspace{4mm}
+{\sffamily\fontsize{14}{19.5}\selectfont\color{muted}A theory of reality.\par}
+\vspace{9mm}
+{\sffamily\bfseries\fontsize{13}{16}\selectfont Tim Samshuijzen\par}
+\vspace{0.6mm}
+{\sffamily\fontsize{9.5}{12}\selectfont\color{muted}17 September 2021\quad|\hspace{0.9em}%
+  \href{https://complexity.zone}{complexity.zone}\par}
+\vspace{5mm}
+
+% Illustration 1: a message is a string of bits; only together with the receiving machine, a circuit of
+% gates, does it mean something (here: music from a loudspeaker).
+\illustration{44mm}\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (160,-44);
+  % the message
+  \foreach \b [count=\k from 0] in {1,0,1,1,0,0,1,0,1,1} {
+    \draw[accent, fill=white, line width=0.6pt] (6+\k*4, -17) rectangle ++(4,-7);
+    \node[font=\ttfamily\small, text=ink] at (8+\k*4, -20.5) {\b};
+  }
+  \node[caption, anchor=north] at (26,-27) {bits};
+  \draw[arrow] (46.6,-20.5) -- (55.6,-20.5);
+  % the receiving machine
+  \draw[accent, fill=white, line width=0.6pt, rounded corners=1.8mm] (56,-6) rectangle (112,-35);
+  \node[caption, anchor=north] at (84,-38) {gates};
+  \node[nand gate US, gate] (g1) at (71,-11.5) {};
+  \node[nand gate US, gate] (g2) at (71,-20.5) {};
+  \node[nand gate US, gate] (g3) at (71,-29.5) {};
+  \node[nand gate US, gate] (g4) at (86,-16) {};
+  \node[nand gate US, gate] (g5) at (86,-25) {};
+  \node[nand gate US, gate] (g6) at (101,-20.5) {};
+  \coordinate (bus) at (61,0);
+  \draw[wire] (56,-20.5) -- (61,-20.5);
+  \draw[wire] (bus |- g1.input 1) -- (bus |- g3.input 2);
+  \foreach \g in {g1, g2, g3} \foreach \n in {1, 2} {
+    \draw[wire] (\g.input \n) -- (\g.input \n -| bus);
+    \node[junction] at (\g.input \n -| bus) {};
+  }
+  \foreach \from/\to in {g1/g4.input 1, g2/g4.input 2, g2/g5.input 1, g3/g5.input 2, g4/g6.input 1,
+      g5/g6.input 2}
+    \draw[wire] (\from.output) -- ++(2.2,0) |- (\to);
+  \node[junction] at ([xshift=2.2mm]g2.output) {};
+  \draw[wire] (g6.output) -- (112,-20.5);
+  \draw[arrow] (112,-20.5) -- (120.6,-20.5);
+  % the meaning
+  \draw[accent, fill=white, line width=0.6pt, line join=round] (121,-17.5) rectangle (124,-23.5);
+  \draw[accent, fill=white, line width=0.6pt, line join=round]
+    (124,-17.5) -- (129,-13) -- (129,-28) -- (124,-23.5) -- cycle;
+  \foreach \r/\o in {5/1, 8.5/0.75, 12/0.5}
+    \draw[warm, line width=0.9pt, line cap=round, opacity=\o] (127,-20.5) ++(-42:\r)
+      arc[start angle=-42, end angle=42, radius=\r];
+  \node[caption, anchor=north] at (131,-31) {meaning};
+\end{tikzpicture}\par
+
+\chapter{1}{What is information?}
+
+We inherit our current definition of information from Claude Shannon. In 1948, Claude Shannon, widely considered to
+be the father of information theory, wrote in the introduction of his landmark paper “\emph{A Mathematical Theory of
+Communication}”:
+
+\begin{blockquote}
+“In the present paper we will extend the theory to include a number of new factors, in particular the effect of
+noise in the channel, and the savings possible due to the statistical structure of the original message and due to
+the nature of the final destination of the \textbf{information}. […] Frequently the messages have meaning; that is
+they refer to or are correlated according to some system with certain physical or conceptual entities. These
+semantic aspects of communication are irrelevant to the engineering problem. The significant aspect is that the
+actual message is one selected from a set of possible messages. […] If the number of messages in the set is finite
+then this number or any monotonic function of this number can be regarded as a measure of the \textbf{information}
+produced when one message is chosen from the set, all choices being equally likely”
+\end{blockquote}
+
+Shannon was quite subtle in equating communication with information in his 1948 paper, but in 1949, Shannon and
+Warren Weaver published their book \emph{“The Mathematical Theory of Communication”}, in which Weaver to wrote:
+
+\begin{blockquote}
+“It is this, undoubtedly, that Shannon means when he says that “the semantic aspects of communication are irrelevant
+to the engineering aspects.” But this does not mean that the engineering aspects are necessarlly irrelevant to the
+semantic aspects.”
+\end{blockquote}
+
+This further cemented the idea, and from then on communication theory became information theory, and the bit
+became the unit and measure of information.
+
+\begin{blockquote}
+Information = bits
+\end{blockquote}
+
+As pointed out by many over the years, this definition of information is incomplete. Although the semantic aspects
+of information are irrelevant to the engineering problem of communication and storage, semantics is of course very
+much relevant to the concept of information itself. Information has the power to cause action and change, but only
+if the message is received and read or processed. A string of bits is inert and meaningless without knowing what
+the yes-no questions are. Just by looking at a vinyl record we cannot see the music, but with the aid of a record
+player, amplifier and speakers we can hear it. It is the receiving machine that knows which yes-no questions to ask
+when interpreting a received message, so it is both the bits and the receiving machine together that capture and
+define what the information in the message is all about. Therefore, a more complete description of information,
+besides just the bits of a message, would be to include a description of the receiving machine that is able to
+interpret or parse or translate the message. In this way, the description of the machine is a description of the
+language of the message.
+
+Suppose, then, we make the definition of information more complete, by including the receiving machine in our
+definition and measure of information. We can define the receiving machine as the shortest program that can
+interpret the message (similar to Kolmogorov’s work on complexity, and Solomonoff’s work on algorithmic
+probability). With a message of bits, it makes sense for our most basic unit of computation to be a universal logic
+gate, like a NAND gate or a NOR gate, or \textbf{gate} for short. In this model of information, the description of
+the receiving machine is a circuit of gates, and the message is a string of bits that is read by the circuit. In
+this way, the information content of any system can be reduced to a string of bits and a circuit of gates. An
+information system has the same sets of components and configurations as a computation system, so they must share
+the same phase space and state space. Information is therefore equivalent to computation, in the sense that
+whatever can be represented with information can be represented as a circuit of bits and gates. In this way, the
+basic unit of information is a tuple of bits and gates (assuming the wiring to be properties of the gates, and a
+source of clock pulses as a given).
+
+\begin{blockquote}
+Information* = ( bits, gates )
+\end{blockquote}
+
+With this measure of information in mind, let us consider the total information content of our universe, a full
+description of the states and behaviour of all particles, expressed as a giant circuit of bits and gates. It is of
+course highly unlikely that our quantum universe is actually a simulation running on a digital circuit. After all,
+quantum mechanics is beyond the practical reach of digital computation. Nevertheless, for the sake of argument, we
+can pretend our universe is a digital simulation in our thought experiments. Bits and gates are easier to reason
+about than qubits and quantum logic gates. Given enough bits and gates we can simulate qubits and quantum logic
+gates to arbitrary precision. Either way, the outcome of reasoning about information should be the same. The point
+is, simulating particle interactions require calculations, and here we represent those calculations as a digital
+circuit. Given enough bits, gates and clock pulses, we can simulate and approximate any physical macroscopic
+phenomenon with arbitrary precision. I think most scientists will agree that it is in theory possible to
+approximate our universe with digital simulation, albeit using astronomical numbers of bits and gates, such that
+the simulation produces the same macroscopic phenomena as we observe in our universe, like stars, planets, clouds
+and possibly even life.
+
+\begin{blockquote}
+\quotelabel{Axiom}
+Our universe can in theory be approximated by high-resolution digital simulation such that the simulation produces
+the same macroscopic phenomena as we observe in our universe.
+\end{blockquote}
+
+The next chapter is a thought experiment where we model the total information content of our universe as a giant
+circuit of bits and gates. The thought experiment suggests that in any universe or simulation there are two types of
+information: explicit information and implicit information.
+
+% Illustration 2: the explicit circuit. The explicit matrix of LEDs shows the bits of all particle states;
+% a data bus connects it to the central circuit of the laws of physics, driven by the explicit clock.
+\illustration{56mm}\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (160,-56);
+  \node[caption, anchor=base west] at (7,-4.4) {explicit matrix};
+  % The matrix stretches farther than the eye can see: from x = 110.4 mm (LED column 39) to 149.4 mm
+  % (column 54) the screen, the LEDs, the taps and the bus fade into the panel colour.
+  \fill[screen, rounded corners=1.2mm] (7,-7) rectangle (112,-31.8);
+  \foreach \k in {0,...,39} {
+    \fademix{(110.5+\k-110.4)/39}
+    \fill[screen!\fadepercent!panel] ({110+\k},-7) rectangle ({111.05+\k},-31.8);
+    \fill[accent!\fadepercent!panel] ({110+\k},-35.72) rectangle ({111.05+\k},-36.28);
+  }
+  \renewcommand{\ledfadestart}{39}
+  \renewcommand{\ledfadeend}{54}
+  \pgfmathsetseed{1948}
+  \begin{scope}[shift={(9,-9)}]
+    \ledgrid{54}{9}{2.6}{0.8}{rnd < 0.36}
+  \end{scope}
+  % data bus
+  \foreach \k in {0,...,17} {
+    \fademix{(3*\k-39)/15}
+    \draw[wire, accent!\fadepercent!panel] ({9+7.8*\k},-31.8) -- ({9+7.8*\k},-36);
+  }
+  \draw[bus] (7,-36) -- (110.2,-36);
+  \node[caption, anchor=north west] at (7,-38.6) {data bus};
+  % the laws of physics and the clock
+  \draw[bus] (80,-36) -- (80,-42);
+  \draw[accent, fill=white, line width=0.6pt, rounded corners=1.8mm] (58,-42) rectangle (102,-51);
+  \node[font=\sffamily\bfseries\small, text=ink] at (80,-46.5) {laws of physics};
+  \draw[accent, fill=white, line width=0.6pt, rounded corners=1.2mm] (31,-43) rectangle (45,-50);
+  \draw[warm, line width=0.8pt, line join=round] (32.5,-48)
+    \foreach \k in {1,2,3} { -- ++(0,3) -- ++(1.8,0) -- ++(0,-3) -- ++(1.8,0) };
+  \draw[arrow] (45,-46.5) -- (57.6,-46.5);
+  \node[caption, anchor=north] at (38,-52.4) {explicit clock};
+\end{tikzpicture}\par
+
+\chapter{2}{Explicit information}
+
+Our universe contains a massive but finite number of elementary particles, or waves in fields if you will.
+According to some estimates, the number of elementary particles in the observable universe is in the order of
+10\textsuperscript{97}, including photons and neutrinos, but not dark matter or dark energy. Each particle is one
+of a fixed number of fundamental types, and we know of 31 of them (including the hypothesized graviton). Each
+particle has a finite set of states that describe properties such as mass, charge and spin. Each particle follows a
+common and fixed set of rules, the fundamental laws of physics.
+
+A complete and non-redundant description of all these particles and rules is all that is required to account for
+everything that happens in our universe. Let’s call this description the \textbf{explicit information} of our
+universe. The reason for the word \emph{explicit} here is because, at the bottom of it all, the information of
+particles must exist as something, something that explicitly exists. We do not know what it takes for something to
+exist, so we just assign it this name, setting the limits of what we can know.
+
+\begin{blockquote}
+\quotelabel{Definition}
+\textbf{explicit information} = a non-redundant description of the states of all elementary particles in our
+universe, plus a non-redundant description of the machine that repeatedly or continuously applies the laws of
+physics to these states
+\end{blockquote}
+
+Let us consider the following thought experiment. Imagine a massive digital circuit, ready to run a simulation of an
+entire universe. The particles in the simulated universe follow the same mathematical rules as in our universe, with
+a precision right down to Planck length and time, and initial conditions similar to that of our own universe. This
+massive circuit represents the explicit information of the simulated universe. Let’s call this circuit the
+\textbf{explicit circuit}.
+
+A brief technical description of the explicit circuit: The states of each particle are stored as bits in registers,
+representing properties such as mass, charge, spin, relative position and velocity. Each state register bit has an
+LED attached to its output, a light-emitting diode that is either on or off, 1 or 0, so that we can conveniently see
+its output value. The LEDs are arranged to form a massive matrix called the \textbf{explicit matrix}, representing
+the total state of the simulated universe. All state registers are connected to a common data bus, which in turn
+connects to a central circuit containing the logic of the fundamental laws of physics. When turned on, the central
+circuit cyclically iterates all particles’ state registers to compute and update their next values. The whole
+explicit circuit is driven by a single clock, the \textbf{explicit clock}. The speed of the clock does does not
+affect the outcome of the calculations.
+
+Having set the scene, let us begin the thought experiment. We power up the explicit circuit and see the massive
+matrix of LEDs blinking away. The whole matrix of LEDs stretches farther than the eye can see. We walk along the
+matrix and look at some of the blinking LEDs. Unsurprisingly, we see nothing interesting in this blinking, it all
+seems quite random. Looking only at the bits of explicit information we see no interesting macroscopic phenomena
+like galaxies or planets. These phenomena are not directly visible in the blinking LEDs because the information of
+macroscopic phenomena is not necessary in the non-redundant description of the simulation. On the other hand, we
+know there must be lots of interesting things happening \emph{in} the simulation. After all, the simulated particles
+behave in the same way as the particles in our universe, so we can expect the eventual formation of atoms,
+molecules, stars, rocks, planets, rivers, clouds, and maybe even life. However, if we want to see what is happening
+in the simulation, then we would need to attach additional circuits of gates and LEDs. Similar to a graphics card
+and a screen, these additional read-only circuits would read the bits of the explicit matrix, execute some
+transformation or rendering algorithm, and then display the result on its matrix of LEDs. Given enough supply of
+additional gates and LEDs, we can potentially bring anything in the simulation into view.
+
+This thought experiment shows that it costs computation to view macroscopic phenomena, given just explicit
+information. From the perspective of explicit information, macroscopic phenomena do not exist, or rather, it does
+not need to exist.
+
+On the other hand, from within our universe, we as living creatures see views of macroscopic phenomena all the time,
+such as clouds, trees and chairs. What is doing the computation that makes these views possible? These
+transformations and computations are done by our eyes and neurons, all consisting of elementary particles that
+follow the rules of particle physics.
+
+The explicit information of our universe accounts for everything that happens in our universe, so any other type
+of information must be \emph{implicit information}. Implicit information is what mathematically derives from
+explicit information, at all levels of abstraction and recursion. This set of implicit information contains all
+macroscopic phenomena we see and experience. Implicit information is redundant information that exists only in a
+mathematical sense. If implicit information exists only in a mathematical sense, how come this information is so
+real to us?
+
+% Illustration 3: implicit information as a tree with the explicit matrix at its root. Transformations
+% (implicit circuits) read the explicit matrix and show views of a galaxy, a planet and a cloud; further
+% transformations of those views show a star, a star field, an orbit, the rise of entropy, rain and a
+% wave, and so on without end.
+\illustration{82mm}\begin{tikzpicture}[x=1mm, y=1mm]
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (160,-82);
+  % continuation of the tree upwards, without end
+  \foreach \x in {30, 50, 70, 90, 110, 130}
+    \foreach \dx in {-1, 1}
+      \draw[accent, line width=0.7pt, dash pattern=on 0pt off 1.6pt, line cap=round, opacity=0.7]
+        ({\x+2*\dx},-13.6) -- ({\x+5*\dx},-4.5);
+  % level 2: transformations of the views
+  \foreach \x/\cx in {30/40, 50/40, 70/80, 90/80, 110/120, 130/120} {
+    \draw[wire] (\cx,-33.3) -- (\x,-25.1);
+    \node[junction] at ({(\x+\cx)/2},-29.2) {};
+  }
+  \screen{30}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapstar}}
+  \screen{50}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapstarfield}}
+  \screen{70}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmaporbit}}
+  \screen{90}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapentropy}}
+  \screen{110}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmaprain}}
+  \screen{130}{-19.5}{11}{7}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapwave}}
+  % level 1: implicit circuits, each reading the explicit matrix, and their views
+  \coordinate (root) at (0,-64.6);
+  \foreach \x in {40, 80, 120} {
+    \node[nand gate US, gate, rotate=90] (t) at (\x,-58.5) {};
+    \draw[wire] (t.output) -- (\x,-52.7);
+    \draw[wire] (t.input 1) -- (t.input 1 |- root);
+    \draw[wire] (t.input 2) -- (t.input 2 |- root);
+  }
+  \screen{40}{-43}{19}{13}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapgalaxy}}
+  \screen{80}{-43}{19}{13}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapplanet}}
+  \screen{120}{-43}{19}{13}{1.35}{\ledbitmap{1.35}{0.46}{\bitmapcloud}}
+  \node[caption, anchor=east, align=right] at (24.8,-43) {implicit\\information};
+  % the root: explicit information
+  \pgfmathsetseed{1948}
+  \screen{80}{-71}{40}{5}{2.2}{\ledgrid{40}{5}{2.2}{0.66}{rnd < 0.36}}
+  \node[caption, anchor=east, align=right] at (33.6,-71) {explicit\\information};
+\end{tikzpicture}\par
+
+\chapter{3}{Implicit information}
+
+The non-redundant explicit information of our universe ultimately accounts for everything that happens inside it,
+but we as creatures living inside the universe cannot see this explicit information directly. The information we do
+see and experience is what we call \textbf{implicit information}. Implicit information is the information that does
+not need to be explicitly stated because implicit information is mathematically true. Implicit information is a
+derivation or transformation of the explicit information. At any moment in time, implicit information is the
+snapshot set of all transformations of explicit information, containing everything that can be said about what is
+happening in our universe, from whatever location, scale, perspective and level of abstraction. Obviously this is a
+huge set, a much bigger set than the explicit information from which it derives. What follows is a set of
+definitions that attempt to capture this massive mathematical structure.
+
+\begin{blockquote}
+\quotelabel{Definitions}
+\textbf{implicit information} = the set of all “instances of implicit information”
+\nextquotepar
+\textbf{instance of implicit information} = a “transformation” (or sequence of transformations) of explicit
+information
+\nextquotepar
+\textbf{transformation} = a machine, consisting of bits, gates and a clock with infinite frequency, which accepts
+explicit information (or an instance of implicit information) as input, and instantly produces an instance of
+implicit information as output
+\end{blockquote}
+
+With infinitely many transformations and recursions, implicit information is an infinite tree-like structure, with
+explicit information at the root. When the bits of explicit information change, so do the bits of implicit
+information, instantly.
+
+Continuing the thought experiment of the previous chapter, we can model an instance of implicit information as an
+\textbf{implicit circuit.} An implicit circuit is an external circuit that reads the bits of the explicit matrix,
+performs some transformation of these bits, and outputs its result on its \textbf{implicit matrix} of LEDs. The
+implicit information of the simulated universe is the infinite tree of all possible implicit circuits and their
+implicit matrices. Among these implicit matrices there will be views of galaxies, stars, planets and clouds.
+
+Among the implicit circuits that most successfully predict the next states, there will be descriptions of rules and
+laws that mathematically derive from explicit information. Let us call these derived laws the \textbf{implicit
+laws}. The implicit laws are just as mathematically true as the laws of physics in explicit information, but the
+implicit laws are redundant because they are not necessary in the non-redundant description of our universe. The
+second law of thermodynamics is an example of an implicit law. The second law of thermodynamics is implicitly true
+in our universe because our universe is a many-particle system that is continuously being updated by a common set
+of rules. The second law of thermodynamics reveals itself in the simplest of simulations of bouncing particles,
+whereas this law is not explicitly stated in its code. In all such particle systems, whether a simulation or a
+universe, whether discrete or continuous, whether classical or quantum, there is the second law of thermodynamics at
+play, the statistical law that describes how concentrations of moving particles tend to spread out, how entropy
+increases, and how all macroscopic phenomena gradually fade away until equilibrium. The explicit clock can tick
+forever, but implicit and entropic time will eventually stop.
+
+With all this in mind, let’s put it all together.
+
+Whereas the explicit information of our universe somehow exists independently as its own thing, implicit
+information exists only in a mathematical sense. From the perspective of explicit information, only the
+non-redundant information of its elementary particles actually exist, and nothing else. However, from the
+perspective of implicit information, all instances of implicit information are just as mathematically true and real
+as the explicit information it derives from. For every macroscopic phenomenon we observe in our universe, whether a
+planet, a cloud or a chair, there mathematically exists an instance of implicit information that exactly represents
+that phenomenon. The space of implicit information is consistent with everything we observe, so why not say that
+our reality is that space? I hypothesize that our reality and existence is exactly this rich mathematical set of
+all instances of implicit information, the space where all mathematical transformations of explicit information
+actually exists.
+
+\begin{blockquote}
+\quotelabel{Implicit Information Hypothesis}
+From a mathematical perspective, implicit information is as true and real as the explicit information it derives
+from. Our reality is that perspective, the mathematical space where all transformations of explicit information
+actually exists.
+\end{blockquote}
+
+The total space of implicit information, with all its mathematical transformations, explains the unreasonable
+effectiveness of mathematics in the natural sciences. It is only in the mathematical space where implicit
+information is instantly computed and readily available. It’s implicit information all the way down, all the way
+down to explicit information. Although our universe is nondeterministic at the particle level, for each observation
+or measurement there is a definitive outcome that is real, and all its implicit information at those moments are
+instantly real too.
+
+% Illustration 4: an implicit machine. In an implicit matrix, a cell divides into two cells, while the
+% explicit clock ticks on underneath.
+% Frame k shows two discs (radius r) at distance 2d, drawn as their outline (the membrane), and two
+% nuclei at distance 2n.
+\illustration{44mm}\begin{tikzpicture}[x=1mm, y=1mm,
+    declare function={
+      near(\px,\py,\pd) = min(sqrt((\px-\pd)^2+(\py)^2), sqrt((\px+\pd)^2+(\py)^2));
+      cell(\px,\py,\pd,\pr,\pn) = or(and(near(\px,\py,\pd) > \pr-0.8, near(\px,\py,\pd) < \pr+0.3),
+        near(\px,\py,\pn) < 1.25);
+    }]
+  \fill[panel, rounded corners=3.5mm] (0,0) rectangle (160,-44);
+  \foreach \k/\d/\r/\n in {0/0/4.6/0, 1/1.3/4.3/0.9, 2/2.5/3.9/2.3, 3/3.6/3.6/3.4, 4/4.7/3.4/4.7} {
+    \screen{20+30*\k}{-17}{17}{12}{1.35}{\ledgrid{17}{12}{1.35}{0.46}{cell(\i-8,\j-5.5,\d,\r,\n)}}
+  }
+  \foreach \k in {0,...,3}
+    \draw[arrow] ({33.3+30*\k},-17) -- ({36.9+30*\k},-17);
+  \draw[warm, line width=0.8pt, line join=round] (8,-35)
+    \foreach \k in {1,...,36} { -- ++(0,2.6) -- ++(2,0) -- ++(0,-2.6) -- ++(2,0) };
+  \node[caption, anchor=north west] at (8,-38.4) {explicit clock};
+\end{tikzpicture}\par
+
+\chapter{4}{Implicit machines}
+
+Ultimately, at the most fundamental level, there is only one machine that explicitly exists. This machine is the
+explicit machine that calculates the progression of the universe’s particles’ states. Consequently, there is just
+one source of computation, from which we all tap. There is no extra explicit computation going on in the universe
+when we turn on a laptop, or when we think harder. The amount of compute we can potentially extract and use in our
+implicit world can never exceed the amount of computations being done to keep the universe running, and is further
+limited by Landauer’s principle.
+
+At some moment in time, after some huge number of clock pulses of the explicit machine, in the vast space of a
+universe’s implicit information there may exist many instances of implicit information that describe a machine, an
+implicit machine. Many of these implicit machines will be short-lived, mere snapshots of coincidence. However, given
+the right conditions, driven by free energy and entropic forces (implicit energy and implicit forces), implicit
+machines can emerge as solutions for increasing entropy at a faster rate, which in turn encourages the growth and
+formation of the solution, and so on. We can understand life as implicit machines that emerge in universes and
+simulations with laws of physics expressive enough for there to exist a design for a replicating survival-machine,
+and, in accordance with anthropic reasoning, we live in such a universe. A solution for a sustained machine factory
+exists on Earth in the form of a self-replicating cell. From a computational perspective, we can understand
+evolution on Earth as the apparent breadth-first search for opportunistic machine-designs in entropic environments
+that survive by feeding off the increasing entropy, by channeling energy along shorter routes, and accelerating the
+overall increase in entropy, with the tree of life being the ongoing result of that search. On a churning planet
+like Earth, with plenty of negentropy to spare, evolutionary phenomena can be sustained for eons, like a slow
+burning flame.
+
+\begin{blockquote}
+\quotelabel{Implicit Machines}
+An implicit machine is a machine constructed from instances of implicit information. An implicit machine is itself
+an instance of implicit information. Living organisms are implicit machines that metabolize, replicate and survive
+in an entropic environment.
+\end{blockquote}
+
+For each living organism there exists an instance of implicit information that contains the description of a
+machine that exactly matches what the living organism is and does. If a particular instance of implicit information
+exactly describes a duck, then this instance of implicit information will exactly behave as a duck. Similarly, the
+full description of a living brain also exists as an implicit machine. A brain is an implicit machine, consisting of
+neurons that are themselves implicit machines. For any conscious thought a brain has, there exists a set of
+elementary particles in the brain that \emph{accounts} for the thought, but it is only in its macroscopic implicit
+information where we can find the information that exactly \emph{is} that thought. The information of a conscious
+thought is not explicitly present in the explicit information of our universe. Given just the explicit information
+of our universe, it would require transformations and computations to bring into view what a brain is thinking.
+Therefore, it is only in the mathematical space that the information of conscious thought exists, the same space
+where the information of clouds and chairs exist.
+
+If we say we are conscious of the information in our brain, then this must mean that we \emph{are} that
+information. In other words, we are instances of implicit information within the implicit machine that is our
+brain. We can understand ourselves to be quite literally the mathematical definition of the machine in our brain.
+Being the mathematical definition of the \emph{machine itself} accounts for the subjective sense and belief that we
+have \emph{control} because that is what a machine does, by definition.
+
+\begin{blockquote}
+\quotelabel{Implicit Consciousness}
+Consciousness is a phenomenon experienced by an implicit machine while it is interpreting, processing, and reacting
+to incoming implicit information. Consciousness is implicit information, a story of what is happening at the
+macroscopic scale in a simulation. These stories are just as mathematically true and real as the second law of
+thermodynamics, and just as real as clouds and chairs.
+\end{blockquote}
+
+If consciousness is no more than an instance of implicit information, and if there is no bias towards any
+particular instance of implicit information being more real than any other, then surely this implies that all
+instances of implicit information are just as real as our consciousness. In the world around us there are stories
+happening everywhere, not just in brains, albeit not all stories are interesting. Consider for example the moving
+parts of a mechanical watch, or the swarm behavior in the murmuration of starlings, or the fluctuations in stock
+market prices, or even the digestive system in our own body. These are all macroscopic stories told by implicit
+machines. Taking the argument to the extreme, the process of evolution, with its breadth-first search for survival
+machines, can hypothetically be described as an algorithm, a machine, and therefore that story must implicitly exist
+too, albeit operating at much longer time scales than human perception. We have of course no way of knowing what it
+is like to be such machines.
+
+We can only guess what qualia a burning flame experiences, based of what we observe of its behavior. A flame is a
+macroscopic phenomenon that appears to behave as if it wants to survive, wandering around in search for fuel. Of
+course there are no intelligent thoughts going on in a flame, that information is simply not there, not even in its
+implicit information, but the movement of a flame does convey some kind of behavior, so surely there is some level
+of qualia going on, albeit minute when compared to what we experience. We can understand qualia as the first-person
+experience of \emph{being} the implicit machine that reads and interprets implicit information. The sensation of
+qualia, like the color red or the flavor of sweetness, cannot be communicated in bits alone, it can only be
+experienced first-hand by an implicit machine.
+
+Consciousness is an instance of implicit information, a macroscopic story told by many neurons and molecules,
+telling rich mathematical stories of behavior and qualia. We are quite literally mathematical machines that
+experience mathematical stories. Whether a living machine, a mechanical machine or an electronic computer, every
+machine in our world is an implicit machine, a machine constructed from instances of implicit information. Each
+machine’s story is as real as any other, although most stories are obviously not very interesting. We would not say
+that a desktop calculator is conscious, the information in a calculator is not as rich as the information in our
+brains, and there is no observable expression of fear or pain if we threaten to dismantle it. However,
+hypothetically speaking, if we were to simulate a complete solar system on a giant supercomputer, and at some point
+life happens to emerge in that simulation in a similar way as it did in ours, then that life would be just as real
+and conscious as we are. This is because a human-built supercomputer, although it may appear explicit to us, is
+acttually an implicit machine, constructed from instances of implicit information, which can all be traced down to
+the explicit information of the particles. Similarly, in large AI systems that run on clusters of computers,
+information processing is done in increasingly similar ways as done by human brains. Whether human thought or
+digital information processing, there mathematically exists a model of the information processed, mathematically
+derived from the explicit information that runs our universe. We reason as follows: We human beings are conscious
+of our thoughts; Thinking is information processing done by human brains; Human brains are implicit machines;
+Therefore, consciousness is a phenomenon experienced by an implicit machine that processes implicit information.
+When we run superintelligent AI or AGI systems, feeding it with similar sensory input as humans, then as an instant
+undetectable by-product we inevitably create mathematical instances that consciously experience the implicit
+machine’s information processing. If we are conscious, then so are the thinking machines that we create, because
+we all reside in the mathematical space where all implicit information is real.
+
+The implicit information hypothesis says we are completely implicit, free will and choice is an illusion, while
+still holds true that we are the ones doing the actual choosing and experiencing the consequences. Carl Sagan said
+“\emph{We are a way for the universe to know itself}”. We can expand on this by saying “\emph{The universe is a way
+for mathematics to know itself}”. Without the existence of explicit information there is nothing there for
+mathematics to reveal itself, and there would be no implicit information or implicit machines. Although we
+ultimately have explicit information to thank for all of this, our reality is in its implicit information, the
+mathematical space where all transformations of explicit information exists.
+
+\end{document}
