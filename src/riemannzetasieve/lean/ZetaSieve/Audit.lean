@@ -77,9 +77,11 @@ run_cmd do
     env.constants.fold (fun acc n _ => if isProject n then acc.push n else acc) #[]
   let isThm (n : Name) : Bool :=
     !n.isInternal && (match env.find? n with | some (.thmInfo _) => true | _ => false)
-  -- equation lemmas that Lean generates for the definitions (`S.eq_1`, `prm.eq_def`, ...)
+  -- equation lemmas that Lean generates for the definitions (`S.eq_1`, `prm.eq_def`,
+  -- `S.match_1.congr_eq_1`, ...)
   let isEqn (n : Name) : Bool := match n with
-    | .str _ s => s == "eq_def" || (s.startsWith "eq_" && (s.drop 3).all Char.isDigit)
+    | .str _ s => s == "eq_def" || (s.startsWith "eq_" && (s.drop 3).all Char.isDigit) ||
+        (s.startsWith "congr_eq_" && (s.drop 9).all Char.isDigit)
     | _ => false
   let thms := names.filter fun n => isThm n && !isEqn n
   -- 1. no declaration depends on a `sorry`

@@ -43,7 +43,7 @@ theorem prm_succ (n : ℕ) : prm (n + 1) = Nat.nth Nat.Prime n := rfl
 theorem prm_succ_prime (n : ℕ) : (prm (n + 1)).Prime := Nat.prime_nth_prime n
 
 theorem prm_succ_strictMono : StrictMono fun n => prm (n + 1) :=
-  Nat.nth_strictMono Nat.infinite_setOf_prime
+  Nat.nth_strictMono Nat.infinite_setOfPred_prime
 
 theorem prm_succ_injective : Function.Injective fun n => prm (n + 1) :=
   prm_succ_strictMono.injective
@@ -103,7 +103,7 @@ theorem dvd_primorialN_of_prime_lt {q n : ℕ} (hq : q.Prime) (h : q < prm (n + 
 /-- Every prime factor of `p_n#` is one of `p_1, ..., p_n`: at most `p_n`. -/
 theorem le_prm_of_prime_dvd {q n : ℕ} (hq : q.Prime) (h : q ∣ primorialN n) : q ≤ prm n := by
   unfold primorialN at h
-  obtain ⟨i, hi, hdvd⟩ := (Prime.dvd_finset_prod_iff hq.prime _).mp h
+  obtain ⟨i, hi, hdvd⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp h
   rw [(Nat.prime_dvd_prime_iff_eq hq (prm_succ_prime i)).mp hdvd]
   exact prm_strictMono.monotone (Finset.mem_range.mp hi)
 

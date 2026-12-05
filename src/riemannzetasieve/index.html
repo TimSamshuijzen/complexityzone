@@ -112,6 +112,20 @@
       color: #ffffff;
       border-bottom-color: #80cccc;
     }
+    #live {
+      margin-left: 14px;
+      padding: 7px 9px 5px 9px;
+      color: #80cccc;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #live:hover {
+      text-decoration: underline;
+    }
+    #live.off {
+      color: #666666;
+      pointer-events: none;
+    }
     #summary {
       margin-left: auto;
       padding: 6px 4px;
@@ -301,7 +315,8 @@
   <div id="lean" class="view">
     <div id="lbar">
       <div id="files"></div>
-      <div id="summary">Lean 4.19.0 &middot; Mathlib v4.19.0 &middot; 71 theorems, all proved (no <code>sorry</code>) &middot; axioms: propext, Classical.choice, Quot.sound</div>
+      <a id="live" class="off" target="_blank" rel="noopener" title="Open all the files, as one file, in the Lean playground (live.lean-lang.org). It checks the proofs on its server with the latest Mathlib; this takes a few minutes.">try it live &#8599;</a>
+      <div id="summary">Lean 4.37.0-rc2 &middot; Mathlib c2eaf80 (2026-12-05) &middot; 71 theorems, all proved (no <code>sorry</code>) &middot; axioms: propext, Classical.choice, Quot.sound</div>
     </div>
     <div id="lmain">
       <div id="code"></div>
@@ -317,9 +332,13 @@
     <p>This is the Lean 4 proof of the statements of the paper. Click a line of a proof to see
       the goals before and after its tactic, as in Lean's infoview. Hover over a name to see its
       type and documentation, or click it to show them here.</p>
-    <p class="dim">The goals and types were recorded when Lean 4.19.0 and Mathlib v4.19.0 checked
-      these files. They are not computed in your browser. To check the proofs yourself, build the
-      project: see <a href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/riemannzetasieve/lean">lean/README.md</a>.</p>
+    <p class="dim">The goals and types were recorded when Lean 4.37.0-rc2 and Mathlib (commit
+      c2eaf80 of 5 December 2026) checked these files. They are not computed in your browser.</p>
+    <p class="dim"><b>Try it live</b> opens all the files, as one file, in the Lean playground
+      live.lean-lang.org, which checks them again on its server. This takes a few minutes. The
+      playground uses the latest Mathlib, so a later change in Mathlib can show an error there.
+      To check the proofs on your own computer, build the project: see
+      <a href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/riemannzetasieve/lean">lean/README.md</a>.</p>
     <div class="sec">Main results</div>
     <table>
       <tr><td>eq. (2): the recurrence relation, and its closed form for every <i>n</i></td>
@@ -748,6 +767,22 @@
       return "<a href=\"#lean/" + f[0] + "\" data-file=\"" + f[0] + "\" title=\"" + esc(f[1]) + "\">" + f[0] + "</a>";
     }).join("");
 
+    // "try it live": all the files in one file (lean-info/playground.lean), opened in the Lean
+    // playground. The code goes in the link (`code=`), so the playground does not have to fetch
+    // it from this site.
+    var liveEl = document.getElementById("live"), liveAsked = false;
+    function prepareLive() {
+      if (liveAsked) return;
+      liveAsked = true;
+      fetch(INFO_URL + "playground.lean").then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      }).then(function (text) {
+        liveEl.href = "https://live.lean-lang.org/#project=MathlibDemo&code=" + encodeURIComponent(text);
+        liveEl.classList.remove("off");
+      }).catch(function () { liveAsked = false; });
+    }
+
     function showView(v) {
       ["paper", "lean"].forEach(function (id) {
         document.getElementById(id).style.display = id === v ? (id === "lean" ? "flex" : "block") : "none";
@@ -758,6 +793,8 @@
       if (v === "paper") {
         var fr = document.querySelector("#paper iframe");
         if (!fr.getAttribute("src")) fr.setAttribute("src", fr.getAttribute("data-src"));
+      } else {
+        prepareLive();
       }
       hideTip();
     }

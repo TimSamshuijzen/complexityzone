@@ -67,5 +67,7 @@ same result:
 statement in the paper, check it against the Lean statements.
 
 `index.html` has two tabs: "paper" (the PDF) and "lean" (the Lean files, with the goals of
-every tactic). The "lean" tab reads `lean-info/*.json`. After a change to the Lean files, make
-these files again (see "The web page" in `lean/README.md`).
+every tactic). The "lean" tab reads `lean-info/*.json`, and its link "try it live" opens
+`lean-info/playground.lean` (all the Lean files in one file) in the Lean playground,
+live.lean-lang.org. After a change to the Lean files, make these files again (see "The web
+page" in `lean/README.md`).

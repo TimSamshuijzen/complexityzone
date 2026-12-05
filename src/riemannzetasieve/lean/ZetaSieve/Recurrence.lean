@@ -178,7 +178,6 @@ theorem S_eq (n : ℕ) (a : ℝ) (m : ℕ) (s : ℂ) :
         rw [primorialN_succ]
         push_cast
         field_simp
-        ring
       rw [hx, ofReal_mul_cpow hp0, Complex.ofReal_natCast]
       ring
 
@@ -228,8 +227,7 @@ theorem S_five (a : ℝ) (m : ℕ) (s : ℂ) :
       + 1 / ((17 + a + 30 * m : ℝ) : ℂ) ^ s + 1 / ((19 + a + 30 * m : ℝ) : ℂ) ^ s
       + 1 / ((23 + a + 30 * m : ℝ) : ℂ) ^ s + 1 / ((29 + a + 30 * m : ℝ) : ℂ) ^ s := by
   rw [S_eq, wheel_three, primorialN_three]
-  simp only [Finset.mem_insert, Finset.mem_singleton, OfNat.ofNat_ne_one, not_false_eq_true,
-    Finset.sum_insert, Finset.sum_singleton, Nat.cast_ofNat, Nat.cast_one]
+  simp only [Nat.cast_ofNat]
   norm_num
   ring
 

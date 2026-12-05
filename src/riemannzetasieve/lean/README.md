@@ -7,7 +7,9 @@ Lean 4 / Mathlib formalization of
 
 The formalization was made from the revision of 5 December 2026. It follows the paper
 section by section, and the equation numbers below are those of the paper. It compiles with
-Lean 4.19.0 and Mathlib v4.19.0.
+Lean 4.37.0-rc2 and Mathlib commit `c2eaf80` of 5 December 2026 (`lakefile.toml` pins the
+commit). It was first written for Lean 4.19.0 and Mathlib v4.19.0; the same day it was ported
+to the Mathlib of the Lean playground (see "The web page" below).
 
 ## Result
 
@@ -99,8 +101,8 @@ lake build
 
 `lake build` prints no `declaration uses 'sorry'` warning and one line that starts with
 `AUDIT:`. On this computer the toolchain is in WSL (Ubuntu): the build folder is
-`~/riemannzetasieve-lean` (it shares the Mathlib files of `~/primektuples-lean` through hard
-links), and `~/sync-build-riemannzetasieve.sh` copies the sources and builds.
+`~/riemannzetasieve-lean`, and `~/sync-build-riemannzetasieve.sh` copies the sources and
+builds.
 
 ## The web page
 
@@ -122,6 +124,20 @@ the files used more than the 7 GB that WSL has on this computer. On this compute
 `~/export-riemannzetasieve-info.sh` (in WSL) copies the sources, builds, exports every file
 and copies the JSON files into `../lean-info/`.
 
+The link "try it live" opens all the files in the Lean playground
+([live.lean-lang.org](https://live.lean-lang.org), project "Latest Mathlib"), which checks them
+on its server. The playground takes one file, so the export script also writes
+`../lean-info/playground.lean`: the files in the order of the imports of `ZetaSieve.lean`,
+without the `import ZetaSieve.…` lines. The script checks it with `lake env lean` (no error,
+no warning, the `AUDIT:` line) before it copies it. The page puts the file into the link
+(`#project=MathlibDemo&code=…`).
+
+The playground rebuilds with the latest Mathlib (its build script runs `lake update`), so a
+later change in Mathlib can break the link. Then set `rev` in `lakefile.toml` and the version
+in `lean-toolchain` to the current Mathlib master (its `lean-toolchain`), run `lake update`
+in the build folder and copy `lake-manifest.json` back here, fix the proofs, and run the
+export again.
+
 If you add or rename a file, change the list `FILES` in `../index.html`. If the number of
-theorems or the axioms change, change the summary line (`#summary`) and the "Main results"
-table in `../index.html`.
+theorems, the axioms or the versions change, change the summary line (`#summary`), the
+"Main results" table and the versions in the overview text in `../index.html`.

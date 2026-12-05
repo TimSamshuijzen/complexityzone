@@ -168,7 +168,7 @@ theorem zeta_sieve_hasSum {s : ℂ} (hs : 1 < s.re) :
     · refine Finset.sum_congr rfl fun r hr => ?_
       rw [hΦ, Set.indicator_of_mem (show (m, n, r) ∈ triples from hr)]
     · intro r hr
-      rw [hΦ, Set.indicator_of_not_mem (show (m, n, r) ∉ triples from hr)]
+      rw [hΦ, Set.indicator_of_notMem (show (m, n, r) ∉ triples from hr)]
   have hsum := hI.summable
   -- the sum over `(n, r)` for a fixed `m`
   have hinner (m : ℕ) : HasSum (fun n : ℕ => 1 / (prm (n + 1) : ℂ) ^ s * S n 0 m s)

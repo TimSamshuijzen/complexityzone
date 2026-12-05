@@ -157,7 +157,7 @@ theorem not_summable_one_div_prm : ¬ Summable fun n : ℕ => 1 / (prm (n + 2) :
   have hf : ∀ x ∉ Set.range fun n => prm (n + 1),
       Set.indicator {p | p.Prime} (fun n : ℕ => (1 : ℝ) / n) x = 0 := by
     intro x hx
-    apply Set.indicator_of_not_mem
+    apply Set.indicator_of_notMem
     intro hxp
     obtain ⟨n, hn⟩ := exists_prm_eq (show x.Prime from hxp)
     exact hx ⟨n, hn⟩

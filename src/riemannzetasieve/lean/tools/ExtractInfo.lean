@@ -42,7 +42,7 @@ def intern (s : String) : M Nat := do
 
 def width : Nat := 100
 
-def posJson (fm : FileMap) (p : String.Pos) : List Json :=
+def posJson (fm : FileMap) (p : String.Pos.Raw) : List Json :=
   let q := fm.toPosition p
   [toJson q.line, toJson q.column]
 
@@ -64,7 +64,7 @@ def hoverOf (ctx : ContextInfo) (ti : TermInfo) : M (Option Nat) := do
     let sig ← ctx.runMetaM ti.lctx do
       return (← PrettyPrinter.ppSignature n).fmt.pretty width
     let text := match ← findDocString? ctx.env n with
-      | some d => sig ++ "\n\n" ++ d.trim
+      | some d => sig ++ "\n\n" ++ toString d.trimAscii
       | none => sig
     let i ← intern text
     modify fun st => { st with constHover := st.constHover.insert n i }
