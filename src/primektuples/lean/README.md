@@ -402,7 +402,8 @@ PDF); each item says how.
    Sections 6 and 9, "increases on average" in the sentence before equation (10).
 
 The **file names** of the paper follow the new title since 5 December 2026: the names of
-the `.tex` and the `.pdf` began with `ProofOfThe…` and begin with `The…` now.
+the `.tex` and the `.pdf` began with `ProofOfThe…` and begin with `The…` now. The old web
+address of the PDF redirects to the new one (`src/staticwebapp.config.json`).
 
 Two misprints in the paragraph about prime quadruplets of Section 4 are corrected in the
 same revision: "`2#_3 = 1` and `3#_3 = 1`" is now `#_4`, and "These 21 candidate prime

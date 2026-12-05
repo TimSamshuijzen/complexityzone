@@ -1,4 +1,11 @@
 {
+  "routes": [
+    {
+      "route": "/primektuples/ProofOfTheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf",
+      "redirect": "/primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf",
+      "statusCode": 301
+    }
+  ],
   "responseOverrides": {
     "404": { "rewrite": "/error.html", "statusCode": 404 }
   }
