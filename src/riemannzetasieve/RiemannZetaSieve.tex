@@ -72,7 +72,7 @@ p_{n}\cdot m,s) \biggr) - \frac{1}{p_{n}^{s}} \cdot S_{p_{n-1}}(\frac{a}{p_{n}},
 \end{equation}
 
 \begin{flushleft}
-Where $p_{0}$ is the zeroth prime (initial condition), and $p_{n}\#$ is the $n$-th primorial.
+Where $p_{0} = 1$ is the zeroth prime (initial condition), and $p_{n}\#$ is the $n$-th primorial, the product of the first $n$ primes, so $p_{0}\# = 1$.
 \end{flushleft}
 
 \begin{flushleft}
@@ -150,7 +150,46 @@ p_{n}\cdot m,s) \biggr) - \frac{1}{p_{n}^{s}} \cdot S_{p_{n-1}}(\frac{a}{p_{n}},
 \end{displaymath}
 
 \begin{flushleft}
-Where $p_{0}$ is the zeroth prime (initial condition), and $p_{n}\#$ is the $n$-th primorial.
+Where $p_{0} = 1$ is the zeroth prime (initial condition), and $p_{n}\#$ is the $n$-th primorial, so $p_{0}\# = 1$.
+\end{flushleft}
+
+\begin{flushleft}
+The recurrence relation generates the primorial patterns: $S_{p_{n}}$ is the sum over the numbers $r$ from $1$ to $p_{n}\#$ that are coprime with $p_{n}\#$.
+\end{flushleft}
+
+\begin{displaymath}
+\begin{aligned}
+S_{p_{n}}(a,m,s) &= \sum_{\substack{1 \le r \le p_{n}\# \\ \gcd(r,\, p_{n}\#) = 1}} \frac{1}{(r + a + p_{n}\#\cdot m)^{s}} \\
+\end{aligned}
+\end{displaymath}
+
+\begin{flushleft}
+By induction on $n$. For $n = 0$ this is the initial condition, because $p_{0}\# = 1$ and $r = 1$. Assume it for $n - 1$. The sum over $k$ in the recurrence relation is then:
+\end{flushleft}
+
+\begin{displaymath}
+\begin{aligned}
+&\sum_{k=0}^{p_{n}-1} S_{p_{n-1}}(a + k\cdot p_{n-1}\#, p_{n}\cdot m, s) \\
+&\qquad = \sum_{k=0}^{p_{n}-1} \sum_{\substack{1 \le r \le p_{n-1}\# \\ \gcd(r,\, p_{n-1}\#) = 1}} \frac{1}{(r + k\cdot p_{n-1}\# + a + p_{n}\#\cdot m)^{s}} \\
+\end{aligned}
+\end{displaymath}
+
+\begin{flushleft}
+The numbers $r + k\cdot p_{n-1}\#$ are the numbers from $1$ to $p_{n}\#$ that are coprime with $p_{n-1}\#$, each once. The subtracted part is:
+\end{flushleft}
+
+\begin{displaymath}
+\begin{aligned}
+\frac{1}{p_{n}^{s}} \cdot S_{p_{n-1}}(\frac{a}{p_{n}},m,s) &= \sum_{\substack{1 \le r \le p_{n-1}\# \\ \gcd(r,\, p_{n-1}\#) = 1}} \frac{1}{(p_{n}\cdot r + a + p_{n}\#\cdot m)^{s}} \\
+\end{aligned}
+\end{displaymath}
+
+\begin{flushleft}
+The numbers $p_{n}\cdot r$ are the multiples of $p_{n}$ from $1$ to $p_{n}\#$ that are coprime with $p_{n-1}\#$, each once. The numbers that remain are the numbers from $1$ to $p_{n}\#$ that are coprime with $p_{n}\#$.
+\end{flushleft}
+
+\begin{flushleft}
+In the formula for $\zeta(s)$, $S_{p_{n-1}}(0,m,s)/p_{n}^{s}$ is the sum of $1/(p_{n}\cdot (r + p_{n-1}\#\cdot m))^{s}$. As $m$ runs through $0, 1, 2, \ldots$, the numbers $r + p_{n-1}\#\cdot m$ are all the positive integers coprime with $p_{n-1}\#$, each once. Multiplied by $p_{n}$, they are the integers with least prime factor $p_{n}$. Every integer greater than $1$ has exactly one least prime factor, so the double sum contains $1/k^{s}$ exactly once for every integer $k > 1$. For $\Re(s) > 1$ the series converges absolutely, so the order of its terms does not change its sum.
 \end{flushleft}
 
 \begin{flushleft}
@@ -159,11 +198,15 @@ Where $p_{0}$ is the zeroth prime (initial condition), and $p_{n}\#$ is the $n$-
 
 
 \begin{flushleft}
-Calculating $S_{p_{n}}$ is equivalent in operation to applying the sieve of Eratosthenes. The positive terms correspond with the numbers coprime with the primorial, or candidate primes. The negative part is the candidate prime eliminator. The eliminator is the pattern of the prior prime, multiplied by the new prime. Equivalently, the eliminator is the cyclic pattern of the new prime in the sequence of least prime factors, obtained by multiplying the new prime with the numbers coprime with the primorial of the prior prime.
+Calculating $S_{p_{n}}$ is equivalent in operation to applying the sieve of Eratosthenes, in the version known as Euler's sieve, where each composite number is removed exactly once, by its least prime factor. The positive terms correspond with the numbers coprime with the primorial, or candidate primes. The negative part is the candidate prime eliminator. The eliminator is the pattern of the prior prime, multiplied by the new prime. Equivalently, the eliminator is the cyclic pattern of the new prime in the sequence of least prime factors, obtained by multiplying the new prime with the numbers coprime with the primorial of the prior prime.
 \end{flushleft}
 
 \begin{flushleft}
-By negating the signs of the even terms (when $n=1$) we obtain Dirichlet eta $\eta(s)$, convergent for $\Re(s) > 0$.
+By negating the signs of the even terms (when $n=1$) we obtain Dirichlet eta $\eta(s)$. The Dirichlet series of $\eta(s)$ converges for $\Re(s) > 0$, but the sieve form below holds only for $\Re(s) > 1$, where the terms can be regrouped. For real $s$ with $0 < s \le 1$ it does not converge: the term $m = 0$ alone contains $1/p^{s}$ for every prime $p > 2$ (from $r = 1$).
+\end{flushleft}
+
+\begin{flushleft}
+For $\Re(s) > 1$:
 \end{flushleft}
 
 \begin{displaymath}
@@ -192,7 +235,7 @@ Solving for $S_{2}$:
 
 \begin{displaymath}
 \begin{aligned}
-S_{2}(a,m,s) &= S_{p_{0}}(a, 2\cdot m) + S_{p_{0}}(a + p_{0}\#, 2\cdot m, s) - \frac{1}{2^{s}} \cdot S_{p_{0}}(\frac{a}{2},m,s) \\
+S_{2}(a,m,s) &= S_{p_{0}}(a, 2\cdot m, s) + S_{p_{0}}(a + p_{0}\#, 2\cdot m, s) - \frac{1}{2^{s}} \cdot S_{p_{0}}(\frac{a}{2},m,s) \\
 &= \frac{1}{(1 + a + 2\cdot m)^{s}} + \frac{1}{(2 + a + 2\cdot m)^{s}} - \frac{1}{(2 + a + 2\cdot m)^{s}} \\
 S_{2}(a,m,s) &= \frac{1}{(1 + a + 2\cdot m)^{s}} \\
 \end{aligned}
@@ -206,7 +249,7 @@ Solving for $S_{3}$:
 \begin{displaymath}
 \begin{aligned}
 S_{3}(a,m,s) &= \biggl( \sum_{k=0}^{3-1} S_{2}(a + k\cdot 2\#, 3\cdot m, s) \biggr) - \frac{1}{3^{s}} \cdot S_{2}(\frac{a}{3},m,s) \\
-&= S_{2}(a, m\cdot 3, s) + S_{2}(a + 2, 3\cdot m, s) + S_{2}(a + 4, 3\cdot m, s) - \frac{1}{(3 + a + 6\cdot m)^{s}} \\
+&= S_{2}(a, 3\cdot m, s) + S_{2}(a + 2, 3\cdot m, s) + S_{2}(a + 4, 3\cdot m, s) - \frac{1}{(3 + a + 6\cdot m)^{s}} \\
 &= \frac{1}{(1 + a + 6\cdot m)^{s}} + \frac{1}{(3 + a + 6\cdot m)^{s}} + \frac{1}{(5 +  a + 6\cdot m)^{s}} - \frac{1}{(3 + a + 6\cdot m)^{s}} \\
 S_{3}(a,m,s) &= \frac{1}{(1 + a + 6\cdot m)^{s}} + \frac{1}{(5 + a + 6\cdot m)^{s}} \\
 \end{aligned}
@@ -221,7 +264,7 @@ Solving for $S_{5}$:
 \begin{aligned}
 S_{5}(a,m,s) &= \biggl( \sum_{k=0}^{5-1} S_{3}(a +k\cdot 3\#, 5\cdot m, s) \biggr) - \frac{1}{5^{s}} \cdot S_{3}(\frac{a}{5},m,s) \\
 &= S_{3}(a, 5\cdot m, s) + S_{3}(a + 6, 5\cdot m, s) + S_{3}(a + 12, 5\cdot m, s) \\ 
-&~~~ + S_{3}(a + 18, m\cdot 5, s) + S_{3}(a + 24, 5\cdot m, s) - \frac{1}{5^{s}} \cdot S_{3}(\frac{a}{5},m,s) \\
+&~~~ + S_{3}(a + 18, 5\cdot m, s) + S_{3}(a + 24, 5\cdot m, s) - \frac{1}{5^{s}} \cdot S_{3}(\frac{a}{5},m,s) \\
 &= \frac{1}{(1 + a + 30\cdot m)^{s}} + \frac{1}{(5 + a + 30\cdot m)^{s}} \\
 &~~~ + \frac{1}{(7 + a + 30\cdot m)^{s}} + \frac{1}{(11 + a + 30\cdot m)^{s}} \\
 &~~~ + \frac{1}{(13 + a + 30\cdot m)^{s}} + \frac{1}{(17 + a + 30\cdot m)^{s}} \\
@@ -244,7 +287,7 @@ S_{5}(a,m,s) &= \frac{1}{(1 + a + 30\cdot m)^{s}} + \frac{1}{(7 + a + 30\cdot m)
 \section*{Congruence relations and residue systems}
 
 \begin{flushleft}
-The number of terms in $S_{p_{n}}$ is equal to the number of additional congruence relations that any prime greater than $p_{n}$ must satisfy one of.
+The number of terms in $S_{p_{n}}$ is equal to the number of congruence relations modulo $p_{n}\#$, one of which any prime greater than $p_{n}$ must satisfy.
 \end{flushleft}
 
 \begin{flushleft}
@@ -286,7 +329,7 @@ p &\equiv 29 \pmod{30} \\
 \end{displaymath}
 
 \begin{flushleft}
-The number of congruence relations $R_{p_{n}}$ added at step $n$ is equal to the number of coprimes with the $n$-th primorial, up to the $n$-th primorial.
+At step $n$, the congruence relations modulo $p_{n-1}\#$ are replaced by finer congruence relations modulo $p_{n}\#$. Their number $R_{p_{n}}$ is equal to the number of coprimes with the $n$-th primorial, up to the $n$-th primorial.
 \end{flushleft}
 
 \begin{displaymath}

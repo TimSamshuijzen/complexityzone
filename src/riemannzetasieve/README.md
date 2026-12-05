@@ -38,7 +38,7 @@ tectonic --outdir src/riemannzetasieve src/riemannzetasieve/RiemannZetaSieve.tex
 ```
 
 The message `Fontconfig error: Cannot load default config file` is harmless on Windows. The two `Overfull \hbox`
-warnings are for the two wide equations on pages 2 and 4, which were also too wide in the original PDF.
+warnings are for the two wide equations on pages 2 and 5, which were also too wide in the original PDF.
 
 ## Keeping the original look
 
