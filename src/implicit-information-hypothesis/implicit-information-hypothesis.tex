@@ -1,8 +1,12 @@
 % The Implicit Information Hypothesis -- source of implicit-information-hypothesis.pdf.
 %
 % The text is the article as published on Medium on 17 September 2021, revised: typos and slips of grammar
-% corrected, the weight of an instance of implicit information added (Chapter 3), the consciousness step marked
-% as an identification, and the passages on the second law, Landauer's principle and quantum states made precise.
+% corrected; the explicit circuit built from reversible gates (Chapter 2); two rules added for which instances of
+% implicit information are phenomena, a transformation may lose information but not add any, and its output follows
+% an implicit law (Chapter 3); the consciousness step marked as an identification; the passages on the second law,
+% Landauer's principle and quantum states made precise; Dennett's real patterns and Game of Life (Chapter 3) and
+% free will (Chapter 4), and Tegmark's Mathematical Universe Hypothesis (end of Chapter 3) added; Sagan quote
+% corrected ("cosmos"); and a References list added.
 % The four photographs of the original are replaced by the TikZ illustrations below.
 %
 % Build (from the repository root):
@@ -58,8 +62,10 @@
 %   \chapter{<number>}{<title>}
 % \illustration starts a new page unless the illustration, the heading and a few lines of text fit on
 % this one; illustration and heading are never separated. No negative penalties here: with \raggedbottom,
-% TeX would break the page at such a penalty even when the page is far from full.
-\newcommand{\illustration}[1]{\par
+% TeX would break the page at such a penalty even when the page is far from full. The \penalty9999 is a
+% breakpoint TeX never prefers over an ordinary one, but it makes TeX break the previous page now, if the last
+% lines of text overflow it, so that \pagetotal counts only what is on this page.
+\newcommand{\illustration}[1]{\par\penalty9999
   \ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimexpr#1+36mm\relax\newpage\fi
   \vspace{4pt}\noindent}
 \newcommand{\chapter}[2]{\par\pdfbookmark[1]{Chapter #1. #2}{chapter#1}\nopagebreak\vspace{12pt}\nopagebreak
@@ -389,7 +395,8 @@ circuit of bits and gates. The thought experiment suggests that in any universe 
 information: explicit information and implicit information.
 
 % Illustration 2: the explicit circuit. The explicit matrix of LEDs shows the bits of all particle states;
-% a data bus connects it to the central circuit of the laws of physics, driven by the explicit clock.
+% a data bus connects it to the central circuit of the laws of physics, built from reversible gates and driven by
+% the explicit clock.
 \illustration{56mm}\begin{tikzpicture}[x=1mm, y=1mm]
   \fill[panel, rounded corners=3.5mm] (0,0) rectangle (160,-56);
   \node[caption, anchor=base west] at (7,-4.4) {explicit matrix};
@@ -414,10 +421,16 @@ information: explicit information and implicit information.
   }
   \draw[bus] (7,-36) -- (110.2,-36);
   \node[caption, anchor=north west] at (7,-38.6) {data bus};
-  % the laws of physics and the clock
+  % the laws of physics, built from reversible gates, and the clock. The symbol in the box is a Toffoli gate:
+  % two control dots and a target (the circle on the bottom line).
   \draw[bus] (80,-36) -- (80,-42);
   \draw[accent, fill=white, line width=0.6pt, rounded corners=1.8mm] (58,-42) rectangle (102,-51);
-  \node[font=\sffamily\bfseries\small, text=ink] at (80,-46.5) {laws of physics};
+  \foreach \y in {-44.2, -46.2, -48.2} \draw[wire] (61.5,\y) -- (68.5,\y);
+  \draw[wire] (65,-44.2) -- (65,-49.1);
+  \fill[accent] (65,-44.2) circle (0.55) (65,-46.2) circle (0.55);
+  \draw[wire] (65,-48.2) circle (0.9);
+  \node[font=\sffamily\bfseries\small, text=ink] at (85,-46.5) {laws of physics};
+  \node[caption, anchor=north] at (80,-52.4) {reversible gates};
   \draw[accent, fill=white, line width=0.6pt, rounded corners=1.2mm] (31,-43) rectangle (45,-50);
   \draw[warm, line width=0.8pt, line join=round] (32.5,-48)
     \foreach \k in {1,2,3} { -- ++(0,3) -- ++(1.8,0) -- ++(0,-3) -- ++(1.8,0) };
@@ -469,6 +482,16 @@ registers of the explicit circuit then hold the amplitudes of the joint quantum 
 needs vastly more bits. If the outcomes of quantum measurements are truly random, the circuit also needs a source of
 random bits, and these bits are then part of the explicit information too. For the thought experiment this changes
 the size of the circuit, but not its nature.
+
+As far as we know, the fundamental laws of physics are reversible: the present state of all particles determines not
+only every future state but also every past state, so no information is ever lost. We therefore build the central
+circuit from reversible gates, such as the Toffoli gate (Toffoli 1980). A NAND gate has two inputs and only one output, so its
+output does not always tell us what its inputs were. A reversible gate has as many outputs as inputs, and its outputs
+always tell us what its inputs were. Reversible gates are universal too: any computation can be built from them. The
+explicit circuit therefore never erases a bit, and it could run backwards just as well as forwards: each state of the
+explicit matrix has exactly one state before it and exactly one state after it. The one open question is quantum
+measurement. If a measurement really discards all outcomes but one, it is the only step in the explicit circuit that
+loses information.
 
 Having set the scene, let us begin the thought experiment. We power up the explicit circuit and see the massive
 matrix of LEDs blinking away. The whole matrix of LEDs stretches farther than the eye can see. We walk along the
@@ -574,37 +597,59 @@ performs some transformation of these bits, and outputs its result on its \textb
 implicit information of the simulated universe is the infinite tree of all possible implicit circuits and their
 implicit matrices. Among these implicit matrices there will be views of galaxies, stars, planets and clouds.
 
-However, there will also be views of things that are not in the simulation at all. An implicit circuit is itself a machine of bits and gates, and a circuit with enough gates can show anything on its
-matrix of LEDs, whatever it reads from the explicit matrix. A circuit that contains a picture of a unicorn can show
+Unlike the explicit circuit, an implicit circuit does not need to be reversible, and a view of a galaxy cannot be.
+The view shows the galaxy, not the position and velocity of every particle in it, so countless states of the explicit
+matrix give exactly the same view. An implicit circuit that shows something macroscopic loses information: it forgets
+the particles and keeps the pattern.
+
+However, there will also be views of things that are not in the simulation at all. An implicit circuit is itself a
+machine of bits and gates, and a circuit with enough gates can show anything on its matrix of LEDs, whatever it reads from the explicit matrix. A circuit that contains a picture of a unicorn can show
 that unicorn, although there are no unicorns in the simulation. In the same way, a large enough circuit that reads
 the bits of a rock can show a brain that is thinking about unicorns. The unicorn and the thinking brain are then in
 the circuit, not in the explicit information. This is an old objection to computational theories of mind, raised
-by Hilary Putnam and John Searle, and it applies to implicit information too: if every transformation counts, then
+by Hilary Putnam (1988) and John Searle (1990), and it applies to implicit information too: if every transformation counts, then
 everything exists everywhere, and the hypothesis says nothing.
 
 To tell these cases apart, we return to the measure of information of Chapter 1, in which the receiving machine is
 the shortest program that can interpret the message. Here the message is the explicit information, and the
 receiving machine is the transformation. A view of a galaxy needs only a short circuit, because the galaxy is
 already there in the bits of the explicit matrix: the circuit only needs to know where to look and how to render
-what it finds. A view of a unicorn that is not in the simulation needs a circuit that contains the whole unicorn.
+what it finds. A view of a unicorn that is not in the simulation needs a circuit that contains the whole unicorn, and
+the same holds for the thinking brain in the rock. The circuit of the galaxy loses information, whereas the circuit
+of the unicorn adds information. This gives the first rule: a transformation may lose information, but it may not add
+any. More precisely, the shortest description of the transformation must be small compared with the shortest
+description of what it shows. In the terms of Kolmogorov complexity, almost all information in the output is then
+mutual information with the explicit information.
 
-\begin{blockquote}
-\quotelabel{Definition}
-\textbf{weight} of an instance of implicit information = the size of the shortest description of its output, minus
-the size of the shortest transformation that produces this output from explicit information
-\end{blockquote}
-
-The weight measures how much of an instance of implicit information is in the explicit information, rather than in
-the transformation. In the terms of Kolmogorov complexity, the weight is the algorithmic mutual information between
-the explicit information and the instance. A view of a galaxy has a large weight. The unicorn, and the thinking brain
-in the rock, have a weight close to zero, however detailed they are, because their shortest transformation is about
-as large as they are themselves.
+The first rule is not enough on its own. A very short circuit can copy a patch of the explicit matrix to its own LEDs.
+It adds no information, but all it shows is the blinking of the particles, and from the blinking at one moment nothing
+can be said about the blinking at the next. A view of a galaxy is different. From the view of a galaxy at one moment
+we can predict its view long after, without looking at the particles again, because the stars in the view follow laws
+of their own.
 
 Among the implicit circuits that most successfully predict the next states, there will be descriptions of rules and
 laws that mathematically derive from explicit information. Let us call these derived laws the \textbf{implicit
 laws}. The implicit laws are just as mathematically true as the laws of physics in explicit information, but the
-implicit laws are redundant because they are not necessary in the non-redundant description of our universe. The
-second law of thermodynamics is an example of an implicit law. The second law of thermodynamics is implicitly true
+implicit laws are redundant because they are not necessary in the non-redundant description of our universe. This
+gives the second rule: what a transformation shows must follow an implicit law, so that its next states can be
+predicted, at least in part, from its present states and from whatever it interacts with, without going back to the
+explicit information.
+
+\begin{blockquote}
+\quotelabel{Definition}
+\textbf{phenomenon} = an instance of implicit information whose transformation adds almost no information of its own,
+and whose output follows an implicit law
+\end{blockquote}
+
+The galaxy is a phenomenon. The unicorn and the thinking brain in the rock are not, because they break the first
+rule, and neither is the copied noise, because it breaks the second. Together, the two rules are close to what the
+philosopher Daniel Dennett (1991) called \emph{real patterns}: a pattern is real if it describes the data more
+efficiently than the raw bits do, and such a description is what lets us predict. Dennett’s example is Conway’s Game
+of Life (Gardner 1970), a grid of cells that are each on or off, updated by one simple rule at every tick of a clock:
+a small explicit circuit. Patterns called gliders move across the grid, one cell diagonally every four ticks,
+although the rule says nothing about them. A glider is a phenomenon of the Game of Life.
+
+The second law of thermodynamics is an example of an implicit law. The second law of thermodynamics is implicitly true
 in our universe because our universe is a many-particle system that is continuously being updated by a common set
 of rules, and because it started in a state of very low entropy. The second law of thermodynamics reveals itself in
 the simplest of simulations of bouncing particles that start in an ordered state, whereas this law is not
@@ -612,8 +657,11 @@ explicitly stated in its code. The low-entropy start is part of the explicit inf
 the particles, but the law itself is not. In all such particle systems, whether a simulation or a
 universe, whether discrete or continuous, whether classical or quantum, there is the second law of thermodynamics at
 play, the statistical law that describes how concentrations of moving particles tend to spread out, how entropy
-increases, and how all macroscopic phenomena gradually fade away until equilibrium. The explicit clock can tick
-forever, but implicit and entropic time will eventually stop.
+increases, and how all macroscopic phenomena gradually fade away until equilibrium. Entropy is itself a property of
+views: the entropy of a view measures how many states of the explicit matrix give that same view. The explicit
+circuit is reversible, so the information of the ordered start is never lost, but it moves into ever finer details of
+the particles’ states, which the views do not show. The explicit clock can tick forever, but implicit and entropic
+time will eventually stop.
 
 With all this in mind, let’s put it all together.
 
@@ -621,10 +669,11 @@ Whereas the explicit information of our universe somehow exists independently as
 information exists only in a mathematical sense. From the perspective of explicit information, only the
 non-redundant information of its elementary particles actually exists, and nothing else. However, from the
 perspective of implicit information, all instances of implicit information are just as mathematically true and real
-as the explicit information they derive from. For every macroscopic phenomenon we observe in our universe, whether a
-planet, a cloud or a chair, there mathematically exists an instance of implicit information that exactly represents
-that phenomenon, and its weight is large. The space of implicit information is consistent with everything we observe, so why not say that
-our reality is that space? I hypothesize that our reality and existence is exactly this rich mathematical set of
+as the explicit information they derive from. For every macroscopic thing we observe in our universe, whether a
+planet, a cloud or a chair, there mathematically exists a phenomenon, an instance of implicit information that
+exactly represents that thing. A view of a unicorn exists in this space too, but in the way a painting does: what it
+shows is in the painter, not in the world. The space of
+implicit information is consistent with everything we observe, so why not say that our reality is that space? I hypothesize that our reality and existence is exactly this rich mathematical set of
 all instances of implicit information, the space where all mathematical transformations of explicit information
 actually exist.
 
@@ -635,12 +684,25 @@ from. Our reality is that perspective, the mathematical space where all transfor
 actually exist.
 \end{blockquote}
 
-The total space of implicit information, with all its mathematical transformations, explains the unreasonable
-effectiveness of mathematics in the natural sciences. It is only in the mathematical space where implicit
+The total space of implicit information, with all its mathematical transformations, explains what the physicist
+Eugene Wigner (1960) called the unreasonable effectiveness of mathematics in the natural sciences. It is only in the mathematical space where implicit
 information is instantly computed and readily available. It’s implicit information all the way down, all the way
 down to explicit information. Although our universe is nondeterministic at the particle level, for each observation
 or measurement there is a definitive outcome that is real, and all its implicit information at those moments is
 instantly real too.
+
+The implicit information hypothesis is close to the Mathematical Universe Hypothesis of the physicist Max Tegmark
+(2008), which says that our physical reality is a mathematical structure. Tegmark explains the effectiveness of
+mathematics in the same way, and his Computable Universe Hypothesis, in which the structure is defined by computable
+functions, is close to the axiom of Chapter 1. He distinguishes the bird perspective, the view of the structure from
+outside, from the frog perspective, the view of an observer inside it. These are the views of explicit and implicit
+information. His observers are self-aware substructures of the mathematical structure, much as we are instances of
+implicit information here. The two hypotheses differ in two ways. For Tegmark, the structure exists outside space and
+time, and the whole history of a universe is one timeless structure, whereas here the explicit circuit runs on the
+ticks of the explicit clock. And for Tegmark, our reality is the mathematical structure itself, and if his hypothesis
+is correct, every mathematical structure exists, or, in his restricted version, every computable one. The implicit
+information hypothesis instead keeps one explicit information that exists as its own thing: mathematics describes
+every possible structure, but only what derives from the explicit information is real for us.
 
 % Illustration 4: an implicit machine. In an implicit matrix, a cell divides into two cells, while the
 % explicit clock ticks on underneath.
@@ -669,9 +731,11 @@ Ultimately, at the most fundamental level, there is only one machine that explic
 explicit machine that calculates the progression of the universe’s particles’ states. Consequently, there is just
 one source of computation, from which we all tap. There is no extra explicit computation going on in the universe
 when we turn on a laptop, or when we think harder. The amount of compute we can potentially extract and use in our
-implicit world can never exceed the amount of computations being done to keep the universe running. Computations
-that erase information are further limited by Landauer’s principle, which puts a minimum cost in energy on every bit
-that is erased.
+implicit world can never exceed the amount of computations being done to keep the universe running. The explicit
+machine is reversible and never erases a bit, but the implicit machines in it, such as laptops and brains, erase bits
+all the time. An erased bit does not disappear from the explicit information: it moves into the fine details of the
+particles’ states, where it shows up as heat. This is why computations that erase information are further limited
+by Landauer’s principle (Landauer 1961), which puts a minimum cost in energy on every bit that is erased.
 
 At some moment in time, after some huge number of clock pulses of the explicit machine, in the vast space of a
 universe’s implicit information there may exist many instances of implicit information that describe a machine, an
@@ -726,10 +790,8 @@ thermodynamics, and just as real as clouds and chairs.
 \end{blockquote}
 
 If consciousness is no more than an instance of implicit information, and if there is no bias towards any
-particular instance of implicit information being more real than any other instance of the same weight, then surely
-this implies that all instances of implicit information with a weight like that of our thoughts are just as real as
-our consciousness. In the world around us there are stories
-happening everywhere, not just in brains, albeit not all stories are interesting. Consider for example the moving
+particular phenomenon being more real than any other, then surely this implies that all phenomena of implicit
+information are just as real as our consciousness. In the world around us there are stories happening everywhere, not just in brains, albeit not all stories are interesting. Consider for example the moving
 parts of a mechanical watch, or the swarm behavior in the murmuration of starlings, or the fluctuations in stock
 market prices, or even the digestive system in our own body. These are all macroscopic stories told by implicit
 machines. Taking the argument to the extreme, the process of evolution, with its breadth-first search for survival
@@ -741,7 +803,7 @@ We can only guess what qualia a burning flame experiences, based on what we obse
 macroscopic phenomenon that appears to behave as if it wants to survive, wandering around in search of fuel. Of
 course there are no intelligent thoughts going on in a flame. That information is simply not there, not even in its
 implicit information: a transformation that shows intelligent thoughts in a flame would have to contain those
-thoughts itself, so that instance has a weight close to zero. But the movement of a flame does convey some kind of
+thoughts itself, so it would add information instead of losing it. But the movement of a flame does convey some kind of
 behavior, so surely there is some level of qualia going on, albeit minute when compared to what we experience. We can understand qualia as the first-person
 experience of \emph{being} the implicit machine that reads and interprets implicit information. The sensation of
 qualia, like the color red or the flavor of sweetness, cannot be communicated in bits alone, it can only be
@@ -770,11 +832,43 @@ machine’s information processing. If we are conscious, then so are the thinkin
 we all reside in the mathematical space where all implicit information is real.
 
 The implicit information hypothesis says we are completely implicit, free will and choice is an illusion, while
-it still holds true that we are the ones doing the actual choosing and experiencing the consequences. Carl Sagan said
-“\emph{We are a way for the universe to know itself}”. We can expand on this by saying “\emph{The universe is a way
+it still holds true that we are the ones doing the actual choosing and experiencing the consequences. Daniel Dennett
+(2003) also holds that we are the ones doing the choosing in a world of fixed rules, but for that reason he calls
+free will real, not an illusion: it is real at the level where the choosing happens, just as gliders are real in the
+Game of Life. Carl Sagan (1980) said “\emph{We are a way for the cosmos to know itself}”. We can expand on this by saying “\emph{The universe is a way
 for mathematics to know itself}”. Without the existence of explicit information there is nothing there for
 mathematics to reveal itself, and there would be no implicit information or implicit machines. Although we
 ultimately have explicit information to thank for all of this, our reality is in its implicit information, the
 mathematical space where all transformations of explicit information exist.
+
+\par\pdfbookmark[1]{References}{references}\vspace{12pt}
+{\sffamily\bfseries\Large References\par}\nopagebreak\vspace{6pt}
+{\small
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{2pt}%
+  \setlength{\parsep}{0pt}\setlength{\topsep}{0pt}}
+\item Dennett, D. C. (1991). Real patterns. \emph{The Journal of Philosophy} 88(1), 27--51.
+\item Dennett, D. C. (2003). \emph{Freedom Evolves}. New York: Viking.
+\item Gardner, M. (1970). Mathematical games: The fantastic combinations of John Conway’s new solitaire game
+  “life”. \emph{Scientific American} 223(4), 120--123.
+\item Kolmogorov, A. N. (1965). Three approaches to the quantitative definition of information. \emph{Problems of
+  Information Transmission} 1(1), 1--7.
+\item Landauer, R. (1961). Irreversibility and heat generation in the computing process. \emph{IBM Journal of
+  Research and Development} 5(3), 183--191.
+\item Putnam, H. (1988). \emph{Representation and Reality}. Cambridge, MA: MIT Press.
+\item Sagan, C. (1980). \emph{Cosmos: A Personal Voyage}. Television series, PBS.
+\item Searle, J. R. (1990). Is the brain a digital computer? \emph{Proceedings and Addresses of the American
+  Philosophical Association} 64(3), 21--37.
+\item Shannon, C. E. (1948). A mathematical theory of communication. \emph{Bell System Technical Journal} 27,
+  379--423 and 623--656.
+\item Shannon, C. E., and Weaver, W. (1949). \emph{The Mathematical Theory of Communication}. Urbana: University of
+  Illinois Press.
+\item Solomonoff, R. J. (1964). A formal theory of inductive inference, part I. \emph{Information and Control}
+  7(1), 1--22.
+\item Tegmark, M. (2008). The mathematical universe. \emph{Foundations of Physics} 38, 101--150. arXiv:0704.0646.
+\item Toffoli, T. (1980). Reversible computing. In \emph{Automata, Languages and Programming (ICALP 1980)}, Lecture
+  Notes in Computer Science 85, 632--644. Berlin: Springer.
+\item Wigner, E. P. (1960). The unreasonable effectiveness of mathematics in the natural sciences.
+  \emph{Communications on Pure and Applied Mathematics} 13(1), 1--14.
+\end{list}\par}
 
 \end{document}

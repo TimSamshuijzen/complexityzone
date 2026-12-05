@@ -5,10 +5,19 @@ then regenerate the PDF. Never edit the PDF directly.
 
 The text is the article as published on
 [Medium](https://timsamshuijzen.medium.com/the-implicit-information-hypothesis-5768341a68e3) on 17 September 2021,
-revised: typos and slips of grammar corrected, the weight of an instance of implicit information added (Chapter 3),
-the consciousness step marked as an identification, and the passages on the second law of thermodynamics,
-Landauer's principle and quantum states made precise. The four photographs of the original are replaced by TikZ illustrations, one at the
-start of each chapter.
+revised:
+
+- typos and slips of grammar corrected;
+- the explicit circuit built from reversible gates (Chapter 2);
+- two rules added for which instances of implicit information are phenomena: a transformation may lose information
+  but not add any, and its output follows an implicit law (Chapter 3);
+- the consciousness step marked as an identification;
+- the passages on the second law of thermodynamics, Landauer's principle and quantum states made precise;
+- Dennett's real patterns and Game of Life (Chapter 3) and his view of free will (Chapter 4), and a comparison with
+  Tegmark's Mathematical Universe Hypothesis (end of Chapter 3) added;
+- the Sagan quote corrected ("cosmos", not "universe"), and a References list added.
+
+The four photographs of the original are replaced by TikZ illustrations, one at the start of each chapter.
 
 ## Requirements
 
