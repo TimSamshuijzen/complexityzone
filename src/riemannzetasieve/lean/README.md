@@ -101,3 +101,27 @@ lake build
 `AUDIT:`. On this computer the toolchain is in WSL (Ubuntu): the build folder is
 `~/riemannzetasieve-lean` (it shares the Mathlib files of `~/primektuples-lean` through hard
 links), and `~/sync-build-riemannzetasieve.sh` copies the sources and builds.
+
+## The web page
+
+The "lean" tab of `../index.html` shows these files with the goals before and after every
+tactic, the type and documentation of every name (on hover), and Lean's messages. It reads them
+from `../lean-info/<File>.json`. The page does not run Lean: `tools/ExtractInfo.lean` recorded
+this information when Lean checked the files.
+
+After you change a `.lean` file, make the JSON files again. In the build folder, after
+`lake build`, run this command once for each file:
+
+```
+lake env lean --run tools/ExtractInfo.lean out/Basic.json ZetaSieve/Basic.lean
+```
+
+Then copy the files from `out/` to `../lean-info/`. Give one file per command: each run
+imports Mathlib again, and Lean does not release that memory between files. One run with all
+the files used more than the 7 GB that WSL has on this computer. On this computer,
+`~/export-riemannzetasieve-info.sh` (in WSL) copies the sources, builds, exports every file
+and copies the JSON files into `../lean-info/`.
+
+If you add or rename a file, change the list `FILES` in `../index.html`. If the number of
+theorems or the axioms change, change the summary line (`#summary`) and the "Main results"
+table in `../index.html`.

@@ -65,3 +65,7 @@ same result:
 `lean/` holds a Lean 4 / Mathlib proof of the paper's statements (no `sorry`). See
 [`lean/README.md`](lean/README.md) for what is proved and how to build it. If you change a
 statement in the paper, check it against the Lean statements.
+
+`index.html` has two tabs: "paper" (the PDF) and "lean" (the Lean files, with the goals of
+every tactic). The "lean" tab reads `lean-info/*.json`. After a change to the Lean files, make
+these files again (see "The web page" in `lean/README.md`).

@@ -2,9 +2,13 @@
 <html>
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Riemann Zeta Sieve</title>
   <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
   <style>
+    html, body {
+      height: 100%;
+    }
     body {
       font-family: Calibri, Arial, helvetica, sans-serif;
       font-size: 18px;
@@ -13,15 +17,15 @@
       margin: 0px;
       padding: 0px;
     }
-    div {
+    #header div {
       margin: 0;
       padding: 0;
       border: 0;
       overflow: hidden;
-      white-space: normal; 
+      white-space: normal;
       text-align: left;
     }
-    div span {
+    #header div span {
       margin: 0;
       padding: 0;
       border: 0;
@@ -33,17 +37,747 @@
       background-color: inherit;
       color: inherit;
     }
+
+    /* view selector */
+    #header #views {
+      position: absolute;
+      left: 420px;
+      top: 0px;
+      height: 40px;
+    }
+    #views a {
+      display: inline-block;
+      box-sizing: border-box;
+      height: 40px;
+      line-height: 38px;
+      margin-right: 16px;
+      border-bottom: 2px solid transparent;
+      color: #999999;
+      cursor: pointer;
+    }
+    #views a:hover {
+      color: #cccccc;
+    }
+    #views a.on {
+      color: #80cccc;
+      border-bottom-color: #80cccc;
+    }
+    @media (max-width: 560px) {
+      #header #title { display: none; }
+      #header #views { left: 180px; }
+    }
+
+    .view {
+      position: absolute;
+      top: 40px;
+      left: 0px;
+      right: 0px;
+      bottom: 0px;
+      display: none;
+    }
+    #paper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* lean view */
+    #lean {
+      flex-direction: column;
+      background: #262626;
+      color: #dddddd;
+      font-size: 15px;
+    }
+    #lbar {
+      flex: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 0 10px;
+      background: #2d2d2d;
+      border-bottom: 1px solid #444444;
+    }
+    #files a {
+      display: inline-block;
+      padding: 7px 9px 5px 9px;
+      border-bottom: 2px solid transparent;
+      color: #aaaaaa;
+      cursor: pointer;
+    }
+    #files a:hover {
+      color: #dddddd;
+    }
+    #files a.on {
+      color: #ffffff;
+      border-bottom-color: #80cccc;
+    }
+    #summary {
+      margin-left: auto;
+      padding: 6px 4px;
+      color: #999999;
+      font-size: 13px;
+    }
+    #lmain {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    #code {
+      position: relative;
+      flex: 1 1 58%;
+      min-width: 0;
+      overflow: auto;
+      padding: 8px 0;
+      font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    #codein {
+      display: inline-block;
+      min-width: 100%;
+    }
+    #info {
+      flex: 0 0 42%;
+      min-width: 0;
+      overflow: auto;
+      box-sizing: border-box;
+      padding: 8px 14px 16px 14px;
+      background: #2b2b2b;
+      border-left: 1px solid #444444;
+    }
+    @media (max-width: 900px) {
+      #lmain { flex-direction: column; }
+      #code { flex: 1 1 55%; }
+      #info { flex: 0 0 45%; border-left: 0; border-top: 1px solid #444444; }
+      #summary { display: none; }
+    }
+
+    /* code */
+    .l {
+      white-space: pre;
+      padding-right: 16px;
+      cursor: default;
+    }
+    .l:hover {
+      background: #2c2c2c;
+    }
+    .l.cur {
+      background: #303838;
+    }
+    .l .no {
+      display: inline-block;
+      width: 3em;
+      padding-right: 1.2em;
+      text-align: right;
+      color: #666666;
+      user-select: none;
+    }
+    .l.m-info .no { color: #6cb6ff; box-shadow: inset 3px 0 #6cb6ff; }
+    .l.m-warning .no { color: #e5c07b; box-shadow: inset 3px 0 #e5c07b; }
+    .l.m-error .no { color: #e06c75; box-shadow: inset 3px 0 #e06c75; }
+    .kw { color: #c586c0; }
+    .tac { color: #80cccc; }
+    .cm { color: #6a9955; }
+    .dc { color: #8aa88a; }
+    .st { color: #ce9178; }
+    .nu { color: #b5cea8; }
+    .ty { color: #4ec9b0; }
+    .cn { color: #dcdcaa; }
+    .vr { color: #9cdcfe; }
+    .sr { color: #f44747; font-weight: bold; }
+    .hv { cursor: help; }
+    .hv:hover { text-decoration: underline dotted; }
+    .sel { background: rgba(128, 204, 204, 0.17); }
+    .dim { color: #999999; }
+    .pad { padding: 8px 16px; }
+
+    /* infoview */
+    #ihead {
+      display: flex;
+      justify-content: space-between;
+      color: #999999;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    #ihead a {
+      color: #80cccc;
+      cursor: pointer;
+    }
+    .sec {
+      margin: 12px 0 4px 0;
+      color: #80cccc;
+      font-size: 14px;
+    }
+    .mono, .goal, .sig, .msg, .tsrc, #info pre {
+      font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .goal, .tsrc, .msg {
+      margin: 4px 0;
+      padding: 6px 8px;
+      background: #232323;
+      border: 1px solid #3a3a3a;
+      border-radius: 3px;
+    }
+    .goal div, .tsrc, .msg, .sig, #info pre, #tip pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .goal .cs { color: #999999; }
+    .goal .hy { color: #9cdcfe; }
+    .goal .tu { color: #80cccc; }
+    .goal .add { background: rgba(80, 170, 80, 0.22); }
+    .goal .del { background: rgba(210, 80, 80, 0.20); }
+    .tsrc { color: #cccccc; }
+    .nog { color: #88cc88; margin: 4px 0; }
+    .msg.info { border-left: 3px solid #6cb6ff; }
+    .msg.warning { border-left: 3px solid #e5c07b; }
+    .msg.error { border-left: 3px solid #e06c75; }
+    .sig { color: #dcdcaa; }
+    .doc { color: #cccccc; font-size: 14px; }
+    .doc p { margin: 6px 0; }
+    .doc code, #info p code, #info td code {
+      font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+      font-size: 12.5px;
+      background: #383838;
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+    #info p {
+      margin: 6px 0;
+      line-height: 1.4;
+    }
+    #info table {
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    #info td {
+      padding: 4px 8px 4px 0;
+      vertical-align: top;
+      border-top: 1px solid #3a3a3a;
+    }
+    #info td a, #info p a {
+      color: #80cccc;
+    }
+    #info td a:hover, #info p a:hover {
+      text-decoration: underline;
+    }
+    #tip {
+      position: fixed;
+      display: none;
+      z-index: 10;
+      max-width: 560px;
+      padding: 6px 9px;
+      background: #1e1e1e;
+      border: 1px solid #555555;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      color: #dddddd;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    #tip .doc p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
+  <div id="header" style="position: relative; height: 40px; background-color: #333333;">
     <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
       <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
     </div>
-    <div style="position: absolute; left: 240px; top: 0px; width: 500px; height: 40px;">
+    <div id="title" style="position: absolute; left: 240px; top: 0px; width: 170px; height: 40px;">
       <span style="font-size: 18px; line-height: 40px; color: #cccccc;">Riemann zeta sieve</span>
     </div>
+    <div id="views">
+      <a href="#paper" data-view="paper">paper</a><a href="#lean" data-view="lean">lean</a>
+    </div>
   </div>
-  <iframe src="/riemannzetasieve/RiemannZetaSieve.pdf" width="100%" height="95%" style="position: absolute; top: 40px; left: 0px; right: 0px; bottom: 0px; border: 0;"></iframe>
+
+  <div id="paper" class="view">
+    <iframe data-src="/riemannzetasieve/RiemannZetaSieve.pdf" title="The Riemann zeta sieve (PDF)"></iframe>
+  </div>
+
+  <div id="lean" class="view">
+    <div id="lbar">
+      <div id="files"></div>
+      <div id="summary">Lean 4.19.0 &middot; Mathlib v4.19.0 &middot; 71 theorems, all proved (no <code>sorry</code>) &middot; axioms: propext, Classical.choice, Quot.sound</div>
+    </div>
+    <div id="lmain">
+      <div id="code"></div>
+      <div id="info">
+        <div id="ihead"><span id="ipos"></span><a id="iover">overview</a></div>
+        <div id="ibody"></div>
+      </div>
+    </div>
+  </div>
+  <div id="tip"></div>
+
+  <script type="text/template" id="overview">
+    <p>This is the Lean 4 proof of the statements of the paper. Click a line of a proof to see
+      the goals before and after its tactic, as in Lean's infoview. Hover over a name to see its
+      type and documentation, or click it to show them here.</p>
+    <p class="dim">The goals and types were recorded when Lean 4.19.0 and Mathlib v4.19.0 checked
+      these files. They are not computed in your browser. To check the proofs yourself, build the
+      project: see <a href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/riemannzetasieve/lean">lean/README.md</a>.</p>
+    <div class="sec">Main results</div>
+    <table>
+      <tr><td>eq. (2): the recurrence relation, and its closed form for every <i>n</i></td>
+        <td><a href="#lean/Recurrence.lean:S">S</a>, <a href="#lean/Recurrence.lean:S_eq">S_eq</a></td></tr>
+      <tr><td><i>S</i><sub>2</sub>, <i>S</i><sub>3</sub>, <i>S</i><sub>5</sub></td>
+        <td><a href="#lean/Recurrence.lean:S_two">S_two</a>, <a href="#lean/Recurrence.lean:S_three">S_three</a>, <a href="#lean/Recurrence.lean:S_five">S_five</a></td></tr>
+      <tr><td>Every integer <i>k</i> &ge; 2 is <i>p</i><sub><i>n</i>+1</sub> &middot; (<i>r</i> + <i>p</i><sub><i>n</i></sub># &middot; <i>m</i>) for exactly one (<i>m</i>, <i>n</i>, <i>r</i>)</td>
+        <td><a href="#lean/Zeta.lean:exists_code">exists_code</a>, <a href="#lean/Zeta.lean:code_injective">code_injective</a>, <a href="#lean/Zeta.lean:minFac_code">minFac_code</a></td></tr>
+      <tr><td>Theorem, eq. (1): the sieve form of &zeta;(<i>s</i>) for Re(<i>s</i>) &gt; 1</td>
+        <td><a href="#lean/Zeta.lean:riemannZeta_eq_sieve">riemannZeta_eq_sieve</a>, <a href="#lean/Zeta.lean:zeta_sieve_hasSum">zeta_sieve_hasSum</a></td></tr>
+      <tr><td>Dirichlet eta: the three forms of &eta;(<i>s</i>) for Re(<i>s</i>) &gt; 1</td>
+        <td><a href="#lean/Eta.lean:dirichletEta_eq_sieve">dirichletEta_eq_sieve</a>, <a href="#lean/Eta.lean:dirichletEta_eq_sieve'">dirichletEta_eq_sieve'</a>, <a href="#lean/Eta.lean:dirichletEta_eq_sieve''">dirichletEta_eq_sieve''</a></td></tr>
+      <tr><td>For real 0 &lt; <i>s</i> &le; 1 the inner sum for <i>m</i> = 0 diverges</td>
+        <td><a href="#lean/Eta.lean:not_summable_eta_sieve_zero">not_summable_eta_sieve_zero</a></td></tr>
+      <tr><td><i>R</i><sub><i>p</i><sub><i>n</i></sub></sub> = &phi;(<i>p</i><sub><i>n</i></sub>#) = &prod; (<i>p</i><sub><i>i</i></sub> &minus; 1)</td>
+        <td><a href="#lean/Congruence.lean:card_wheel_eq_prod">card_wheel_eq_prod</a></td></tr>
+      <tr><td>Every prime <i>p</i> &gt; <i>p</i><sub><i>n</i></sub> is congruent to exactly one <i>r</i> of the wheel modulo <i>p</i><sub><i>n</i></sub>#</td>
+        <td><a href="#lean/Congruence.lean:prime_modEq_wheel">prime_modEq_wheel</a>, <a href="#lean/Congruence.lean:prime_mod_thirty">prime_mod_thirty</a></td></tr>
+      <tr><td>No <code>sorry</code>, only Lean's three standard axioms</td>
+        <td><a href="#lean/Audit.lean:74">Audit.lean</a></td></tr>
+    </table>
+  </script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // The files of the Lean project, in the order of the paper. The data of each file
+    // (source, goals, hovers, messages) is in lean-info/<name>.json, made by
+    // lean/tools/ExtractInfo.lean (see lean/README.md).
+    var FILES = [
+      ["Basic.lean", "p_n, p_n#, the wheel; decompositions t = r + k · P"],
+      ["Recurrence.lean", "eq. (2): the recurrence relation, its closed form, S_2, S_3, S_5"],
+      ["Zeta.lean", "Theorem, eq. (1): the double sum is ζ(s)"],
+      ["Eta.lean", "Dirichlet eta: the three forms of η(s)"],
+      ["Congruence.lean", "Congruence relations and residue systems"],
+      ["Audit.lean", "Checks: no sorry, only the standard axioms"],
+      ["ZetaSieve.lean", "The root file: imports all the files"]
+    ];
+    var INFO_URL = "/riemannzetasieve/lean-info/";
+
+    function words(s) {
+      var o = {};
+      s.split(/\s+/).forEach(function (w) { if (w) o[w] = true; });
+      return o;
+    }
+    var KW = words("theorem lemma def noncomputable abbrev instance structure class inductive " +
+      "where extends example namespace section end open import variable universe private " +
+      "protected local attribute set_option in by fun have show from let at with match if then " +
+      "else do return for calc deriving termination_by decreasing_by run_cmd suffices using " +
+      "mutual unless continue break #print #check #eval #exit axioms");
+    var TAC = words("rw rwa rewrite simp simpa simp_all simp_rw dsimp exact exacts apply intro " +
+      "intros obtain rcases rintro refine refine' constructor use exists cases induction omega " +
+      "linarith nlinarith positivity norm_num push_cast norm_cast exact_mod_cast field_simp ring " +
+      "ring_nf gcongr congr ext funext unfold specialize subst aesop decide trivial rfl assumption " +
+      "contradiction exfalso by_contra by_cases left right split_ifs split convert first try " +
+      "repeat all_goals any_goals case next focus nth_rewrite nth_rw conv change symm trans " +
+      "infer_instance haveI letI lift set clear revert generalize interval_cases fin_cases bound " +
+      "filter_upwards tauto calc_tac");
+    var TY = words("Type Prop Sort");
+    var TYSYM = words("ℕ ℝ ℂ ℤ ℚ");
+
+    function isIdStart(ch) {
+      if (!ch) return false;
+      if (/[A-Za-z_]/.test(ch)) return true;
+      var c = ch.codePointAt(0);
+      if (c === 0x3bb || c === 0x3a0 || c === 0x3a3) return false;  // λ Π Σ
+      return (c >= 0x391 && c <= 0x3c9) || (c >= 0x1f00 && c <= 0x1ffe) ||
+        (c >= 0x1d400 && c <= 0x1d7ff) || (c >= 0xc0 && c <= 0x24f);
+    }
+    function isIdRest(ch) {
+      if (!ch) return false;
+      if (isIdStart(ch) || /[0-9'!?]/.test(ch)) return true;
+      var c = ch.codePointAt(0);
+      return (c >= 0x2080 && c <= 0x209c) || (c >= 0x1d62 && c <= 0x1d6a) || c === 0x2071 ||
+        c === 0x207f;
+    }
+
+    // Token class of every character, line by line. Lines are arrays of code points, because
+    // Lean counts columns in code points.
+    function tokenize(lines) {
+      var depth = 0, doc = false;
+      return lines.map(function (cps) {
+        var n = cps.length, cl = new Array(n), i = 0, j, k;
+        function fill(a, b, cls) { for (var x = a; x < b; x++) cl[x] = cls; }
+        while (i < n) {
+          var ch = cps[i], nx = cps[i + 1];
+          if (depth > 0) {
+            k = doc ? "dc" : "cm";
+            if (ch === "-" && nx === "/") { fill(i, i + 2, k); depth--; i += 2; }
+            else if (ch === "/" && nx === "-") { fill(i, i + 2, k); depth++; i += 2; }
+            else { cl[i] = k; i++; }
+            continue;
+          }
+          if (ch === "-" && nx === "-") { fill(i, n, "cm"); break; }
+          if (ch === "/" && nx === "-") {
+            doc = cps[i + 2] === "-" || cps[i + 2] === "!";
+            depth = 1;
+            fill(i, i + 2, doc ? "dc" : "cm");
+            i += 2;
+            continue;
+          }
+          if (ch === "\"") {
+            for (j = i + 1; j < n && cps[j] !== "\""; j++) if (cps[j] === "\\") j++;
+            j = Math.min(j + 1, n);
+            fill(i, j, "st");
+            i = j;
+            continue;
+          }
+          if (/[0-9]/.test(ch) && !isIdRest(cps[i - 1])) {
+            for (j = i; j < n && /[0-9]/.test(cps[j]); j++);
+            fill(i, j, "nu");
+            i = j;
+            continue;
+          }
+          if (isIdStart(ch) || (ch === "#" && isIdStart(nx)) || ch === "«") {
+            j = i + 1;
+            for (;;) {
+              if (cps[j - 1] === "«") { while (j < n && cps[j - 1] !== "»") j++; }
+              while (j < n && isIdRest(cps[j])) j++;
+              if (cps[j] === "." && (isIdStart(cps[j + 1]) || cps[j + 1] === "«")) { j += 2; continue; }
+              break;
+            }
+            var w = cps.slice(i, j).join("");
+            fill(i, j, KW[w] ? "kw" : TAC[w] ? "tac" : TY[w] ? "ty" : w === "sorry" ? "sr" : "id");
+            i = j;
+            continue;
+          }
+          if (TYSYM[ch]) cl[i] = "ty";
+          i++;
+        }
+        return cl;
+      });
+    }
+
+    function esc(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Lean docstrings are Markdown; this shows paragraphs, code blocks and inline code.
+    function md(s) {
+      return s.split("```").map(function (part, i) {
+        if (i % 2) return "<pre>" + esc(part.replace(/^[a-z]*\n/, "")) + "</pre>";
+        return part.split(/\n\s*\n/).map(function (p) {
+          p = p.trim();
+          if (!p) return "";
+          return "<p>" + esc(p).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+            .replace(/\n(?=\s*[*-] )/g, "<br>").replace(/\n/g, " ") + "</p>";
+        }).join("");
+      }).join("");
+    }
+
+    // A hover text is the signature, then (after a blank line) the docstring.
+    function hoverHtml(text) {
+      var k = text.indexOf("\n\n");
+      var sig = k < 0 ? text : text.slice(0, k), doc = k < 0 ? "" : text.slice(k + 2);
+      return "<div class=\"sig\">" + esc(sig) + "</div>" + (doc ? "<div class=\"doc\">" + md(doc) + "</div>" : "");
+    }
+
+    function cmp(l1, c1, l2, c2) {
+      return l1 !== l2 ? l1 - l2 : c1 - c2;
+    }
+
+    var codeEl = document.getElementById("code");
+    var iposEl = document.getElementById("ipos");
+    var ibodyEl = document.getElementById("ibody");
+    var tipEl = document.getElementById("tip");
+    var cache = {};   // file name -> Promise of its JSON
+    var cur = null;   // the file on screen
+    var want = null;  // the file asked for last
+
+    function model(name, d) {
+      var f = d.files[0];
+      var src = f.source.replace(/\r/g, "");
+      if (src.slice(-1) === "\n") src = src.slice(0, -1);
+      return {
+        name: name, strings: d.strings, lean: d.lean, tactics: f.tactics, hovers: f.hovers,
+        messages: f.messages,
+        lines: src.split("\n").map(function (s) { return Array.from(s); }),
+        lineEls: []
+      };
+    }
+
+    function render(m) {
+      var nl = m.lines.length, l, c;
+      var cls = tokenize(m.lines);
+      var hov = new Array(nl), cuts = new Array(nl), msg = new Array(nl);
+      m.hovers.forEach(function (h) {
+        if (h[0] === h[2]) (hov[h[0] - 1] = hov[h[0] - 1] || []).push(h);
+      });
+      function cut(l, c) { if (l >= 0 && l < nl) (cuts[l] = cuts[l] || {})[c] = true; }
+      m.tactics.forEach(function (t) { cut(t[0] - 1, t[1]); cut(t[2] - 1, t[3]); });
+      var rank = { info: 1, warning: 2, error: 3 };
+      m.messages.forEach(function (g) {
+        for (l = g[0] - 1; l <= g[2] - 1 && l < nl; l++) {
+          if (!msg[l] || rank[g[4]] > rank[msg[l]]) msg[l] = g[4];
+        }
+      });
+      var html = [];
+      for (l = 0; l < nl; l++) {
+        var cps = m.lines[l], n = cps.length, lc = cls[l], cu = cuts[l] || {};
+        var hAt = new Array(n), kAt = new Array(n);
+        (hov[l] || []).forEach(function (h) {
+          for (var x = h[1]; x < h[3] && x < n; x++) { hAt[x] = h[4]; kAt[x] = h[5]; }
+        });
+        var out = "<div class=\"l" + (msg[l] ? " m-" + msg[l] : "") + "\" data-l=\"" + (l + 1) +
+          "\"><span class=\"no\">" + (l + 1) + "</span>";
+        var s = 0;
+        for (c = 1; c <= n; c++) {
+          if (c < n && lc[c] === lc[s] && hAt[c] === hAt[s] && !cu[c]) continue;
+          var k = lc[s] || "", h = hAt[s];
+          if (h !== undefined) k = (k === "id" || !k ? (kAt[s] === "c" ? "cn" : "vr") : k) + " hv";
+          else if (k === "id") k = "";
+          out += "<span" + (k ? " class=\"" + k + "\"" : "") + " data-c=\"" + s + "\" data-e=\"" + c + "\"" +
+            (h !== undefined ? " data-h=\"" + h + "\"" : "") + ">" + esc(cps.slice(s, c).join("")) + "</span>";
+          s = c;
+        }
+        html.push(out + "</div>");
+      }
+      codeEl.innerHTML = "<div id=\"codein\">" + html.join("") + "</div>";
+      codeEl.scrollTop = 0;
+      codeEl.scrollLeft = 0;
+      m.lineEls = Array.prototype.slice.call(codeEl.querySelectorAll(".l"));
+    }
+
+    function firstCol(l) {
+      var cps = cur.lines[l - 1] || [], c = 0;
+      while (c < cps.length && /\s/.test(cps[c])) c++;
+      return c;
+    }
+    function lastCol(l) {
+      var cps = cur.lines[l - 1] || [], c = cps.length;
+      while (c > 0 && /\s/.test(cps[c - 1])) c--;
+      return c;
+    }
+
+    // The innermost tactic whose range contains the position: the one that starts last.
+    function tacticAt(l, c) {
+      var best = null;
+      cur.tactics.forEach(function (t) {
+        if (cmp(t[0], t[1], l, c) > 0 || cmp(l, c, t[2], t[3]) > 0) return;
+        if (!best) { best = t; return; }
+        var d = cmp(t[0], t[1], best[0], best[1]);
+        if (d > 0 || (d === 0 && cmp(t[2], t[3], best[2], best[3]) < 0)) best = t;
+      });
+      return best;
+    }
+
+    var marked = [];
+    function clearMarks() {
+      marked.forEach(function (e) { e.classList.remove("sel"); e.classList.remove("cur"); });
+      marked = [];
+    }
+    function mark(t, l) {
+      clearMarks();
+      var le = cur.lineEls[l - 1];
+      if (le) { le.classList.add("cur"); marked.push(le); }
+      if (!t) return;
+      for (var x = t[0]; x <= t[2]; x++) {
+        var e = cur.lineEls[x - 1];
+        if (!e) continue;
+        e.querySelectorAll("[data-c]").forEach(function (sp) {
+          var s = +sp.getAttribute("data-c"), en = +sp.getAttribute("data-e");
+          if ((x > t[0] || s >= t[1]) && (x < t[2] || en <= t[3])) { sp.classList.add("sel"); marked.push(sp); }
+        });
+      }
+    }
+
+    function sliceText(t) {
+      var out = [];
+      for (var x = t[0]; x <= t[2]; x++) {
+        var cps = cur.lines[x - 1] || [];
+        var a = x === t[0] ? t[1] : 0, b = x === t[2] ? t[3] : cps.length;
+        if (x > t[0]) {  // remove the indentation of the first line
+          var ind = 0;
+          while (ind < t[1] && ind < cps.length && /\s/.test(cps[ind])) ind++;
+          a = ind;
+        }
+        out.push(cps.slice(a, b).join(""));
+      }
+      if (out.length > 8) out = out.slice(0, 8).concat(["…"]);
+      return out.join("\n");
+    }
+
+    function goalsHtml(goals, other, markCls) {
+      return goals.map(function (g) {
+        return "<div class=\"goal\">" + g.split("\n").map(function (ln) {
+          var h, m;
+          if (/^case /.test(ln)) h = "<span class=\"cs\">" + esc(ln) + "</span>";
+          else if (ln.charAt(0) === "⊢") h = "<span class=\"tu\">⊢</span>" + esc(ln.slice(1));
+          else if ((m = /^(\S[^:]*?) : /.exec(ln))) h = "<span class=\"hy\">" + esc(m[1]) + "</span>" + esc(ln.slice(m[1].length));
+          else h = esc(ln);
+          var c = other && !other[ln] ? " class=\"" + markCls + "\"" : "";
+          return "<div" + c + ">" + h + "</div>";
+        }).join("") + "</div>";
+      }).join("");
+    }
+    function lineSet(goals) {
+      var o = {};
+      goals.forEach(function (g) { g.split("\n").forEach(function (ln) { o[ln] = true; }); });
+      return o;
+    }
+
+    function select(l, c, h) {
+      hideTip();
+      var t = tacticAt(l, c);
+      mark(t, l);
+      var S = cur.strings, out = "";
+      iposEl.textContent = cur.name + ":" + l + ":" + (c + 1);
+      if (t) {
+        var before = t[4].map(function (i) { return S[i]; }), after = t[5].map(function (i) { return S[i]; });
+        var diff = before.length && after.length;
+        out += "<div class=\"sec\">Tactic</div><div class=\"tsrc\">" + esc(sliceText(t)) + "</div>";
+        out += "<div class=\"sec\">Goals before" + (before.length > 1 ? " (" + before.length + ")" : "") + "</div>";
+        out += before.length ? goalsHtml(before, diff && lineSet(after), "del") : "<div class=\"nog\">No goals</div>";
+        out += "<div class=\"sec\">Goals after" + (after.length > 1 ? " (" + after.length + ")" : "") + "</div>";
+        out += after.length ? goalsHtml(after, diff && lineSet(before), "add") : "<div class=\"nog\">No goals</div>";
+      } else {
+        out += "<p class=\"dim\">No tactic at this position.</p>";
+      }
+      var msgs = cur.messages.filter(function (g) { return g[0] <= l && l <= g[2]; });
+      if (msgs.length) {
+        out += "<div class=\"sec\">Messages</div>" + msgs.map(function (g) {
+          return "<div class=\"msg " + g[4] + "\">" + esc(cur.name + ":" + g[0] + ":" + (g[1] + 1) + ": " + g[5]) + "</div>";
+        }).join("");
+      }
+      if (h !== undefined && h !== null) out += "<div class=\"sec\">Name</div>" + hoverHtml(S[h]);
+      ibodyEl.innerHTML = out;
+      ibodyEl.parentNode.scrollTop = 0;
+      history.replaceState(null, "", "#lean/" + cur.name + ":" + l);
+    }
+
+    function overview() {
+      clearMarks();
+      iposEl.textContent = cur ? cur.name : "";
+      ibodyEl.innerHTML = document.getElementById("overview").innerHTML;
+    }
+
+    codeEl.addEventListener("click", function (ev) {
+      var le = ev.target.closest(".l");
+      if (!le || !cur) return;
+      var l = +le.getAttribute("data-l"), sp = ev.target.closest("[data-c]"), c, h;
+      if (sp) {
+        c = +sp.getAttribute("data-c");
+        if (c < firstCol(l)) c = firstCol(l);
+        if (sp.hasAttribute("data-h")) h = +sp.getAttribute("data-h");
+      } else {
+        c = ev.target.classList.contains("no") ? firstCol(l) : lastCol(l);
+      }
+      select(l, c, h);
+    });
+
+    // A declaration name, or a line number.
+    function goTo(target) {
+      var l = 0, c = 0;
+      if (/^\d+$/.test(target)) {
+        l = +target;
+        c = firstCol(l);
+      } else {
+        var re = new RegExp("^\\s*(?:(?:private|protected|noncomputable)\\s+)*(?:theorem|lemma|def|abbrev|instance|structure)\\s+(" +
+          target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=\\s|$)");
+        for (var x = 0; x < cur.lines.length && !l; x++) {
+          var m = re.exec(cur.lines[x].join(""));
+          if (m) { l = x + 1; c = Array.from(m[0]).length - Array.from(m[1]).length; }
+        }
+      }
+      if (!l || l > cur.lines.length) { overview(); return; }
+      var le = cur.lineEls[l - 1];
+      codeEl.scrollTop = le.offsetTop - codeEl.clientHeight / 3;
+      var h;
+      le.querySelectorAll("[data-h]").forEach(function (sp) {
+        if (+sp.getAttribute("data-c") <= c && c < +sp.getAttribute("data-e")) h = +sp.getAttribute("data-h");
+      });
+      select(l, c, h);
+    }
+
+    function openFile(name, target) {
+      want = name;
+      document.querySelectorAll("#files a").forEach(function (a) {
+        a.classList.toggle("on", a.getAttribute("data-file") === name);
+      });
+      if (!cache[name]) {
+        cache[name] = fetch(INFO_URL + name.replace(/\.lean$/, ".json")).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+      }
+      if (!cur || cur.name !== name) {
+        codeEl.innerHTML = "<div class=\"dim pad\">Loading " + esc(name) + "…</div>";
+        ibodyEl.innerHTML = "";
+      }
+      cache[name].then(function (d) {
+        if (want !== name) return;
+        if (!cur || cur.name !== name) { cur = model(name, d); render(cur); }
+        if (target) goTo(target); else overview();
+      }).catch(function (err) {
+        delete cache[name];
+        if (want === name) codeEl.innerHTML = "<div class=\"dim pad\">Could not load " + esc(name) + ": " + esc(String(err.message || err)) + "</div>";
+      });
+    }
+
+    // hover tooltip
+    var tipFor = null, touch = false;
+    function hideTip() { tipEl.style.display = "none"; tipFor = null; }
+    codeEl.addEventListener("touchstart", function () { touch = true; hideTip(); }, { passive: true });
+    codeEl.addEventListener("mouseover", function (ev) {
+      if (touch || !cur) return;
+      var sp = ev.target.closest("[data-h]");
+      if (!sp) { hideTip(); return; }
+      if (sp === tipFor) return;
+      tipFor = sp;
+      tipEl.innerHTML = hoverHtml(cur.strings[+sp.getAttribute("data-h")]);
+      tipEl.style.display = "block";
+      var r = sp.getBoundingClientRect(), tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+      var x = Math.min(r.left, window.innerWidth - tw - 6), y = r.bottom + 4;
+      if (y + th > window.innerHeight - 4) y = r.top - th - 4;
+      tipEl.style.left = Math.max(4, x) + "px";
+      tipEl.style.top = Math.max(4, y) + "px";
+    });
+    codeEl.addEventListener("mouseleave", hideTip);
+    codeEl.addEventListener("scroll", hideTip);
+
+    document.getElementById("iover").addEventListener("click", overview);
+
+    document.getElementById("files").innerHTML = FILES.map(function (f) {
+      return "<a href=\"#lean/" + f[0] + "\" data-file=\"" + f[0] + "\" title=\"" + esc(f[1]) + "\">" + f[0] + "</a>";
+    }).join("");
+
+    function showView(v) {
+      ["paper", "lean"].forEach(function (id) {
+        document.getElementById(id).style.display = id === v ? (id === "lean" ? "flex" : "block") : "none";
+      });
+      document.querySelectorAll("#views a").forEach(function (a) {
+        a.classList.toggle("on", a.getAttribute("data-view") === v);
+      });
+      if (v === "paper") {
+        var fr = document.querySelector("#paper iframe");
+        if (!fr.getAttribute("src")) fr.setAttribute("src", fr.getAttribute("data-src"));
+      }
+      hideTip();
+    }
+
+    // #paper, #lean, #lean/<file>, #lean/<file>:<line or declaration name>
+    function route() {
+      var h = decodeURIComponent(location.hash.slice(1));
+      if (h !== "lean" && h.indexOf("lean/") !== 0) { showView("paper"); return; }
+      showView("lean");
+      var rest = h.slice(5), k = rest.indexOf(":");
+      var name = k < 0 ? rest : rest.slice(0, k), target = k < 0 ? null : rest.slice(k + 1);
+      if (!FILES.some(function (f) { return f[0] === name; })) {
+        name = cur ? cur.name : FILES[0][0];
+        target = null;
+      }
+      openFile(name, target);
+    }
+    window.addEventListener("hashchange", route);
+    route();
+  })();
+  </script>
 </body>
 </html>
