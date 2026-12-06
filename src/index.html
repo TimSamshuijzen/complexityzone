@@ -142,20 +142,27 @@
     .nb { white-space: nowrap; }
     .desc .note { display: block; margin-top: 6px; font-size: 13px; }
 
+    /* "This is a Chrome Experiment" badge, drawn to the proportions of the official image (img/badge.png).
+       Everything is in em, so font-size sets its size. */
     .badge {
       position: relative; z-index: 1;  /* sits above the card-wide link */
       align-self: flex-start;
-      margin-top: 6px;
-      padding: 5px 9px 6px;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      color: var(--text);
-      font: 11px/1 var(--font-mono);
-      letter-spacing: 0.04em;
+      margin-top: 8px;
+      padding: 0.886em 1.476em 0.89em 1.095em;
+      background: #000;
+      color: #e6e6e6;
+      font: 300 15px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
       text-decoration: none;
-      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
     }
-    .badge:hover { border-color: var(--accent); color: var(--accent); }
+    .badge::before {  /* the thin frame */
+      content: ""; position: absolute; inset: 0.476em;
+      border: 1px solid #3d3d3d;
+      border-radius: 0.1em;
+      transition: border-color 0.15s;
+    }
+    .badge span { display: block; margin-bottom: 0.17em; font-size: 0.524em; }
+    .badge:hover::before { border-color: var(--accent); }
 
     /* Footer */
     .site-footer { margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -397,7 +404,7 @@
             <p class="meta"><span class="year">2014</span><span class="kind">Web app</span></p>
             <h2 class="title"><a href="./cardboard_solarsystem/">Solar System for Google Cardboard</a></h2>
             <p class="desc">World's first 3D stereoscopic augmented reality web app for smartphone.</p>
-            <a class="badge" href="https://experiments.withgoogle.com/cardboard-solar-system" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com">Chrome Experiment ↗</a>
+            <a class="badge" href="https://experiments.withgoogle.com/cardboard-solar-system" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com"><span>This is a</span> Chrome <br>Experiment</a>
           </div>
         </li>
 
@@ -407,7 +414,7 @@
             <p class="meta"><span class="year">2014</span><span class="kind">Tool</span></p>
             <h2 class="title"><a href="./webgl_threejs_surface_graph/">3D surface graph</a></h2>
             <p class="desc">Visualize a function as a surface in 3D space.</p>
-            <a class="badge" href="https://experiments.withgoogle.com/editable-surface-graph" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com">Chrome Experiment ↗</a>
+            <a class="badge" href="https://experiments.withgoogle.com/editable-surface-graph" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com"><span>This is a</span> Chrome <br>Experiment</a>
           </div>
         </li>
 
