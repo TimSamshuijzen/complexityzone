@@ -1,515 +1,549 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>complexity.zone</title>
+  <meta name="description" content="Explorations of code and math by Tim Samshuijzen.">
+  <meta name="theme-color" content="#1b1f20">
   <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
+  <script>document.documentElement.classList.add("js");</script>
   <style>
+    :root {
+      --bg: #1b1f20;
+      --surface: #242a2b;
+      --line: #343c3e;
+      --text: #e3e8e8;
+      --muted: #98a4a6;
+      --accent: #80cccc;
+      --accent-ink: #0d2526;
+      --font-display: Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: Calibri, Arial, helvetica, sans-serif;
-      font-size: 18px;
-      background-color: #222222;
-      color: #cccccc;
-      margin: 0px;
-      padding: 0px;
-    }
-    div {
       margin: 0;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      white-space: normal; 
-      text-align: left;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 var(--font-body);
     }
-    div span {
-      margin: 0;
-      padding: 0;
-      border: 0;
+    a { color: inherit; }
+    img { max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+    .wrap { max-width: 1320px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
     }
-    a, a:link, a:visited, a:hover, a:active {
-      text-decoration: inherit;
-      font-family: inherit;
-      font-size: inherit;
-      background-color: inherit;
-      color: inherit;
+
+    /* Header */
+    .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 64px; }
+    .wordmark {
+      font: 600 24px/1 var(--font-display);
+      letter-spacing: 0.01em;
+      color: var(--accent);
+      text-decoration: none;
     }
-    .panel {
-      display: inline-block;
-      position: relative;
-      margin: 16px;
-      width: 530px; 
-      height: 220px; 
-      background-color: #333333;
-      box-shadow: 0px 0px 8px #777777;
-      border: 1px solid #555555;
+    .social { display: flex; gap: 4px; margin-right: -8px; }
+    .social a {
+      display: grid; place-items: center;
+      width: 40px; height: 40px;
       border-radius: 8px;
+      color: var(--muted);
+      transition: color 0.15s, background-color 0.15s;
+    }
+    .social a:hover { color: var(--text); background: var(--line); }
+    .social svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* Intro */
+    .intro { padding-block: clamp(20px, 3vw, 32px); }
+    .intro h1 {
+      margin: 0;
+      font: 300 clamp(26px, 3.4vw, 38px)/1.1 var(--font-display);
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .byline { margin: 14px 0 0; color: var(--muted); font-size: 17px; }
+    .byline b { color: var(--text); font-weight: 600; }
+
+    /* Topic filter (shown only when JavaScript runs) */
+    .filters { display: none; flex-wrap: wrap; gap: 8px; padding-bottom: clamp(24px, 3vw, 36px); }
+    .js .filters { display: flex; }
+    .chip {
+      display: inline-flex; align-items: baseline; gap: 8px;
+      padding: 7px 14px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font: 500 15px/1.2 var(--font-display);
+      letter-spacing: 0.02em;
       cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
     }
-    .panelHeader {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 220px;
-      height: 220px;
+    .chip .n { font: 12px/1 var(--font-mono); color: var(--muted); }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .chip[aria-pressed="true"] .n { color: inherit; opacity: 0.7; }
+
+    /* Grid */
+    .grid {
+      list-style: none; margin: 0; padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 40px 24px;
     }
-    .panelContent {
-      position: absolute;
-      left: 220px;
-      top: 0;
-      width: 290px;
-      height: 200px;
-      padding: 10px;
+    .card { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card[hidden] { display: none; }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--matte, #111);
+      transition: border-color 0.15s;
+    }
+    .thumb img {
+      display: block; width: 100%; height: 100%;
+      object-fit: var(--fit, cover);
+      object-position: var(--pos, center);
+      padding: var(--pad, 0);
+      transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .card:hover .thumb, .card:focus-within .thumb { border-color: var(--accent); }
+    .card:hover .thumb img { transform: scale(1.035); }
+
+    .body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .meta {
+      display: flex; flex-wrap: wrap; gap: 4px 12px;
+      margin: 0;
+      font: 12px/1.3 var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .meta .year { color: var(--accent); }
+    .meta .ext { margin-left: auto; text-transform: none; letter-spacing: 0; }
+    .title { margin: 0; font: 600 19px/1.25 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }
+    .title a { text-decoration: none; transition: color 0.15s; }
+    .title a::after { content: ""; position: absolute; inset: 0; }  /* the whole card is the link */
+    .title a:focus-visible { outline: none; }
+    .card:has(.title a:focus-visible) .thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .card:hover .title a { color: var(--accent); }
+    .desc { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+    .nb { white-space: nowrap; }
+    .desc .note { display: block; margin-top: 6px; font-size: 13px; }
+
+    .badge {
+      position: relative; z-index: 1;  /* sits above the card-wide link */
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 5px 9px 6px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      color: var(--text);
+      font: 11px/1 var(--font-mono);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .badge:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Footer */
+    .site-footer { margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-block: 28px 40px; }
+    .site-footer p { margin: 0; }
+    .site-footer ul { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0; padding: 0; }
+    .site-footer a { text-decoration: none; }
+    .site-footer a:hover { color: var(--accent); }
+
+    /* Small screens: narrower header, then a compact list instead of a grid */
+    @media (max-width: 480px) {
+      .wordmark { font-size: 21px; }
+      .social { gap: 0; }
+      .social a { width: 36px; }
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .card { flex-direction: row; gap: 14px; padding-block: 16px; border-top: 1px solid var(--line); }
+      .card .thumb { flex: 0 0 38%; align-self: flex-start; }
+      .card .body { flex: 1; }
+      .title { font-size: 17px; }
+      .desc { font-size: 14px; }
+      .meta .ext { margin-left: 0; }
+    }
+
+    /* Cards glide to their new places when the filter changes (browsers with view transitions) */
+    ::view-transition-group(*) { animation-duration: 0.32s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <div style="position: relative; height: 70px; background-color: #333333;">
-    <div style="position: absolute; left: 70px; top: 0px; width: 250px; height: 70px; color: #80cccc;">
-      <a href="https://complexity.zone" style="font-size: 28px; line-height: 70px;">complexity.zone</a>
-    </div>
-    <div style="position: absolute; left: 320px; top: 0px; width: 500px; height: 70px;">
-      <div style="position: absolute; left: 0px; top: 15px; width: 500px; height: 55px; font-size: 16px;">
-        explorations of code and math<br />
-        <span style="font-size: 12px;">by Tim Samshuijzen</span>
-      </div>
-      <div style="position: absolute; left: 280px; top: 23px; width: 24px; height: 24px; line-height: 24px;">
-        <a href="https://github.com/TimSamshuijzen" target="_blank" title="https://github.com/TimSamshuijzen">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" style="width: 20px; height: 20px;">
-            <path fill="#ffffff" fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z" transform="scale(64)" />
-          </svg>
-        </a>
-      </div>
-      <div style="position: absolute; left: 310px; top: 23px; width: 24px; height: 24px; line-height: 24px;">
-        <a href="https://www.youtube.com/@TimSamshuijzen" target="_blank" title="https://www.youtube.com/@TimSamshuijzen">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="width: 20px; height: 20px;">
-            <path fill="#ffffff" d="M12.932 20.459v-8.917l7.839 4.459zM30.368 8.735c-0.354-1.301-1.354-2.307-2.625-2.663l-0.027-0.006c-3.193-0.406-6.886-0.638-10.634-0.638-0.381 0-0.761 0.002-1.14 0.007l0.058-0.001c-0.322-0.004-0.701-0.007-1.082-0.007-3.748 0-7.443 0.232-11.070 0.681l0.434-0.044c-1.297 0.363-2.297 1.368-2.644 2.643l-0.006 0.026c-0.4 2.109-0.628 4.536-0.628 7.016 0 0.088 0 0.176 0.001 0.263l-0-0.014c-0 0.074-0.001 0.162-0.001 0.25 0 2.48 0.229 4.906 0.666 7.259l-0.038-0.244c0.354 1.301 1.354 2.307 2.625 2.663l0.027 0.006c3.193 0.406 6.886 0.638 10.634 0.638 0.38 0 0.76-0.002 1.14-0.007l-0.058 0.001c0.322 0.004 0.702 0.007 1.082 0.007 3.749 0 7.443-0.232 11.070-0.681l-0.434 0.044c1.298-0.362 2.298-1.368 2.646-2.643l0.006-0.026c0.399-2.109 0.627-4.536 0.627-7.015 0-0.088-0-0.176-0.001-0.263l0 0.013c0-0.074 0.001-0.162 0.001-0.25 0-2.48-0.229-4.906-0.666-7.259l0.038 0.244z"></path>
-          </svg>
-        </a>
-      </div>
-      <div style="position: absolute; left: 340px; top: 23px; width: 24px; height: 24px; line-height: 24px;">
-        <a href="https://www.linkedin.com/in/timsamshuijzen/" target="_blank" title="https://www.linkedin.com/in/timsamshuijzen/">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
-            <path fill="#ffffff" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-          </svg>
-        </a>
-      </div>
-      <div style="position: absolute; left: 370px; top: 23px; width: 24px; height: 24px; line-height: 24px;">
-        <a href="mailto:timsamshuijzen@gmail.com" title="timsamshuijzen@gmail.com">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
-            <path fill="#ffffff" d="M20,18H18V9.25L12,13L6,9.25V18H4V6H5.2L12,10.25L18.8,6H20M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z" />
-          </svg>
-        </a>
-      </div>
-    </div>
-  </div>
-  <div id="content" style="margin-left: 50px; margin-right: 30px; background-color: #222222;">
 
-    <div class="panel" onclick="window.open('https://fm1studio.com'); return false;">
-      <div class="panelHeader">
-        <a href="https://fm1studio.com" target="_blank"><img src="./fm1studio/img/fm1studio.png" title="FM-1 Studio" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="https://fm1studio.com" target="_blank">
-          <b>FM-1 Studio</b><br />
-          2026<br />
-          <br />
-          A vibe-coding workstation for the M-VAVE FM-1.<br />
-        </a>
-      </div>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="wordmark" href="https://complexity.zone">complexity.zone</a>
+      <nav class="social" aria-label="Tim Samshuijzen elsewhere">
+        <a href="https://github.com/TimSamshuijzen" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a>
+        <a href="https://www.youtube.com/@TimSamshuijzen" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.932 20.459v-8.917l7.839 4.459zM30.368 8.735c-0.354-1.301-1.354-2.307-2.625-2.663l-0.027-0.006c-3.193-0.406-6.886-0.638-10.634-0.638-0.381 0-0.761 0.002-1.14 0.007l0.058-0.001c-0.322-0.004-0.701-0.007-1.082-0.007-3.748 0-7.443 0.232-11.070 0.681l0.434-0.044c-1.297 0.363-2.297 1.368-2.644 2.643l-0.006 0.026c-0.4 2.109-0.628 4.536-0.628 7.016 0 0.088 0 0.176 0.001 0.263l-0-0.014c-0 0.074-0.001 0.162-0.001 0.25 0 2.48 0.229 4.906 0.666 7.259l-0.038-0.244c0.354 1.301 1.354 2.307 2.625 2.663l0.027 0.006c3.193 0.406 6.886 0.638 10.634 0.638 0.38 0 0.76-0.002 1.14-0.007l-0.058 0.001c0.322 0.004 0.702 0.007 1.082 0.007 3.749 0 7.443-0.232 11.070-0.681l-0.434 0.044c1.298-0.362 2.298-1.368 2.646-2.643l0.006-0.026c0.399-2.109 0.627-4.536 0.627-7.015 0-0.088-0-0.176-0.001-0.263l0 0.013c0-0.074 0.001-0.162 0.001-0.25 0-2.48-0.229-4.906-0.666-7.259l0.038 0.244z"/></svg></a>
+        <a href="https://www.linkedin.com/in/timsamshuijzen/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+        <a href="mailto:timsamshuijzen@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20,18H18V9.25L12,13L6,9.25V18H4V6H5.2L12,10.25L18.8,6H20M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap intro">
+      <h1>Explorations of code and math</h1>
+      <p class="byline">by <b>Tim Samshuijzen</b></p>
     </div>
 
-    <div class="panel" onclick="window.location = './reversible-sha-256/';">
-      <div class="panelHeader">
-        <a href="./reversible-sha-256/"><img src="./reversible-sha-256/reversible-sha-256.png" title="The Reversible Rounds of SHA-256" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
+    <div class="wrap">
+      <!-- Topic filter. Each data-topic matches a word in the cards' data-topics; the counts are filled in by the script. -->
+      <div class="filters" role="group" aria-label="Filter projects by topic">
+        <button type="button" class="chip" data-topic="all" aria-pressed="true">All <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="waves" aria-pressed="false">Waves &amp; sound <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="primes" aria-pressed="false">Primes &amp; zeta <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="sha" aria-pressed="false">SHA-256 <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="machines" aria-pressed="false">Machines <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="3d" aria-pressed="false">3D &amp; optics <span class="n"></span></button>
+        <button type="button" class="chip" data-topic="ideas" aria-pressed="false">AI &amp; ideas <span class="n"></span></button>
       </div>
-      <div class="panelContent">
-        <a href="./reversible-sha-256/">
-          <b>The Reversible Rounds of SHA-256</b><br />
-          2026<br />
-          <br />
-          Every round of SHA-256 can be run backward exactly. An essay on why the hash still cannot.<br />
-        </a>
-      </div>
-    </div>
+      <p class="sr-only" id="status" aria-live="polite"></p>
 
-    <div class="panel" onclick="window.location = './gwave/';">
-      <div class="panelHeader">
-        <a href="./gwave/"><img src="./gwave/img/gwave.png" title="GWAVE" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./gwave/">
-          <b>GWAVE</b><br />
-          2026<br />
-          <br />
-          A reconstruction of Eugene Jarvis's G-Wave synthesizer and Sam Dicker's sound routines for arcade game Defender.<br />
-          <br />
-        </a>
-      </div>
-    </div>
+      <!--
+        One <li class="card"> per project, newest first.
 
-    <div class="panel" onclick="window.location = './helix/';">
-      <div class="panelHeader">
-        <a href="./helix/"><img src="./helix/img/helix-harmonic-analyzer.png" title="Helix" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./helix/">
-          <b>Helix Harmonic Analyzer</b><br />
-          2026<br />
-          <br />
-          A mechanical harmonic analyzer where gravity does the summing.<br />
-          <br />
-        </a>
-      </div>
-    </div>
+        data-topics  one or more of the filter topics above, separated by spaces.
+        Thumbnail    cropped to fill the 16:10 frame by default. On the <li>, optional:
+                       style="--pos: 50% 0%"                   which part of the image the crop keeps
+                       style="--fit: contain; --matte: #fff"   show the whole image; --matte is the frame's
+                                                               background, a colour (or gradients) that continues
+                                                               the image's own edges so no bars show
+                     Images below the first two rows have loading="lazy".
+        External     add target="_blank" rel="noopener" to the link and a <span class="ext"> to the meta line.
+      -->
+      <ul class="grid" id="projects">
 
-    <div class="panel" onclick="window.location = './curta/';">
-      <div class="panelHeader">
-        <a href="./curta/"><img src="./curta/img/curta-type-ii.png" title="Curta Calculator" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./curta/">
-          <b>Curta Calculator</b><br />
-          2026<br />
-          <br />
-          A simulation of the Curta calculator Type I and Type II.<br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="waves" style="--fit: contain; --matte: linear-gradient(#110f0e 50%, #050504 50%)">
+          <div class="thumb"><img src="./fm1studio/img/fm1studio.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Tool</span><span class="ext">fm1studio.com ↗</span></p>
+            <h2 class="title"><a href="https://fm1studio.com" target="_blank" rel="noopener">FM-1 Studio</a></h2>
+            <p class="desc">A vibe-coding workstation for the <span class="nb">M-VAVE FM-1</span>.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './tlmgpt/';">
-      <div class="panelHeader">
-        <a href="./tlmgpt/"><img src="./tlmgpt/tlmgpt.png" title="tlmGPT - tiny language model GPT" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./tlmgpt/">
-          <b>tlmGPT</b><br />
-          2026<br />
-          <br />
-          A tiny language model GPT visualizer.<br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="sha" style="--fit: contain; --matte: #ffffff">
+          <div class="thumb"><img src="./reversible-sha-256/reversible-sha-256.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Essay</span></p>
+            <h2 class="title"><a href="./reversible-sha-256/">The Reversible Rounds of SHA-256</a></h2>
+            <p class="desc">Every round of SHA-256 can be run backward exactly. An essay on why the hash still cannot.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './riemannzetasieve/';">
-      <div class="panelHeader">
-        <a href="./riemannzetasieve/"><img src="./riemannzetasieve/riemannzetasieve.png" title="Riemann Zeta Sieve" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./riemannzetasieve/">
-          <b>Riemann Zeta Sieve</b><br />
-          2026<br />
-          <br />
-          The sieve of Eratosthenes as a recurrence relation that generates the Riemann zeta function.<br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="waves" style="--fit: contain; --matte: linear-gradient(#3a3733 50%, #050505 50%)">
+          <div class="thumb"><img src="./gwave/img/gwave.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Reconstruction</span></p>
+            <h2 class="title"><a href="./gwave/">GWAVE</a></h2>
+            <p class="desc">A reconstruction of Eugene Jarvis's <span class="nb">G-Wave</span> synthesizer and Sam Dicker's sound routines for arcade game Defender.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './volumetricdisplay/';">
-      <div class="panelHeader">
-        <a href="./volumetricdisplay/"><img src="./volumetricdisplay/img/volumetricdisplay.png" title="Voxel Volumetric Display" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./volumetricdisplay/">
-          <b>Volumetric Display</b><br />
-          2026<br />
-          <br />
-          A volumetric display with 16000 voxels using CSS 3D transforms.<br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="waves machines">
+          <div class="thumb"><img src="./helix/img/helix-harmonic-analyzer.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Simulation</span></p>
+            <h2 class="title"><a href="./helix/">Helix Harmonic Analyzer</a></h2>
+            <p class="desc">A mechanical harmonic analyzer where gravity does the summing.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.open('https://html3d.com/'); return false;">
-      <div class="panelHeader">
-        <a href="https://html3d.com/" target="_blank"><img src="./html3d/img/html3d.png" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="https://html3d.com/" target="_blank">
-          <b>HTML3D</b><br />
-          2025<br />
-          <br />
-          A JavaScript library for creating 3D scenes with CSS 3D transforms.
-          <br />
-          <span style="font-size: 14px;">
-            The demo showcases a recursive game-within-a-game. Works in Chrome or Edge.
-          </span>
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="machines" style="--fit: contain; --matte: linear-gradient(#d9dad9, #dfe0dd 31.2%, #dcdddc 62.5%, #cfd1d3) left / 51% 100% no-repeat, linear-gradient(#e0e0de, #eae9e6 31.2%, #e6e6e3 56.2%, #d4d5d6) right / 51% 100% no-repeat">
+          <div class="thumb"><img src="./curta/img/curta-type-ii.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Simulation</span></p>
+            <h2 class="title"><a href="./curta/">Curta Calculator</a></h2>
+            <p class="desc">A simulation of the Curta calculator Type I and Type II.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './sha256circuit/';">
-      <div class="panelHeader">
-        <a href="./sha256circuit/"><img src="./sha256circuit/img/sha256circuit.png" title="SHA-256 Circuit" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./sha256circuit/">
-          <b>SHA-256 Circuit</b><br />
-          2025<br />
-          <br />
-          SHA-256 (SHA-2) hash generator, showing all bit operations as you type.<br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="ideas" style="--fit: contain; --matte: linear-gradient(#0d141c 50%, #06090e 50%)">
+          <div class="thumb"><img src="./tlmgpt/tlmgpt.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Visualizer</span></p>
+            <h2 class="title"><a href="./tlmgpt/">tlmGPT</a></h2>
+            <p class="desc">A tiny language model GPT visualizer.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './primektuples/';">
-      <div class="panelHeader">
-        <a href="./primektuples/"><img src="./primektuples/primektuples.png" title="The Hardy-Littlewood k-tuple conjecture" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./primektuples/">
-          <b>The Hardy-Littlewood k-Tuple Conjecture in the distribution of numbers coprime with the primorial</b><br />
-          2025<br />
-          <br />
-          Using primorial patterns to understand the twin prime conjecture.<br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="primes" style="--fit: contain; --matte: #ffffff">
+          <div class="thumb"><img src="./riemannzetasieve/riemannzetasieve.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Paper</span></p>
+            <h2 class="title"><a href="./riemannzetasieve/">Riemann Zeta Sieve</a></h2>
+            <p class="desc">The sieve of Eratosthenes as a recurrence relation that generates the Riemann zeta function.</p>
+          </div>
+        </li>
 
-    <!--
-    <div class="panel" onclick="window.location = './lpfspectra/';">
-      <div class="panelHeader">
-        <a href="./lpfspectra/"><img src="./lpfspectra/lpfspectra.png" title="On the Spectra of Primes in the Sequence of Least Prime Factors" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./lpfspectra/">
-          <b>On the Spectra of Primes in the Sequence of Least Prime Factors</b><br />
-          2024<br />
-          <br />
-          A study of primorial symmetries in the sequence of least prime factors.<br />
-        </a>
-      </div>
-    </div>
-    -->
+        <li class="card" data-topics="3d" style="--fit: contain; --matte: #999999">
+          <div class="thumb"><img src="./volumetricdisplay/img/volumetricdisplay.png" alt=""></div>
+          <div class="body">
+            <p class="meta"><span class="year">2026</span><span class="kind">Demo</span></p>
+            <h2 class="title"><a href="./volumetricdisplay/">Volumetric Display</a></h2>
+            <p class="desc">A volumetric display with 16000 voxels using CSS 3D transforms.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './riemannzetascope/';">
-      <div class="panelHeader">
-        <a href="./riemannzetascope/"><img src="./riemannzetascope/img/riemannzetascope.png" title="Riemann Zeta Scope" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./riemannzetascope/">
-          <b>Riemann Zeta Scope</b><br />
-          2023<br />
-          <br />
-          A tool for visualizing the partial sums of the Riemann zeta function.<br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="3d" style="--fit: contain; --matte: linear-gradient(#6c6c6c, #6c6c6c 25%, #e0e0e0 31.2%, #e0e0e0 68.8%, #999999 75%, #999999) left / 51% 100% no-repeat, linear-gradient(#6c6c6c, #6c6c6c 18.8%, #d3d3d3 25%, #d3d3d3 75%, #999999 81.2%, #999999) right / 51% 100% no-repeat">
+          <div class="thumb"><img src="./html3d/img/html3d.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2025</span><span class="kind">Library</span><span class="ext">html3d.com ↗</span></p>
+            <h2 class="title"><a href="https://html3d.com/" target="_blank" rel="noopener">HTML3D</a></h2>
+            <p class="desc">A JavaScript library for creating 3D scenes with CSS 3D transforms. <span class="note">The demo showcases a recursive game-within-a-game. Works in Chrome or Edge.</span></p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './mobiusinversion/';">
-      <div class="panelHeader">
-        <a href="./mobiusinversion/"><img src="./mobiusinversion/img/mobiusinversion.png" title="Mobius inversion of a square wave" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./mobiusinversion/">
-          <b>Möbius inversion of a square wave</b><br />
-          2023<br />
-          <br />
-          From constructing a square with circular wheels (Fourier series) to constructing a circle with square wheels (Möbius inversion).<br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="sha" style="--fit: contain; --matte: linear-gradient(90deg, #222222 50%, #333333 50%)">
+          <div class="thumb"><img src="./sha256circuit/img/sha256circuit.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2025</span><span class="kind">Visualizer</span></p>
+            <h2 class="title"><a href="./sha256circuit/">SHA-256 Circuit</a></h2>
+            <p class="desc">SHA-256 (SHA-2) hash generator, showing all bit operations as you type.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './sha256/';">
-      <div class="panelHeader">
-        <a href="./sha256/"><img src="./sha256/sha256thumbnail.png" title="SHA-256 bit operations" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./sha256/">
-          <b>SHA-256 bit operations</b><br />
-          2023<br />
-          <br />
-          Poster image showing all bit operations of the SHA-256 (SHA-2) algorithm.
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="primes" style="--fit: contain; --matte: #ffffff">
+          <div class="thumb"><img src="./primektuples/primektuples.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2025</span><span class="kind">Paper</span></p>
+            <h2 class="title"><a href="./primektuples/">The Hardy-Littlewood <span class="nb">k-Tuple</span> Conjecture in the distribution of numbers coprime with the primorial</a></h2>
+            <p class="desc">Using primorial patterns to understand the twin prime conjecture.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './implicit-information-hypothesis/';">
-      <div class="panelHeader">
-        <a href="./implicit-information-hypothesis/"><img src="./implicit-information-hypothesis/implicit-information-hypothesis.png" title="The Implicit Information Hypothesis" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./implicit-information-hypothesis/">
-          <b>The Implicit Information Hypothesis</b><br />
-          2021<br />
-          <br />
-          A theory of reality.<br />
-        </a>
-      </div>
-    </div>
+        <!--
+        <li class="card" data-topics="primes" style="--fit: contain; --matte: #ffffff">
+          <div class="thumb"><img src="./lpfspectra/lpfspectra.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2024</span><span class="kind">Paper</span></p>
+            <h2 class="title"><a href="./lpfspectra/">On the Spectra of Primes in the Sequence of Least Prime Factors</a></h2>
+            <p class="desc">A study of primorial symmetries in the sequence of least prime factors.</p>
+          </div>
+        </li>
+        -->
 
-    <div class="panel" onclick="window.location = './head_up_cardboard/';">
-      <div class="panelHeader">
-        <a href="./head_up_cardboard/"><img src="./head_up_cardboard/images/head_up_cardboard_thumb.jpg" width="160" style="position: absolute; left: 10px; top: 10px; width: 160px;" /></a>
-        <a href="./head_up_cardboard/"><img src="./head_up_cardboard/images/head_up_cardboard_prototype1_test_thumb.jpg" width="200" style="position: absolute; left: 60px; top: 146px; width: 110px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./head_up_cardboard/">
-          <b>Head-up Cardboard</b><br />
-          2014<br />
-          <br />
-          Prototyping a 3D head-up display with a smartphone, inspired by Google Cardboard.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="primes">
+          <div class="thumb"><img src="./riemannzetascope/img/riemannzetascope.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2023</span><span class="kind">Tool</span></p>
+            <h2 class="title"><a href="./riemannzetascope/">Riemann Zeta Scope</a></h2>
+            <p class="desc">A tool for visualizing the partial sums of the Riemann zeta function.</p>
+          </div>
+        </li>
 
-    <div class="panel">
-      <div class="panelHeader">
-        <a href="./cardboard_solarsystem/"><img src="./cardboard_solarsystem/images/cardboard-solarsystem.png" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-        <a href="./cardboard_solarsystem/"><img src="./cardboard_solarsystem/images/googlecardboard.jpg" width="96" style="position: absolute; left: 10px; top: 126px; width: 96px;" /></a>
-        <a href="./cardboard_solarsystem/"><img src="./cardboard_solarsystem/images/solarsystem.png" width="96" style="position: absolute; left: 114px; top: 126px; width: 96px;" /></a>
-      </div>
-      <div class="panelContent">
-        <div style="position: absolute; left: 10px; top: 10px; width: 290px; height: 200px;" onclick="window.location = './cardboard_solarsystem/';">
-          <a href="./cardboard_solarsystem/">
-            <b>Solar System for<br />
-            Google Cardboard</b><br />
-            2014<br />
-            <br />
-            World's first 3D stereoscopic augmented reality web app for smartphone.
-            <br />
-          </a>
-        </div>
-        <div style="position: absolute; left: 200px; top: 10px;">
-          <a href="https://experiments.withgoogle.com/cardboard-solar-system" target="_blank"><img src="./img/badge.png" title="See my experiment on experiments.withgoogle.com" width="100" /></a>
-        </div>
-      </div>
-    </div>
+        <li class="card" data-topics="waves primes" style="--fit: contain; --matte: #000000">
+          <div class="thumb"><img src="./mobiusinversion/img/mobiusinversion.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2023</span><span class="kind">Demo</span></p>
+            <h2 class="title"><a href="./mobiusinversion/">Möbius inversion of a square wave</a></h2>
+            <p class="desc">From constructing a square with circular wheels (Fourier series) to constructing a circle with square wheels (Möbius inversion).</p>
+          </div>
+        </li>
 
-    <div class="panel">
-      <div class="panelHeader">
-        <a href="./webgl_threejs_surface_graph/"><img src="./webgl_threejs_surface_graph/webgl_threejs_surface_graph_example1.png" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-        <a href="./webgl_threejs_surface_graph/"><img src="./webgl_threejs_surface_graph/webgl_threejs_surface_graph_example2.png" width="200" style="position: absolute; left: 10px; top: 100px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <div style="position: absolute; left: 10px; top: 10px; width: 290px; height: 200px;" onclick="window.location = './webgl_threejs_surface_graph/';">
-          <a href="./webgl_threejs_surface_graph/">
-            <b>3D surface graph</b><br />
-            2014<br />
-            <br />
-            <br />
-            Visualize a function as a surface in 3D space.<br />
-            <br />
-          </a>
-        </div>
-        <div style="position: absolute; left: 200px; top: 10px;">
-          <a href="https://experiments.withgoogle.com/editable-surface-graph" target="_blank"><img src="./img/badge.png" title="See my experiment on experiments.withgoogle.com" width="100" /></a>
-        </div>
-      </div>
-    </div>
+        <li class="card" data-topics="sha" style="--pos: 50% 0%">
+          <div class="thumb"><img src="./sha256/sha256thumbnail.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2023</span><span class="kind">Poster</span></p>
+            <h2 class="title"><a href="./sha256/">SHA-256 bit operations</a></h2>
+            <p class="desc">Poster image showing all bit operations of the SHA-256 (SHA-2) algorithm.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './problem_solver/';">
-      <div class="panelHeader">
-        <a href="./problem_solver/"><img src="./problem_solver/img/problemsolver.png" title="Problem Solver" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./problem_solver/">
-          <b>Problem Solver</b><br />
-          2013<br />
-          <br />
-          Programmable puzzle solver and game tree explorer.<br />
-          <br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="ideas" style="--fit: contain; --matte: #f1f7f9">
+          <div class="thumb"><img src="./implicit-information-hypothesis/implicit-information-hypothesis.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2021</span><span class="kind">Essay</span></p>
+            <h2 class="title"><a href="./implicit-information-hypothesis/">The Implicit Information Hypothesis</a></h2>
+            <p class="desc">A theory of reality.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './helix_harmonic_analyzer/';">
-      <div class="panelHeader">
-        <a href="./helix_harmonic_analyzer/"><img src="./helix_harmonic_analyzer/samshuijzen_helix_harmonic_analyzer.jpg" title="Helix harmonic analyzer" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./helix_harmonic_analyzer/">
-          <b>Helix Harmonic Analyzer</b><br />
-          2006<br />
-          <br />
-          A mechanical harmonic analyzer where gravity does the summing.
-          <br />
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="3d">
+          <div class="thumb"><img src="./head_up_cardboard/images/head_up_cardboard.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2014</span><span class="kind">Prototype</span></p>
+            <h2 class="title"><a href="./head_up_cardboard/">Head-up Cardboard</a></h2>
+            <p class="desc">Prototyping a 3D head-up display with a smartphone, inspired by Google Cardboard.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './outofbrain/';">
-      <div class="panelHeader">
-        <a href="./outofbrain/"><img src="./outofbrain/img/OutOfBrainLogo.png" title="OutOfBrain" width="180" style="position: absolute; left: 10px; top: 10px; width: 180px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./outofbrain/">
-          <b>OutOfBrain</b><br />
-          2006<br />
-          <br />
-          Multi-agent systems based on graph rewriting.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="3d" style="--fit: contain; --matte: #0d1011; --pad: 5%">
+          <div class="thumb"><img src="./cardboard_solarsystem/images/cardboard-solarsystem.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2014</span><span class="kind">Web app</span></p>
+            <h2 class="title"><a href="./cardboard_solarsystem/">Solar System for Google Cardboard</a></h2>
+            <p class="desc">World's first 3D stereoscopic augmented reality web app for smartphone.</p>
+            <a class="badge" href="https://experiments.withgoogle.com/cardboard-solar-system" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com">Chrome Experiment ↗</a>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './fieldrobotevent2004/';">
-      <div class="panelHeader">
-        <a href="./fieldrobotevent2004/"><img src="./fieldrobotevent2004/img/fre2004_1.jpg" title="Field Robot Event 2004" width="180" style="position: absolute; left: 10px; top: 10px; width: 180px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./fieldrobotevent2004/">
-          <b>Field Robot Event 2004</b><br />
-          2004<br />
-          <br />
-          Participating in the Field Robot Event 2004.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="3d" style="--fit: contain; --matte: #000000">
+          <div class="thumb"><img src="./webgl_threejs_surface_graph/webgl_threejs_surface_graph_example1.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2014</span><span class="kind">Tool</span></p>
+            <h2 class="title"><a href="./webgl_threejs_surface_graph/">3D surface graph</a></h2>
+            <p class="desc">Visualize a function as a surface in 3D space.</p>
+            <a class="badge" href="https://experiments.withgoogle.com/editable-surface-graph" target="_blank" rel="noopener" title="See this experiment on experiments.withgoogle.com">Chrome Experiment ↗</a>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './fourier/';">
-      <div class="panelHeader">
-        <a href="./fourier/"><img src="./fourier/img/60wheels_1.png" title="Sixty Wheels Fourier Analysis" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./fourier/">
-          <b>Sixty Wheels</b><br />
-          2002<br />
-          <br />
-          A tool for visualizing Fourier series.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="ideas" style="--fit: contain; --matte: linear-gradient(90deg, #262626 50%, #333333 50%)">
+          <div class="thumb"><img src="./problem_solver/img/problemsolver.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2013</span><span class="kind">Tool</span></p>
+            <h2 class="title"><a href="./problem_solver/">Problem Solver</a></h2>
+            <p class="desc">Programmable puzzle solver and game tree explorer.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './unspoon/';">
-      <div class="panelHeader">
-        <a href="./unspoon/"><img src="./unspoon/img/spoon.jpg" title="One-shot panorama" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./unspoon/">
-          <b>One-shot panorama</b><br />
-          2001<br />
-          <br />
-          One-shot panorama using a spoon.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="waves machines">
+          <div class="thumb"><img src="./helix_harmonic_analyzer/samshuijzen_helix_harmonic_analyzer.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2006</span><span class="kind">Physical model</span></p>
+            <h2 class="title"><a href="./helix_harmonic_analyzer/">Helix Harmonic Analyzer</a></h2>
+            <p class="desc">A mechanical harmonic analyzer where gravity does the summing.</p>
+          </div>
+        </li>
 
-    <div class="panel" onclick="window.location = './autostereograms/';">
-      <div class="panelHeader">
-        <a href="./autostereograms/"><img src="./autostereograms/img/yinyang3d.png" title="Autostereograms" width="200" style="position: absolute; left: 10px; top: 10px; width: 200px;" /></a>
-      </div>
-      <div class="panelContent">
-        <a href="./autostereograms/">
-          <b>Autostereograms</b><br />
-          1993<br />
-          <br />
-          3D images hidden in 2D patterns.
-          <br />
-        </a>
-      </div>
-    </div>
+        <li class="card" data-topics="ideas" style="--fit: contain; --matte: #333333">
+          <div class="thumb"><img src="./outofbrain/img/OutOfBrainLogo.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2006</span><span class="kind">Software</span></p>
+            <h2 class="title"><a href="./outofbrain/">OutOfBrain</a></h2>
+            <p class="desc">Multi-agent systems based on graph rewriting.</p>
+          </div>
+        </li>
 
-  </div>
-  <div id="footer" style="position: relative; height: 110px; padding: 10px; background-color: #222222;">
-  </div>
+        <li class="card" data-topics="machines" style="--pos: 50% 45%">
+          <div class="thumb"><img src="./fieldrobotevent2004/img/fre2004_1.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2004</span><span class="kind">Robot</span></p>
+            <h2 class="title"><a href="./fieldrobotevent2004/">Field Robot Event 2004</a></h2>
+            <p class="desc">Participating in the Field Robot Event 2004.</p>
+          </div>
+        </li>
+
+        <li class="card" data-topics="waves" style="--pos: 50% 0%">
+          <div class="thumb"><img src="./fourier/img/60wheels_1.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2002</span><span class="kind">Software</span></p>
+            <h2 class="title"><a href="./fourier/">Sixty Wheels</a></h2>
+            <p class="desc">A tool for visualizing Fourier series.</p>
+          </div>
+        </li>
+
+        <li class="card" data-topics="3d">
+          <div class="thumb"><img src="./unspoon/img/spoon.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">2001</span><span class="kind">Experiment</span></p>
+            <h2 class="title"><a href="./unspoon/">One-shot panorama</a></h2>
+            <p class="desc">One-shot panorama using a spoon.</p>
+          </div>
+        </li>
+
+        <li class="card" data-topics="3d">
+          <div class="thumb"><img src="./autostereograms/img/yinyang3d.png" alt="" loading="lazy"></div>
+          <div class="body">
+            <p class="meta"><span class="year">1993</span><span class="kind">Images</span></p>
+            <h2 class="title"><a href="./autostereograms/">Autostereograms</a></h2>
+            <p class="desc">3D images hidden in 2D patterns.</p>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>complexity.zone · explorations of code and math by Tim Samshuijzen</p>
+      <ul>
+        <li><a href="https://github.com/TimSamshuijzen" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.youtube.com/@TimSamshuijzen" target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href="https://www.linkedin.com/in/timsamshuijzen/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:timsamshuijzen@gmail.com">Email</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Topic filter. Without JavaScript the filter stays hidden and every project is shown.
+    (function () {
+      var grid = document.getElementById("projects");
+      var cards = Array.prototype.slice.call(grid.children);
+      var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+      var status = document.getElementById("status");
+      var topics = chips.map(function (chip) { return chip.dataset.topic; });
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function matches(card, topic) {
+        return topic === "all" || card.dataset.topics.split(" ").indexOf(topic) !== -1;
+      }
+
+      // Counts on the buttons, and a name per card so cards can glide when the filter changes.
+      chips.forEach(function (chip) {
+        chip.querySelector(".n").textContent = cards.filter(function (card) {
+          return matches(card, chip.dataset.topic);
+        }).length;
+      });
+      cards.forEach(function (card, i) { card.style.viewTransitionName = "card-" + i; });
+
+      function show(topic) {
+        var shown = 0;
+        cards.forEach(function (card) {
+          card.hidden = !matches(card, topic);
+          if (!card.hidden) shown += 1;
+        });
+        chips.forEach(function (chip) {
+          chip.setAttribute("aria-pressed", String(chip.dataset.topic === topic));
+        });
+        status.textContent = topic === "all" ? "Showing all projects" : "Showing " + shown + " of " + cards.length + " projects";
+      }
+
+      function select(topic, fromUser) {
+        if (topics.indexOf(topic) === -1) topic = "all";
+        if (fromUser && document.startViewTransition && !reduced.matches) {
+          document.startViewTransition(function () { show(topic); });
+        } else {
+          show(topic);
+        }
+        if (fromUser) {
+          try {
+            history.replaceState(null, "", topic === "all" ? location.pathname + location.search : "#" + topic);
+          } catch (e) { /* not allowed on file:// in some browsers */ }
+        }
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () { select(chip.dataset.topic, true); });
+      });
+      window.addEventListener("hashchange", function () { select(location.hash.slice(1), false); });
+      if (location.hash.length > 1) select(location.hash.slice(1), false);
+    })();
+  </script>
 </body>
 </html>
