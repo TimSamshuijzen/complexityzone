@@ -112,6 +112,7 @@
   };
 
   // Step 6: show the unwrapped panorama on the inside of a sphere.
+  // In 2001 this was done with a Java applet; here we use WebGL. The sphere is a unit sphere, with the camera at the origin looking down -Z.
   const startViewer = (pano) => {
     const TAN_H = Math.tan(50 * DEG); // 100° horizontal field of view
     const MIN_PITCH = -89.9 * DEG, MAX_PITCH = 2 * Math.asin(RIM / R) - Math.PI / 2;
