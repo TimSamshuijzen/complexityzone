@@ -29,9 +29,13 @@
   figure { margin: 12px 0 18px; }
   figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
   figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
+  .pano { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; background: #221e1a; cursor: grab; touch-action: none; }
+  .pano:active { cursor: grabbing; }
+  .pano:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   @media (max-width: 600px) {
     main { margin: 0; border-radius: 0; padding: 14px 16px 20px; }
     .banner .crumb { margin-left: 24px; }
+    .pano { aspect-ratio: 4 / 3; }
   }
 </style>
 </head>
@@ -55,7 +59,139 @@
     <li>Unwrap the circular image into a panorama.
       <figure><img src="./img/unspoon.jpg" alt="The reflection unwrapped into a 360° panorama of the room" width="1382" height="440"></figure>
     </li>
+    <li>View it in a 360° panorama viewer.
+      <figure>
+        <canvas class="pano" id="pano" tabindex="0" role="img" aria-label="360° view of the room. Drag, or use the arrow keys, to look around."></canvas>
+        <figcaption id="pano-caption">Drag to look around.</figcaption>
+      </figure>
+    </li>
   </ol>
 </main>
+<script>
+(() => {
+  // The panorama above was unwrapped from the photo linearly in mirror radius: its top row is at 0.813 R
+  // and its bottom row at 0.174 R, where R is the radius of the ladle's sphere in the photo (fitted to
+  // spoon.jpg, with R picked so straight edges in the room stay straight). Seen from below, a convex
+  // sphere shows the ray leaving at elevation e at radius R sin((e + 90°) / 2), so the photo covers
+  // elevations from -70° up to +19°.
+  const R_TOP = 0.8133, R_BOT = 0.1737;
+  const DEG = Math.PI / 180, TAU = 2 * Math.PI;
+  const TAN_H = Math.tan(50 * DEG); // 100° horizontal field of view
+  const MIN_PITCH = 2 * Math.asin(R_BOT) - Math.PI / 2, MAX_PITCH = 2 * Math.asin(R_TOP) - Math.PI / 2;
+
+  const canvas = document.getElementById("pano");
+  const gl = canvas.getContext("webgl");
+  if (!gl) {
+    canvas.hidden = true;
+    document.getElementById("pano-caption").textContent = "The viewer needs WebGL, which this browser does not offer.";
+    return;
+  }
+
+  const shader = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform sampler2D tex;
+    uniform vec2 res;
+    uniform float yaw, pitch;
+    const float PI = 3.14159265, TAN_H = ${TAN_H}, R_TOP = ${R_TOP}, R_BOT = ${R_BOT};
+    void main() {
+      vec2 q = (2.0 * gl_FragCoord.xy - res) / res.x * TAN_H;
+      float c = cos(pitch), s = sin(pitch);
+      vec3 d = vec3(q.x, q.y * c + s, q.y * s - c); // ray (q, -1) tilted up by pitch
+      float lon = yaw + atan(d.x, -d.z);
+      float lat = atan(d.y, length(d.xz));
+      float v = (R_TOP - sin(0.5 * lat + 0.25 * PI)) / (R_TOP - R_BOT);
+      vec3 col = texture2D(tex, vec2(lon / (2.0 * PI), v)).rgb;
+      float inside = smoothstep(-0.01, 0.01, min(v, 1.0 - v)); // fade out above and below the photo
+      gl_FragColor = vec4(mix(vec3(0.133, 0.118, 0.102), col, inside), 1.0);
+    }`));
+  gl.bindAttribLocation(prog, 0, "p");
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, "res"), uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
+
+  let yaw = 216 * DEG, pitch = -16 * DEG, ready = false, queued = false;
+  const draw = () => {
+    if (!ready) return;
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uYaw, yaw);
+    gl.uniform1f(uPitch, pitch);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const redraw = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; draw(); });
+  };
+  const look = (y, p) => {
+    yaw = ((y % TAU) + TAU) % TAU;
+    pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, p));
+    redraw();
+  };
+
+  const img = new Image();
+  img.onload = () => {
+    const pot = document.createElement("canvas"); // WebGL 1 repeats (wraps around) only power-of-two textures
+    pot.width = 2048;
+    pot.height = 512;
+    pot.getContext("2d").drawImage(img, 0, 0, pot.width, pot.height);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pot);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    ready = true;
+    draw();
+  };
+  img.src = "./img/unspoon.jpg";
+
+  new ResizeObserver(() => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    draw();
+  }).observe(canvas);
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (drag) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const k = (2 * TAN_H) / canvas.clientWidth; // radians per pixel at the centre, so the scene follows the pointer
+    look(yaw - (e.clientX - drag.x) * k, pitch + (e.clientY - drag.y) * k);
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+  });
+  const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    look(yaw + step[0] * DEG, pitch + step[1] * DEG);
+  });
+})();
+</script>
 </body>
 </html>
