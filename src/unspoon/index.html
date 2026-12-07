@@ -27,7 +27,8 @@
   li { margin-bottom: 8px; padding-left: 4px; }
   li::marker { color: var(--brass); }
   figure { margin: 12px 0 18px; }
-  figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  figure img, .unwrapped { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .unwrapped { background: #221e1a; }
   figcaption { font-size: 14.5px; color: var(--dim); font-style: italic; line-height: 1.4; margin-top: 5px; }
   .pano { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; background: #221e1a; cursor: grab; touch-action: none; }
   .pano:active { cursor: grabbing; }
@@ -57,7 +58,7 @@
       </figure>
     </li>
     <li>Unwrap the circular image into a panorama.
-      <figure><img src="./img/unspoon.jpg" alt="The reflection unwrapped into a 360° panorama of the room" width="1382" height="440"></figure>
+      <figure><canvas class="unwrapped" id="unwrapped" width="1382" height="634" role="img" aria-label="The reflection unwrapped into a 360° panorama of the room"></canvas></figure>
     </li>
     <li>View it in a 360° panorama viewer.
       <figure>
@@ -69,128 +70,162 @@
 </main>
 <script>
 (() => {
-  // The panorama above was unwrapped from the photo linearly in mirror radius: its top row is at 0.813 R
-  // and its bottom row at 0.174 R, where R is the radius of the ladle's sphere in the photo (fitted to
-  // spoon.jpg, with R picked so straight edges in the room stay straight). Seen from below, a convex
-  // sphere shows the ray leaving at elevation e at radius R sin((e + 90°) / 2), so the photo covers
-  // elevations from -70° up to +19°.
-  const R_TOP = 0.8133, R_BOT = 0.1737;
+  // Where the ladle sits in spoon.jpg, in its pixels. The centre is the camera's reflection, fitted so that
+  // unwrapping reproduces the 2001 panorama; the ladle's rim is 200 px out, and the unwrap stops just inside
+  // it. R is the radius of the ladle's sphere, picked so straight edges in the room stay straight. Seen from
+  // below, a convex sphere shows the ray leaving at elevation e at radius R sin((e + 90°) / 2), so the photo
+  // covers everything from straight down up to 44° above the horizon.
+  const CX = 247.13, CY = 206.38, RIM = 198, R = 215;
+  const DARK = [34, 30, 26]; // #221e1a, for the part of the ladle that falls outside the photo
   const DEG = Math.PI / 180, TAU = 2 * Math.PI;
-  const TAN_H = Math.tan(50 * DEG); // 100° horizontal field of view
-  const MIN_PITCH = 2 * Math.asin(R_BOT) - Math.PI / 2, MAX_PITCH = 2 * Math.asin(R_TOP) - Math.PI / 2;
 
-  const canvas = document.getElementById("pano");
-  const gl = canvas.getContext("webgl");
-  if (!gl) {
-    canvas.hidden = true;
-    document.getElementById("pano-caption").textContent = "The viewer needs WebGL, which this browser does not offer.";
-    return;
-  }
-
-  const shader = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `
-    #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-    #else
-    precision mediump float;
-    #endif
-    uniform sampler2D tex;
-    uniform vec2 res;
-    uniform float yaw, pitch;
-    const float PI = 3.14159265, TAN_H = ${TAN_H}, R_TOP = ${R_TOP}, R_BOT = ${R_BOT};
-    void main() {
-      vec2 q = (2.0 * gl_FragCoord.xy - res) / res.x * TAN_H;
-      float c = cos(pitch), s = sin(pitch);
-      vec3 d = vec3(q.x, q.y * c + s, q.y * s - c); // ray (q, -1) tilted up by pitch
-      float lon = yaw + atan(d.x, -d.z);
-      float lat = atan(d.y, length(d.xz));
-      float v = (R_TOP - sin(0.5 * lat + 0.25 * PI)) / (R_TOP - R_BOT);
-      vec3 col = texture2D(tex, vec2(lon / (2.0 * PI), v)).rgb;
-      float inside = smoothstep(-0.01, 0.01, min(v, 1.0 - v)); // fade out above and below the photo
-      gl_FragColor = vec4(mix(vec3(0.133, 0.118, 0.102), col, inside), 1.0);
-    }`));
-  gl.bindAttribLocation(prog, 0, "p");
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const uRes = gl.getUniformLocation(prog, "res"), uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
-
-  let yaw = 300 * DEG, pitch = -25 * DEG, ready = false, queued = false;
-  const draw = () => {
-    if (!ready) return;
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uYaw, yaw);
-    gl.uniform1f(uPitch, pitch);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  const redraw = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; draw(); });
-  };
-  const look = (y, p) => {
-    yaw = ((y % TAU) + TAU) % TAU;
-    pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, p));
-    redraw();
+  // Step 5: unwrap the photo into the canvas. Columns run anticlockwise round the ladle from the bottom of the
+  // photo, and rows run linearly in radius from the rim (top) to the centre (bottom). The canvas size
+  // (1382 × 634) keeps the scale of the 2001 panorama: 3.2 rows per pixel of radius.
+  const unwrap = (img) => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const photo = document.createElement("canvas");
+    photo.width = w;
+    photo.height = h;
+    photo.getContext("2d").drawImage(img, 0, 0);
+    const src = photo.getContext("2d").getImageData(0, 0, w, h).data;
+    const px = (x, y, c) => (x < 0 || y < 0 || x >= w || y >= h ? DARK[c] : src[(y * w + x) * 4 + c]);
+    const pano = document.getElementById("unwrapped");
+    const ctx = pano.getContext("2d");
+    const out = ctx.createImageData(pano.width, pano.height);
+    for (let j = 0, o = 0; j < pano.height; j++) {
+      const r = RIM * (1 - (j + 0.5) / pano.height);
+      for (let i = 0; i < pano.width; i++, o += 4) {
+        const a = Math.PI / 2 - (TAU * (i + 0.5)) / pano.width;
+        const x = CX + r * Math.cos(a), y = CY + r * Math.sin(a);
+        const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+        for (let c = 0; c < 3; c++) { // bilinear
+          const top = px(x0, y0, c) * (1 - fx) + px(x0 + 1, y0, c) * fx;
+          const bottom = px(x0, y0 + 1, c) * (1 - fx) + px(x0 + 1, y0 + 1, c) * fx;
+          out.data[o + c] = top * (1 - fy) + bottom * fy;
+        }
+        out.data[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    return pano;
   };
 
-  const img = new Image();
-  img.onload = () => {
+  // Step 6: show the unwrapped panorama on the inside of a sphere.
+  const startViewer = (pano) => {
+    const TAN_H = Math.tan(50 * DEG); // 100° horizontal field of view
+    const MIN_PITCH = -89.9 * DEG, MAX_PITCH = 2 * Math.asin(RIM / R) - Math.PI / 2;
+
+    const canvas = document.getElementById("pano");
+    const gl = canvas.getContext("webgl");
+    if (!gl) {
+      canvas.hidden = true;
+      document.getElementById("pano-caption").textContent = "The viewer needs WebGL, which this browser does not offer.";
+      return;
+    }
+
+    const shader = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }"));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
+      uniform sampler2D tex;
+      uniform vec2 res;
+      uniform float yaw, pitch;
+      const float PI = 3.14159265, TAN_H = ${TAN_H}, R_OVER_RIM = ${R / RIM};
+      void main() {
+        vec2 q = (2.0 * gl_FragCoord.xy - res) / res.x * TAN_H;
+        float c = cos(pitch), s = sin(pitch);
+        vec3 d = vec3(q.x, q.y * c + s, q.y * s - c); // ray (q, -1) tilted up by pitch
+        float lon = yaw + atan(d.x, -d.z);
+        float lat = atan(d.y, length(d.xz));
+        float v = 1.0 - R_OVER_RIM * sin(0.5 * lat + 0.25 * PI);
+        vec3 col = texture2D(tex, vec2(lon / (2.0 * PI), v)).rgb;
+        float inside = smoothstep(-0.01, 0.01, v); // fade out above the rim
+        gl_FragColor = vec4(mix(vec3(0.133, 0.118, 0.102), col, inside), 1.0);
+      }`));
+    gl.bindAttribLocation(prog, 0, "p");
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const uRes = gl.getUniformLocation(prog, "res"), uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
+
     const pot = document.createElement("canvas"); // WebGL 1 repeats (wraps around) only power-of-two textures
     pot.width = 2048;
     pot.height = 512;
-    pot.getContext("2d").drawImage(img, 0, 0, pot.width, pot.height);
+    pot.getContext("2d").drawImage(pano, 0, 0, pot.width, pot.height);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pot);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    ready = true;
-    draw();
+
+    let yaw = 300 * DEG, pitch = -25 * DEG, queued = false;
+    const draw = () => {
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uYaw, yaw);
+      gl.uniform1f(uPitch, pitch);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const redraw = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; draw(); });
+    };
+    const look = (y, p) => {
+      yaw = ((y % TAU) + TAU) % TAU;
+      pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, p));
+      redraw();
+    };
+
+    new ResizeObserver(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      draw();
+    }).observe(canvas);
+
+    let drag = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      if (drag) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const k = (2 * TAN_H) / canvas.clientWidth; // radians per pixel at the centre, so the scene follows the pointer
+      look(yaw - (e.clientX - drag.x) * k, pitch + (e.clientY - drag.y) * k);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("keydown", (e) => {
+      const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      look(yaw + step[0] * DEG, pitch + step[1] * DEG);
+    });
   };
-  img.src = "./img/unspoon.jpg";
 
-  new ResizeObserver(() => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    draw();
-  }).observe(canvas);
-
-  let drag = null;
-  canvas.addEventListener("pointerdown", (e) => {
-    if (drag) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const k = (2 * TAN_H) / canvas.clientWidth; // radians per pixel at the centre, so the scene follows the pointer
-    look(yaw - (e.clientX - drag.x) * k, pitch + (e.clientY - drag.y) * k);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-  });
-  const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
-  canvas.addEventListener("keydown", (e) => {
-    const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    look(yaw + step[0] * DEG, pitch + step[1] * DEG);
-  });
+  const img = new Image();
+  img.onload = () => startViewer(unwrap(img));
+  img.src = "./img/spoon.jpg";
 })();
 </script>
 </body>
