@@ -125,7 +125,7 @@
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const uRes = gl.getUniformLocation(prog, "res"), uYaw = gl.getUniformLocation(prog, "yaw"), uPitch = gl.getUniformLocation(prog, "pitch");
 
-  let yaw = 216 * DEG, pitch = -16 * DEG, ready = false, queued = false;
+  let yaw = 300 * DEG, pitch = -25 * DEG, ready = false, queued = false;
   const draw = () => {
     if (!ready) return;
     gl.uniform2f(uRes, canvas.width, canvas.height);
