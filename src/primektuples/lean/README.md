@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 470 |
-| Proved completely (no `sorry`) | 470 |
+| Theorems in the project | 505 |
+| Proved completely (no `sorry`) | 505 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -54,6 +54,19 @@ factors. Lean checks the finite identities for the sieve weights, the
 pairing on a prime divisor and the comparison with the original tail.
 The note gives the analytic estimate for the discarded small factors
 and identifies the remaining cancellation at gap two.
+
+The [complementary divisor study](COMPLEMENT.md) pairs each unitary divisor
+with its complement. Its weight vanishes identically on partners with
+3, 5, 7, ... distinct prime factors. Lean checks the finite identities
+and the reduction to an even-factor sum given the first moment.
+The note derives that moment at gap two and computes the even-factor
+coefficients for ordinary integers as a comparison.
+
+The [two-block study](TWO_BLOCK.md) separates products of distinct
+primes from partners with repeated prime factors. At gap two it
+reduces the proposed coefficient $2\log 2$ to a weighted cofactor
+error. The coefficient and its first correction are derived on paper
+for an average over shifts. The fixed-gap cancellation remains open.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -115,6 +128,8 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLoss.lean` | extension | relate actual sieve losses to both mixed counts and the quadratic bound | 0 |
 | `BitstringSieve/MixedKernel.lean` | extension | orthogonality and cancellation of paired divisor indices | 0 |
 | `BitstringSieve/MixedCancellation.lean` | extension | compare the Möbius tail with the weight on rough composites | 0 |
+| `BitstringSieve/MixedComplement.lean` | extension | complementary divisors, block parity and the even-factor criterion | 0 |
+| `BitstringSieve/MixedTwoBlock.lean` | extension | smaller whole blocks, cofactor tests and the two-block residual | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -21,4 +21,6 @@ import BitstringSieve.MixedSlope
 import BitstringSieve.MixedLoss
 import BitstringSieve.MixedKernel
 import BitstringSieve.MixedCancellation
+import BitstringSieve.MixedComplement
+import BitstringSieve.MixedTwoBlock
 import BitstringSieve.Audit

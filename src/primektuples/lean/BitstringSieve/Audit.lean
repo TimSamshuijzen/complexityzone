@@ -5,6 +5,8 @@ import BitstringSieve.MixedSlope
 import BitstringSieve.MixedLoss
 import BitstringSieve.MixedKernel
 import BitstringSieve.MixedCancellation
+import BitstringSieve.MixedComplement
+import BitstringSieve.MixedTwoBlock
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -170,3 +172,12 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.Model.hit_square
 #print axioms BitstringSieve.Mixed.small_factor_bound
 #print axioms BitstringSieve.Mixed.tail_plus_rough
+#print axioms BitstringSieve.Mixed.Complement.odd_zero
+#print axioms BitstringSieve.Mixed.Complement.four
+#print axioms BitstringSieve.Mixed.Complement.dominant
+#print axioms BitstringSieve.Mixed.Complement.total_identity
+#print axioms BitstringSieve.Mixed.Complement.prime_iff_even
+#print axioms BitstringSieve.Mixed.TwoBlock.test_iff
+#print axioms BitstringSieve.Mixed.TwoBlock.split
+#print axioms BitstringSieve.Mixed.TwoBlock.identity
+#print axioms BitstringSieve.Mixed.TwoBlock.limit_iff

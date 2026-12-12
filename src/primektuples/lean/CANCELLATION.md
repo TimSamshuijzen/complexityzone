@@ -6,6 +6,11 @@ by a different signed sum. In the new sum we can **remove every partner
 with a sufficiently small prime factor**. The surviving problem concerns
 only products of large primes. The sign of the new sum is reversed.
 
+The [follow-up on complementary divisors](COMPLEMENT.md) uses a second
+weight. It cancels partners with an odd number of distinct prime factors
+greater than one, and gives exact formulas for the two- and four-factor
+contributions at the fixed gap.
+
 ## 1. Statement
 
 Use either orientation separately. In the window
