@@ -42,7 +42,7 @@
   #scene {cursor:var(--cursor,grab)}
   #scene:active {cursor:grabbing}
   #labels {pointer-events:none}
-  footer {padding:20px 2.45vw max(20px,env(safe-area-inset-bottom)); gap:2vw; border-top:1px solid var(--rule);
+  footer {padding:14px 2.45vw max(14px,env(safe-area-inset-bottom)); gap:2vw; border-top:1px solid var(--rule);
     justify-content:space-between; color:var(--quiet); font-size:13px; user-select:none}
   .toolbar {flex:1; min-width:0; gap:7px}
   .toolbar label {display:grid; flex:none; width:94px; font-size:12px; gap:2px}
@@ -61,13 +61,14 @@
   #zoom:focus-visible {outline:none}
   #zoom:focus-visible::-webkit-slider-thumb {outline:2px solid var(--blue); outline-offset:2px}
   #zoom:focus-visible::-moz-range-thumb {outline:2px solid var(--blue); outline-offset:2px}
-  .legend {display:grid; grid:auto-flow / repeat(3,auto); gap:4px 18px; padding-right:2vw; border-right:1px solid var(--rule)}
+  .legend {display:grid; grid:repeat(3,auto) / auto-flow auto; gap:2px 22px; line-height:1.3; padding-right:2vw; border-right:1px solid var(--rule)}
   .legend span {gap:8px}
   .legend i {width:14px; height:14px; border-radius:2px; background:black}
   .legend i.gray {background:#595959}
   .legend i.zero {background:white; border:1px solid #828282}
-  .legend i.primorial, .legend i.symmetry {width:3px; margin:0 5.5px; border-radius:1px; background:#db1414}
+  .legend i.primorial, .legend i.symmetry, .legend i.center {width:3px; margin:0 5.5px; border-radius:1px; background:#db1414}
   .legend i.symmetry {background:#ff8c00}
+  .legend i.center {width:2px; margin:0 6px; background:#3374ff}
   [hidden] {display:none!important}
   #inspect,dialog {background:white; border:1px solid var(--rule); color:#141920;
     border-radius:14px; box-shadow:0 12px 50px #10204029}
@@ -93,7 +94,7 @@
   /* The legend needs the footer's full width before the slider gets too short. */
   @media(max-width:900px) {
     footer {flex-wrap:wrap; padding:10px 14px max(12px,env(safe-area-inset-bottom)); gap:10px 0}
-    .legend {border:0; padding:0; gap:4px 20px; font-size:12px; margin:auto}
+    .legend {border:0; padding:0; gap:2px 20px; font-size:12px; margin:auto}
     .toolbar {order:-1; flex-basis:100%}
   }
   @media(max-width:760px) {
@@ -112,9 +113,6 @@
     .toolbar label {width:77px}
     #scale {font-size:12px}
     dialog {padding:20px}
-  }
-  @media(max-width:440px) {
-    .legend {grid:repeat(3,auto) / auto-flow auto}
   }
   @media(max-width:365px) {
     header {padding:0 8px; gap:5px}
@@ -174,6 +172,7 @@
     <span><i class="zero"></i>Not coprime</span>
     <span><i class="primorial"></i>Primorial (p#)</span>
     <span><i class="symmetry"></i>Symmetry (p#/2)</span>
+    <span><i class="center"></i>Zoom center</span>
   </div>
   <div class="toolbar" role="group" aria-label="Zoom controls">
     <label for="zoom">Zoom<output id="scale" for="zoom" aria-label="Magnification">1×</output></label>
@@ -190,7 +189,7 @@
   <p>To make S₅, repeat S₃ five times. Stretch a second copy so its ones land at 5 and 25. Clear those positions from the repeated row. The figure shows only the bits: black for 1, white for 0.</p>
   <div id="example" aria-label="Figure 1, from S₃ to S₅"></div>
   <p>Each row shifts right by half a cell to align the symmetry axes. The two halves at the edges meet on the cylinder.</p>
-  <p>The red primorial line passes through cell p# of every row (2, 6, 30, 210, …). In the flat view it is split along the two edges. The orange symmetry line passes through cell p#/2 (1, 3, 15, 105, …).</p>
+  <p>The red primorial line passes through cell p# of every row (2, 6, 30, 210, …). In the flat view it is split along the two edges. The orange symmetry line passes through cell p#/2 (1, 3, 15, 105, …). The thin blue line marks the zoom center. It follows the pointer over the figure and stays in the middle otherwise. The scroll wheel, slider, buttons and keys all zoom around it.</p>
   <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or press D to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
   <a href="../primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf#page=5" target="_blank" rel="noopener">Read the paper · Figures 1 and 2 ↗</a>
 </dialog>
@@ -302,6 +301,7 @@ const vertexSource = `
   varying vec2 normal;
   varying float value;
   varying float axis;
+  varying float screenX;
   void main() {
     float k = projection.x;
     float a = position.x*k;
@@ -319,6 +319,7 @@ const vertexSource = `
     distanceToEdge = edges;
     value = tone;
     axis = mark;
+    screenX = x;
   }`;
 const fragmentSource = `
   precision highp float;
@@ -326,7 +327,9 @@ const fragmentSource = `
   varying vec2 normal;
   varying float value;
   varying float axis; // 1: primorial line, 2: symmetry line
+  varying float screenX;
   uniform float bend;
+  uniform float zoomX; // screen x of the zoom center, from the middle
   void main() {
     float front = normal.y;
     // Pure tones on the plane. Neutral lighting reveals curvature.
@@ -344,12 +347,19 @@ const fragmentSource = `
     float d = min(edge.x * foreshortening,edge.y);
     float line = 1.0-smoothstep(0.05,1.0,d);
     vec3 color = vec3(mix(shade,0.42,line*0.88));
+    // Zooming holds a point on the near side, so the far side has no zoom line.
+    float zoomLine = front > 0.0 ? abs(screenX-zoomX) : 9.0;
     // Paint the axis line through the cell center, under the overlay text.
     if (axis > 0.5) {
       vec3 ink = axis < 1.5 ? vec3(0.86,0.08,0.08) : vec3(1.0,0.55,0.0);
-      float center = abs(distanceToEdge.x-distanceToEdge.z)*0.5*foreshortening;
-      color = mix(color,mix(ink,ink*diffuse+gloss,bend),1.0-smoothstep(0.75,1.75,center));
+      float fromAxis = (distanceToEdge.x-distanceToEdge.z)*0.5*foreshortening;
+      // Widen it where the narrower zoom line covers it, so both stay visible.
+      float covered = front > 0.0 ? 1.0-smoothstep(1.0,2.5,abs(screenX-fromAxis-zoomX)) : 0.0;
+      color = mix(color,mix(ink,ink*diffuse+gloss,bend),
+                  1.0-smoothstep(0.75+covered,1.75+covered,abs(fromAxis)));
     }
+    vec3 blue = vec3(0.2,0.455,1.0);
+    color = mix(color,mix(blue,blue*diffuse+gloss,bend),1.0-smoothstep(0.35,1.05,zoomLine));
     gl_FragColor = vec4(color,1.0);
   }`;
 
@@ -377,7 +387,7 @@ function initGL() {
     gl.vertexAttribPointer(attr,size,gl.FLOAT,false,32,offset*4);
   }
   uniforms = {};
-  for (const name of ['viewport','projection','bend']) {
+  for (const name of ['viewport','projection','bend','zoomX']) {
     uniforms[name] = gl.getUniformLocation(program,name);
   }
   gl.enable(gl.DEPTH_TEST);
@@ -534,14 +544,19 @@ function renderMesh() {
     const bottom = row.base*span;
     if (bottom*cosT < baseline) buildRow(row,bottom,size);
   }
+  gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,used),gl.DYNAMIC_DRAW);
+  paint();
+  if (untested.size && !idle) idle = whenIdle(testIdle);
+}
+// Draw the uploaded mesh. Moving only the zoom center line needs nothing more.
+function paint() {
   gl.viewport(0,0,scene.width,scene.height);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.uniform2f(uniforms.viewport,W,H);
   gl.uniform4f(uniforms.projection,k,sinT,cosT,baseline);
   gl.uniform1f(uniforms.bend,bend);
-  gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,used),gl.DYNAMIC_DRAW);
+  gl.uniform1f(uniforms.zoomX,clamp((pointerX ?? W/2)-W/2,-limit,limit));
   gl.drawArrays(gl.TRIANGLES,0,used/8);
-  if (untested.size && !idle) idle = whenIdle(testIdle);
 }
 // Test the gray cells of the last frame between frames, in slices of up to
 // 8 ms so input stays responsive, then show the results. Skip that redraw if
@@ -727,7 +742,8 @@ function animate(duration, update) {
   }
   frame(start);
 }
-function zoomTo(z,px=W/2,ms=280,home=false) {
+// Zoom around the blue line unless a gesture gives its own point.
+function zoomTo(z,px=pointerX ?? W/2,ms=280,home=false) {
   stop();
   targetZoom = clamp(z,1,maxZoom());
   const from = zoom;
@@ -742,7 +758,7 @@ function zoomTo(z,px=W/2,ms=280,home=false) {
     if (!home) center = anchor-offset(arcAt(px));
   });
 }
-function deeper(px=W/2) {
+function deeper(px=pointerX ?? W/2) {
   const cur = targetZoom;
   const goal = Math.min(H*.21,W*.17);
   const next = rows.map(r => Number(r.n)*goal/fit).find(z=>z>cur*1.6);
@@ -772,7 +788,10 @@ const slider = $('zoom');
 slider.oninput = () => {
   const fraction = slider.valueAsNumber/slider.max;
   stop();
+  const px = pointerX ?? W/2, anchor = center + offset(arcAt(px));
   zoom = targetZoom = maxZoom()**fraction;
+  camera();
+  center = anchor-offset(arcAt(px));
   draw();
 };
 $('in').onclick = () => zoomTo(targetZoom*2);
@@ -804,12 +823,24 @@ document.addEventListener('fullscreenchange',()=>{
 scene.addEventListener('wheel',e=>{
   e.preventDefault();
   const delta = e.deltaY*(e.deltaMode===1 ? 18 : e.deltaMode===2 ? H : 1);
+  pointerX = e.offsetX;
   zoomTo(targetZoom*Math.exp(clamp(-delta*(e.ctrlKey ? .012 : .0035),-1,1)),e.offsetX,135);
 },{passive:false});
 scene.ondblclick = e=>zoomTo(targetZoom*3,e.offsetX,350);
 
 const pointers = new Map();
 let moved, down, lastTap;
+// The blue line marks where the next zoom holds still: the pointer over the
+// figure, the midpoint of a pinch, and otherwise the middle.
+let pointerX = null, repaint = 0;
+function follow(x) {
+  if (x === pointerX) return;
+  pointerX = x;
+  if (!repaint && !animation) repaint = requestAnimationFrame(() => {
+    repaint = 0;
+    if (!animation && gl && !gl.isContextLost()) paint();
+  });
+}
 function point(e) {
   const rect = scene.getBoundingClientRect();
   return {x:e.clientX-rect.left,y:e.clientY-rect.top};
@@ -830,6 +861,7 @@ scene.onpointerdown = e=>{
 scene.onpointermove = e=>{
   if (!pointers.has(e.pointerId)) {
     scene.style.cursor = onHorizon(e.offsetX,e.offsetY) ? 'zoom-in' : '';
+    follow(e.offsetX);
     return;
   }
   scene.style.cursor = '';
@@ -838,6 +870,7 @@ scene.onpointermove = e=>{
   moved = true;
   pointers.set(e.pointerId,pt);
   const now = gesture();
+  if (pointers.size>1 || e.pointerType!=='touch') pointerX = now.x;
   if (pointers.size>1) {
     const anchor = center+offset(arcAt(old.x));
     zoom = targetZoom = clamp(zoom*now.d/old.d,1,maxZoom());
@@ -864,6 +897,7 @@ scene.onpointerup = e=>{
   inspect(pt.x,pt.y);
 };
 scene.onlostpointercapture = scene.onpointercancel = e=>pointers.delete(e.pointerId);
+scene.onpointerleave = () => follow(null);
 document.addEventListener('keydown',e=>{
   if ($('info').open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target === slider && e.key.startsWith('Arrow')) return;
