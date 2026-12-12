@@ -577,3 +577,9 @@ in (9), or in (10) with the edge handled separately. It concerns
 the signed sum with the multiplicative phases **on the exact
 equation**. Establishing (1) would still leave the other twists
 and the other components of the original variance problem.
+
+The [next study](SHORT_LINES.md) groups the divisors in these
+sums and proves cancellation up to a line step of $X^{1+\theta}$
+for each fixed $\theta<1/38$ with $\theta>0$. It also treats
+the edge. What remains is a signed sum on lines with at most
+one solution each.

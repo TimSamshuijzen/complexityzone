@@ -34,4 +34,5 @@ import BitstringSieve.MixedPrimeSteps
 import BitstringSieve.MixedFixedPower
 import BitstringSieve.MixedBinaryTernary
 import BitstringSieve.MixedSingleTwist
+import BitstringSieve.MixedShortLines
 import BitstringSieve.Audit

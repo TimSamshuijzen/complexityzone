@@ -18,6 +18,7 @@ import BitstringSieve.MixedPrimeSteps
 import BitstringSieve.MixedFixedPower
 import BitstringSieve.MixedBinaryTernary
 import BitstringSieve.MixedSingleTwist
+import BitstringSieve.MixedShortLines
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -311,3 +312,18 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.SingleTwist.local_five
 #print axioms BitstringSieve.Mixed.SingleTwist.compare_model
 #print axioms BitstringSieve.Mixed.SingleTwist.quadratic_step
+#print axioms BitstringSieve.Mixed.ShortLines.full_coefficient
+#print axioms BitstringSieve.Mixed.ShortLines.small_coefficient
+#print axioms BitstringSieve.Mixed.ShortLines.all_divisors
+#print axioms BitstringSieve.Mixed.ShortLines.large_divisors
+#print axioms BitstringSieve.Mixed.ShortLines.packet_sum
+#print axioms BitstringSieve.Mixed.ShortLines.edge
+#print axioms BitstringSieve.Mixed.ShortLines.unique_solution
+#print axioms BitstringSieve.Mixed.ShortLines.short_product
+#print axioms BitstringSieve.Mixed.ShortLines.mode
+#print axioms BitstringSieve.Mixed.ShortLines.frequency_support
+#print axioms BitstringSieve.Mixed.ShortLines.collision
+#print axioms BitstringSieve.Mixed.ShortLines.balanced
+#print axioms BitstringSieve.Mixed.ShortLines.unbalanced
+#print axioms BitstringSieve.Mixed.ShortLines.one_large_prime
+#print axioms BitstringSieve.Mixed.ShortLines.comparable

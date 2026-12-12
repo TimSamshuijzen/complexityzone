@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 677 |
-| Proved completely (no `sorry`) | 677 |
+| Theorems in the project | 694 |
+| Proved completely (no `sorry`) | 694 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -169,6 +169,15 @@ remaining equation is open. Lean checks the local phase identities,
 factor split and convolution algebra. The analytic estimates
 are in the note.
 
+The [short determinant lines study](SHORT_LINES.md) gives a power
+saving for the signed divisor sums through step `X^(1+θ)` for
+each fixed `0 < θ < 1/38`, including lines with at most one
+solution. It applies to every centered test of the allowed
+classes modulo 1080 and retains the absolute value in each row.
+The longer steps still require cancellation. Lean verifies the
+divisor weights and finite parts of the argument. The analytic
+estimates and a further range using a preprint are in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -242,6 +251,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedFixedPower.lean` | extension | allowed digits, self-pair cancellation and signed variance bounds | 0 |
 | `BitstringSieve/MixedBinaryTernary.lean` | extension | binary and ternary interaction, digit depths and quadratic coefficient | 0 |
 | `BitstringSieve/MixedSingleTwist.lean` | extension | conductor 1080, half-period cancellation and large factors | 0 |
+| `BitstringSieve/MixedShortLines.lean` | extension | truncated convolution, short determinant lines and Fourier modes | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
