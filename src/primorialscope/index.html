@@ -518,15 +518,19 @@ function buildRow(row,b,size) {
       const x0 = needsSpace ? Math.max(reserve,startX) : startX;
       const width = x1-x0;
       if (width < 10) continue;
-      const mid = arcAt((x0+x1)/2);
+      const mid = arcAt((x0+x1)/2), facing = Math.cos(k*mid);
+      if (facing < .26) continue;
+      // The number lies on the surface and narrows toward the edge like its
+      // cell, so fit it to the cell's width before that narrowing.
+      const across = width/facing;
       const maxY = Math.min(t,project(mid,0)[1]/cosT);
-      const chars = Math.floor((width-6)/(12*.62));
+      const chars = Math.floor((across-6)/(12*.62));
       if (index.length > chars && chars >= 6) index = '…'+index.slice(1-chars);
-      const fontSize = Math.min(24, Math.max(11,size*.44),width/(index.length*.63+.75),
+      const fontSize = Math.min(24, Math.max(11,size*.44),across/(index.length*.63+.75),
                                 (maxY-b)*cosT*.65);
-      if (fontSize < 9 || Math.cos(k*mid)<.26) continue;
+      if (fontSize < 9) continue;
       const [px,py] = project(mid,(b+maxY)/2);
-      captions.push({px,py,index,bit,fontSize,angle:Math.atan(-sinT*Math.tan(k*mid))});
+      captions.push({px,py,index,bit,fontSize,turn:k*mid});
     }
   }
 }
@@ -588,10 +592,11 @@ function annotations() {
   ink.clearRect(0,0,W,H);
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';
-  for (const {px,py,index,bit,fontSize,angle} of captions) {
+  for (const {px,py,index,bit,fontSize,turn} of captions) {
     ink.save();
-    ink.translate(px,py);
-    ink.rotate(angle);
+    // Map the text onto the cylinder around its center: upright strokes stay
+    // vertical like the cell borders, and the baseline follows the row.
+    ink.transform(Math.cos(turn),-sinT*Math.sin(turn),0,1,px,py);
     ink.fillStyle = bit ? '#fff' : '#000';
     ink.font = '500 '+fontSize+'px Consolas, "Liberation Mono", monospace';
     ink.fillText(index,0,1);
