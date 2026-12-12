@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 525 |
-| Proved completely (no `sorry`) | 525 |
+| Theorems in the project | 537 |
+| Proved completely (no `sorry`) | 537 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -85,6 +85,14 @@ gap-two count. Lean checks the finite identities and the reduction
 to cancellation within these cells given the baseline limit. The
 analytic estimates are outside Lean.
 
+The [accumulation study](ACCUMULATION.md) follows the residue classes
+over the whole sample until they become singletons. It derives a sum
+of the covariance increments up to primorials $W\le X^{13/15-\varepsilon}$
+and evaluates a comparison based on common prime divisors through
+the final step. The remaining endpoint discrepancy is reduced on
+paper to pairs of characters with large conductors. Lean checks
+telescoping, endpoint identities and the conditional limit argument.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -149,6 +157,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedTwoBlock.lean` | extension | smaller whole blocks, cofactor tests and the two-block residual | 0 |
 | `BitstringSieve/MixedDeterminant.lean` | extension | determinant lines, local factors, centering and exceptional gaps | 0 |
 | `BitstringSieve/MixedShortShifts.lean` | extension | partner hit counts, transfer and within-cell covariance | 0 |
+| `BitstringSieve/MixedAccumulation.lean` | extension | accumulated increments, singleton endpoint and grouped counts | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

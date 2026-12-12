@@ -240,6 +240,12 @@ boundaries, this measures the change from splitting each cell by
 one more prime. It also holds with different admissible boundaries.
 It controls increments, leaving the absolute level at gap two open.
 
+The [accumulation study](ACCUMULATION.md) takes a single interval
+covering the whole sample, follows the chain to singleton residue
+classes and evaluates the sum of steps up to primorials of size
+$X^{13/15-\varepsilon}$. It also isolates the remaining discrepancy
+by the conductors of the two characters in the residue expansion.
+
 ## 3. Why the short scale works
 
 Write $e(x)=e^{2\pi i x}$ and

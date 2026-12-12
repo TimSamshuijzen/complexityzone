@@ -9,6 +9,7 @@ import BitstringSieve.MixedComplement
 import BitstringSieve.MixedTwoBlock
 import BitstringSieve.MixedDeterminant
 import BitstringSieve.MixedShortShifts
+import BitstringSieve.MixedAccumulation
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -195,3 +196,9 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ShortShifts.limit_iff
 #print axioms BitstringSieve.Mixed.ShortShifts.cov_sub_cov
 #print axioms BitstringSieve.Mixed.ShortShifts.prime_step
+#print axioms BitstringSieve.Mixed.Accumulation.endpoint_bound
+#print axioms BitstringSieve.Mixed.Accumulation.sum_model
+#print axioms BitstringSieve.Mixed.Accumulation.terminal
+#print axioms BitstringSieve.Mixed.Accumulation.tail_iff
+#print axioms BitstringSieve.Mixed.Accumulation.grouped_error
+#print axioms BitstringSieve.Mixed.Accumulation.character_block
