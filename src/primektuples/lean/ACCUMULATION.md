@@ -577,7 +577,10 @@ or control characters lifted from small divisors of $W_*$. The
 remaining task is a signed sum of high-conductor terms with a
 specific Jacobi phase and two multiplicative coefficients. Bound
 (9) becomes ineffective when $d=e$, even if both are close to
-$W_*$. This identifies a concrete case to study next.
+$W_*$. The [equal-conductor calculation](EQUAL_CONDUCTOR.md)
+inverts the projection for $d=e$. It distinguishes the first
+singleton endpoint from the next primorial and identifies a
+single triple of conductors under a finer localization.
 
 ## 7. Numerical chain
 

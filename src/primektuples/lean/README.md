@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 537 |
-| Proved completely (no `sorry`) | 537 |
+| Theorems in the project | 553 |
+| Proved completely (no `sorry`) | 553 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -93,6 +93,14 @@ the final step. The remaining endpoint discrepancy is reduced on
 paper to pairs of characters with large conductors. Lean checks
 telescoping, endpoint identities and the conditional limit argument.
 
+The [equal-conductor study](EQUAL_CONDUCTOR.md) inverts the local
+character sums. One prime beyond the singleton endpoint, equal
+conductors carry a limiting weight of about $0.385282$ on the
+signed gap discrepancy. With a larger modulus or shorter intervals
+the problem reduces to one triple of conductors. Lean checks the
+local real matrix identities, matched weights and a conditional
+limit equivalence. The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -158,6 +166,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedDeterminant.lean` | extension | determinant lines, local factors, centering and exceptional gaps | 0 |
 | `BitstringSieve/MixedShortShifts.lean` | extension | partner hit counts, transfer and within-cell covariance | 0 |
 | `BitstringSieve/MixedAccumulation.lean` | extension | accumulated increments, singleton endpoint and grouped counts | 0 |
+| `BitstringSieve/MixedEqualConductor.lean` | extension | unit matching matrices, local projections and matched weights | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

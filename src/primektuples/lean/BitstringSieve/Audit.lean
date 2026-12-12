@@ -10,6 +10,7 @@ import BitstringSieve.MixedTwoBlock
 import BitstringSieve.MixedDeterminant
 import BitstringSieve.MixedShortShifts
 import BitstringSieve.MixedAccumulation
+import BitstringSieve.MixedEqualConductor
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -202,3 +203,11 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.Accumulation.tail_iff
 #print axioms BitstringSieve.Mixed.Accumulation.grouped_error
 #print axioms BitstringSieve.Mixed.Accumulation.character_block
+#print axioms BitstringSieve.Mixed.EqualConductor.mass
+#print axioms BitstringSieve.Mixed.EqualConductor.dilation
+#print axioms BitstringSieve.Mixed.EqualConductor.equal_formula
+#print axioms BitstringSieve.Mixed.EqualConductor.inverse_formula
+#print axioms BitstringSieve.Mixed.EqualConductor.match_weights
+#print axioms BitstringSieve.Mixed.EqualConductor.product_match
+#print axioms BitstringSieve.Mixed.EqualConductor.off_bound
+#print axioms BitstringSieve.Mixed.EqualConductor.comparison_iff
