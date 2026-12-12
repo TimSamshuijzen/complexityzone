@@ -16,6 +16,10 @@ $M_N(\alpha)$. A **trial** is a start satisfying the composite-side
 conditions, before testing $b$. Write $\mathcal T$ for this set of starts.
 For $n\ge3$ a prime partner automatically survives the sieve through $p_n$.
 
+The [short prime shifts study](SHORT_SHIFTS.md) returns to these
+same trials. It evaluates a shorter signed average over gaps and
+gives a within-window covariance test for the fixed-gap slope.
+
 ## What is established
 
 1. **Fixed gap, unconditional Lean proof.** For either orientation, uniformly

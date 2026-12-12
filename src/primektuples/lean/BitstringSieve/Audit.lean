@@ -8,6 +8,7 @@ import BitstringSieve.MixedCancellation
 import BitstringSieve.MixedComplement
 import BitstringSieve.MixedTwoBlock
 import BitstringSieve.MixedDeterminant
+import BitstringSieve.MixedShortShifts
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -187,3 +188,10 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.Determinant.local_factor
 #print axioms BitstringSieve.Mixed.Determinant.center_limit
 #print axioms BitstringSieve.Mixed.Determinant.exceptional_count
+#print axioms BitstringSieve.Mixed.ShortShifts.exchange
+#print axioms BitstringSieve.Mixed.ShortShifts.transfer
+#print axioms BitstringSieve.Mixed.ShortShifts.decompose
+#print axioms BitstringSieve.Mixed.ShortShifts.differences
+#print axioms BitstringSieve.Mixed.ShortShifts.limit_iff
+#print axioms BitstringSieve.Mixed.ShortShifts.cov_sub_cov
+#print axioms BitstringSieve.Mixed.ShortShifts.prime_step

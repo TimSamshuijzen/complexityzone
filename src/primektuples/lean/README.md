@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 514 |
-| Proved completely (no `sorry`) | 514 |
+| Theorems in the project | 525 |
+| Proved completely (no `sorry`) | 525 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -74,6 +74,16 @@ of two centered cofactor tests in specified ranges. For almost all
 even gaps it derives a mean-square estimate and a correction depending
 on the prime divisors of $h$. Lean verifies the finite local counts,
 the progression and the conditional centering argument.
+
+The [short prime shifts study](SHORT_SHIFTS.md) estimates how many
+shifts reach each partner, in mean square over partners. This gives
+a signed mean over shifts of size $X^{2/15+\varepsilon}$. At gap two
+it evaluates the baseline obtained by averaging trials in short
+intervals and residue classes. This predicts the change in covariance
+when one prime is added to the modulus, independently of the unknown
+gap-two count. Lean checks the finite identities and the reduction
+to cancellation within these cells given the baseline limit. The
+analytic estimates are outside Lean.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -138,6 +148,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedComplement.lean` | extension | complementary divisors, block parity and the even-factor criterion | 0 |
 | `BitstringSieve/MixedTwoBlock.lean` | extension | smaller whole blocks, cofactor tests and the two-block residual | 0 |
 | `BitstringSieve/MixedDeterminant.lean` | extension | determinant lines, local factors, centering and exceptional gaps | 0 |
+| `BitstringSieve/MixedShortShifts.lean` | extension | partner hit counts, transfer and within-cell covariance | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

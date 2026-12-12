@@ -406,6 +406,11 @@ range of $H$, since only the singular series needs comparison.
 These equivalences give a benchmark at other determinants. They
 leave the discrepancy at determinant two to be bounded.
 
+The [short-shift continuation](SHORT_SHIFTS.md) estimates the signed
+mean for prime shifts down to $X^{2/15+\varepsilon}$ by counting
+hits at each partner. At gap two it localizes the discrepancy to
+comparisons within the same short interval and residue class.
+
 ## 4. Proof of the mean-square results
 
 The point of using the determinant is that either side supplies

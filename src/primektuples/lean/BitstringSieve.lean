@@ -24,4 +24,5 @@ import BitstringSieve.MixedCancellation
 import BitstringSieve.MixedComplement
 import BitstringSieve.MixedTwoBlock
 import BitstringSieve.MixedDeterminant
+import BitstringSieve.MixedShortShifts
 import BitstringSieve.Audit
