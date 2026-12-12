@@ -106,6 +106,11 @@ $$
 
 No estimate for the total complementary weight is needed here.
 
+The [four-prime determinant study](DETERMINANT.md) develops the
+remaining correlation at gap two. It also refines the average in
+Section 4 below by analyzing individual even gaps outside an
+exceptional set, with a different normalization for each gap.
+
 ## 2. Why the size estimate approaches the limit from above
 
 Let $\gamma$ be Euler's constant. The relevant constants are

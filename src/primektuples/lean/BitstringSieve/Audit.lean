@@ -7,6 +7,7 @@ import BitstringSieve.MixedKernel
 import BitstringSieve.MixedCancellation
 import BitstringSieve.MixedComplement
 import BitstringSieve.MixedTwoBlock
+import BitstringSieve.MixedDeterminant
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -181,3 +182,8 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.TwoBlock.split
 #print axioms BitstringSieve.Mixed.TwoBlock.identity
 #print axioms BitstringSieve.Mixed.TwoBlock.limit_iff
+#print axioms BitstringSieve.Mixed.Determinant.line_iff
+#print axioms BitstringSieve.Mixed.Determinant.product_score
+#print axioms BitstringSieve.Mixed.Determinant.local_factor
+#print axioms BitstringSieve.Mixed.Determinant.center_limit
+#print axioms BitstringSieve.Mixed.Determinant.exceptional_count

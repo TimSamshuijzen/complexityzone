@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 505 |
-| Proved completely (no `sorry`) | 505 |
+| Theorems in the project | 514 |
+| Proved completely (no `sorry`) | 514 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -67,6 +67,13 @@ primes from partners with repeated prime factors. At gap two it
 reduces the proposed coefficient $2\log 2$ to a weighted cofactor
 error. The coefficient and its first correction are derived on paper
 for an average over shifts. The fixed-gap cancellation remains open.
+
+The [four-prime determinant study](DETERMINANT.md) writes the two
+factorizations as $rs-pq=\pm h$. At gap two it isolates the correlation
+of two centered cofactor tests in specified ranges. For almost all
+even gaps it derives a mean-square estimate and a correction depending
+on the prime divisors of $h$. Lean verifies the finite local counts,
+the progression and the conditional centering argument.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -130,6 +137,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedCancellation.lean` | extension | compare the Möbius tail with the weight on rough composites | 0 |
 | `BitstringSieve/MixedComplement.lean` | extension | complementary divisors, block parity and the even-factor criterion | 0 |
 | `BitstringSieve/MixedTwoBlock.lean` | extension | smaller whole blocks, cofactor tests and the two-block residual | 0 |
+| `BitstringSieve/MixedDeterminant.lean` | extension | determinant lines, local factors, centering and exceptional gaps | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
