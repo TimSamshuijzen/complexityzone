@@ -664,3 +664,9 @@ share trials and are not independent. In particular a negative
 value of $\mathcal B$ at a finite endpoint can be as large in
 magnitude as $\mathcal D$. The data give no uniform upper bound
 for future endpoints.
+
+The [shared-prime study](SHARED_PRIME.md) computes a negative
+term in the local model by averaging the singular series for
+$n,n+d,pn+h,p(n+d)+h$. It gives a per-row normalization and
+a bound for the contribution of arbitrary sparse selections of
+separations to the actual prime correlation.

@@ -13,6 +13,7 @@ import BitstringSieve.MixedAccumulation
 import BitstringSieve.MixedEqualConductor
 import BitstringSieve.MixedJacobiPhases
 import BitstringSieve.MixedAlignment
+import BitstringSieve.MixedSharedPrime
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -235,3 +236,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.Alignment.diagonal_bound
 #print axioms BitstringSieve.Mixed.Alignment.variance_bound
 #print axioms BitstringSieve.Mixed.Alignment.limit_iff
+#print axioms BitstringSieve.Mixed.SharedPrime.forms
+#print axioms BitstringSieve.Mixed.SharedPrime.forbidden_card
+#print axioms BitstringSieve.Mixed.SharedPrime.units
+#print axioms BitstringSieve.Mixed.SharedPrime.residue_factor
+#print axioms BitstringSieve.Mixed.SharedPrime.triangular
+#print axioms BitstringSieve.Mixed.SharedPrime.energy_factor
+#print axioms BitstringSieve.Mixed.SharedPrime.pair_square
+#print axioms BitstringSieve.Mixed.SharedPrime.center_sum
+#print axioms BitstringSieve.Mixed.SharedPrime.sparse
+#print axioms BitstringSieve.Mixed.SharedPrime.variance_iff

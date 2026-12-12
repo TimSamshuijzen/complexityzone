@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 596 |
-| Proved completely (no `sorry`) | 596 |
+| Theorems in the project | 611 |
+| Proved completely (no `sorry`) | 611 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -124,6 +124,15 @@ distinct trials sharing $p$. Lean checks the finite identities,
 inequalities and conditional reduction. The analytic estimates
 and the open correlation are described in the note.
 
+The [study of distinct trials sharing a prime](SHARED_PRIME.md)
+evaluates the contribution of the local singular series to the
+centered distinct-pair count. Its signed average tends to $-1/4$
+per row. For the actual primes a four-form sieve shows that an
+arbitrary sparse set of separations cannot carry a leading error.
+The remaining one-sided correlation bound on ordinary separations
+is open. Lean checks the finite local counts, arithmetic identities
+and variance reduction. The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -192,6 +201,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedEqualConductor.lean` | extension | unit matching matrices, local projections and matched weights | 0 |
 | `BitstringSieve/MixedJacobiPhases.lean` | extension | shifted Jacobi sums, phase powers, discriminants and group splitting | 0 |
 | `BitstringSieve/MixedAlignment.lean` | extension | cofactor rows, rough composites, signed errors and variance | 0 |
+| `BitstringSieve/MixedSharedPrime.lean` | extension | four local forms, triangular weights and centered distinct pairs | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
