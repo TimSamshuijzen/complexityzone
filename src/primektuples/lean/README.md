@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 332 |
-| Proved completely (no `sorry`) | 332 |
+| Theorems in the project | 394 |
+| Proved completely (no `sorry`) | 394 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -31,6 +31,13 @@ lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
 expectation, tends to zero. This holds for every admissible pattern. The study also
 compares varying cutoffs and gives a constant upper bound on the actual-to-expected
 ratio in each prime-square window.
+
+The [quadratic bound for double composites](QUADRATIC.md) treats the two members
+of a twin candidate separately. If each is sieved through `p_n^α`, their joint
+composite count divided by the full expectation is `O((1−α+1/log p_N)²)` for
+`15/16 ≤ α ≤ 1`. Lean checks the reduction to an explicit estimate for
+integer points in residue classes (`Quad.Distribution`). Sections 3–4 of the
+note give a mathematical proof of that input outside Lean.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -78,6 +85,12 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ShortWindows.lean` | extension | an upper bound for each window and an early-stage asymptotic | 0 |
 | `BitstringSieve/LateLoss.lean` | extension | fixed-divisor loss bound, limit, equivalence and sufficient condition | 0 |
 | `BitstringSieve/DepthTransfer.lean` | extension | comparison for nondecreasing stopping indices | 0 |
+| `BitstringSieve/ProductSieve.lean` | extension | upper sieve for the values of a product on a finite set | 0 |
+| `BitstringSieve/FactorBands.lean` | extension | singleton density and prime count in a factor range | 0 |
+| `BitstringSieve/DoubleComposite.lean` | extension | cover double composites by rectangles of factors | 0 |
+| `BitstringSieve/Grid.lean` | extension | count local residue pairs and derive divisibility estimates | 0 |
+| `BitstringSieve/MovingPairs.lean` | extension | separate moving cutoffs for the two members | 0 |
+| `BitstringSieve/Quadratic.lean` | extension | normalized product bound under `Quad.Distribution` | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

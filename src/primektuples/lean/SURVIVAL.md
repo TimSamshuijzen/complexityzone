@@ -268,6 +268,11 @@ $O((1-\alpha)^2 E_N)$ in the limit $N\to\infty$ followed by
 $\alpha\uparrow1$. The proved transfer bound controls the sum of those two
 columns at order $1-\alpha$. It does not supply the extra factor.
 
+The [follow-up study](QUADRATIC.md) proves the quadratic upper bound and
+allows different exponents for the two members. Lean verifies the reduction
+to a count of points on a modular hyperbola. The note proves the remaining
+estimate and reports a larger experiment with 100 pairs of cutoffs.
+
 ## Reproduce the experiments
 
 From this directory with Python 3 and NumPy installed,

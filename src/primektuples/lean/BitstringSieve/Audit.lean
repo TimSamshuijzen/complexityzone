@@ -1,5 +1,6 @@
 import BitstringSieve.DepthTransfer
 import BitstringSieve.ShortWindows
+import BitstringSieve.Quadratic
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -146,3 +147,9 @@ run_cmd do
 #print axioms BitstringSieve.depth_transfer
 #print axioms BitstringSieve.Depth.boundary_log_bound
 #print axioms BitstringSieve.stageRatio_sub_tendsto_zero
+#print axioms BitstringSieve.Quad.sift_upper
+#print axioms BitstringSieve.Quad.badPairs_card
+#print axioms BitstringSieve.Quad.level_of_grid
+#print axioms BitstringSieve.Quad.doubles_bound
+#print axioms BitstringSieve.Quad.moving_bound
+#print axioms BitstringSieve.Quad.quadratic_bound

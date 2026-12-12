@@ -16,4 +16,5 @@ import BitstringSieve.Elimination
 import BitstringSieve.LateLoss
 import BitstringSieve.DepthTransfer
 import BitstringSieve.ShortWindows
+import BitstringSieve.Quadratic
 import BitstringSieve.Audit
