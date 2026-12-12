@@ -133,10 +133,10 @@
   <h1>Primorial Scope</h1>
   <nav aria-label="View controls">
     <div class="views" role="group" aria-label="Projection">
-      <button id="flat" aria-label="Flat" title="Flat view" aria-pressed="true">
+      <button id="flat" aria-label="Flat" title="Flat view" aria-pressed="false">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M8 4v10M16 4v10M12 14v6"/></svg><span>Flat</span>
       </button>
-      <button id="cylinder" aria-label="Cylinder" title="Wrap into a cylinder" aria-pressed="false">
+      <button id="cylinder" aria-label="Cylinder" title="Wrap into a cylinder" aria-pressed="true">
         <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 4 15 4 15 0v-13"/></svg><span>Cylinder</span>
       </button>
     </div>
@@ -319,7 +319,7 @@ function vertex(x,y,l,b,r,t,bit) {
 
 let W,H,dpr,fit,span,baseline,k,sinT,cosT,limit,halfArc;
 const initialTilt = .38, cylinderCenter = turn/3n;
-let zoom = 1, center = turn/2n, bend = 0, rolled = false, tilt = initialTilt;
+let zoom = 1, center = cylinderCenter, bend = 1, rolled = true, tilt = initialTilt;
 let hitRows = [], captions = [];
 const maxZoom = () => Math.max(1, Number(primorial)*Math.min(H*.7,W*.62)/fit);
 function camera() {
