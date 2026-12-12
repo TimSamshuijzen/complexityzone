@@ -646,7 +646,7 @@ function annotations() {
         ink.font = '13px Consolas, "Liberation Mono", monospace';
         ink.fillStyle = '#455468';
         ink.textAlign = 'left';
-        ink.fillText(row.n+' bits',right+len+10,labelY+1);
+        ink.fillText(row.n+'',right+len+10,labelY+1);
       }
       ink.stroke();
       ink.translate(left-len-(mobile ? 14 : 21),labelY);
@@ -710,11 +710,11 @@ function inspect(x,y) {
   const i = hit.start + BigInt(Math.floor((arc-hit.boundary)/hit.size)+1);
   const {row,index,factor} = cellInfo(hit.row,i);
   const prime = !factor && isPrime(index);
-  $('bit').textContent = factor ? '0 · Not coprime' :
-    '1 · Coprime, '+(!prime ? 'not prime' : index < exactBelow ? 'prime' : 'probable prime');
-  $('index').textContent = 'Index '+index.toLocaleString('en-US');
+  $('bit').textContent = factor ? 'Not coprime' :
+    'Coprime, '+(!prime ? 'not prime' : index < exactBelow ? 'prime' : 'probable prime');
+  $('index').textContent = ''+index.toLocaleString('en-US');
   $('factor').textContent = factor ? 'Least prime factor is '+factor : 'No prime up to '+row.p+' divides this index.';
-  $('period').textContent = row.p+'# = '+row.n.toLocaleString('en-US')+' bits';
+  $('period').textContent = row.p+'# = '+row.n.toLocaleString('en-US')+'';
   box.hidden = false;
   box.style.left = clamp(x+16,8,W-box.offsetWidth-8)+'px';
   box.style.top = (y+box.offsetHeight+16>H ? Math.max(4,y-box.offsetHeight-16) : y+16)+'px';
