@@ -536,6 +536,13 @@ still control the signed alignment between those coefficients
 and the original forward phase. Empirical cancellation of the
 other harmonics is insufficient to establish the limit.
 
+The [arithmetic alignment study](ALIGNMENT.md) conditions the
+first power on the smaller trial prime. For the prime partner
+test it transfers the discrepancy to a count of two rough
+composites, with an explicit edge term for thin strips. It also
+gives a stronger cancellation criterion using pairs of trials
+that share their smaller prime.
+
 ## 7. Numerical checks
 
 [The phase table](checks/jacobi_phases.csv) keeps the whole sample

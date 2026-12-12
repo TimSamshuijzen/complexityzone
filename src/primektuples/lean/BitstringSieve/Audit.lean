@@ -12,6 +12,7 @@ import BitstringSieve.MixedShortShifts
 import BitstringSieve.MixedAccumulation
 import BitstringSieve.MixedEqualConductor
 import BitstringSieve.MixedJacobiPhases
+import BitstringSieve.MixedAlignment
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -222,3 +223,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.JacobiPhases.square_recover
 #print axioms BitstringSieve.Mixed.JacobiPhases.isolate_first
 #print axioms BitstringSieve.Mixed.JacobiPhases.split_groups
+#print axioms BitstringSieve.Mixed.Alignment.factor_row
+#print axioms BitstringSieve.Mixed.Alignment.cofactor_progression
+#print axioms BitstringSieve.Mixed.Alignment.rough_split
+#print axioms BitstringSieve.Mixed.Alignment.count_table
+#print axioms BitstringSieve.Mixed.Alignment.model_margins
+#print axioms BitstringSieve.Mixed.Alignment.row_smoothing
+#print axioms BitstringSieve.Mixed.Alignment.signed_rows
+#print axioms BitstringSieve.Mixed.Alignment.mass_bound
+#print axioms BitstringSieve.Mixed.Alignment.distinct_pairs
+#print axioms BitstringSieve.Mixed.Alignment.diagonal_bound
+#print axioms BitstringSieve.Mixed.Alignment.variance_bound
+#print axioms BitstringSieve.Mixed.Alignment.limit_iff
