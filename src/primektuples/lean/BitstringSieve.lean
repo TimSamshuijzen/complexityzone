@@ -27,4 +27,5 @@ import BitstringSieve.MixedDeterminant
 import BitstringSieve.MixedShortShifts
 import BitstringSieve.MixedAccumulation
 import BitstringSieve.MixedEqualConductor
+import BitstringSieve.MixedJacobiPhases
 import BitstringSieve.Audit

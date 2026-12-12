@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 553 |
-| Proved completely (no `sorry`) | 553 |
+| Theorems in the project | 570 |
+| Proved completely (no `sorry`) | 570 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -101,6 +101,17 @@ the problem reduces to one triple of conductors. Lean checks the
 local real matrix identities, matched weights and a conditional
 limit equivalence. The analytic estimates are outside Lean.
 
+The [Jacobi phase study](JACOBI_PHASES.md) fixes the character
+coefficients of the maximal triple and varies the power of its
+normalized phase. At the earlier resolutions the cosine and
+$i$ times the sine each carry half the discrepancy up to an error
+smaller than $X$ times any fixed inverse log power. With shorter
+intervals or a larger primorial, only the first power can contribute
+at the target scale in any fixed Laurent polynomial. Its cancellation
+remains open. Lean checks the local identities, the finite splitting
+formulas and a conditional limit argument. The analytic bounds are
+proved in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -167,6 +178,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedShortShifts.lean` | extension | partner hit counts, transfer and within-cell covariance | 0 |
 | `BitstringSieve/MixedAccumulation.lean` | extension | accumulated increments, singleton endpoint and grouped counts | 0 |
 | `BitstringSieve/MixedEqualConductor.lean` | extension | unit matching matrices, local projections and matched weights | 0 |
+| `BitstringSieve/MixedJacobiPhases.lean` | extension | shifted Jacobi sums, phase powers, discriminants and group splitting | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -11,6 +11,7 @@ import BitstringSieve.MixedDeterminant
 import BitstringSieve.MixedShortShifts
 import BitstringSieve.MixedAccumulation
 import BitstringSieve.MixedEqualConductor
+import BitstringSieve.MixedJacobiPhases
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -211,3 +212,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.EqualConductor.product_match
 #print axioms BitstringSieve.Mixed.EqualConductor.off_bound
 #print axioms BitstringSieve.Mixed.EqualConductor.comparison_iff
+#print axioms BitstringSieve.Mixed.JacobiPhases.shifted_jacobi
+#print axioms BitstringSieve.Mixed.JacobiPhases.shift_unit
+#print axioms BitstringSieve.Mixed.JacobiPhases.inverse_shifted
+#print axioms BitstringSieve.Mixed.JacobiPhases.shifted_gauss
+#print axioms BitstringSieve.Mixed.JacobiPhases.phase_unit
+#print axioms BitstringSieve.Mixed.JacobiPhases.inverse_match
+#print axioms BitstringSieve.Mixed.JacobiPhases.shifted_square
+#print axioms BitstringSieve.Mixed.JacobiPhases.square_recover
+#print axioms BitstringSieve.Mixed.JacobiPhases.isolate_first
+#print axioms BitstringSieve.Mixed.JacobiPhases.split_groups

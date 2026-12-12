@@ -517,6 +517,13 @@ $1-\mathbb E_\ell(\chi\psi^\uparrow)(\ell)$ as in
 The remaining problem is to exploit the signed interaction of
 those phases with the prime-product coefficients.
 
+The [Jacobi phase study](JACOBI_PHASES.md) keeps those coefficients
+fixed. At the resolutions used here, reversing the phase on any
+group of primes of product at least $X^\epsilon$ gives a negligible
+sum for each fixed $\epsilon>0$. With shorter intervals or a larger
+primorial it also separates the original phase from every other
+fixed integer power.
+
 ## 6. Direct numerical checks
 
 [The data](checks/equal_conductor.csv) use $P=173,179,709,719$,
