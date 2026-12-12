@@ -677,3 +677,8 @@ The remaining fixed-position question is (5). Even its resolution
 for $k=30$ would control only one of the positive interactions
 in the [corrected test](FIXED_POWER.md#42-a-sufficient-test-at-just-one-fixed-power).
 The parent variance and other joint terms also require bounds.
+
+The [next study](SINGLE_TWIST.md) follows $\chi_{0,2,2}$ from
+(5a) through the shift by $h$. It gives an exact six-character
+formula, removes contributions from small divisors and isolates
+the remaining sum over large factors.

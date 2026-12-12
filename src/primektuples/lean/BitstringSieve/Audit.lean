@@ -17,6 +17,7 @@ import BitstringSieve.MixedSharedPrime
 import BitstringSieve.MixedPrimeSteps
 import BitstringSieve.MixedFixedPower
 import BitstringSieve.MixedBinaryTernary
+import BitstringSieve.MixedSingleTwist
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -294,3 +295,19 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.BinaryTernary.quadratic
 #print axioms BitstringSieve.Mixed.BinaryTernary.log_ratio
 #print axioms BitstringSieve.Mixed.BinaryTernary.curvature
+#print axioms BitstringSieve.Mixed.SingleTwist.eight
+#print axioms BitstringSieve.Mixed.SingleTwist.flip
+#print axioms BitstringSieve.Mixed.SingleTwist.table
+#print axioms BitstringSieve.Mixed.SingleTwist.twenty_seven
+#print axioms BitstringSieve.Mixed.SingleTwist.cubic
+#print axioms BitstringSieve.Mixed.SingleTwist.five
+#print axioms BitstringSieve.Mixed.SingleTwist.six_terms
+#print axioms BitstringSieve.Mixed.SingleTwist.six_bound
+#print axioms BitstringSieve.Mixed.SingleTwist.half_period
+#print axioms BitstringSieve.Mixed.SingleTwist.large_factors
+#print axioms BitstringSieve.Mixed.SingleTwist.replace_one
+#print axioms BitstringSieve.Mixed.SingleTwist.replace_both
+#print axioms BitstringSieve.Mixed.SingleTwist.vaughan
+#print axioms BitstringSieve.Mixed.SingleTwist.local_five
+#print axioms BitstringSieve.Mixed.SingleTwist.compare_model
+#print axioms BitstringSieve.Mixed.SingleTwist.quadratic_step

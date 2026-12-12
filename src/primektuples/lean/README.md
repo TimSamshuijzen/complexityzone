@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 661 |
-| Proved completely (no `sorry`) | 661 |
+| Theorems in the project | 677 |
+| Proved completely (no `sorry`) | 677 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -160,6 +160,15 @@ coefficient $\log(9/8)$ after removing the shared diagonal and
 leading terms. Lean checks the six-cell identities, depth summation
 and quadratic calculation. The analytic arguments are in the note.
 
+The [single-character study](SINGLE_TWIST.md) takes one of the
+18 twists and writes it as a sum of six primitive partner twists.
+For each row, removing the small divisors leaves a signed sum on
+composite partners with two large factors. Away from the upper
+edge both forms can be split this way. Cancellation on the
+remaining equation is open. Lean checks the local phase identities,
+factor split and convolution algebra. The analytic estimates
+are in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -232,6 +241,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedPrimeSteps.lean` | extension | finite Fourier projections, residue variance and geometric weights | 0 |
 | `BitstringSieve/MixedFixedPower.lean` | extension | allowed digits, self-pair cancellation and signed variance bounds | 0 |
 | `BitstringSieve/MixedBinaryTernary.lean` | extension | binary and ternary interaction, digit depths and quadratic coefficient | 0 |
+| `BitstringSieve/MixedSingleTwist.lean` | extension | conductor 1080, half-period cancellation and large factors | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
