@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Primorial Scope</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='white'/%3E%3Cpath d='M9 3h14v14H9zM3 19h8v6H3zM21 19h8v6h-8z'/%3E%3Cpath fill='blue' d='M2 27h28v2H2z'/%3E%3C/svg%3E">
+<style>
+  :root {color-scheme:light; --rule:#d8dee8; --quiet:#465366; --blue:#244fdf;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+  * {box-sizing:border-box}
+  body {margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden;
+    background:white; color:#141920; font:14px/1.45 "Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased}
+  button {display:inline-flex; align-items:center; justify-content:center; gap:9px; background:none;
+    color:inherit; font:inherit; font-weight:550; border:0; border-radius:8px; padding:0 12px;
+    cursor:pointer; white-space:nowrap; height:38px; touch-action:manipulation; transition:background .15s,color .15s}
+  button:hover {background:#edf1f7; color:#111}
+  button:active {background:#dce4ef}
+  button:disabled {opacity:.38; cursor:default; background:none}
+  :focus-visible {outline:2px solid var(--blue); outline-offset:3px}
+  svg {width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round;
+    stroke-linejoin:round; flex-shrink:0}
+  .icon {width:38px; padding:0}
+  .sep {width:1px; height:21px; background:var(--rule); margin:0 9px}
+  header, nav, .views, footer, .toolbar, .legend, .legend span, .actions {display:flex; align-items:center}
+  header {padding:0 2.45vw; height:72px; border-bottom:1px solid var(--rule); flex:none; gap:12px; user-select:none}
+  .mark {width:33px; height:33px; stroke:none; fill:black}
+  h1 {font-size:21px; font-weight:620; letter-spacing:-.75px; margin:0}
+  nav {gap:5px; margin-left:auto; color:var(--quiet)}
+  .views {background:#f2f4f8; padding:3px; border:1px solid var(--rule); border-radius:11px; gap:3px}
+  .views button {height:33px; padding:0 15px; font-size:13px}
+  .views button[aria-pressed=true] {background:white; color:var(--blue); box-shadow:0 1px 4px #18264022}
+  #guide {font-size:13px}
+  main {position:relative; flex:1; min-height:0; isolation:isolate; user-select:none; background:#f4f6f9}
+  canvas {position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none}
+  #scene {cursor:var(--cursor,grab)}
+  #scene:active {cursor:grabbing}
+  #labels {pointer-events:none}
+  footer {padding:20px 2.45vw max(20px,env(safe-area-inset-bottom)); gap:2vw; border-top:1px solid var(--rule);
+    justify-content:space-between; color:var(--quiet); font-size:13px; user-select:none}
+  .toolbar {flex:1; min-width:0; gap:7px}
+  .toolbar label {display:grid; flex:none; width:94px; font-size:12px; gap:2px}
+  #scale {font:14px var(--mono); color:#141920}
+  .toolbar .icon {flex:none; border:1px solid var(--rule); width:34px; height:34px}
+  #zoom {appearance:none; flex:1; min-width:0; margin:0 4px; height:38px; touch-action:none;
+    background:transparent; cursor:pointer; --fill:0%;
+    --track:linear-gradient(to right,var(--blue) var(--fill),#d6dce5 var(--fill))}
+  #zoom::-webkit-slider-runnable-track {height:6px; border-radius:6px; background:var(--track)}
+  #zoom::-moz-range-track {height:6px; border-radius:6px; background:var(--track)}
+  #zoom::-webkit-slider-thumb {appearance:none; width:18px; height:18px; border:2px solid white;
+    margin-top:-6px; background:var(--blue); border-radius:50%; box-shadow:0 1px 4px #102e7c55}
+  #zoom::-moz-range-thumb {width:14px; height:14px; border:2px solid white; background:var(--blue);
+    border-radius:50%; box-shadow:0 1px 4px #102e7c55}
+  #zoom:active {cursor:grabbing}
+  #zoom:focus-visible {outline:none}
+  #zoom:focus-visible::-webkit-slider-thumb {outline:2px solid var(--blue); outline-offset:2px}
+  #zoom:focus-visible::-moz-range-thumb {outline:2px solid var(--blue); outline-offset:2px}
+  #dive {height:40px; color:white; background:var(--blue); border-radius:9px; margin-left:7px; padding:0 16px 0 13px;
+    font-weight:600; font-size:14px}
+  #dive:hover:not(:disabled) {background:#183cba}
+  #dive svg {stroke-width:2}
+  .legend {gap:4px; align-items:flex-start; flex-direction:column; padding-right:2vw; border-right:1px solid var(--rule)}
+  .legend span {gap:8px}
+  .legend i {width:14px; height:14px; border-radius:2px; background:black}
+  .legend i.zero {background:white; border:1px solid #828282}
+  [hidden] {display:none!important}
+  #inspect,dialog {background:white; border:1px solid var(--rule); color:#141920;
+    border-radius:14px; box-shadow:0 12px 50px #10204029}
+  #inspect {position:absolute; z-index:1; padding:15px 19px; min-width:min(230px,90%); max-width:min(360px,94%);
+    overflow-wrap:anywhere; font-size:13px}
+  #inspect strong {font-weight:600; color:var(--blue)}
+  #index {font:16px/1.5 var(--mono); margin:8px 0 3px}
+  #factor, #period {color:var(--quiet)}
+  #period {font-size:12px; margin-top:5px}
+  #dismiss {position:absolute; right:6px; top:6px; width:30px; height:30px}
+  dialog {padding:26px 30px 28px; width:min(540px,94vw); max-height:90dvh}
+  dialog::backdrop {background:#181f304f; backdrop-filter:blur(6px)}
+  h2 {margin:0 0 12px; font-size:23px; letter-spacing:-.6px}
+  dialog .icon {position:absolute; right:15px; top:15px}
+  p {color:var(--quiet); line-height:1.6; margin:12px 0}
+  a {color:var(--blue); text-underline-offset:3px}
+  #example {margin:18px 0; font:12px var(--mono); color:var(--quiet)}
+  #example div {display:flex; margin:5px 0 10px}
+  #example i {width:calc(100% / 30); aspect-ratio:1; background:white; border:1px solid #888; border-right:0}
+  #example i:last-child {border-right:1px solid #888}
+  #example .one {background:black}
+  #error {position:absolute; top:40%; width:100%; text-align:center; padding:20px}
+  @media(max-width:760px) {
+    header {padding:0 14px; height:62px; gap:8px}
+    h1 {font-size:18px}
+    .mark {width:26px}
+    nav {gap:2px}
+    nav .sep,#guide span {display:none}
+    #guide {width:34px; padding:0}
+    .views button {padding:0 9px; gap:6px}
+    .views svg {width:17px}
+    footer {flex-wrap:wrap; padding:10px 14px max(12px,env(safe-area-inset-bottom)); gap:10px 0}
+    .legend {border:0; padding:0; gap:3px; font-size:12px}
+    .toolbar {order:-1; flex-basis:100%}
+  }
+  @media(max-width:520px) {
+    .views button {height:32px; width:37px}
+    .views span {display:none}
+    .toolbar label {width:77px}
+    #scale {font-size:12px}
+    #dive {font-size:13px; gap:5px; padding:0 10px}
+    dialog {padding:20px}
+  }
+  @media(max-width:365px) {
+    header {padding:0 8px; gap:5px}
+    h1 {font-size:16px}
+    #fullscreen {display:none}
+    #dive svg {display:none}
+  }
+  @media(max-height:570px) {
+    header {height:50px}
+    footer {padding:6px 12px; gap:6px}
+    .legend {display:none}
+    .toolbar {flex-basis:0}
+    .toolbar .icon,#dive {height:32px}
+  }
+  @media(max-height:570px) and (max-width:530px) {
+    .toolbar {flex-basis:100%}
+    .legend {display:flex}
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="mark" viewBox="0 0 34 32" aria-hidden="true">
+    <rect x="9" y="1" width="16" height="16" rx="1.5"/>
+    <path d="M2 19h8v7H2zM24 19h8v7h-8zM0 28h4v3H0zM6 28h3v3H6zM12 28h4v3h-4zM18 28h4v3h-4zM25 28h3v3h-3zM30 28h4v3h-4z"/>
+  </svg>
+  <h1>Primorial Scope</h1>
+  <nav aria-label="View controls">
+    <div class="views" role="group" aria-label="Projection">
+      <button id="flat" aria-label="Flat" title="Flat view" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M8 4v10M16 4v10M12 14v6"/></svg><span>Flat</span>
+      </button>
+      <button id="cylinder" aria-label="Cylinder" title="Wrap into a cylinder" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 4 15 4 15 0v-13"/></svg><span>Cylinder</span>
+      </button>
+    </div>
+    <div class="sep"></div>
+    <button id="guide" title="Guide" aria-label="Guide">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>Guide</span>
+    </button>
+    <button class="icon" id="fullscreen" title="Full screen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+    </button>
+  </nav>
+</header>
+<main>
+  <canvas id="scene" aria-label="Bitstring sieve. Scroll to zoom toward the bottom edge. Drag to move, click a cell for its factors, or double-click to zoom." tabindex="0"></canvas>
+  <canvas id="labels" aria-hidden="true"></canvas>
+  <section id="inspect" hidden aria-live="polite">
+    <button id="dismiss" class="icon" aria-label="Close cell details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+    <strong id="bit"></strong><div id="index"></div><div id="factor"></div><div id="period"></div>
+  </section>
+  <div id="error" hidden>Primorial Scope needs WebGL. Enable hardware acceleration and reload the page.</div>
+</main>
+<footer>
+  <div class="legend">
+    <span><i></i>Coprime (1)</span>
+    <span><i class="zero"></i>Not coprime (0)</span>
+  </div>
+  <div class="toolbar" role="group" aria-label="Zoom controls">
+    <label for="zoom">Zoom<output id="scale" for="zoom" aria-label="Magnification">1×</output></label>
+    <button id="out" class="icon" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <input id="zoom" type="range" min="0" max="10000" value="0" aria-label="Zoom" title="Zoom from the full structure to S₉₇">
+    <button id="in" class="icon" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <div class="actions">
+    <button id="reset" class="icon" aria-label="Reset view" title="Reset view (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .8 6"/></svg></button>
+    <button id="dive" title="Zoom to the next finer row (D)"><svg viewBox="0 0 24 24"><path d="m6 6 6 6 6-6M6 12l6 6 6-6"/></svg>Zoom deeper</button>
+  </div>
+</footer>
+<dialog id="info" aria-labelledby="heading">
+  <button class="icon" id="close" aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  <h2 id="heading">The bitstring sieve</h2>
+  <p>Each row S<sub>p</sub> has p# bits, where p# is the product of all primes up to p. Black cells mark indices coprime to p#. White cells mark indices that share a prime factor with p#. The numbers inside the cells are their positions, starting at 1.</p>
+  <p>To make S₅, repeat S₃ five times. Stretch a second copy so its ones land at 5 and 25. Clear those positions from the repeated row.</p>
+  <div id="example" aria-label="Figure 1, from S₃ to S₅"></div>
+  <p>Each row shifts right by half a cell to align the symmetry axes. The two halves at the edges meet on the cylinder.</p>
+  <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or use <b>Zoom deeper</b> to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
+  <a href="../primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf#page=5" target="_blank" rel="noopener">Read the paper · Figures 1 and 2 ↗</a>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const scene = $('scene'), labels = $('labels'), ink = labels.getContext('2d');
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const TAU = Math.PI * 2;
+const primes = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+let primorial = 1n;
+const rows = primes.map(p => ({p, n:primorial *= BigInt(p)}));
+// One turn is an exact multiple of every row length. Keep positions in this
+// coordinate system until they are local to the viewport, even at 97#.
+const turn = primorial << 40n;
+let height = 0;
+for (let i=rows.length-1; i>=0; --i) {
+  const row = rows[i];
+  row.step = turn / row.n;
+  row.base = height;
+  height += 1 / Number(row.n);
+}
+
+// Testing the visible positions for coprimality is equivalent to running
+// the repeat-and-clear recurrence without materializing the entire string.
+function leastFactor(index, p) {
+  for (const q of primes) {
+    if (q > p) break;
+    if (index % BigInt(q) === 0n) return q;
+  }
+  return 0;
+}
+
+const s3 = [1,0,0,0,1,0];
+const repeat = Array.from({length:30}, (_,i) => s3[i%6]);
+const stretch = repeat.map((_,i) => (i+1)%5 ? 0 : s3[(i+1)/5-1]);
+for (const [label,bits] of [['S₃',s3],['Repeat × 5',repeat],['Stretch × 5',stretch],
+    ['S₅',repeat.map((b,i) => b & (1-stretch[i]))]]) {
+  const strip = document.createElement('div');
+  strip.setAttribute('aria-label',bits.join(''));
+  for (const bit of bits) {
+    const cell = document.createElement('i');
+    if (bit) cell.className = 'one';
+    strip.append(cell);
+  }
+  $('example').append(label,strip);
+}
+
+
+// The mesh uses arc length along a row and distance above the limit line.
+// Increasing curvature from zero to one full turn joins the split end cells.
+const vertexSource = `
+  attribute vec2 position;
+  attribute vec4 edges;
+  attribute float bit;
+  uniform vec2 viewport;
+  uniform vec4 projection; // curvature, sin(tilt), cos(tilt), baseline
+  varying vec4 distanceToEdge;
+  varying vec2 normal;
+  varying float value;
+  void main() {
+    float k = projection.x;
+    float a = position.x*k;
+    normal = vec2(sin(a),cos(a));
+    float x = position.x;
+    float z = 0.0;
+    if (k > 0.0) {
+      x = normal.x / k;
+      float s = sin(a*0.5);
+      z = -2.0*s*s / k;
+    }
+    float y = projection.w - position.y*projection.z + z*projection.y;
+    gl_Position = vec4(x*2.0/viewport.x, 1.0-2.0*y/viewport.y,
+                       -z/(viewport.x*2.0), 1.0);
+    distanceToEdge = edges;
+    value = bit;
+  }`;
+const fragmentSource = `
+  precision highp float;
+  varying vec4 distanceToEdge;
+  varying vec2 normal;
+  varying float value;
+  uniform float bend;
+  void main() {
+    float front = normal.y;
+    // Pure black and white on the plane. Neutral lighting reveals curvature.
+    float paper = 1.0-value;
+    float light = max(0.0,0.92*front - 0.39*normal.x);
+    float lit = paper*(0.62+0.38*light) + 0.13*pow(light,14.0)
+              + 0.08*pow(1.0-abs(front),3.0);
+    if (front < 0.0) lit = paper*(0.45+0.21*abs(front));
+    float shade = mix(paper,lit,bend);
+    vec2 edge = min(distanceToEdge.xy,distanceToEdge.zw);
+    float d = min(edge.x * max(0.08,abs(front)),edge.y);
+    float line = 1.0-smoothstep(0.05,1.0,d);
+    gl_FragColor = vec4(vec3(mix(shade,0.42,line*0.88)),1.0);
+  }`;
+
+const gl = scene.getContext('webgl', {alpha:true, antialias:true, depth:true});
+let program, buffer, uniforms;
+function initGL() {
+  if (!gl) { $('error').hidden = false; return; }
+  program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  for (const [name,size,offset] of [['position',2,0],['edges',4,2],['bit',1,6]]) {
+    const attr = gl.getAttribLocation(program,name);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr,size,gl.FLOAT,false,28,offset*4);
+  }
+  uniforms = {};
+  for (const name of ['viewport','projection','bend']) {
+    uniforms[name] = gl.getUniformLocation(program,name);
+  }
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+}
+let mesh = new Float32Array(131072), used;
+function vertex(x,y,l,b,r,t,bit) {
+  mesh[used++] = x;
+  mesh[used++] = y;
+  mesh[used++] = x-l;
+  mesh[used++] = y-b;
+  mesh[used++] = r-x;
+  mesh[used++] = t-y;
+  mesh[used++] = bit;
+}
+
+let W,H,dpr,fit,span,baseline,k,sinT,cosT,limit,halfArc;
+const initialTilt = .38, cylinderCenter = turn/3n;
+let zoom = 1, center = turn/2n, bend = 0, rolled = false, tilt = initialTilt;
+let hitRows = [], captions = [];
+const maxZoom = () => Math.max(1, Number(primorial)*Math.min(H*.7,W*.62)/fit);
+function camera() {
+  const pad = W < 600 ? 38 : W < 900 ? 81 : 145;
+  const innerH = H - clamp(H*.115,28,100);
+  fit = Math.min(W - 2*pad,innerH/height);
+  const angle = tilt*bend;
+  sinT = Math.sin(angle);
+  cosT = Math.cos(angle);
+  const arc = Math.max(.0000001,TAU*bend);
+  const rise = (1-Math.cos(arc/2))/arc*sinT;
+  const fullHeight = height*cosT + rise;
+  const fullWidth = 2*Math.sin(Math.min(Math.PI/2,arc/2))/arc;
+  const unit = Math.min((W-2*pad)/fullWidth,innerH/fullHeight);
+  span = unit*zoom;
+  k = TAU*bend/span;
+  const upright = (H+unit*fullHeight)/2;
+  baseline = upright + Math.max(0,H*.87-upright)*clamp((zoom-1)/2,0,1);
+  // Only the near face can be visible once the upper rim is offscreen.
+  const cropped = k && span*height*cosT > H && k*W*.5 < .995;
+  halfArc = cropped ? Math.asin(W*k*.5)/k + 1 : Math.min(span/2, k ? Infinity : W/2+1);
+  limit = k ? Math.sin(Math.min(Math.PI/2,k*span*.5))/k : span*.5;
+}
+function project(x,y) {
+  const a = k*x;
+  const z = k ? -2*Math.sin(a/2)**2/k : 0;
+  return [W/2 + (k ? Math.sin(a)/k : x), baseline-y*cosT+z*sinT];
+}
+function arcAt(px) {
+  const x = clamp(px-W/2,-limit,limit);
+  return k ? Math.asin(clamp(k*x,-1,1))/k : x;
+}
+function offset(pixels) {
+  return BigInt(Math.round(pixels*Number(turn)/span));
+}
+function normalize() {
+  if (rolled) {
+    center = (center%turn+turn)%turn;
+  } else {
+    const margin = span <= W ? turn/2n : offset(W/2);
+    if (center < margin) center = margin;
+    if (center > turn-margin) center = turn-margin;
+  }
+}
+function resize() {
+  W = Math.max(120,scene.clientWidth);
+  H = Math.max(110,scene.clientHeight);
+  dpr = Math.min(3,window.devicePixelRatio || 1);
+  for (const c of [scene,labels]) {
+    c.width = Math.round(W*dpr);
+    c.height = Math.round(H*dpr);
+  }
+  ink.setTransform(dpr,0,0,dpr,0,0);
+  camera();
+  zoom = Math.min(zoom,maxZoom());
+  targetZoom = Math.min(targetZoom,maxZoom());
+  draw();
+}
+function cellInfo(row,i) {
+  const index = ((i-1n)%row.n+row.n)%row.n+1n;
+  const factor = leastFactor(index,row.p);
+  return {row,index,factor};
+}
+
+// Clip on the CPU before uploading. A single cell in an earlier row can
+// be orders of magnitude larger than the entire screen at high zoom.
+function buildRow(row,b,size) {
+  const t = b+size, top = Math.min(t,(baseline+2)/cosT);
+  // Measure from the nearest boundary, so even a boundary inside a huge
+  // cell pair can be located with subpixel accuracy.
+  const start = center/row.step;
+  const boundary = Number(row.step/2n-center%row.step)/Number(row.step)*size;
+  const first = Math.floor((-halfArc-boundary)/size)+1;
+  const last = Math.ceil((halfArc-boundary)/size);
+  hitRows.push({row,b,t,size,start,boundary});
+  for (let j=first; j<=last; j++) {
+    const l = boundary+(j-1)*size, r = boundary+j*size;
+    const left = Math.max(-halfArc,l), right = Math.min(halfArc,r);
+    if (left >= right) continue;
+    const cell = cellInfo(row,start+BigInt(j));
+    const bit = cell.factor ? 0 : 1;
+    const pieces = Math.max(1,Math.ceil((right-left)*k*60));
+    if (used+pieces*42 > mesh.length) {
+      const next = new Float32Array(mesh.length*2);
+      next.set(mesh);
+      mesh = next;
+    }
+    for (let i=0; i<pieces; i++) {
+      const a = left+(right-left)*i/pieces;
+      const c = left+(right-left)*(i+1)/pieces;
+      vertex(a,b,l,b,r,t,bit); vertex(c,b,l,b,r,t,bit); vertex(a,top,l,b,r,t,bit);
+      vertex(a,top,l,b,r,t,bit); vertex(c,b,l,b,r,t,bit); vertex(c,top,l,b,r,t,bit);
+    }
+    if (size >= 12) {
+      const clipX = k ? Math.min(halfArc,Math.PI/(2*k)) : halfArc;
+      const a = Math.max(left,-clipX), c = Math.min(right,clipX);
+      if (c-a < 10) continue;
+      const reserve = W/2-limit < (W<600 ? 30 : 62) && size*cosT>=26 ? 53 : 0;
+      const startX = Math.max(0,project(a,0)[0]);
+      const x1 = Math.min(W,project(c,0)[0]);
+      let index = cell.index.toString();
+      const needsSpace = (startX+x1)/2 - index.length*7.5 < reserve;
+      const x0 = needsSpace ? Math.max(reserve,startX) : startX;
+      const width = x1-x0;
+      if (width < 10) continue;
+      const mid = arcAt((x0+x1)/2);
+      const maxY = Math.min(t,project(mid,0)[1]/cosT);
+      const chars = Math.floor((width-6)/(12*.62));
+      if (index.length > chars && chars >= 6) index = '…'+index.slice(1-chars);
+      const fontSize = Math.min(24, Math.max(11,size*.44),width/(index.length*.63+.75),
+                                (maxY-b)*cosT*.65);
+      if (fontSize < 9 || Math.cos(k*mid)<.26) continue;
+      const [px,py] = project(mid,(b+maxY)/2);
+      captions.push({px,py,index,bit,fontSize,angle:Math.atan(-sinT*Math.tan(k*mid))});
+    }
+  }
+}
+
+function renderMesh() {
+  used = 0;
+  hitRows = [];
+  captions = [];
+  for (const row of rows) {
+    const size = span/Number(row.n);
+    if (size < 1.15) break;
+    const bottom = row.base*span;
+    if (bottom*cosT < baseline) buildRow(row,bottom,size);
+  }
+  gl.viewport(0,0,scene.width,scene.height);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform2f(uniforms.viewport,W,H);
+  gl.uniform4f(uniforms.projection,k,sinT,cosT,baseline);
+  gl.uniform1f(uniforms.bend,bend);
+  gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,used),gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.TRIANGLES,0,used/7);
+}
+
+
+function annotations() {
+  ink.clearRect(0,0,W,H);
+  ink.textAlign = 'center';
+  ink.textBaseline = 'middle';
+  for (const {px,py,index,bit,fontSize,angle} of captions) {
+    ink.save();
+    ink.translate(px,py);
+    ink.rotate(angle);
+    ink.fillStyle = bit ? '#fff' : '#000';
+    ink.font = '500 '+fontSize+'px Consolas, "Liberation Mono", monospace';
+    ink.fillText(index,0,1);
+    ink.restore();
+  }
+
+  // The split cells at the seam have no mesh edge of their own.
+  if (!bend && span <= W) {
+    ink.beginPath();
+    for (const x of [W/2-limit,W/2+limit]) {
+      ink.moveTo(x,baseline-height*span);
+      ink.lineTo(x,baseline);
+    }
+    ink.strokeStyle = '#888';
+    ink.lineWidth = 1;
+    ink.stroke();
+  }
+  // Show the inside rim only when the sheet has begun to curve.
+  if (bend && span*height*cosT < H) {
+    ink.beginPath();
+    for (let i=0; i<=360; i++) ink.lineTo(...project((i/180-1)*halfArc,height*span));
+    ink.lineWidth = 1;
+    ink.strokeStyle = 'rgba(115,115,115,'+bend*.75+')';
+    ink.stroke();
+  }
+  // The convergence line stands for rows finer than a display pixel.
+  ink.save();
+  ink.beginPath();
+  const end = k ? Math.min(halfArc,Math.PI/(2*k)) : halfArc;
+  for (let i=0; i<=180; i++) ink.lineTo(...project((i/90-1)*end,0));
+  ink.strokeStyle = '#0000ff';
+  ink.lineWidth = 2;
+  ink.stroke();
+  ink.restore();
+
+  const mobile = W<600;
+  const edge = Math.min(limit,W*.5);
+  const inline = W/2-edge < (mobile ? 30 : 62);
+  const rim = arcAt(W/2-edge);
+  let previous = -100;
+  for (const {row,b,t,size} of hitRows) {
+    const bottom = project(rim,b)[1];
+    const top = Math.max(0,project(rim,t)[1]);
+    const y = (bottom+top)/2;
+    if (bottom-top < 2 || (inline && bottom-top < 26)) continue;
+    const labelY = Math.max(y,previous+24);
+    if (labelY > H-12 || labelY > y+27) continue;
+    previous = labelY;
+    const left = W/2-edge, right = W/2+edge;
+    ink.save();
+    if (!inline) {
+      ink.strokeStyle = '#929caa';
+      ink.lineWidth = 1;
+      const len = mobile ? 8 : 26;
+      ink.beginPath();
+      ink.moveTo(left-4,y);
+      ink.lineTo(left-len*.72,labelY);
+      ink.lineTo(left-len,labelY);
+      if (W-right >= 110 && row.n < 100000n) {
+        ink.moveTo(right+4,y);
+        ink.lineTo(right+len*.72,labelY);
+        ink.lineTo(right+len,labelY);
+        ink.font = '13px Consolas, "Liberation Mono", monospace';
+        ink.fillStyle = '#455468';
+        ink.textAlign = 'left';
+        ink.fillText(row.n+' bits',right+len+10,labelY+1);
+      }
+      ink.stroke();
+      ink.translate(left-len-(mobile ? 14 : 21),labelY);
+      ink.fillStyle = '#283444';
+    } else {
+      ink.translate(27,labelY);
+      ink.fillStyle = '#ecf0f7';
+      ink.beginPath();
+      ink.roundRect(-20,-12,40,24,5);
+      ink.fill();
+      ink.fillStyle = '#283444';
+    }
+    const small = mobile || inline;
+    ink.textAlign = 'center';
+    ink.font = 'italic '+(small?16:21)+'px Georgia, serif';
+    ink.fillText('S',row.p<10 ? -3 : -6,0);
+    ink.font = (small?10:12)+'px "Segoe UI", sans-serif';
+    ink.fillText(row.p,6,5);
+    ink.restore();
+  }
+}
+
+function scaleText(z) {
+  if (z >= 1e6) {
+    const power = Math.floor(Math.log10(z));
+    return +(z/10**power).toPrecision(3)+'×10'+String(power).replace(/./g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])+'×';
+  }
+  return (+z.toPrecision(3)).toLocaleString('en-US')+'×';
+}
+function draw() {
+  if (!gl || gl.isContextLost()) return;
+  $('inspect').hidden = true;
+  camera();
+  normalize();
+  renderMesh();
+  annotations();
+  $('scale').value = scaleText(zoom);
+  const fraction = Math.log(zoom)/Math.log(maxZoom());
+  slider.valueAsNumber = fraction*slider.max;
+  slider.style.setProperty('--fill',100*fraction+'%');
+  slider.setAttribute('aria-valuetext',$('scale').value);
+  $('out').disabled = zoom<=1;
+  $('in').disabled = $('dive').disabled = zoom>=maxZoom();
+  const canDrag = rolled || span>W;
+  scene.style.setProperty('--cursor',canDrag ? 'grab' : 'pointer');
+}
+function onHorizon(x,y) {
+  if (zoom>=maxZoom() || Math.abs(x-W/2)>limit) return false;
+  const dy = y-project(arcAt(x),0)[1];
+  return dy>=-1.5 && dy<=10;
+}
+function inspect(x,y) {
+  const box = $('inspect');
+  box.hidden = true;
+  if (Math.abs(x-W/2)>limit) return;
+  if (onHorizon(x,y)) return deeper(x);
+  const arc = arcAt(x);
+  const above = (project(arc,0)[1]-y)/cosT;
+  const hit = hitRows.find(r => above>=r.b && above<r.t);
+  if (!hit) return;
+  const i = hit.start + BigInt(Math.floor((arc-hit.boundary)/hit.size)+1);
+  const {row,index,factor} = cellInfo(hit.row,i);
+  $('bit').textContent = factor ? '0 · Not coprime' : '1 · Coprime';
+  $('index').textContent = 'Index '+index.toLocaleString('en-US');
+  $('factor').textContent = factor ? 'Least prime factor is '+factor : 'No prime up to '+row.p+' divides this index.';
+  $('period').textContent = row.p+'# = '+row.n.toLocaleString('en-US')+' bits';
+  box.hidden = false;
+  box.style.left = clamp(x+16,8,W-box.offsetWidth-8)+'px';
+  box.style.top = (y+box.offsetHeight+16>H ? Math.max(4,y-box.offsetHeight-16) : y+16)+'px';
+}
+
+
+let animation = 0, targetZoom = 1;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function stop() {
+  cancelAnimationFrame(animation);
+  animation = 0;
+  targetZoom = zoom;
+  if (bend !== Number(rolled)) {
+    bend = Number(rolled);
+    draw();
+  }
+}
+function animate(duration, update) {
+  const start = performance.now();
+  function frame(now) {
+    const t = reduced.matches ? 1 : clamp((now-start)/duration,0,1);
+    update(t*t*(3-2*t));
+    draw();
+    animation = t<1 ? requestAnimationFrame(frame) : 0;
+  }
+  frame(start);
+}
+function zoomTo(z,px=W/2,ms=280,home=false) {
+  stop();
+  targetZoom = clamp(z,1,maxZoom());
+  const from = zoom;
+  const anchor = center + offset(arcAt(px));
+  if (home) {
+    center = rolled ? cylinderCenter : turn/2n;
+    tilt = initialTilt;
+  }
+  animate(ms,t=>{
+    zoom = t===1 ? targetZoom : from*(targetZoom/from)**t;
+    camera();
+    if (!home) center = anchor-offset(arcAt(px));
+  });
+}
+function deeper(px=W/2) {
+  const cur = targetZoom;
+  const goal = Math.min(H*.21,W*.17);
+  const next = rows.map(r => Number(r.n)*goal/fit).find(z=>z>cur*1.6);
+  zoomTo(next || maxZoom(),px,640);
+}
+function setRolled(value) {
+  if (value === rolled) return;
+  cancelAnimationFrame(animation);
+  targetZoom = zoom;
+  rolled = value;
+  $('cylinder').setAttribute('aria-pressed',String(rolled));
+  $('flat').setAttribute('aria-pressed',String(!rolled));
+  const startBend = bend, startCenter = center;
+  // At overview scale, turn the seam a little off axis to show both materials.
+  let finish = center;
+  if (zoom === 1) finish = rolled ? cylinderCenter : turn/2n;
+  let shift = finish-startCenter;
+  if (shift>turn/2n) shift -= turn;
+  if (shift< -turn/2n) shift += turn;
+  animate(700,t=>{
+    bend = startBend+(Number(rolled)-startBend)*t;
+    center = startCenter+shift*BigInt(Math.round(t*1000000))/1000000n;
+  });
+}
+// Logarithmic travel keeps all 36 orders of magnitude within reach.
+const slider = $('zoom');
+slider.oninput = () => {
+  const fraction = slider.valueAsNumber/slider.max;
+  stop();
+  zoom = targetZoom = maxZoom()**fraction;
+  draw();
+};
+$('in').onclick = () => zoomTo(targetZoom*2);
+$('out').onclick = () => zoomTo(targetZoom/2);
+$('dive').onclick = () => deeper();
+$('reset').onclick = () => zoomTo(1,W/2,480,true);
+$('flat').onclick = () => setRolled(false);
+$('cylinder').onclick = () => setRolled(true);
+$('dismiss').onclick = () => $('inspect').hidden = true;
+$('guide').onclick = () => { $('inspect').hidden = true; $('info').showModal(); };
+$('close').onclick = () => $('info').close();
+$('info').onclick = e=>{
+  const rect = $('info').getBoundingClientRect();
+  if (e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) $('info').close();
+};
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+};
+document.addEventListener('fullscreenchange',()=>{
+  const full = !!document.fullscreenElement;
+  const button = $('fullscreen');
+  button.title = full ? 'Exit full screen' : 'Full screen';
+  button.setAttribute('aria-label',button.title);
+  button.querySelector('path').setAttribute('d',full ?
+    'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5');
+});
+
+scene.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const delta = e.deltaY*(e.deltaMode===1 ? 18 : e.deltaMode===2 ? H : 1);
+  zoomTo(targetZoom*Math.exp(clamp(-delta*(e.ctrlKey ? .012 : .0035),-1,1)),e.offsetX,135);
+},{passive:false});
+scene.ondblclick = e=>zoomTo(targetZoom*3,e.offsetX,350);
+
+const pointers = new Map();
+let moved, down, lastTap;
+function point(e) {
+  const rect = scene.getBoundingClientRect();
+  return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+}
+function gesture() {
+  const [a,b] = pointers.values();
+  return b ? {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+           : {...a,d:1};
+}
+scene.onpointerdown = e=>{
+  if (e.button!==0) return;
+  stop();
+  scene.setPointerCapture(e.pointerId);
+  down = point(e);
+  pointers.set(e.pointerId,down);
+  moved = pointers.size>1;
+};
+scene.onpointermove = e=>{
+  if (!pointers.has(e.pointerId)) {
+    scene.style.cursor = onHorizon(e.offsetX,e.offsetY) ? 'zoom-in' : '';
+    return;
+  }
+  scene.style.cursor = '';
+  const old = gesture(), pt = point(e);
+  if (!moved && Math.hypot(pt.x-down.x,pt.y-down.y)<4) return;
+  moved = true;
+  pointers.set(e.pointerId,pt);
+  const now = gesture();
+  if (pointers.size>1) {
+    const anchor = center+offset(arcAt(old.x));
+    zoom = targetZoom = clamp(zoom*now.d/old.d,1,maxZoom());
+    camera();
+    center = anchor-offset(arcAt(now.x));
+  } else {
+    center -= offset(now.x-old.x);
+    if (rolled) tilt = clamp(tilt-(now.y-old.y)/H*1.6,.035,1.05);
+  }
+  draw();
+};
+scene.onpointerup = e=>{
+  if (!pointers.delete(e.pointerId) || moved) return;
+  const pt = point(e);
+  if (e.pointerType==='touch') {
+    const time = performance.now();
+    if (lastTap && time-lastTap.time<350 && Math.hypot(pt.x-lastTap.x,pt.y-lastTap.y)<30) {
+      lastTap = null;
+      zoomTo(zoom*3,pt.x,350);
+      return;
+    }
+    lastTap = {...pt,time};
+  }
+  inspect(pt.x,pt.y);
+};
+scene.onlostpointercapture = scene.onpointercancel = e=>pointers.delete(e.pointerId);
+document.addEventListener('keydown',e=>{
+  if ($('info').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === slider && e.key.startsWith('Arrow')) return;
+  switch (e.key.toLowerCase()) {
+    case 'escape': $('inspect').hidden = true; break;
+    case '+': case '=': $('in').click(); break;
+    case '-': $('out').click(); break;
+    case 'r': $('reset').click(); break;
+    case 'd': deeper(); break;
+    case 'c': setRolled(!rolled); break;
+    case 'arrowup': zoomTo(targetZoom*1.5); break;
+    case 'arrowdown': zoomTo(targetZoom/1.5); break;
+    case 'arrowleft': case 'arrowright':
+      stop();
+      center += offset((e.key==='ArrowRight'?1:-1)*Math.min(span/15,W/8));
+      draw();
+      break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+scene.addEventListener('webglcontextlost',e=>e.preventDefault());
+scene.addEventListener('webglcontextrestored',()=>{initGL();resize();});
+initGL();
+new ResizeObserver(resize).observe(scene);
+window.addEventListener('resize',resize);
+resize();
+</script>
+</body>
+</html>
