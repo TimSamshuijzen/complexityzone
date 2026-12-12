@@ -17,4 +17,6 @@ import BitstringSieve.LateLoss
 import BitstringSieve.DepthTransfer
 import BitstringSieve.ShortWindows
 import BitstringSieve.Quadratic
+import BitstringSieve.MixedSlope
+import BitstringSieve.MixedLoss
 import BitstringSieve.Audit

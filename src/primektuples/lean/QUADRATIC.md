@@ -345,8 +345,10 @@ Combining that prediction with the Hardy–Littlewood prediction
 $PP/E\to e^{2\gamma}/4$ gives a limiting scaled coefficient
 $e^{2\gamma}\approx3.1722$ as the exponents tend to one.
 This is a heuristic. The observed counts are nested and the bound above
-does not determine the coefficient. A concrete next question is whether
-the mixed counts admit a first-order estimate with the expected constant.
+does not determine the coefficient. The [follow-up on the linear term](MIXED.md)
+bounds both mixed counts and isolates the cancellation needed for the
+expected constant at gap two. Section 7 relates their sum to the original
+sieve losses via the quadratic bound above.
 
 ### Reproduce
 

@@ -1,6 +1,8 @@
 import BitstringSieve.DepthTransfer
 import BitstringSieve.ShortWindows
 import BitstringSieve.Quadratic
+import BitstringSieve.MixedSlope
+import BitstringSieve.MixedLoss
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -153,3 +155,11 @@ run_cmd do
 #print axioms BitstringSieve.Quad.doubles_bound
 #print axioms BitstringSieve.Quad.moving_bound
 #print axioms BitstringSieve.Quad.quadratic_bound
+#print axioms BitstringSieve.Mixed.increment_bound
+#print axioms BitstringSieve.Mixed.linear_bound
+#print axioms BitstringSieve.Mixed.mixed_identity
+#print axioms BitstringSieve.Mixed.tailSum_composite
+#print axioms BitstringSieve.Mixed.power_negligible
+#print axioms BitstringSieve.Mixed.slope_iff_tail
+#print axioms BitstringSieve.Mixed.lost_bounds
+#print axioms BitstringSieve.Mixed.lost_remainder

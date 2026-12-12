@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 394 |
-| Proved completely (no `sorry`) | 394 |
+| Theorems in the project | 438 |
+| Proved completely (no `sorry`) | 438 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -38,6 +38,15 @@ composite count divided by the full expectation is `O((1−α+1/log p_N)²)` for
 `15/16 ≤ α ≤ 1`. Lean checks the reduction to an explicit estimate for
 integer points in residue classes (`Quad.Distribution`). Sections 3–4 of the
 note give a mathematical proof of that input outside Lean.
+
+The [linear term for mixed pairs](MIXED.md) separates composite–prime
+from prime–composite starts. Lean proves an unconditional upper bound
+`O(β−α+1/log p_N)` for the normalized loss in either orientation between
+exponents `1/2 ≤ α ≤ β ≤ 1`. It also isolates the signed divisor sum
+that controls the slope and bounds the remaining double composites using
+the quadratic input above. The note derives the predicted slope
+`e^(2γ)/2` per orientation for an average over gaps. The coefficient at
+the single gap two remains open.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -91,6 +100,12 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/Grid.lean` | extension | count local residue pairs and derive divisibility estimates | 0 |
 | `BitstringSieve/MovingPairs.lean` | extension | separate moving cutoffs for the two members | 0 |
 | `BitstringSieve/Quadratic.lean` | extension | normalized product bound under `Quad.Distribution` | 0 |
+| `BitstringSieve/Mixed.lean` | extension | mixed pairs and the first prime that eliminates a start | 0 |
+| `BitstringSieve/MixedBands.lean` | extension | count starts in bands of least prime factors | 0 |
+| `BitstringSieve/MixedLinear.lean` | extension | unconditional linear bound on each interval of exponents | 0 |
+| `BitstringSieve/MixedDivisors.lean` | extension | Möbius identity and signed tail on composite partners | 0 |
+| `BitstringSieve/MixedSlope.lean` | extension | bound higher prime powers and isolate the slope criterion | 0 |
+| `BitstringSieve/MixedLoss.lean` | extension | relate actual sieve losses to both mixed counts and the quadratic bound | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
