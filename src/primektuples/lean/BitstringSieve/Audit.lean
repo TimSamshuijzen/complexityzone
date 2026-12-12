@@ -1,4 +1,5 @@
-import BitstringSieve.Main
+import BitstringSieve.DepthTransfer
+import BitstringSieve.ShortWindows
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -135,3 +136,13 @@ run_cmd do
 #print axioms BitstringSieve.windowSupply_iff
 #print axioms BitstringSieve.infinitelyMany_of_averageWindowRatio
 #print axioms BitstringSieve.infinitelyMany_of_hardyLittlewood
+#print axioms BitstringSieve.Depth.class_estimate
+#print axioms BitstringSieve.early_interval_ratio
+#print axioms BitstringSieve.window_upper
+#print axioms BitstringSieve.lateRatio_log_bound
+#print axioms BitstringSieve.lateRatio_tendsto_zero
+#print axioms BitstringSieve.stageRatio_iff_averageWindowRatio
+#print axioms BitstringSieve.infinitelyMany_of_stageRatio
+#print axioms BitstringSieve.depth_transfer
+#print axioms BitstringSieve.Depth.boundary_log_bound
+#print axioms BitstringSieve.stageRatio_sub_tendsto_zero

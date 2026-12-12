@@ -16,14 +16,21 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 258 |
-| Proved completely (no `sorry`) | 258 |
+| Theorems in the project | 332 |
+| Proved completely (no `sorry`) | 332 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
 
-These numbers are not typed by hand: `BitstringSieve/Audit.lean` computes them during the
-build and stops the build if they change.
+`BitstringSieve/Audit.lean` reports the theorem count during the build. It checks for
+unfinished proofs, unexpected axioms and changes to the status of the seven definitions.
+
+The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
+formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
+lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
+expectation, tends to zero. This holds for every admissible pattern. The study also
+compares varying cutoffs and gives a constant upper bound on the actual-to-expected
+ratio in each prime-square window.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -65,6 +72,12 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/Legendre.lean` | §6, §9 | candidate tuples in an interval at any position: the mean over all positions, Legendre's bound, long windows, an upper bound for the window | 0 |
 | `BitstringSieve/Tests.lean` | §9 | the empty stretch before `p_{n+1}`; the symmetric countermodel | 0 |
 | `BitstringSieve/Main.lean` | §6, §8, §9 | the hypotheses and what follows from them | 0 |
+| `BitstringSieve/SieveScale.lean` | extension | a logarithmic weight for the sieve recurrence | 0 |
+| `BitstringSieve/ClassSieve.lean` | extension | a quantitative sieve estimate uniform in the residue class | 0 |
+| `BitstringSieve/Elimination.lean` | extension | survival histories, witnesses for late losses | 0 |
+| `BitstringSieve/ShortWindows.lean` | extension | an upper bound for each window and an early-stage asymptotic | 0 |
+| `BitstringSieve/LateLoss.lean` | extension | fixed-divisor loss bound, limit, equivalence and sufficient condition | 0 |
+| `BitstringSieve/DepthTransfer.lean` | extension | comparison for nondecreasing stopping indices | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
@@ -134,13 +147,13 @@ prove it. A new mathematical idea is necessary.
 
 ### Why the argument of the paper does not prove it
 
-1. **Scale.** Everything that is proved is about a whole period (length `p_n# ≈ e^{p_n}`)
-   or a whole row (length `p_{n−1}#`). The window has a length of about `4·p_n`. "Uniform at
-   the primorial scale" is true, but it says nothing about one window that is an
-   `e^{−p_n}`-th part of the period. The mean over *all* positions of the window is exactly
-   `A_{k,p_n}` (`sum_intervalCount_period`); the question is about *one* position. The
-   numbers for twin primes show the spread (`checks/intervals.py`; an interval with the
-   length of the window, at every position of the period):
+1. **Scale.** The symmetry and row balance in Sections 7–8 describe a whole period
+   (length `p_n# ≈ e^{p_n}`) or a whole row (length `p_{n−1}#`). The window length
+   `(p_{n+1} − p_n)(p_{n+1} + p_n)` depends on the prime gap and is at least
+   `4·p_n + 4` for `p_n ≥ 3`. The mean over *all* positions of this window is exactly
+   `A_{k,p_n}` (`sum_intervalCount_period`). The question concerns *one* position.
+   The new upper bound (`window_upper`) applies there but allows the count to be zero.
+   For twins, `checks/intervals.py` shows how much the count varies across positions.
 
    | `p_n` | length | mean = `A_{2,p_n}` | min | max | the window itself |
    | --- | --- | --- | --- | --- | --- |
@@ -211,8 +224,7 @@ prove it. A new mathematical idea is necessary.
      no candidate of `S_{p_n}`, and its expected number of candidates, about
      `e^{−γ} · f(x)`, tends to infinity.
 
-   So "large expected number and no mechanism against it" does not imply "not empty". A
-   correct proof must use the length `4·p_n` in a quantitative way.
+   Thus a large expected count alone cannot guarantee a survivor in the chosen window.
 
 ### What was done about it (4 December 2026)
 
@@ -248,16 +260,13 @@ are carried out as follows.
     `(k+2)^n` times as long as the window of the paper, the ratio tends to 1 at every
     position (`longWindow_ratio_tendsto`). Such a window is still a vanishing part of the
     period (for twin primes it is shorter than the period from `p_n = 23` on, and its share
-    tends to 0), so this is a real statement below the primorial scale. *Not done:* the
-    "fundamental lemma" of sieve theory, which gives the same for windows of length `p_n^u`
-    with a large fixed `u`. It needs Brun's sieve, which is not in Mathlib.
-  * *Upper bounds:* partly done. `windowStarts_card_le` bounds the number of candidate
-    tuples in the window of the paper by the sieve with fewer primes; with a good choice of
-    `m` that is about `A_{k,p_n} · (ln p_n / ln ln p_n)^k`. *Not done:* Selberg's bound
-    (a constant times `A_{k,p_n}`), and with it `π_2(x) = O(x / ln² x)` and Brun's theorem.
-    `Mathlib/NumberTheory/SelbergSieve.lean` in Mathlib v4.19 has the definitions and the
-    inequality for a general upper-bound weight, but not Selberg's weights or the final
-    bound.
+    tends to 0). The extension `early_interval_ratio` gives the same limit for any
+    lengths `L → ∞` with `log p_n / log L → 0`. A large fixed power of `p_n` gives a
+    bounded relative error in this argument. Convergence requires a growing exponent.
+  * *Upper bounds.* The later theorem `window_upper` proves that every window in the
+    paper contains at most a constant times `A_{k,p_n}` candidates. Its proof uses
+    the recurrence in `classCount_succ`. The conversion to an explicit logarithmic
+    bound on the global twin count and Brun's theorem remain outside this build.
   * *State of the art* (not formalized): Zhang (2013), Maynard and Tao (2013), Polymath8b
     (2014): for every admissible pattern with 50 members, at least *two* members are prime
     at the same time, infinitely often. Chen (1973): infinitely many primes `p` such that

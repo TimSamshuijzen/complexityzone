@@ -10,4 +10,10 @@ import BitstringSieve.Legendre
 import BitstringSieve.Tests
 import BitstringSieve.SingularSeries
 import BitstringSieve.Main
+import BitstringSieve.SieveScale
+import BitstringSieve.ClassSieve
+import BitstringSieve.Elimination
+import BitstringSieve.LateLoss
+import BitstringSieve.DepthTransfer
+import BitstringSieve.ShortWindows
 import BitstringSieve.Audit
