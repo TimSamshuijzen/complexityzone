@@ -69,6 +69,8 @@
   .legend i.primorial, .legend i.symmetry, .legend i.center {width:3px; margin:0 5.5px; border-radius:1px; background:#db1414}
   .legend i.symmetry {background:#ff8c00}
   .legend i.center {width:2px; margin:0 6px; background:#3374ff}
+  .legend button {width:20px; height:18px; padding:0; margin:-1px 0 -1px auto; border-radius:5px}
+  .legend svg {width:16px; height:16px; stroke-width:2}
   [hidden] {display:none!important}
   #inspect,dialog {background:white; border:1px solid var(--rule); color:#141920;
     border-radius:14px; box-shadow:0 12px 50px #10204029}
@@ -170,8 +172,8 @@
     <span><i></i>Coprime, prime</span>
     <span><i class="gray"></i>Coprime, not prime</span>
     <span><i class="zero"></i>Not coprime</span>
-    <span><i class="primorial"></i>Primorial (p#)</span>
-    <span><i class="symmetry"></i>Symmetry (p#/2)</span>
+    <span><i class="primorial"></i>Primorial (p#)<button id="centerPrimorial" title="Center the primorial line" aria-label="Center the primorial line"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 7l5 5-5 5M21 7l-5 5 5 5"/></svg></button></span>
+    <span><i class="symmetry"></i>Symmetry (p#/2)<button id="centerSymmetry" title="Center the symmetry line" aria-label="Center the symmetry line"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 7l5 5-5 5M21 7l-5 5 5 5"/></svg></button></span>
     <span><i class="center"></i>Zoom center</span>
   </div>
   <div class="toolbar" role="group" aria-label="Zoom controls">
@@ -189,7 +191,7 @@
   <p>To make S₅, repeat S₃ five times. Stretch a second copy so its ones land at 5 and 25. Clear those positions from the repeated row. The figure shows only the bits: black for 1, white for 0.</p>
   <div id="example" aria-label="Figure 1, from S₃ to S₅"></div>
   <p>Each row shifts right by half a cell to align the symmetry axes. The two halves at the edges meet on the cylinder.</p>
-  <p>The red primorial line passes through cell p# of every row (2, 6, 30, 210, …). In the flat view it is split along the two edges. The orange symmetry line passes through cell p#/2 (1, 3, 15, 105, …). The thin blue line marks the zoom center. It follows the pointer over the figure and stays in the middle otherwise. The scroll wheel, slider, buttons and keys all zoom around it.</p>
+  <p>The red primorial line passes through cell p# of every row (2, 6, 30, 210, …). In the flat view it is split along the two edges. The orange symmetry line passes through cell p#/2 (1, 3, 15, 105, …). The thin blue line marks the zoom center. It follows the pointer over the figure and stays in the middle otherwise. The scroll wheel, slider, buttons and keys all zoom around it. The buttons next to the red and orange lines in the legend move that line to the middle, where zooming holds it. For the red line, the flat view rolls into a cylinder.</p>
   <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or press D to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
   <a href="../primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf#page=5" target="_blank" rel="noopener">Read the paper · Figures 1 and 2 ↗</a>
 </dialog>
@@ -769,24 +771,29 @@ function deeper(px=pointerX ?? W/2) {
   const next = rows.map(r => Number(r.n)*goal/fit).find(z=>z>cur*1.6);
   zoomTo(next || maxZoom(),px,640);
 }
-function setRolled(value) {
-  if (value === rolled) return;
+// Bend to a projection and move to a center together, the short way around.
+// A center more than two screens away is jumped to from that distance.
+function travel(value,finish,ms) {
   cancelAnimationFrame(animation);
   targetZoom = zoom;
   rolled = value;
   $('cylinder').setAttribute('aria-pressed',String(rolled));
   $('flat').setAttribute('aria-pressed',String(!rolled));
-  const startBend = bend, startCenter = center;
-  // At overview scale, turn the seam a little off axis to show both materials.
-  let finish = center;
-  if (zoom === 1) finish = rolled ? cylinderCenter : turn/2n;
-  let shift = finish-startCenter;
+  const startBend = bend, reach = offset(2*W);
+  let shift = finish-center;
   if (shift>turn/2n) shift -= turn;
   if (shift< -turn/2n) shift += turn;
-  animate(700,t=>{
+  shift = shift>reach ? reach : shift< -reach ? -reach : shift;
+  const startCenter = finish-shift;
+  animate(ms,t=>{
     bend = startBend+(Number(rolled)-startBend)*t;
     center = startCenter+shift*BigInt(Math.round(t*1000000))/1000000n;
   });
+}
+function setRolled(value) {
+  if (value === rolled) return;
+  // At overview scale, turn the seam a little off axis to show both materials.
+  travel(value,zoom === 1 ? (value ? cylinderCenter : turn/2n) : center,700);
 }
 // Logarithmic travel keeps all 36 orders of magnitude within reach.
 const slider = $('zoom');
@@ -804,6 +811,10 @@ $('out').onclick = () => zoomTo(targetZoom/2);
 $('reset').onclick = () => zoomTo(1,W/2,480,true);
 $('flat').onclick = () => setRolled(false);
 $('cylinder').onclick = () => setRolled(true);
+// The primorial line is at position 0 and the symmetry line half a turn away.
+// The flat view splits the primorial line along its edges, so roll it up.
+$('centerPrimorial').onclick = () => travel(true,0n,rolled ? 600 : 700);
+$('centerSymmetry').onclick = () => travel(rolled,turn/2n,600);
 $('dismiss').onclick = () => $('inspect').hidden = true;
 $('guide').onclick = () => { $('inspect').hidden = true; $('info').showModal(); };
 $('close').onclick = () => $('info').close();
