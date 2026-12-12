@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#333333">
 <title>Primorial Scope</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='white'/%3E%3Cpath d='M9 3h14v14H9zM3 19h8v6H3zM21 19h8v6h-8z'/%3E%3Cpath fill='blue' d='M2 27h28v2H2z'/%3E%3C/svg%3E">
 <style>
@@ -23,7 +23,12 @@
     stroke-linejoin:round; flex-shrink:0}
   .icon {width:38px; padding:0}
   .sep {width:1px; height:21px; background:var(--rule); margin:0 9px}
-  header, nav, .views, footer, .toolbar, .legend, .legend span, .actions {display:flex; align-items:center}
+  .banner {display:flex; align-items:center; flex:none; height:40px; padding:0 14px; background:#333}
+  .banner a {color:#80cccc; text-decoration:none; letter-spacing:.04em;
+    font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .banner a:hover {text-decoration:underline}
+  .banner .crumb {margin-left:clamp(12px,calc(100vw - 280px),60px); font-size:12px; color:#ccc}
+  header, nav, .views, footer, .toolbar, .legend, .legend span {display:flex; align-items:center}
   header {padding:0 2.45vw; height:72px; border-bottom:1px solid var(--rule); flex:none; gap:12px; user-select:none}
   .mark {width:33px; height:33px; stroke:none; fill:black}
   h1 {font-size:21px; font-weight:620; letter-spacing:-.75px; margin:0}
@@ -56,10 +61,6 @@
   #zoom:focus-visible {outline:none}
   #zoom:focus-visible::-webkit-slider-thumb {outline:2px solid var(--blue); outline-offset:2px}
   #zoom:focus-visible::-moz-range-thumb {outline:2px solid var(--blue); outline-offset:2px}
-  #dive {height:40px; color:white; background:var(--blue); border-radius:9px; margin-left:7px; padding:0 16px 0 13px;
-    font-weight:600; font-size:14px}
-  #dive:hover:not(:disabled) {background:#183cba}
-  #dive svg {stroke-width:2}
   .legend {gap:4px; align-items:flex-start; flex-direction:column; padding-right:2vw; border-right:1px solid var(--rule)}
   .legend span {gap:8px}
   .legend i {width:14px; height:14px; border-radius:2px; background:black}
@@ -96,7 +97,7 @@
     .views button {padding:0 9px; gap:6px}
     .views svg {width:17px}
     footer {flex-wrap:wrap; padding:10px 14px max(12px,env(safe-area-inset-bottom)); gap:10px 0}
-    .legend {border:0; padding:0; gap:3px; font-size:12px}
+    .legend {border:0; padding:0; gap:20px; font-size:12px; flex-direction:row; margin:auto}
     .toolbar {order:-1; flex-basis:100%}
   }
   @media(max-width:520px) {
@@ -104,29 +105,26 @@
     .views span {display:none}
     .toolbar label {width:77px}
     #scale {font-size:12px}
-    #dive {font-size:13px; gap:5px; padding:0 10px}
     dialog {padding:20px}
   }
   @media(max-width:365px) {
     header {padding:0 8px; gap:5px}
     h1 {font-size:16px}
     #fullscreen {display:none}
-    #dive svg {display:none}
   }
   @media(max-height:570px) {
     header {height:50px}
     footer {padding:6px 12px; gap:6px}
     .legend {display:none}
     .toolbar {flex-basis:0}
-    .toolbar .icon,#dive {height:32px}
-  }
-  @media(max-height:570px) and (max-width:530px) {
-    .toolbar {flex-basis:100%}
-    .legend {display:flex}
+    .toolbar .icon {height:32px}
   }
 </style>
 </head>
 <body>
+<div id="banner" class="banner">
+  <a href="https://complexity.zone">complexity.zone</a><span class="crumb">Primorial Scope</span>
+</div>
 <header>
   <svg class="mark" viewBox="0 0 34 32" aria-hidden="true">
     <rect x="9" y="1" width="16" height="16" rx="1.5"/>
@@ -170,10 +168,7 @@
     <button id="out" class="icon" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     <input id="zoom" type="range" min="0" max="10000" value="0" aria-label="Zoom" title="Zoom from the full structure to S₉₇">
     <button id="in" class="icon" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-  </div>
-  <div class="actions">
     <button id="reset" class="icon" aria-label="Reset view" title="Reset view (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .8 6"/></svg></button>
-    <button id="dive" title="Zoom to the next finer row (D)"><svg viewBox="0 0 24 24"><path d="m6 6 6 6 6-6M6 12l6 6 6-6"/></svg>Zoom deeper</button>
   </div>
 </footer>
 <dialog id="info" aria-labelledby="heading">
@@ -183,7 +178,7 @@
   <p>To make S₅, repeat S₃ five times. Stretch a second copy so its ones land at 5 and 25. Clear those positions from the repeated row.</p>
   <div id="example" aria-label="Figure 1, from S₃ to S₅"></div>
   <p>Each row shifts right by half a cell to align the symmetry axes. The two halves at the edges meet on the cylinder.</p>
-  <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or use <b>Zoom deeper</b> to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
+  <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or press D to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
   <a href="../primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf#page=5" target="_blank" rel="noopener">Read the paper · Figures 1 and 2 ↗</a>
 </dialog>
 <script>
@@ -579,7 +574,7 @@ function draw() {
   slider.style.setProperty('--fill',100*fraction+'%');
   slider.setAttribute('aria-valuetext',$('scale').value);
   $('out').disabled = zoom<=1;
-  $('in').disabled = $('dive').disabled = zoom>=maxZoom();
+  $('in').disabled = zoom>=maxZoom();
   const canDrag = rolled || span>W;
   scene.style.setProperty('--cursor',canDrag ? 'grab' : 'pointer');
 }
@@ -680,7 +675,6 @@ slider.oninput = () => {
 };
 $('in').onclick = () => zoomTo(targetZoom*2);
 $('out').onclick = () => zoomTo(targetZoom/2);
-$('dive').onclick = () => deeper();
 $('reset').onclick = () => zoomTo(1,W/2,480,true);
 $('flat').onclick = () => setRolled(false);
 $('cylinder').onclick = () => setRolled(true);
