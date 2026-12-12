@@ -61,10 +61,12 @@
   #zoom:focus-visible {outline:none}
   #zoom:focus-visible::-webkit-slider-thumb {outline:2px solid var(--blue); outline-offset:2px}
   #zoom:focus-visible::-moz-range-thumb {outline:2px solid var(--blue); outline-offset:2px}
-  .legend {gap:4px; align-items:flex-start; flex-direction:column; padding-right:2vw; border-right:1px solid var(--rule)}
+  .legend {display:grid; grid:auto auto / auto-flow auto; gap:4px 18px; padding-right:2vw; border-right:1px solid var(--rule)}
   .legend span {gap:8px}
   .legend i {width:14px; height:14px; border-radius:2px; background:black}
   .legend i.zero {background:white; border:1px solid #828282}
+  .legend i.primorial, .legend i.symmetry {width:3px; margin:0 5.5px; border-radius:1px; background:#db1414}
+  .legend i.symmetry {background:#ff8c00}
   [hidden] {display:none!important}
   #inspect,dialog {background:white; border:1px solid var(--rule); color:#141920;
     border-radius:14px; box-shadow:0 12px 50px #10204029}
@@ -97,7 +99,7 @@
     .views button {padding:0 9px; gap:6px}
     .views svg {width:17px}
     footer {flex-wrap:wrap; padding:10px 14px max(12px,env(safe-area-inset-bottom)); gap:10px 0}
-    .legend {border:0; padding:0; gap:20px; font-size:12px; flex-direction:row; margin:auto}
+    .legend {border:0; padding:0; gap:4px 20px; font-size:12px; margin:auto}
     .toolbar {order:-1; flex-basis:100%}
   }
   @media(max-width:520px) {
@@ -162,6 +164,8 @@
   <div class="legend">
     <span><i></i>Coprime (1)</span>
     <span><i class="zero"></i>Not coprime (0)</span>
+    <span><i class="primorial"></i>Primorial (p#)</span>
+    <span><i class="symmetry"></i>Symmetry (p#/2)</span>
   </div>
   <div class="toolbar" role="group" aria-label="Zoom controls">
     <label for="zoom">Zoom<output id="scale" for="zoom" aria-label="Magnification">1×</output></label>
@@ -178,6 +182,7 @@
   <p>To make S₅, repeat S₃ five times. Stretch a second copy so its ones land at 5 and 25. Clear those positions from the repeated row.</p>
   <div id="example" aria-label="Figure 1, from S₃ to S₅"></div>
   <p>Each row shifts right by half a cell to align the symmetry axes. The two halves at the edges meet on the cylinder.</p>
+  <p>The red primorial line passes through cell p# of every row (2, 6, 30, 210, …). In the flat view it is split along the two edges. The orange symmetry line passes through cell p#/2 (1, 3, 15, 105, …).</p>
   <p>Drag the zoom slider to explore the full range down to S₉₇. Select the blue edge or press D to advance one level. Scroll or pinch to zoom, drag to pan or rotate, and select a cell to see its full index. Use +, −, the arrow keys and R to navigate.</p>
   <a href="../primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf#page=5" target="_blank" rel="noopener">Read the paper · Figures 1 and 2 ↗</a>
 </dialog>
@@ -233,11 +238,13 @@ const vertexSource = `
   attribute vec2 position;
   attribute vec4 edges;
   attribute float bit;
+  attribute float mark;
   uniform vec2 viewport;
   uniform vec4 projection; // curvature, sin(tilt), cos(tilt), baseline
   varying vec4 distanceToEdge;
   varying vec2 normal;
   varying float value;
+  varying float axis;
   void main() {
     float k = projection.x;
     float a = position.x*k;
@@ -254,26 +261,39 @@ const vertexSource = `
                        -z/(viewport.x*2.0), 1.0);
     distanceToEdge = edges;
     value = bit;
+    axis = mark;
   }`;
 const fragmentSource = `
   precision highp float;
   varying vec4 distanceToEdge;
   varying vec2 normal;
   varying float value;
+  varying float axis; // 1: primorial line, 2: symmetry line
   uniform float bend;
   void main() {
     float front = normal.y;
     // Pure black and white on the plane. Neutral lighting reveals curvature.
     float paper = 1.0-value;
     float light = max(0.0,0.92*front - 0.39*normal.x);
-    float lit = paper*(0.62+0.38*light) + 0.13*pow(light,14.0)
-              + 0.08*pow(1.0-abs(front),3.0);
-    if (front < 0.0) lit = paper*(0.45+0.21*abs(front));
-    float shade = mix(paper,lit,bend);
+    float diffuse = 0.62+0.38*light;
+    float gloss = 0.13*pow(light,14.0) + 0.08*pow(1.0-abs(front),3.0);
+    if (front < 0.0) {
+      diffuse = 0.45+0.21*abs(front);
+      gloss = 0.0;
+    }
+    float shade = mix(paper,paper*diffuse+gloss,bend);
     vec2 edge = min(distanceToEdge.xy,distanceToEdge.zw);
-    float d = min(edge.x * max(0.08,abs(front)),edge.y);
+    float foreshortening = max(0.08,abs(front));
+    float d = min(edge.x * foreshortening,edge.y);
     float line = 1.0-smoothstep(0.05,1.0,d);
-    gl_FragColor = vec4(vec3(mix(shade,0.42,line*0.88)),1.0);
+    vec3 color = vec3(mix(shade,0.42,line*0.88));
+    // Paint the axis line through the cell center, under the overlay text.
+    if (axis > 0.5) {
+      vec3 ink = axis < 1.5 ? vec3(0.86,0.08,0.08) : vec3(1.0,0.55,0.0);
+      float center = abs(distanceToEdge.x-distanceToEdge.z)*0.5*foreshortening;
+      color = mix(color,mix(ink,ink*diffuse+gloss,bend),1.0-smoothstep(0.75,1.75,center));
+    }
+    gl_FragColor = vec4(color,1.0);
   }`;
 
 const gl = scene.getContext('webgl', {alpha:true, antialias:true, depth:true});
@@ -294,10 +314,10 @@ function initGL() {
   gl.useProgram(program);
   buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  for (const [name,size,offset] of [['position',2,0],['edges',4,2],['bit',1,6]]) {
+  for (const [name,size,offset] of [['position',2,0],['edges',4,2],['bit',1,6],['mark',1,7]]) {
     const attr = gl.getAttribLocation(program,name);
     gl.enableVertexAttribArray(attr);
-    gl.vertexAttribPointer(attr,size,gl.FLOAT,false,28,offset*4);
+    gl.vertexAttribPointer(attr,size,gl.FLOAT,false,32,offset*4);
   }
   uniforms = {};
   for (const name of ['viewport','projection','bend']) {
@@ -307,7 +327,7 @@ function initGL() {
   gl.depthFunc(gl.LEQUAL);
 }
 let mesh = new Float32Array(131072), used;
-function vertex(x,y,l,b,r,t,bit) {
+function vertex(x,y,l,b,r,t,bit,mark) {
   mesh[used++] = x;
   mesh[used++] = y;
   mesh[used++] = x-l;
@@ -315,6 +335,7 @@ function vertex(x,y,l,b,r,t,bit) {
   mesh[used++] = r-x;
   mesh[used++] = t-y;
   mesh[used++] = bit;
+  mesh[used++] = mark;
 }
 
 let W,H,dpr,fit,span,baseline,k,sinT,cosT,limit,halfArc;
@@ -401,8 +422,10 @@ function buildRow(row,b,size) {
     if (left >= right) continue;
     const cell = cellInfo(row,start+BigInt(j));
     const bit = cell.factor ? 0 : 1;
+    // Cells p# and p#/2 are centered on the same two positions in every row.
+    const mark = cell.index === row.n ? 1 : cell.index*2n === row.n ? 2 : 0;
     const pieces = Math.max(1,Math.ceil((right-left)*k*60));
-    if (used+pieces*42 > mesh.length) {
+    if (used+pieces*48 > mesh.length) {
       const next = new Float32Array(mesh.length*2);
       next.set(mesh);
       mesh = next;
@@ -410,8 +433,8 @@ function buildRow(row,b,size) {
     for (let i=0; i<pieces; i++) {
       const a = left+(right-left)*i/pieces;
       const c = left+(right-left)*(i+1)/pieces;
-      vertex(a,b,l,b,r,t,bit); vertex(c,b,l,b,r,t,bit); vertex(a,top,l,b,r,t,bit);
-      vertex(a,top,l,b,r,t,bit); vertex(c,b,l,b,r,t,bit); vertex(c,top,l,b,r,t,bit);
+      vertex(a,b,l,b,r,t,bit,mark); vertex(c,b,l,b,r,t,bit,mark); vertex(a,top,l,b,r,t,bit,mark);
+      vertex(a,top,l,b,r,t,bit,mark); vertex(c,b,l,b,r,t,bit,mark); vertex(c,top,l,b,r,t,bit,mark);
     }
     if (size >= 12) {
       const clipX = k ? Math.min(halfArc,Math.PI/(2*k)) : halfArc;
@@ -454,7 +477,7 @@ function renderMesh() {
   gl.uniform4f(uniforms.projection,k,sinT,cosT,baseline);
   gl.uniform1f(uniforms.bend,bend);
   gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,used),gl.DYNAMIC_DRAW);
-  gl.drawArrays(gl.TRIANGLES,0,used/7);
+  gl.drawArrays(gl.TRIANGLES,0,used/8);
 }
 
 
@@ -472,17 +495,6 @@ function annotations() {
     ink.restore();
   }
 
-  // The split cells at the seam have no mesh edge of their own.
-  if (!bend && span <= W) {
-    ink.beginPath();
-    for (const x of [W/2-limit,W/2+limit]) {
-      ink.moveTo(x,baseline-height*span);
-      ink.lineTo(x,baseline);
-    }
-    ink.strokeStyle = '#888';
-    ink.lineWidth = 1;
-    ink.stroke();
-  }
   // Show the inside rim only when the sheet has begun to curve.
   if (bend && span*height*cosT < H) {
     ink.beginPath();
