@@ -748,3 +748,9 @@ sparse-set Cauchy bound and a conditional variance equivalence.
 The sieve, reciprocal prime sums and asymptotic evaluation in (1)
 are outside Lean. The missing step is the signed upper estimate
 in (4) for the actual prime indicators.
+
+The [next study](PRIME_STEPS.md) shows that the same variance can
+be recovered from a sparse set of separations $d=6kr$ with $r$
+prime, using weights that grow with the multiplier and the prime.
+It gives an equivalent signed test and a separate sufficient test
+on powers of a primorial.

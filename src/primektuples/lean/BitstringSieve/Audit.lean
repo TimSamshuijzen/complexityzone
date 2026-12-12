@@ -14,6 +14,7 @@ import BitstringSieve.MixedEqualConductor
 import BitstringSieve.MixedJacobiPhases
 import BitstringSieve.MixedAlignment
 import BitstringSieve.MixedSharedPrime
+import BitstringSieve.MixedPrimeSteps
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -246,3 +247,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.SharedPrime.center_sum
 #print axioms BitstringSieve.Mixed.SharedPrime.sparse
 #print axioms BitstringSieve.Mixed.SharedPrime.variance_iff
+#print axioms BitstringSieve.Mixed.PrimeSteps.six
+#print axioms BitstringSieve.Mixed.PrimeSteps.centered_lag
+#print axioms BitstringSieve.Mixed.PrimeSteps.wave
+#print axioms BitstringSieve.Mixed.PrimeSteps.orthogonal
+#print axioms BitstringSieve.Mixed.PrimeSteps.project
+#print axioms BitstringSieve.Mixed.PrimeSteps.refine_row
+#print axioms BitstringSieve.Mixed.PrimeSteps.five_lower
+#print axioms BitstringSieve.Mixed.PrimeSteps.subtract_model
+#print axioms BitstringSieve.Mixed.PrimeSteps.increment
+#print axioms BitstringSieve.Mixed.PrimeSteps.geometric
+#print axioms BitstringSieve.Mixed.PrimeSteps.weighted_lower
+#print axioms BitstringSieve.Mixed.PrimeSteps.one_sided

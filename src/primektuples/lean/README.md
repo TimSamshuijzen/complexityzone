@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 611 |
-| Proved completely (no `sorry`) | 611 |
+| Theorems in the project | 627 |
+| Proved completely (no `sorry`) | 627 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -133,6 +133,14 @@ The remaining one-sided correlation bound on ordinary separations
 is open. Lean checks the finite local counts, arithmetic identities
 and variance reduction. The analytic estimates are outside Lean.
 
+The [prime separation study](PRIME_STEPS.md) recovers the variance
+of each long cofactor row using only separations $6kr$ with $r$
+prime, weighted by $k\log r$ and averaged over $k$. Restricting $k$
+to multiples of five reveals the extra variance among three allowed
+classes. A one-sided bound on powers of a primorial would suffice
+for cancellation and remains open. Lean checks the finite identities
+and inequalities. The analytic transfer is proved in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -202,6 +210,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedJacobiPhases.lean` | extension | shifted Jacobi sums, phase powers, discriminants and group splitting | 0 |
 | `BitstringSieve/MixedAlignment.lean` | extension | cofactor rows, rough composites, signed errors and variance | 0 |
 | `BitstringSieve/MixedSharedPrime.lean` | extension | four local forms, triangular weights and centered distinct pairs | 0 |
+| `BitstringSieve/MixedPrimeSteps.lean` | extension | finite Fourier projections, residue variance and geometric weights | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

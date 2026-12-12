@@ -30,4 +30,5 @@ import BitstringSieve.MixedEqualConductor
 import BitstringSieve.MixedJacobiPhases
 import BitstringSieve.MixedAlignment
 import BitstringSieve.MixedSharedPrime
+import BitstringSieve.MixedPrimeSteps
 import BitstringSieve.Audit
