@@ -104,6 +104,11 @@ The cancellation condition involves only **proper divisors of composite
 partners**. Its terms have both signs. A bound for the sum of their
 absolute values would lose the cancellation we need.
 
+The [cancellation study](CANCELLATION.md) replaces this tail by a sum
+over squarefree composite partners with large prime factors. It proves
+that a suitable signed weight cancels on the discarded small-factor
+set and specifies which remaining products can have negative weight.
+
 ### Lean status
 
 All names below are in `BitstringSieve.Mixed`.

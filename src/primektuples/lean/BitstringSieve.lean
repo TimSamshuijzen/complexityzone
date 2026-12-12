@@ -19,4 +19,6 @@ import BitstringSieve.ShortWindows
 import BitstringSieve.Quadratic
 import BitstringSieve.MixedSlope
 import BitstringSieve.MixedLoss
+import BitstringSieve.MixedKernel
+import BitstringSieve.MixedCancellation
 import BitstringSieve.Audit

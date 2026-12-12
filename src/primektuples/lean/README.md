@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 438 |
-| Proved completely (no `sorry`) | 438 |
+| Theorems in the project | 470 |
+| Proved completely (no `sorry`) | 470 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -47,6 +47,13 @@ that controls the slope and bounds the remaining double composites using
 the quadratic input above. The note derives the predicted slope
 `e^(2γ)/2` per orientation for an average over gaps. The coefficient at
 the single gap two remains open.
+
+The [cancellation study](CANCELLATION.md) replaces the mixed-pair tail
+by a signed sum over squarefree composite partners with only large prime
+factors. Lean checks the finite identities for the sieve weights, the
+pairing on a prime divisor and the comparison with the original tail.
+The note gives the analytic estimate for the discarded small factors
+and identifies the remaining cancellation at gap two.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -106,6 +113,8 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedDivisors.lean` | extension | Möbius identity and signed tail on composite partners | 0 |
 | `BitstringSieve/MixedSlope.lean` | extension | bound higher prime powers and isolate the slope criterion | 0 |
 | `BitstringSieve/MixedLoss.lean` | extension | relate actual sieve losses to both mixed counts and the quadratic bound | 0 |
+| `BitstringSieve/MixedKernel.lean` | extension | orthogonality and cancellation of paired divisor indices | 0 |
+| `BitstringSieve/MixedCancellation.lean` | extension | compare the Möbius tail with the weight on rough composites | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

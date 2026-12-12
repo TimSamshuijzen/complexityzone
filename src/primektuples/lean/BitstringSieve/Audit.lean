@@ -3,6 +3,8 @@ import BitstringSieve.ShortWindows
 import BitstringSieve.Quadratic
 import BitstringSieve.MixedSlope
 import BitstringSieve.MixedLoss
+import BitstringSieve.MixedKernel
+import BitstringSieve.MixedCancellation
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -163,3 +165,8 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.slope_iff_tail
 #print axioms BitstringSieve.Mixed.lost_bounds
 #print axioms BitstringSieve.Mixed.lost_remainder
+#print axioms BitstringSieve.Mixed.Model.blend_orthogonal
+#print axioms BitstringSieve.Mixed.Model.blend_square
+#print axioms BitstringSieve.Mixed.Model.hit_square
+#print axioms BitstringSieve.Mixed.small_factor_bound
+#print axioms BitstringSieve.Mixed.tail_plus_rough
