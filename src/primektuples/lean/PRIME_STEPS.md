@@ -591,3 +591,8 @@ The outstanding problem is an upper bound for the **signed**
 centered counts in (5) or (16). The estimates above remove the
 nonconstant oscillation under averaging. They leave the constant
 term, the very variance we want to bound.
+
+The [single-power study](FIXED_POWER.md) shows how the split
+modulo $2k$ can cancel the contribution modulo $k$. It also
+identifies the exact outer limit of the normalized signed tests
+as the primorial and its exponent grow after the sample limit.

@@ -15,6 +15,8 @@ import BitstringSieve.MixedJacobiPhases
 import BitstringSieve.MixedAlignment
 import BitstringSieve.MixedSharedPrime
 import BitstringSieve.MixedPrimeSteps
+import BitstringSieve.MixedFixedPower
+import BitstringSieve.MixedBinaryTernary
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -259,3 +261,36 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.PrimeSteps.geometric
 #print axioms BitstringSieve.Mixed.PrimeSteps.weighted_lower
 #print axioms BitstringSieve.Mixed.PrimeSteps.one_sided
+#print axioms BitstringSieve.Mixed.FixedPower.off_diagonal
+#print axioms BitstringSieve.Mixed.FixedPower.contrast_sum
+#print axioms BitstringSieve.Mixed.FixedPower.gram_digit
+#print axioms BitstringSieve.Mixed.FixedPower.outside
+#print axioms BitstringSieve.Mixed.FixedPower.legal_digit
+#print axioms BitstringSieve.Mixed.FixedPower.gram_energy
+#print axioms BitstringSieve.Mixed.FixedPower.expand_digits
+#print axioms BitstringSieve.Mixed.FixedPower.self_pair
+#print axioms BitstringSieve.Mixed.FixedPower.sandwich
+#print axioms BitstringSieve.Mixed.FixedPower.binary_error
+#print axioms BitstringSieve.Mixed.FixedPower.binary_split
+#print axioms BitstringSieve.Mixed.FixedPower.binary_signed
+#print axioms BitstringSieve.Mixed.FixedPower.corrected_coefficient
+#print axioms BitstringSieve.Mixed.FixedPower.corrected_single
+#print axioms BitstringSieve.Mixed.FixedPower.corrected_lower
+#print axioms BitstringSieve.Mixed.FixedPower.hidden_bias
+#print axioms BitstringSieve.Mixed.FixedPower.squeeze
+#print axioms BitstringSieve.Mixed.BinaryTernary.spread_nonneg
+#print axioms BitstringSieve.Mixed.BinaryTernary.spread_zero
+#print axioms BitstringSieve.Mixed.BinaryTernary.spread_energy
+#print axioms BitstringSieve.Mixed.BinaryTernary.six_cells
+#print axioms BitstringSieve.Mixed.BinaryTernary.three_parts
+#print axioms BitstringSieve.Mixed.BinaryTernary.hidden
+#print axioms BitstringSieve.Mixed.BinaryTernary.add_margins
+#print axioms BitstringSieve.Mixed.BinaryTernary.complement
+#print axioms BitstringSieve.Mixed.BinaryTernary.both_composite
+#print axioms BitstringSieve.Mixed.BinaryTernary.depth_grid
+#print axioms BitstringSieve.Mixed.BinaryTernary.depth_bound
+#print axioms BitstringSieve.Mixed.BinaryTernary.diagonal
+#print axioms BitstringSieve.Mixed.BinaryTernary.bulk
+#print axioms BitstringSieve.Mixed.BinaryTernary.quadratic
+#print axioms BitstringSieve.Mixed.BinaryTernary.log_ratio
+#print axioms BitstringSieve.Mixed.BinaryTernary.curvature
