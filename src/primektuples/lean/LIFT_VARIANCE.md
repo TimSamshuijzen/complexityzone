@@ -662,3 +662,11 @@ applying the geometric estimate, while keeping the complementary
 frequency nonzero. Any such refinement must still handle both
 $A\asymp R^{1/4}$ and $A\asymp R^{1/2}$ and preserve the
 separation in Section 4.
+
+The [local density study](LOCAL_DENSITIES.md) resolves this
+loss. It keeps the full prime powers, uses a translated product
+interval for the smooth weight and applies a fourth moment
+inside the switched sixth moment. The resulting comparable
+exponents are $7/13$ and $6/11$ with different placements of
+the absolute value. The uniform range reaches every fixed
+$\delta<1/14$.

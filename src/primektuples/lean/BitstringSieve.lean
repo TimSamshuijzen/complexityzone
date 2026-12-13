@@ -37,4 +37,5 @@ import BitstringSieve.MixedSingleTwist
 import BitstringSieve.MixedShortLines
 import BitstringSieve.MixedDistinguishedPrimes
 import BitstringSieve.MixedLiftVariance
+import BitstringSieve.MixedLocalDensities
 import BitstringSieve.Audit

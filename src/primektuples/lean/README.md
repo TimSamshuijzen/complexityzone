@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 720 |
-| Proved completely (no `sorry`) | 720 |
+| Theorems in the project | 740 |
+| Proved completely (no `sorry`) | 740 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -197,6 +197,16 @@ reaches `1 + 1/18 + 10⁻⁷`. The latter retains absolute values in
 the original rows. Lean checks the finite identities and exponent
 bounds. The analytic proof is in the note.
 
+The [local density study](LOCAL_DENSITIES.md) retains all the
+prime powers shared with denominators in the divisor switch.
+For comparable sizes it reaches every fixed exponent below
+`7/13` with separate errors for each small partner factor, and
+below `6/11` with one fixed factor or the original Möbius sum.
+A fourth moment inside the switched sixth moment extends the
+uniform step range to `X^(1+δ)` for every fixed `0 < δ < 1/14`.
+The signed tail remains open. Lean checks finite identities
+and exponent bounds. The analysis is in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -273,6 +283,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedShortLines.lean` | extension | truncated convolution, short determinant lines and Fourier modes | 0 |
 | `BitstringSieve/MixedDistinguishedPrimes.lean` | extension | rational collisions, moment bounds and the prime factor ranges | 0 |
 | `BitstringSieve/MixedLiftVariance.lean` | extension | variance on lifts, complementary divisors and exponent bounds | 0 |
+| `BitstringSieve/MixedLocalDensities.lean` | extension | shared prime powers, shifted products and moment exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

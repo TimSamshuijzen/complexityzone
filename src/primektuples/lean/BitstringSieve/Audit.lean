@@ -21,6 +21,7 @@ import BitstringSieve.MixedSingleTwist
 import BitstringSieve.MixedShortLines
 import BitstringSieve.MixedDistinguishedPrimes
 import BitstringSieve.MixedLiftVariance
+import BitstringSieve.MixedLocalDensities
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -355,3 +356,23 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.LiftVariance.comparable_fourth
 #print axioms BitstringSieve.Mixed.LiftVariance.comparable_edge
 #print axioms BitstringSieve.Mixed.LiftVariance.uniform_edge
+#print axioms BitstringSieve.Mixed.LocalDensities.append_fraction
+#print axioms BitstringSieve.Mixed.LocalDensities.shared
+#print axioms BitstringSieve.Mixed.LocalDensities.common_divisor
+#print axioms BitstringSieve.Mixed.LocalDensities.spacing
+#print axioms BitstringSieve.Mixed.LocalDensities.forced
+#print axioms BitstringSieve.Mixed.LocalDensities.normalize
+#print axioms BitstringSieve.Mixed.LocalDensities.crt_nonzero
+#print axioms BitstringSieve.Mixed.LocalDensities.shifted_product
+#print axioms BitstringSieve.Mixed.LocalDensities.local_sizes
+#print axioms BitstringSieve.Mixed.LocalDensities.local_sum
+#print axioms BitstringSieve.Mixed.LocalDensities.inverse_scale
+#print axioms BitstringSieve.Mixed.LocalDensities.regroup
+#print axioms BitstringSieve.Mixed.LocalDensities.comparable
+#print axioms BitstringSieve.Mixed.LocalDensities.overlap
+#print axioms BitstringSieve.Mixed.LocalDensities.short_sixth
+#print axioms BitstringSieve.Mixed.LocalDensities.short_box
+#print axioms BitstringSieve.Mixed.LocalDensities.uniform_free
+#print axioms BitstringSieve.Mixed.LocalDensities.uniform_fourth
+#print axioms BitstringSieve.Mixed.LocalDensities.uniform_sixth
+#print axioms BitstringSieve.Mixed.LocalDensities.limits
