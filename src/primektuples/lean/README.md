@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1208 |
-| Proved completely (no `sorry`) | 1208 |
+| Theorems in the project | 1216 |
+| Proved completely (no `sorry`) | 1216 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -549,6 +549,16 @@ moment of the off-diagonal Gram entries. Lean checks finite
 algebra and exponents. The analytic estimates and the resulting
 power saving are outside Lean.
 
+For [an anchor row shared with a private row](ANCHOR_PIN.md)
+with disjoint column triples, the signed sum reduces to the
+first clean anchor times a prescribed strip and a free
+rectangle up to $O(K^{-1/10})$. A second moment for two
+six-cycles with a common root gives the unrestricted bound
+$O(K^{1/30})$. A power saving remains open. A sufficient
+condition is a mixed moment of the sample averages of the
+four-cycle and six-cycle traces below $K^{1/5}$ by a fixed
+power. The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -661,6 +671,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedRowEnergyTail.lean` | extension | centered rectangles, repeated rows, tail and concentration inequalities | 0 |
 | `BitstringSieve/MixedTwoRootTail.lean` | extension | ordered roots, common edge removal, weighted factorizations and exponents | 0 |
 | `BitstringSieve/MixedAlignedEdges.lean` | extension | interval shifts, collisions, reciprocal multiplicity, moments and exponents | 0 |
+| `BitstringSieve/MixedAnchorPin.lean` | extension | prescribed strip, centered products, squared Gram kernel, row cutoff and exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

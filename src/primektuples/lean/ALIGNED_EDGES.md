@@ -545,3 +545,8 @@ disjoint column triples. One root is then prescribed by the
 opposite anchor. The sum over the common row used in the
 two-root reduction changes, so (4) alone does not give
 this case.
+
+The [anchor-row calculation](ANCHOR_PIN.md) now reduces
+this configuration to a product of three factors. It gives
+an unrestricted $O(K^{1/30})$ bound and a power saving
+outside a simultaneous tail of two cycle averages.

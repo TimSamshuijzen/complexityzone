@@ -1,4 +1,4 @@
-"""One common private row, disjoint column triples. Run from the Lean directory."""
+"""One common row, disjoint column triples. The default has two private roots."""
 from concurrent.futures import ThreadPoolExecutor
 import csv
 from itertools import combinations
@@ -17,7 +17,7 @@ from partial_triples import masks
 from scalar_ratios import powers
 
 
-def layout(K):
+def layout(K, *, anchor_pin=False):
     """Fold the two bijections from each private row pair to a private column pair."""
     if K < 6:
         raise ValueError("two disjoint column triples require K >= 6")
@@ -40,7 +40,8 @@ def layout(K):
                 continue
             rows = [(i, j, next(iter(common))) for i, a in enumerate(triples[x])
                     for j, b in enumerate(triples[u])
-                    if len(common := set(a) & set(b)) == 1 and x not in common and u not in common]
+                    if len(common := set(a) & set(b)) == 1
+                    and ((x in common or u in common) == anchor_pin)]
             cols = [(i, j) for i, a in enumerate(triples[y]) for j, b in enumerate(triples[v])
                     if set(a).isdisjoint(b)]
             edges.append((z, w))
@@ -49,7 +50,7 @@ def layout(K):
 
 
 @njit(nogil=True)
-def contract(K, values, mass, test, edges, index):
+def contract(K, values, mass, test, edges, index, anchor_pin=False):
     """Keep the signs through scalar, shape and anchor sums at a fixed sample."""
     n, _, L, count, h = values.shape
     # Group both orientations having the same two triples.
@@ -57,7 +58,8 @@ def contract(K, values, mass, test, edges, index):
     f = np.ascontiguousarray(folded.transpose(0, 4, 1, 2, 3))
     tmp = np.empty((h//2, 2, L, count))
     marked = np.zeros(h//2, np.int64)
-    signed = np.zeros((3, L, K))
+    classes = 4 if anchor_pin else 3
+    signed = np.zeros((classes, L, K))
     for e in range(len(edges)):
         z, w = edges[e]
         for k in range(index.shape[1]):
@@ -73,19 +75,28 @@ def contract(K, values, mass, test, edges, index):
                                 tmp[left, 0, l, b] += coeff*f[z, left, 0, l, a]
                                 tmp[left, 1, l, b] += coeff*f[z, left, 1, l, a]
             for l in range(L):
-                small = mixed = big = 0.
+                small = mixed = left_big = right_big = big = 0.
                 for b in range(count):
                     s, t = tmp[left, 0, l, b], tmp[left, 1, l, b]
                     u, v = f[w, right, 0, l, b], f[w, right, 1, l, b]
                     small += s*u
-                    mixed += s*v+t*u
+                    if anchor_pin:
+                        left_big += t*u
+                        right_big += s*v
+                    else:
+                        mixed += s*v+t*u
                     big += t*v
                 signed[0, l, X] += small
-                signed[1, l, X] += mixed
-                signed[2, l, X] += big
-    out = np.zeros((3, K, 2))
+                if anchor_pin:
+                    # Classes 1 and 2 have only the anchor side or only the pinned side large.
+                    signed[1, l, X] += left_big if X == z//K else right_big
+                    signed[2, l, X] += right_big if X == z//K else left_big
+                else:
+                    signed[1, l, X] += mixed
+                signed[classes-1, l, X] += big
+    out = np.zeros((classes, K, 2))
     # Inversion of the band test gives the reverse order for free.
-    for i in range(3):
+    for i in range(classes):
         for l in range(L):
             for X in range(K):
                 t = 2*mass[l]*signed[i, l, X]
@@ -94,13 +105,13 @@ def contract(K, values, mass, test, edges, index):
     return out
 
 
-def calculate(K, p, workers=4):
+def calculate(K, p, workers=4, *, anchor_pin=False):
     g, f = powers(p), trace(p)
     law = [scales(p, K, g, int(t)) for t in g[:2]]
     forms = active_forms(K, p)
     sc, group = np.unique(forms[:, 0], return_inverse=True)
     group = group.ravel()
-    cells, private, corners, _, edges, index_pairs = layout(K)
+    cells, private, corners, _, edges, index_pairs = layout(K, anchor_pin=anchor_pin)
     signs = masks(K, p, g)[0]/3
     log = np.full(p, -1, dtype=int)
     log[g] = np.arange(p-1) % (p//2)
@@ -113,7 +124,7 @@ def calculate(K, p, workers=4):
         values = weights(K, p, labels, forms, scale, f, cells, private, corners, group, len(sc))
         index = log[sc[:, None]*labels % p]
         test = signs[(index[None, None, :, :]-index[:, :, None, None]) % len(signs)]
-        return contract(K, values, mass, test, edges, index_pairs)
+        return contract(K, values, mass, test, edges, index_pairs, anchor_pin)
 
     js = [j for j, t in enumerate(map(int, g)) if allowed(p, K, -t*t % p, t)]
     result = evaluate(js[0])

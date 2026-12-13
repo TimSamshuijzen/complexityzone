@@ -48,10 +48,11 @@ def layout(K):
 
 
 @njit(nogil=True)
-def weights(K, p, labels, forms, scale, f, cells, private, corners, group, count):
+def weights(K, p, labels, forms, scale, f, cells, private, corners, group, count,
+            threshold_power=1/18, totals_only=False):
     """Clean weights indexed by physical shape. Classify before combining vectors."""
     n, size = K*K, len(private)
-    out = np.zeros((n, 2, len(scale), count, len(corners)))
+    out = np.zeros((n, 2, len(scale), count, 1 if totals_only else len(corners)))
     seen = np.zeros(p, np.int64)
     blocks = np.zeros(p, np.int64)
     slots = np.empty((2, size, 8), np.int64)
@@ -59,7 +60,7 @@ def weights(K, p, labels, forms, scale, f, cells, private, corners, group, count
     extra = np.empty(size, np.int64)
     rect = np.empty((2, size))
     temp = np.empty(len(corners))
-    threshold = K**(1/18)
+    threshold = K**threshold_power
     stamp = 0
     for b in range(len(forms)):
         ids = (forms[b].reshape(3, 1)*labels) % p
@@ -90,7 +91,10 @@ def weights(K, p, labels, forms, scale, f, cells, private, corners, group, count
                         value += rect[0, j]*rect[1, i]
                     temp[h] = value/n
                     total += temp[h]
-                out[z, int(abs(total) > threshold), l, group[b]] += temp
+                if totals_only:
+                    out[z, int(abs(total) > threshold), l, group[b], 0] += total
+                else:
+                    out[z, int(abs(total) > threshold), l, group[b]] += temp
     return out
 
 
