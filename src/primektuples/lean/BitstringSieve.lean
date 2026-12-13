@@ -61,4 +61,5 @@ import BitstringSieve.MixedDenominatorTwists
 import BitstringSieve.MixedCubicLines
 import BitstringSieve.MixedCommonHeights
 import BitstringSieve.MixedMobiusSquares
+import BitstringSieve.MixedPhaseZero
 import BitstringSieve.Audit

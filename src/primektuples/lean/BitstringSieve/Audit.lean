@@ -45,6 +45,7 @@ import BitstringSieve.MixedDenominatorTwists
 import BitstringSieve.MixedCubicLines
 import BitstringSieve.MixedCommonHeights
 import BitstringSieve.MixedMobiusSquares
+import BitstringSieve.MixedPhaseZero
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -737,3 +738,12 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.MobiusSquares.interpolate
 #print axioms BitstringSieve.Mixed.MobiusSquares.local_square
 #print axioms BitstringSieve.Mixed.MobiusSquares.exponents
+#print axioms BitstringSieve.Mixed.PhaseZero.anchor_injection
+#print axioms BitstringSieve.Mixed.PhaseZero.recover_shape
+#print axioms BitstringSieve.Mixed.PhaseZero.centered
+#print axioms BitstringSieve.Mixed.PhaseZero.geometric_bound
+#print axioms BitstringSieve.Mixed.PhaseZero.geometric_mean
+#print axioms BitstringSieve.Mixed.PhaseZero.power_mean
+#print axioms BitstringSieve.Mixed.PhaseZero.orbit_budget
+#print axioms BitstringSieve.Mixed.PhaseZero.fourth_subset
+#print axioms BitstringSieve.Mixed.PhaseZero.exponents

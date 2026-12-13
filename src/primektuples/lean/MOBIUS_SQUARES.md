@@ -621,3 +621,8 @@ on the remaining pairs of (2). Smallness of both
 would control the clean square and hence the two cubic
 lines by [the partner estimate](COMMON_HEIGHTS.md#1-statement).
 Both bounds and the prime-tuple conjecture remain open.
+
+The [phase-zero calculation](PHASE_ZERO.md) centers the
+two nonprincipal lists, bounds the energy at large
+character orders and separates the contribution between
+orders from the pairing within each order.
