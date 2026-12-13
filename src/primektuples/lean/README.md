@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1242 |
-| Proved completely (no `sorry`) | 1242 |
+| Theorems in the project | 1249 |
+| Proved completely (no `sorry`) | 1249 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -583,6 +583,15 @@ fraction of subsets producing small signed sums when the
 same integers are retained on both axes. Lean checks finite
 steps.
 
+For the [disjoint fourfold comparison](FOURFOLD_RELATIONS.md),
+a sharper row estimate brings the squared mass for the
+original weights down to $O(K^{-129/80+o(1)})$. All
+multiplicatively dependent rational quartets can be
+removed from both sides with an absolute power saving.
+The remaining lower bound for the disjoint fourfold sum
+is open. The note also gives a test using the two pure
+occupancies and the sign of one mixed term.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -699,6 +708,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedSlopeSquares.lean` | extension | scaled row pairs, four-cycles, slope sums, excess, mixed Cauchy and exponents | 0 |
 | `BitstringSieve/MixedCubicRotations.lean` | extension | orbit scores, degree bounds, centering and interpolation | 0 |
 | `BitstringSieve/MixedNumeratorSums.lean` | extension | frequency multiplicities, numerator pairs and connected graph identities | 0 |
+| `BitstringSieve/MixedFourfoldRelations.lean` | extension | rooted moments, bounded incidences and fourfold matching algebra | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

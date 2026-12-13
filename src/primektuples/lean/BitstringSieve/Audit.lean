@@ -61,6 +61,7 @@ import BitstringSieve.MixedAnchorPin
 import BitstringSieve.MixedSlopeSquares
 import BitstringSieve.MixedCubicRotations
 import BitstringSieve.MixedNumeratorSums
+import BitstringSieve.MixedFourfoldRelations
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -916,3 +917,10 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.NumeratorSums.subsample
 #print axioms BitstringSieve.Mixed.NumeratorSums.subsample_variance
 #print axioms BitstringSieve.Mixed.NumeratorSums.exponents
+#print axioms BitstringSieve.Mixed.FourfoldRelations.row_fourth
+#print axioms BitstringSieve.Mixed.FourfoldRelations.root_moment
+#print axioms BitstringSieve.Mixed.FourfoldRelations.pair_mass
+#print axioms BitstringSieve.Mixed.FourfoldRelations.four_mass
+#print axioms BitstringSieve.Mixed.FourfoldRelations.matching
+#print axioms BitstringSieve.Mixed.FourfoldRelations.absorb
+#print axioms BitstringSieve.Mixed.FourfoldRelations.exponents

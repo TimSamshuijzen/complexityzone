@@ -77,4 +77,5 @@ import BitstringSieve.MixedAnchorPin
 import BitstringSieve.MixedSlopeSquares
 import BitstringSieve.MixedCubicRotations
 import BitstringSieve.MixedNumeratorSums
+import BitstringSieve.MixedFourfoldRelations
 import BitstringSieve.Audit

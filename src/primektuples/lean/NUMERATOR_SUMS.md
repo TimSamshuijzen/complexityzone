@@ -537,3 +537,8 @@ uniform $P_2=o(1)$ on a suitably trimmed symmetric list
 would reduce cancellation there to the disjoint **pair**
 sum alone. Equation (11) gives a separate route if this
 two-numerator correlation persists.
+
+The [fourfold comparison](FOURFOLD_RELATIONS.md) now
+allows removal of all multiplicatively dependent rational
+quartets and short modular relations. It separates the
+two pure occupancy sums from their relative sign.
