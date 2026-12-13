@@ -656,3 +656,8 @@ The remaining issue is their collective cancellation at one
 field element. This step, the other parts of the
 [triangular square](FIXED_TRIANGLES.md) and the prime-tuple
 conjecture remain open.
+
+The [follow-up on even ratios](EVEN_RATIOS.md) sharpens (1)
+to $O(K^{-6/5})$, bounds differences between long blocks
+of ratios and reduces the common contribution to a single
+shorter, triangularly weighted block.

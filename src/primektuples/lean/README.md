@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1023 |
-| Proved completely (no `sorry`) | 1023 |
+| Theorems in the project | 1035 |
+| Proved completely (no `sorry`) | 1035 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -391,6 +391,15 @@ character ratios. The even ratios can still add coherently
 at gap two. Lean checks finite steps. The analytic estimates
 and the exact modular computations are outside Lean.
 
+The [even ratio study](EVEN_RATIOS.md) sharpens the complete
+second moment to $O(K^{-6/5})$ by counting rational lines
+through the exceptional set. Equal-length blocks of even
+ratios have a small signed difference in mean over generator
+orderings at gap two. A triangular weight bounds the full
+contribution using a single shorter block. Its common term
+remains open. Lean checks the finite identities and
+inequalities. The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -486,6 +495,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedSharedCells.lean` | extension | shared cells, covariance exchange, pairwise independence, variance and affine line means | 0 |
 | `BitstringSieve/MixedLargeDeterminants.lean` | extension | signed matrix sums, spectral tail inequality and determinant incidence counts | 0 |
 | `BitstringSieve/MixedConstantDirection.lean` | extension | shape exchange, primitive lifts, singular vectors and sparse character sums | 0 |
+| `BitstringSieve/MixedEvenRatios.lean` | extension | fixed-column exchange, character ratios, interval errors and the triangular bound | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

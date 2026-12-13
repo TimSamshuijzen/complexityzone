@@ -40,6 +40,7 @@ import BitstringSieve.MixedFixedTriangles
 import BitstringSieve.MixedSharedCells
 import BitstringSieve.MixedLargeDeterminants
 import BitstringSieve.MixedConstantDirection
+import BitstringSieve.MixedEvenRatios
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -676,3 +677,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ConstantDirection.sparse_harmonics
 #print axioms BitstringSieve.Mixed.ConstantDirection.alignment_budget
 #print axioms BitstringSieve.Mixed.ConstantDirection.exponents
+#print axioms BitstringSieve.Mixed.EvenRatios.slice_exchange
+#print axioms BitstringSieve.Mixed.EvenRatios.cross_bound
+#print axioms BitstringSieve.Mixed.EvenRatios.forced_ratio
+#print axioms BitstringSieve.Mixed.EvenRatios.ratio_expansion
+#print axioms BitstringSieve.Mixed.EvenRatios.geometric_interval
+#print axioms BitstringSieve.Mixed.EvenRatios.origin_split
+#print axioms BitstringSieve.Mixed.EvenRatios.simultaneous
+#print axioms BitstringSieve.Mixed.EvenRatios.mean_cost
+#print axioms BitstringSieve.Mixed.EvenRatios.point_mass
+#print axioms BitstringSieve.Mixed.EvenRatios.window_square
+#print axioms BitstringSieve.Mixed.EvenRatios.window_majorant
+#print axioms BitstringSieve.Mixed.EvenRatios.exponents
