@@ -41,6 +41,7 @@ import BitstringSieve.MixedSharedCells
 import BitstringSieve.MixedLargeDeterminants
 import BitstringSieve.MixedConstantDirection
 import BitstringSieve.MixedEvenRatios
+import BitstringSieve.MixedDenominatorTwists
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -689,3 +690,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.EvenRatios.window_square
 #print axioms BitstringSieve.Mixed.EvenRatios.window_majorant
 #print axioms BitstringSieve.Mixed.EvenRatios.exponents
+#print axioms BitstringSieve.Mixed.DenominatorTwists.reciprocal
+#print axioms BitstringSieve.Mixed.DenominatorTwists.invariants
+#print axioms BitstringSieve.Mixed.DenominatorTwists.frequencies
+#print axioms BitstringSieve.Mixed.DenominatorTwists.fibre_bound
+#print axioms BitstringSieve.Mixed.DenominatorTwists.column
+#print axioms BitstringSieve.Mixed.DenominatorTwists.weighted_mean
+#print axioms BitstringSieve.Mixed.DenominatorTwists.product_energy
+#print axioms BitstringSieve.Mixed.DenominatorTwists.two_lifts
+#print axioms BitstringSieve.Mixed.DenominatorTwists.sparse
+#print axioms BitstringSieve.Mixed.DenominatorTwists.exponents

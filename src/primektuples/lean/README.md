@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1035 |
-| Proved completely (no `sorry`) | 1035 |
+| Theorems in the project | 1045 |
+| Proved completely (no `sorry`) | 1045 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -400,6 +400,15 @@ contribution using a single shorter block. Its common term
 remains open. Lean checks the finite identities and
 inequalities. The analytic estimates are outside Lean.
 
+The [denominator twist study](DENOMINATOR_TWISTS.md) resolves
+each gap ratio by a second character, using the change from
+$(d,e)$ to $(ad,e/a)$ in the field. The product count gives
+uniform cancellation estimates for whole intervals at each
+second character. A fourth moment controls arbitrary sparse
+selections. The triangular test reduces to a mixed sum with
+both characters nontrivial. That sum remains open. Lean
+checks finite steps. The asymptotic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -496,6 +505,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLargeDeterminants.lean` | extension | signed matrix sums, spectral tail inequality and determinant incidence counts | 0 |
 | `BitstringSieve/MixedConstantDirection.lean` | extension | shape exchange, primitive lifts, singular vectors and sparse character sums | 0 |
 | `BitstringSieve/MixedEvenRatios.lean` | extension | fixed-column exchange, character ratios, interval errors and the triangular bound | 0 |
+| `BitstringSieve/MixedDenominatorTwists.lean` | extension | reciprocal denominator changes, character columns, product energy and fourth-norm selection | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

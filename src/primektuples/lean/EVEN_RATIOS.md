@@ -691,3 +691,8 @@ step is cancellation across shifts of the character in
 that square. The fixed-gap problem for this component,
 the other parts of the [triangular square](FIXED_TRIANGLES.md)
 and the prime-tuple conjecture remain open.
+
+The [denominator twist calculation](DENOMINATOR_TWISTS.md)
+introduces a second character at fixed denominator product.
+It estimates intervals in each column and removes both
+trivial-character contributions from the test in (16).

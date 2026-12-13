@@ -57,4 +57,5 @@ import BitstringSieve.MixedSharedCells
 import BitstringSieve.MixedLargeDeterminants
 import BitstringSieve.MixedConstantDirection
 import BitstringSieve.MixedEvenRatios
+import BitstringSieve.MixedDenominatorTwists
 import BitstringSieve.Audit
