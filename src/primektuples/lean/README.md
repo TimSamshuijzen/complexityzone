@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 740 |
-| Proved completely (no `sorry`) | 740 |
+| Theorems in the project | 762 |
+| Proved completely (no `sorry`) | 762 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -207,6 +207,16 @@ uniform step range to `X^(1+δ)` for every fixed `0 < δ < 1/14`.
 The signed tail remains open. Lean checks finite identities
 and exponent bounds. The analysis is in the note.
 
+The [selected inverse frequencies study](SELECTED_FREQUENCIES.md)
+fixes one inverse and completes the second moment in the row
+modulus. Combined with the centered fourth moment it reaches
+every fixed `δ < 1/11` in the original step bound `D ≤ X^(1+δ)`.
+Two additional regions extend to fixed `δ < 1/10`. With separate
+errors for each small partner factor the uniform prime count
+reaches fixed `δ < 3/47` on boxes near or above the square root.
+Lean checks the finite identities and exponent comparisons.
+The analytic estimates are in the note. The longer steps remain open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -284,6 +294,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedDistinguishedPrimes.lean` | extension | rational collisions, moment bounds and the prime factor ranges | 0 |
 | `BitstringSieve/MixedLiftVariance.lean` | extension | variance on lifts, complementary divisors and exponent bounds | 0 |
 | `BitstringSieve/MixedLocalDensities.lean` | extension | shared prime powers, shifted products and moment exponents | 0 |
+| `BitstringSieve/MixedSelectedFrequencies.lean` | extension | inverse phases, selected second moment and step exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

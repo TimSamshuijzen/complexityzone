@@ -762,3 +762,12 @@ all frequencies even though each modulus uses only
 $O(K^4)$ of the $O(K^8)$ frequencies. Improving this transition
 alone would still leave the free-factor and shortest-factor
 endpoints to address.
+
+The [selected frequencies study](SELECTED_FREQUENCIES.md)
+answers this question by fixing $y$ and completing the sum
+in $m$ after squaring and applying reciprocity. It gains
+$K^{-1/2+\epsilon}$ in the
+normalized first absolute moment at the transition above.
+Changing the cutoff in Vaughan's identity also handles the
+other endpoints, extending the uniform step bound to
+$\delta<1/11$.

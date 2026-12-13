@@ -22,6 +22,7 @@ import BitstringSieve.MixedShortLines
 import BitstringSieve.MixedDistinguishedPrimes
 import BitstringSieve.MixedLiftVariance
 import BitstringSieve.MixedLocalDensities
+import BitstringSieve.MixedSelectedFrequencies
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -376,3 +377,25 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.LocalDensities.uniform_fourth
 #print axioms BitstringSieve.Mixed.LocalDensities.uniform_sixth
 #print axioms BitstringSieve.Mixed.LocalDensities.limits
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.inverse_lifts
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.phase
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.restrict_inverse
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.difference
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.cross_bound
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.factor_count
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.expand
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.pair_bound
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.normalize
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.old_transition
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.selected
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.centered_fourth
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.overlap
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.fifth_cut
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.third_cut
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.uniform
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.remaining_interval
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.separate_low
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.separate_high
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.cutoff
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.regroup
+#print axioms BitstringSieve.Mixed.SelectedFrequencies.boundary
