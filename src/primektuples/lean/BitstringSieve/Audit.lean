@@ -56,6 +56,7 @@ import BitstringSieve.MixedCrossingCells
 import BitstringSieve.MixedPrivateRow
 import BitstringSieve.MixedRowEnergyTail
 import BitstringSieve.MixedTwoRootTail
+import BitstringSieve.MixedAlignedEdges
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -869,3 +870,11 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.TwoRootTail.unequal
 #print axioms BitstringSieve.Mixed.TwoRootTail.tenth_factor
 #print axioms BitstringSieve.Mixed.TwoRootTail.exponents
+#print axioms BitstringSieve.Mixed.AlignedEdges.translate
+#print axioms BitstringSieve.Mixed.AlignedEdges.collision
+#print axioms BitstringSieve.Mixed.AlignedEdges.forced_direction
+#print axioms BitstringSieve.Mixed.AlignedEdges.reciprocal_fiber
+#print axioms BitstringSieve.Mixed.AlignedEdges.interpolate
+#print axioms BitstringSieve.Mixed.AlignedEdges.fourth_cut
+#print axioms BitstringSieve.Mixed.AlignedEdges.pair_power
+#print axioms BitstringSieve.Mixed.AlignedEdges.exponents

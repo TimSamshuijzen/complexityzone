@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1200 |
-| Proved completely (no `sorry`) | 1200 |
+| Theorems in the project | 1208 |
+| Proved completely (no `sorry`) | 1208 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -522,9 +522,8 @@ For [one common private row](PRIVATE_ROW.md) and disjoint
 column triples, the row inner product has mean square
 $O(K^{-3/5})$. The weighted sum costs $O(K^{-1/20})$ outside
 a set of samples on which three matrix statistics are
-simultaneously large. The contribution from that set is
-open. Lean checks finite identities and inequalities.
-The moment arguments are outside Lean.
+simultaneously large. The later shifted moment below
+also controls the contribution from that set.
 
 The [row-energy tail estimate](ROW_ENERGY_TAIL.md) gives
 a sampled fourth moment $O(K^{3/4})$ and a separate bound
@@ -539,8 +538,16 @@ For [two different roots in the same matrix](TWO_ROOT_TAIL.md),
 the cube of the matrix mean has bounded arithmetic average.
 Keeping their inner product through other rows and estimating
 a tenth moment of their direct Gram entry improves the signed
-bound to $O(K^{11/420})$. A power saving remains open. Lean
-checks finite algebra and exponents.
+bound to $O(K^{11/420})$.
+
+The [shifted moment for aligned pairs](ALIGNED_EDGES.md)
+gives a power saving for the full single-private-row
+contribution with disjoint column triples. The signed bound
+is $O(K^{-1/130}(\log(2K))^{1/26})$, also for the transposed
+configuration. The key input is a sampled absolute thirteenth
+moment of the off-diagonal Gram entries. Lean checks finite
+algebra and exponents. The analytic estimates and the resulting
+power saving are outside Lean.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -653,6 +660,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedPrivateRow.lean` | extension | single-row factorization, Gram exchange, truncation and exponents | 0 |
 | `BitstringSieve/MixedRowEnergyTail.lean` | extension | centered rectangles, repeated rows, tail and concentration inequalities | 0 |
 | `BitstringSieve/MixedTwoRootTail.lean` | extension | ordered roots, common edge removal, weighted factorizations and exponents | 0 |
+| `BitstringSieve/MixedAlignedEdges.lean` | extension | interval shifts, collisions, reciprocal multiplicity, moments and exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

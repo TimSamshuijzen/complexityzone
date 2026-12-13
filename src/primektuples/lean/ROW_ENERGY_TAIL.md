@@ -20,8 +20,10 @@ give the following partial resolution.
   Equation (15) forces many such roots to occur together
   in the same matrices.
 
-The signed estimate remains open. Section 5 gives an exhaustive
-finite calculation under the original denominator and direction law.
+The [later shifted moment](ALIGNED_EDGES.md) gives a power
+saving for the signed sum by another route. Section 5 gives
+an exhaustive finite calculation under the original denominator
+and direction law.
 
 ## 1. Two positive moments
 

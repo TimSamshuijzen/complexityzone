@@ -13,8 +13,9 @@ still contribute to the weighted sum.
   costs $O(K^{-1/20})$ **outside** the simultaneous large
   values in (4) below. This includes all the original
   large-anchor restrictions if desired.
-* The remaining estimate is open. The unrestricted bound
-  from the argument is $O(K^{1/10})$. Equation (21) gives a
+* The unrestricted bound here is $O(K^{1/10})$. The
+  [later shifted moment](ALIGNED_EDGES.md) gives a power
+  saving without a sample restriction. Equation (21) gives a
   sufficient estimate involving the third moment of squared
   row lengths. No independence of the anchors is assumed.
 

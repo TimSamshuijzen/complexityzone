@@ -18,7 +18,10 @@ the **same** matrix. There are two results here.
   roots with comparable energies and aligned correlations
   through other rows.
 
-The signed exponent is still positive. Section 5 measures
+The signed exponent here is still positive. The
+[shifted moment argument](ALIGNED_EDGES.md) proves the
+selected estimate (20) for small fixed $\epsilon$ and
+gives a power saving for the signed sum. Section 5 measures
 joint tails and the effect of deleting the edge shared by
 both roots for $5\le K\le10$.
 
@@ -539,7 +542,7 @@ $$
                       \qquad(\delta>0)                          \tag{20}
 $$
 would suffice by (16), since $(8/21)(11/80)=11/210$.
-The open question concerns intermediate edges selected by
-a large $|U_{xy}|$. This test allows a small number of
-very strongly aligned pairs if their direct fourth powers
-have sufficiently small total mass.
+The [continuation](ALIGNED_EDGES.md#1-statement) proves (20)
+for $0<\epsilon<1/72$ by controlling every pair above the
+lower cutoff on $G_{xy}^2$. It also gives a direct estimate
+for the unrestricted signed sum.
