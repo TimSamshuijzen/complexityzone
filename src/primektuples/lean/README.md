@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1223 |
-| Proved completely (no `sorry`) | 1223 |
+| Theorems in the project | 1231 |
+| Proved completely (no `sorry`) | 1231 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -565,6 +565,13 @@ can be restricted to six distinct rows, six distinct columns
 and 30 distinct trace inputs. Cancellation there remains open.
 Lean checks finite algebra. The analytic results are outside Lean.
 
+For the [cubic rotations of the separated mass](CUBIC_ROTATIONS.md),
+one can remove all triples meeting rational height at most
+$K^{1.13}$ and the $K^{2.02}$ largest remaining scores while
+preserving the earlier error. The proof bounds degrees and
+numbers of vertices at the same direction. The collective
+signed sum of the remaining scores is open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -679,6 +686,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedAlignedEdges.lean` | extension | interval shifts, collisions, reciprocal multiplicity, moments and exponents | 0 |
 | `BitstringSieve/MixedAnchorPin.lean` | extension | prescribed strip, centered products, squared Gram kernel, row cutoff and exponents | 0 |
 | `BitstringSieve/MixedSlopeSquares.lean` | extension | scaled row pairs, four-cycles, slope sums, excess, mixed Cauchy and exponents | 0 |
+| `BitstringSieve/MixedCubicRotations.lean` | extension | orbit scores, degree bounds, centering and interpolation | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

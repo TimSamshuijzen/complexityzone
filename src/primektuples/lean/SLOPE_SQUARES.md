@@ -620,3 +620,8 @@ rotations. The height test sees just this difference.
 An estimate should keep the common direction and denominator
 scale in both shapes, since neither the coordinate exclusions
 nor the input comparisons separate that part of the law.
+
+The [cubic rotation estimates](CUBIC_ROTATIONS.md) remove
+sparse collections of triples and extend the rational height
+cutoff while preserving the error in (16). They leave a
+signed sum over the remaining partial triples.

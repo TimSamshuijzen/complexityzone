@@ -59,6 +59,7 @@ import BitstringSieve.MixedTwoRootTail
 import BitstringSieve.MixedAlignedEdges
 import BitstringSieve.MixedAnchorPin
 import BitstringSieve.MixedSlopeSquares
+import BitstringSieve.MixedCubicRotations
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -895,3 +896,11 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.SlopeSquares.excess
 #print axioms BitstringSieve.Mixed.SlopeSquares.mixed
 #print axioms BitstringSieve.Mixed.SlopeSquares.exponents
+#print axioms BitstringSieve.Mixed.CubicRotations.orbit
+#print axioms BitstringSieve.Mixed.CubicRotations.odd_member
+#print axioms BitstringSieve.Mixed.CubicRotations.edges
+#print axioms BitstringSieve.Mixed.CubicRotations.tail_card
+#print axioms BitstringSieve.Mixed.CubicRotations.combine
+#print axioms BitstringSieve.Mixed.CubicRotations.centered_square
+#print axioms BitstringSieve.Mixed.CubicRotations.interpolation
+#print axioms BitstringSieve.Mixed.CubicRotations.exponents

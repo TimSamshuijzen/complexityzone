@@ -75,4 +75,5 @@ import BitstringSieve.MixedTwoRootTail
 import BitstringSieve.MixedAlignedEdges
 import BitstringSieve.MixedAnchorPin
 import BitstringSieve.MixedSlopeSquares
+import BitstringSieve.MixedCubicRotations
 import BitstringSieve.Audit
