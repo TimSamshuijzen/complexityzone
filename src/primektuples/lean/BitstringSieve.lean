@@ -62,4 +62,5 @@ import BitstringSieve.MixedCubicLines
 import BitstringSieve.MixedCommonHeights
 import BitstringSieve.MixedMobiusSquares
 import BitstringSieve.MixedPhaseZero
+import BitstringSieve.MixedPrimeCosets
 import BitstringSieve.Audit

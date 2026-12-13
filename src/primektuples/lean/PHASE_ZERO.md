@@ -791,3 +791,10 @@ bound on $P(0)$ to deduce $E_0=o(1)$ from (2), since
 $\delta$ is bounded below. The two cubic lines, the
 full mixed-character estimate and the prime-tuple
 conjecture remain open.
+
+The [coset calculation](PRIME_COSETS.md) continues with the
+prime-order pairing above. It improves the cutoff in (14),
+bounds arbitrary sparse selections of cosets, and separates
+the two nonidentity shifts at order $683$ from the identity.
+An interval example tests which size estimates can still
+allow a large covariance.

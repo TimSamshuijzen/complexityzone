@@ -46,6 +46,7 @@ import BitstringSieve.MixedCubicLines
 import BitstringSieve.MixedCommonHeights
 import BitstringSieve.MixedMobiusSquares
 import BitstringSieve.MixedPhaseZero
+import BitstringSieve.MixedPrimeCosets
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -747,3 +748,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.PhaseZero.orbit_budget
 #print axioms BitstringSieve.Mixed.PhaseZero.fourth_subset
 #print axioms BitstringSieve.Mixed.PhaseZero.exponents
+#print axioms BitstringSieve.Mixed.PrimeCosets.short_pairs
+#print axioms BitstringSieve.Mixed.PrimeCosets.balance
+#print axioms BitstringSieve.Mixed.PrimeCosets.absorb
+#print axioms BitstringSieve.Mixed.PrimeCosets.fourth_fibres
+#print axioms BitstringSieve.Mixed.PrimeCosets.coset_shift
+#print axioms BitstringSieve.Mixed.PrimeCosets.center
+#print axioms BitstringSieve.Mixed.PrimeCosets.sparse
+#print axioms BitstringSieve.Mixed.PrimeCosets.integer_variance
+#print axioms BitstringSieve.Mixed.PrimeCosets.reproduce
+#print axioms BitstringSieve.Mixed.PrimeCosets.shifts
+#print axioms BitstringSieve.Mixed.PrimeCosets.cube_norm
+#print axioms BitstringSieve.Mixed.PrimeCosets.interval_floor
+#print axioms BitstringSieve.Mixed.PrimeCosets.exponents
