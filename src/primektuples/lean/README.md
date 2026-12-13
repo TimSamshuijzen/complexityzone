@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 781 |
-| Proved completely (no `sorry`) | 781 |
+| Theorems in the project | 810 |
+| Proved completely (no `sorry`) | 810 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -225,8 +225,17 @@ over the selected inverses. The original step estimate reaches
 `δ = 1/11 + 1/2000` and the separate-error uniform count reaches
 `δ = 3/47 + 1/2000`. The prescribed three-prime asymptotic now
 includes `β = 6/11 + 1/4000`. Lean checks finite identities and
-exponent bounds. The analytic proof is in the note, and the full
-signed tail remains open.
+exponent bounds. The analytic proof is in the note.
+
+The [prime-square calculation](PRIME_SQUARES.md) gives an exact
+signed lift formula and a saving even for one fixed `y = p²` at the
+previous transition. Grouping the other factors by residue class
+improves the joint second moment. With the same preprint input the
+original step estimate reaches `δ < 16/169`, the uniform count with
+separate errors reaches `δ < 25/373` and the prescribed three-prime
+asymptotic reaches `1/2 < β < 23/42`. Lean checks lift identities,
+local costs and exponent comparisons. The analytic estimates are
+in the note. The full signed tail remains open.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -307,6 +316,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLocalDensities.lean` | extension | shared prime powers, shifted products and moment exponents | 0 |
 | `BitstringSieve/MixedSelectedFrequencies.lean` | extension | inverse phases, selected second moment and step exponents | 0 |
 | `BitstringSieve/MixedKloostermanBoxes.lean` | extension | rectangle inequality, local factors and step exponents | 0 |
+| `BitstringSieve/MixedPrimeSquares.lean` | extension | prime-square lifts, local costs and improved step exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

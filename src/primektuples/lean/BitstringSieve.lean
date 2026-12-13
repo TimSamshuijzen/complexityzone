@@ -40,4 +40,5 @@ import BitstringSieve.MixedLiftVariance
 import BitstringSieve.MixedLocalDensities
 import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
+import BitstringSieve.MixedPrimeSquares
 import BitstringSieve.Audit

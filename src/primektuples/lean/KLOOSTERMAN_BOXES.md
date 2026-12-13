@@ -738,3 +738,9 @@ $q=p^2$ with unit coefficients. The squarefree proof used
 independent finite fields to count exceptional rectangles.
 At $p^2$ one needs to account for which lifts of the same
 residues preserve an exceptional configuration.
+
+The [prime-square study](PRIME_SQUARES.md) answers this question
+for $p^2$, combining the signed lift test with the prime estimates
+above for cubefree moduli. It also removes the cutoff (13) in
+the joint estimate by grouping columns by residue class and
+averaging the remaining arithmetic weights.

@@ -24,6 +24,7 @@ import BitstringSieve.MixedLiftVariance
 import BitstringSieve.MixedLocalDensities
 import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
+import BitstringSieve.MixedPrimeSquares
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -419,3 +420,32 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.KloostermanBoxes.separate_cut
 #print axioms BitstringSieve.Mixed.KloostermanBoxes.separate_long
 #print axioms BitstringSieve.Mixed.KloostermanBoxes.limits
+#print axioms BitstringSieve.Mixed.PrimeSquares.square_zero
+#print axioms BitstringSieve.Mixed.PrimeSquares.inverse_lift
+#print axioms BitstringSieve.Mixed.PrimeSquares.phase_lift
+#print axioms BitstringSieve.Mixed.PrimeSquares.phase_at_root
+#print axioms BitstringSieve.Mixed.PrimeSquares.root_lift
+#print axioms BitstringSieve.Mixed.PrimeSquares.total_lift
+#print axioms BitstringSieve.Mixed.PrimeSquares.one_lift
+#print axioms BitstringSieve.Mixed.PrimeSquares.lift_sum
+#print axioms BitstringSieve.Mixed.PrimeSquares.lift_cases
+#print axioms BitstringSieve.Mixed.PrimeSquares.distinct_roots
+#print axioms BitstringSieve.Mixed.PrimeSquares.eliminate
+#print axioms BitstringSieve.Mixed.PrimeSquares.critical_value
+#print axioms BitstringSieve.Mixed.PrimeSquares.digit_balance
+#print axioms BitstringSieve.Mixed.PrimeSquares.row_balance
+#print axioms BitstringSieve.Mixed.PrimeSquares.alternating
+#print axioms BitstringSieve.Mixed.PrimeSquares.forced_rows
+#print axioms BitstringSieve.Mixed.PrimeSquares.square_strata
+#print axioms BitstringSieve.Mixed.PrimeSquares.class_cauchy
+#print axioms BitstringSieve.Mixed.PrimeSquares.local_cost
+#print axioms BitstringSieve.Mixed.PrimeSquares.exceptional_cost
+#print axioms BitstringSieve.Mixed.PrimeSquares.outside_cost
+#print axioms BitstringSieve.Mixed.PrimeSquares.loss_mono
+#print axioms BitstringSieve.Mixed.PrimeSquares.row_endpoint
+#print axioms BitstringSieve.Mixed.PrimeSquares.uniform
+#print axioms BitstringSieve.Mixed.PrimeSquares.comparable
+#print axioms BitstringSieve.Mixed.PrimeSquares.separate_endpoint
+#print axioms BitstringSieve.Mixed.PrimeSquares.separate
+#print axioms BitstringSieve.Mixed.PrimeSquares.separate_free
+#print axioms BitstringSieve.Mixed.PrimeSquares.separate_long
