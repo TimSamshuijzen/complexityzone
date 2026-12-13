@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 992 |
-| Proved completely (no `sorry`) | 992 |
+| Theorems in the project | 1003 |
+| Proved completely (no `sorry`) | 1003 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -361,6 +361,18 @@ the exact diagonal among terms with at least four coordinate
 constraints. Three signed sums remain, including pairs sharing
 one scaled cell. The analytic estimates are outside Lean.
 
+The [shared-cell estimate](SHARED_CELLS.md) keeps the gap at
+two and fixes one triangular matrix and the first row of the
+other. The signed sum for exactly one common cell tends to zero
+in mean square over partner rows. For a prescribed partner,
+the sum of squares over lines through its row is small, and
+the cross terms with determinant close to zero modulo the
+prime are controlled. The other cross terms remain open. On
+the original prime lists the contribution from this overlap
+among matrices with the same first row is `o(A^4)` for
+`A ≥ K^(5/4)`. This leaves the fixed-`A` limit open. Lean
+checks the finite identities and inequalities.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -453,6 +465,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedScalarRatios.lean` | extension | scalar pairs, weighted ratio energy, signed roots and rank counts | 0 |
 | `BitstringSieve/MixedGapCharacterMoment.lean` | extension | Parseval, primitive lifts, triangular transformations and Gram bounds | 0 |
 | `BitstringSieve/MixedFixedTriangles.lean` | extension | fourth moment exchange, forced directions, anchored sums and diagonal count | 0 |
+| `BitstringSieve/MixedSharedCells.lean` | extension | shared cells, covariance exchange, pairwise independence, variance and affine line means | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -37,6 +37,7 @@ import BitstringSieve.MixedProductMatrices
 import BitstringSieve.MixedScalarRatios
 import BitstringSieve.MixedGapCharacterMoment
 import BitstringSieve.MixedFixedTriangles
+import BitstringSieve.MixedSharedCells
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -642,3 +643,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.FixedTriangles.paired_product
 #print axioms BitstringSieve.Mixed.FixedTriangles.main_count
 #print axioms BitstringSieve.Mixed.FixedTriangles.costs
+#print axioms BitstringSieve.Mixed.SharedCells.one_cell
+#print axioms BitstringSieve.Mixed.SharedCells.incidence_product
+#print axioms BitstringSieve.Mixed.SharedCells.covariance_duality
+#print axioms BitstringSieve.Mixed.SharedCells.quadratic_bound
+#print axioms BitstringSieve.Mixed.SharedCells.pair_mean
+#print axioms BitstringSieve.Mixed.SharedCells.packet_bound
+#print axioms BitstringSieve.Mixed.SharedCells.packet_variance
+#print axioms BitstringSieve.Mixed.SharedCells.line_sum
+#print axioms BitstringSieve.Mixed.SharedCells.pencil_sum
+#print axioms BitstringSieve.Mixed.SharedCells.pair_weight
+#print axioms BitstringSieve.Mixed.SharedCells.shared_exponents

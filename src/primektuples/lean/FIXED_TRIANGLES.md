@@ -602,11 +602,11 @@ python -B -m unittest discover -s checks -p "test_*.py"
 lake build
 ```
 
-The next estimate I would pursue is the rank-two inner product
-for equal first rows. In this case varying the second form
-preserves the first scalar at every primitive pair. This
-identifies a specific source of dependence that survives the
-independent-form argument of Section 4. Even an estimate for
-that class would leave the full restriction, the other
-fixed-gap steps in the [gap character argument](GAP_CHARACTER_MOMENT.md)
-and the prime-tuple problem open.
+The [shared-cell argument](SHARED_CELLS.md) takes up the
+rank-two inner product for equal first rows. Varying the
+second form preserves the first scalar at every primitive
+pair. The argument gives a mean square over possible partner
+rows and isolates the cross terms still needed for a
+prescribed partner. The full restriction, the other fixed-gap
+steps in the [gap character argument](GAP_CHARACTER_MOMENT.md)
+and the prime-tuple problem remain open.
