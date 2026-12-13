@@ -31,6 +31,7 @@ import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.MixedGapAverages
 import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.MixedLevelTranslates
+import BitstringSieve.MixedQuarticMonodromy
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -555,3 +556,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.LevelTranslates.split_projection
 #print axioms BitstringSieve.Mixed.LevelTranslates.fourth_sum
 #print axioms BitstringSieve.Mixed.LevelTranslates.ambiguity_budget
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.triple_flip
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.both_signs
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.all_double_impossible
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.low_weights
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.infinity_trace
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.sparse_transform
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.swan_budget
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.exhausted
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.difference_fourth
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.block_covariance
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.kernel_energy
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.kernel_mass
+#print axioms BitstringSieve.Mixed.QuarticMonodromy.covariance_error

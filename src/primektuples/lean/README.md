@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 910 |
-| Proved completely (no `sorry`) | 910 |
+| Theorems in the project | 924 |
+| Proved completely (no `sorry`) | 924 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -301,6 +301,17 @@ of bounded products at three further terms of a progression.
 The covariance within blocks at gap two is still open. Lean
 checks finite algebra and inequalities.
 
+The [quartic monodromy argument](QUARTIC_MONODROMY.md) gives
+the full orthogonal group in dimension six for each rectangle
+and separates its translates from each other and from the
+Kloosterman factors. This yields square-root cancellation for
+individual mixed differences and a Gaussian limit for the
+scaled covariance on short disjoint blocks for small families.
+One rectangle cancels against the entire gap-two weight.
+Summing the bounds over the full set of rectangles is too costly.
+Lean checks finite steps including the block covariance estimates
+given the moment bounds. The geometry and limit law are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -387,6 +398,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedGapAverages.lean` | extension | gap overlaps and a fourth-moment sampling inequality | 0 |
 | `BitstringSieve/MixedQuarticFibres.lean` | extension | quartic level counts, finite transform energy and sparse sums | 0 |
 | `BitstringSieve/MixedLevelTranslates.lean` | extension | inverse shifts, Gram bounds, projection split and fourth moments | 0 |
+| `BitstringSieve/MixedQuarticMonodromy.lean` | extension | critical collisions, weight and dimension identities, covariance estimates | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

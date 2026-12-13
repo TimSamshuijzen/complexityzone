@@ -47,4 +47,5 @@ import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.MixedGapAverages
 import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.MixedLevelTranslates
+import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.Audit

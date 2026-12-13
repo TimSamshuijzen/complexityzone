@@ -456,10 +456,13 @@ For instance $Y=W$ would have bounded mean square and
 negligible block-mean contribution, but
 $\mathcal D\|W\|_2^2=N/J^3+O(J/p)\asymp1$ by Section 2.
 This example tests the limits of the bounds. The actual
-$Y$ comes from the quartic point counts. My next target is
-to use the arithmetic of **differences of those counts at
-nearby regular levels** in the last display. The long
-signed tail for prime tuples also remains open.
+$Y$ comes from the quartic point counts. The
+[quartic monodromy argument](QUARTIC_MONODROMY.md) studies
+differences of those counts at nearby regular levels. It
+gives square-root cancellation for individual mixed differences
+and estimates for the covariance on disjoint blocks with
+restricted sums of rectangles. The full covariance and the
+long signed tail for prime tuples remain open.
 
 ## 7. Numerical and formal checks
 
