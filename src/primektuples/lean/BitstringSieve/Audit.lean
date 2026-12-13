@@ -60,6 +60,7 @@ import BitstringSieve.MixedAlignedEdges
 import BitstringSieve.MixedAnchorPin
 import BitstringSieve.MixedSlopeSquares
 import BitstringSieve.MixedCubicRotations
+import BitstringSieve.MixedNumeratorSums
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -904,3 +905,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.CubicRotations.centered_square
 #print axioms BitstringSieve.Mixed.CubicRotations.interpolation
 #print axioms BitstringSieve.Mixed.CubicRotations.exponents
+#print axioms BitstringSieve.Mixed.NumeratorSums.frequency
+#print axioms BitstringSieve.Mixed.NumeratorSums.difference
+#print axioms BitstringSieve.Mixed.NumeratorSums.split
+#print axioms BitstringSieve.Mixed.NumeratorSums.leaf
+#print axioms BitstringSieve.Mixed.NumeratorSums.three
+#print axioms BitstringSieve.Mixed.NumeratorSums.four
+#print axioms BitstringSieve.Mixed.NumeratorSums.remove_pairs
+#print axioms BitstringSieve.Mixed.NumeratorSums.one_sided
+#print axioms BitstringSieve.Mixed.NumeratorSums.subsample
+#print axioms BitstringSieve.Mixed.NumeratorSums.subsample_variance
+#print axioms BitstringSieve.Mixed.NumeratorSums.exponents

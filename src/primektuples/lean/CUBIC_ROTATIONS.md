@@ -607,3 +607,9 @@ sum over numerators at a fixed denominator, keeping both
 rotations and the common sample. That would probe the
 alignment of the many small scores left by the sparse
 bounds.
+
+The [fixed-denominator calculation](NUMERATOR_SUMS.md) now
+bounds the full absolute mass per denominator by
+$K^{-7/12+o(1)}$ and isolates the signed contribution of
+unequal numerators. It also gives a criterion using disjoint
+pairs and quadruples.

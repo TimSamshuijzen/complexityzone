@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1231 |
-| Proved completely (no `sorry`) | 1231 |
+| Theorems in the project | 1242 |
+| Proved completely (no `sorry`) | 1242 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -572,6 +572,17 @@ preserving the earlier error. The proof bounds degrees and
 numbers of vertices at the same direction. The collective
 signed sum of the remaining scores is open.
 
+For the [numerator sums at a fixed denominator](NUMERATOR_SUMS.md),
+a short Fourier sum and divisor counting give an absolute
+bound of $K^{-7/12+o(1)}$ per denominator. One may discard
+any $K^{23/40}$ denominators within the previous error.
+An identity eliminates the unknown shared-denominator pair
+term. The resulting comparison between disjoint signed
+pairs and quadruples is open. A second criterion uses the
+fraction of subsets producing small signed sums when the
+same integers are retained on both axes. Lean checks finite
+steps.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -687,6 +698,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedAnchorPin.lean` | extension | prescribed strip, centered products, squared Gram kernel, row cutoff and exponents | 0 |
 | `BitstringSieve/MixedSlopeSquares.lean` | extension | scaled row pairs, four-cycles, slope sums, excess, mixed Cauchy and exponents | 0 |
 | `BitstringSieve/MixedCubicRotations.lean` | extension | orbit scores, degree bounds, centering and interpolation | 0 |
+| `BitstringSieve/MixedNumeratorSums.lean` | extension | frequency multiplicities, numerator pairs and connected graph identities | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
