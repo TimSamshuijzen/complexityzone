@@ -861,3 +861,8 @@ for a single prime square in the opening example. Indeed in
 that case one could omit $q_2^{1/2}$ in $U_*$ and divide by
 $R_*^3$ in Section 4.4, since $R_*\le p\asymp K^2$ gives
 $R_*^3(1/R_*+1/K)^8\ll1$.
+
+The [column-ratio argument](COLUMN_RATIOS.md) answers this
+question with $M_4\asymp p^2$ and an $O(1/p)$ bound even for
+the mean of $E$. It also gives the uniform saving above for
+every cubefree $y$ at these scales.

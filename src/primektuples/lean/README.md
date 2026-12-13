@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 810 |
-| Proved completely (no `sorry`) | 810 |
+| Theorems in the project | 833 |
+| Proved completely (no `sorry`) | 833 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -237,6 +237,17 @@ asymptotic reaches `1/2 < β < 23/42`. Lean checks lift identities,
 local costs and exponent comparisons. The analytic estimates are
 in the note. The full signed tail remains open.
 
+The [column-ratio study](COLUMN_RATIOS.md) proves the sharp order
+`M₄ ≍ p²` for prime squares at interval length `P ≍ √p` by counting
+critical choices with two common columns. The prime-square argument
+is elementary. With the preprint input for primes of exponent one,
+the rectangle estimate extends to cubefree moduli without a loss
+for square factors. At the previous transition the normalized second
+moment is now `O(K^(-1/8+ε))` for each cubefree partner. The note
+also separates the repeated rows and columns in the prime-modulus
+sample. Lean checks finite inequalities and algebra. The analytic
+proofs and the remaining signed average are discussed in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -317,6 +328,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedSelectedFrequencies.lean` | extension | inverse phases, selected second moment and step exponents | 0 |
 | `BitstringSieve/MixedKloostermanBoxes.lean` | extension | rectangle inequality, local factors and step exponents | 0 |
 | `BitstringSieve/MixedPrimeSquares.lean` | extension | prime-square lifts, local costs and improved step exponents | 0 |
+| `BitstringSieve/MixedColumnRatios.lean` | extension | common columns, multiplicities, critical ratios and exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

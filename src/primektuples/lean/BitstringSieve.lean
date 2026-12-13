@@ -41,4 +41,5 @@ import BitstringSieve.MixedLocalDensities
 import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
 import BitstringSieve.MixedPrimeSquares
+import BitstringSieve.MixedColumnRatios
 import BitstringSieve.Audit

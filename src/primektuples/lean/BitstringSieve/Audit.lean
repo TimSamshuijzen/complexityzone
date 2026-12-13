@@ -25,6 +25,7 @@ import BitstringSieve.MixedLocalDensities
 import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
 import BitstringSieve.MixedPrimeSquares
+import BitstringSieve.MixedColumnRatios
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -449,3 +450,26 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.PrimeSquares.separate
 #print axioms BitstringSieve.Mixed.PrimeSquares.separate_free
 #print axioms BitstringSieve.Mixed.PrimeSquares.separate_long
+#print axioms BitstringSieve.Mixed.ColumnRatios.dual_fourth
+#print axioms BitstringSieve.Mixed.ColumnRatios.shared_columns
+#print axioms BitstringSieve.Mixed.ColumnRatios.ratio_weights
+#print axioms BitstringSieve.Mixed.ColumnRatios.lattice_det
+#print axioms BitstringSieve.Mixed.ColumnRatios.difference
+#print axioms BitstringSieve.Mixed.ColumnRatios.level_count
+#print axioms BitstringSieve.Mixed.ColumnRatios.radial
+#print axioms BitstringSieve.Mixed.ColumnRatios.singular
+#print axioms BitstringSieve.Mixed.ColumnRatios.stationary
+#print axioms BitstringSieve.Mixed.ColumnRatios.singleton_ratio
+#print axioms BitstringSieve.Mixed.ColumnRatios.singleton_free
+#print axioms BitstringSieve.Mixed.ColumnRatios.affine_pairs
+#print axioms BitstringSieve.Mixed.ColumnRatios.dimensions
+#print axioms BitstringSieve.Mixed.ColumnRatios.local_costs
+#print axioms BitstringSieve.Mixed.ColumnRatios.ratio_budget
+#print axioms BitstringSieve.Mixed.ColumnRatios.large_bad
+#print axioms BitstringSieve.Mixed.ColumnRatios.rank_support
+#print axioms BitstringSieve.Mixed.ColumnRatios.critical_scale
+#print axioms BitstringSieve.Mixed.ColumnRatios.repeated_row
+#print axioms BitstringSieve.Mixed.ColumnRatios.repeated_union
+#print axioms BitstringSieve.Mixed.ColumnRatios.row_center
+#print axioms BitstringSieve.Mixed.ColumnRatios.row_dimensions
+#print axioms BitstringSieve.Mixed.ColumnRatios.thinning
