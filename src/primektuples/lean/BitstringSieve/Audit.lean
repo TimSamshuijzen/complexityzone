@@ -28,6 +28,7 @@ import BitstringSieve.MixedPrimeSquares
 import BitstringSieve.MixedColumnRatios
 import BitstringSieve.MixedDistinctRectangles
 import BitstringSieve.MixedReciprocalSections
+import BitstringSieve.MixedGapAverages
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -512,3 +513,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ReciprocalSections.separate
 #print axioms BitstringSieve.Mixed.ReciprocalSections.separate_free
 #print axioms BitstringSieve.Mixed.ReciprocalSections.separate_long
+#print axioms BitstringSieve.Mixed.GapAverages.center_repetitions
+#print axioms BitstringSieve.Mixed.GapAverages.recover_pair
+#print axioms BitstringSieve.Mixed.GapAverages.same_direction
+#print axioms BitstringSieve.Mixed.GapAverages.scalar_overlap
+#print axioms BitstringSieve.Mixed.GapAverages.small_ratio
+#print axioms BitstringSieve.Mixed.GapAverages.cubic_young
+#print axioms BitstringSieve.Mixed.GapAverages.cubic_row
+#print axioms BitstringSieve.Mixed.GapAverages.gram_fourth
+#print axioms BitstringSieve.Mixed.GapAverages.analysis_fourth
+#print axioms BitstringSieve.Mixed.GapAverages.gram_identity
+#print axioms BitstringSieve.Mixed.GapAverages.sampling_bound
+#print axioms BitstringSieve.Mixed.GapAverages.scale

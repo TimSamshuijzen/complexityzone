@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 870 |
-| Proved completely (no `sorry`) | 870 |
+| Theorems in the project | 882 |
+| Proved completely (no `sorry`) | 882 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -271,6 +271,16 @@ finite algebra and exponent inequalities. The geometric proof
 and its analytic applications are outside Lean.
 The signed tail on longer steps remains open.
 
+The [gap-average study](GAP_AVERAGES.md) varies the scalar `h`
+in the selected finite-field sample. Over any growing set of
+distinct nonzero gap residues, the full rectangle average has
+mean absolute error `o(1/K)` about `2/K`. At each fixed gap the
+repeated coordinates alone have mean absolute error
+`O(K^(-11/8))` using the earlier eighth moment. Lean proves the
+finite fourth-moment inequality from two bounds on overlaps.
+The point counts and trace estimates remain outside Lean.
+The signed distinct mean at gap two is still open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -354,6 +364,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedColumnRatios.lean` | extension | common columns, multiplicities, critical ratios and exponent bounds | 0 |
 | `BitstringSieve/MixedDistinctRectangles.lean` | extension | short integer relations, second-moment costs and factor cutoffs | 0 |
 | `BitstringSieve/MixedReciprocalSections.lean` | extension | node and critical-point algebra, squarefree counting and factor cutoffs | 0 |
+| `BitstringSieve/MixedGapAverages.lean` | extension | gap overlaps and a fourth-moment sampling inequality | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

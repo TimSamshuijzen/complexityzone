@@ -822,3 +822,8 @@ A possible way forward is to separate the ratios $-d'/d$
 and study the signed average over the short scalar parameter
 $j$ on each line. Even a positive answer would leave the
 repeated term in (14) and the long signed tail to address.
+
+The [gap-average study](GAP_AVERAGES.md) obtains the asymptotic
+over every growing set of distinct gap residues and improves
+the repeated part at fixed gap. It isolates a necessary
+[Fourier alignment at gap two](GAP_AVERAGES.md#6-which-frequencies-could-sustain-a-bias-at-gap-two).
