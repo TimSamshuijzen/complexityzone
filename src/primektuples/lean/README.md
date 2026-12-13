@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1216 |
-| Proved completely (no `sorry`) | 1216 |
+| Theorems in the project | 1223 |
+| Proved completely (no `sorry`) | 1223 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -554,10 +554,16 @@ with disjoint column triples, the signed sum reduces to the
 first clean anchor times a prescribed strip and a free
 rectangle up to $O(K^{-1/10})$. A second moment for two
 six-cycles with a common root gives the unrestricted bound
-$O(K^{1/30})$. A power saving remains open. A sufficient
-condition is a mixed moment of the sample averages of the
-four-cycle and six-cycle traces below $K^{1/5}$ by a fixed
-power. The analytic estimates are outside Lean.
+$O(K^{1/30})$ before estimating the mixed moment.
+
+The [square of slopes](SLOPE_SQUARES.md) bounds that mixed
+four-cycle and six-cycle moment by $O(K^{3/20})$, giving
+$O(K^{-1/40})$ for the anchor-to-private overlap. All shape
+pairs sharing a row or column together contribute
+$O(K^{-1/130}(\log(2K))^{1/26})$. The remaining signed term
+can be restricted to six distinct rows, six distinct columns
+and 30 distinct trace inputs. Cancellation there remains open.
+Lean checks finite algebra. The analytic results are outside Lean.
 
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
@@ -672,6 +678,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedTwoRootTail.lean` | extension | ordered roots, common edge removal, weighted factorizations and exponents | 0 |
 | `BitstringSieve/MixedAlignedEdges.lean` | extension | interval shifts, collisions, reciprocal multiplicity, moments and exponents | 0 |
 | `BitstringSieve/MixedAnchorPin.lean` | extension | prescribed strip, centered products, squared Gram kernel, row cutoff and exponents | 0 |
+| `BitstringSieve/MixedSlopeSquares.lean` | extension | scaled row pairs, four-cycles, slope sums, excess, mixed Cauchy and exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

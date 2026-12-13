@@ -58,6 +58,7 @@ import BitstringSieve.MixedRowEnergyTail
 import BitstringSieve.MixedTwoRootTail
 import BitstringSieve.MixedAlignedEdges
 import BitstringSieve.MixedAnchorPin
+import BitstringSieve.MixedSlopeSquares
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -887,3 +888,10 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.AnchorPin.split
 #print axioms BitstringSieve.Mixed.AnchorPin.row_cut
 #print axioms BitstringSieve.Mixed.AnchorPin.exponents
+#print axioms BitstringSieve.Mixed.SlopeSquares.row_pair
+#print axioms BitstringSieve.Mixed.SlopeSquares.four_cycle
+#print axioms BitstringSieve.Mixed.SlopeSquares.exchange
+#print axioms BitstringSieve.Mixed.SlopeSquares.dominate
+#print axioms BitstringSieve.Mixed.SlopeSquares.excess
+#print axioms BitstringSieve.Mixed.SlopeSquares.mixed
+#print axioms BitstringSieve.Mixed.SlopeSquares.exponents

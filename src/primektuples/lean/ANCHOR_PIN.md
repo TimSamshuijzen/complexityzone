@@ -23,8 +23,9 @@ I obtain three results for this configuration.
   I remove slope quadruples admitting a nonzero relation
   of height at most $K^{0.64}$ from that sufficient estimate.
 
-The unrestricted exponent is positive. Decay for this overlap
-remains open. This is an analytic argument for review in the
+The [subsequent square of slopes](SLOPE_SQUARES.md) bounds
+the mixed moment by $O(K^{3/20})$ and gives $O(K^{-1/40})$
+for the full overlap. This is an analytic argument for review in the
 auxiliary gap-two problem. The [Lean file](BitstringSieve/MixedAnchorPin.lean)
 checks finite steps only.
 
@@ -740,3 +741,7 @@ The question is whether this separation gives a saving
 strictly greater than $1/15$ over the unrestricted Hölder
 estimate in (21). That would close this overlap by (15)
 without requiring cancellation from the height test.
+
+The [mixed-moment estimate](SLOPE_SQUARES.md#1-the-mixed-moment)
+now supplies this saving on all slope pairs. Positivity
+allows enlargement before the four-cycle expansion.
