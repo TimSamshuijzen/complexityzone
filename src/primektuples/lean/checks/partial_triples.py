@@ -51,7 +51,7 @@ def add_masks(sums, indices, test, occ):
                     sums[occ[r]-1, i, j] += test[r]
 
 
-def determinant_layers(K, p, forms):
+def determinant_layers(K, p, forms, observer=None):
     """Recompute folded autocorrelations by |xy'-x'y| from the clean rectangles."""
     n = p//2
     orbit, f = powers(p), trace(p)
@@ -89,6 +89,8 @@ def determinant_layers(K, p, forms):
         gram = bins.T @ (mass[:, None]*bins)
         weights[j % 2] += gram
         accumulate(layers, gram, det, indices)
+        if observer is not None:
+            observer(t, indices, gram)
     base = np.zeros((len(layers), 2))
     for r in range(2):
         terms = np.sum(weights*means[:, r], axis=0)/(3*n)
@@ -113,13 +115,13 @@ def decompose(A, test, occ):
     return one, two, one+two, pair, total-pair
 
 
-def rows(K, C):
+def rows(K, C, observer=None):
     p, n = len(C), len(C)//2
     g = powers(p)
     test, occ = masks(K, p, g)
     forms = np.array([(2*m, 5*r, m+7*r) for m, r in sample(K)[0]
                       if len({0, 2*m % p, 5*r % p, (m+7*r) % p}) == 4])
-    layers, base = determinant_layers(K, p, forms)
+    layers, base = determinant_layers(K, p, forms, observer)
     reference = C[g[:n]]+C[-g[:n]]
     np.testing.assert_allclose(layers.sum(axis=0), reference, atol=2e-16, rtol=1e-10)
     for d, A in enumerate(layers):

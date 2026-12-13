@@ -48,6 +48,7 @@ import BitstringSieve.MixedMobiusSquares
 import BitstringSieve.MixedPhaseZero
 import BitstringSieve.MixedPrimeCosets
 import BitstringSieve.MixedPartialTriples
+import BitstringSieve.MixedDirectionCycles
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -775,3 +776,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.PartialTriples.ray_det
 #print axioms BitstringSieve.Mixed.PartialTriples.ray_square
 #print axioms BitstringSieve.Mixed.PartialTriples.exponents
+#print axioms BitstringSieve.Mixed.DirectionCycles.weighted_cycle
+#print axioms BitstringSieve.Mixed.DirectionCycles.split_edges
+#print axioms BitstringSieve.Mixed.DirectionCycles.partner
+#print axioms BitstringSieve.Mixed.DirectionCycles.poles
+#print axioms BitstringSieve.Mixed.DirectionCycles.variance
+#print axioms BitstringSieve.Mixed.DirectionCycles.expand
+#print axioms BitstringSieve.Mixed.DirectionCycles.exchange
+#print axioms BitstringSieve.Mixed.DirectionCycles.translate
+#print axioms BitstringSieve.Mixed.DirectionCycles.homogeneous
+#print axioms BitstringSieve.Mixed.DirectionCycles.gram
+#print axioms BitstringSieve.Mixed.DirectionCycles.incident_mass
+#print axioms BitstringSieve.Mixed.DirectionCycles.strata
+#print axioms BitstringSieve.Mixed.DirectionCycles.exponents

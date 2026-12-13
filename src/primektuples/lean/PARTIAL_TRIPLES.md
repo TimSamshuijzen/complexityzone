@@ -751,3 +751,8 @@ original short denominator retained. The bound for any sparse
 set of direction frequencies leaves the collective sum over
 the others open. The principal energy estimate and the
 prime-tuple conjecture also remain open.
+
+The [next calculation](DIRECTION_CYCLES.md) estimates (16)
+on the short fractions for each expanded nonparallel pair.
+It also bounds the total contribution of selected families by
+counting possible polynomial matches in a second moment.
