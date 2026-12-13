@@ -674,3 +674,8 @@ has $O(K^6)$ summands before the $K^{-4}$ normalization, so the
 $O(K^{-2})$ singleton bound alone gives no decay. The row
 correlation tests dependence through a shared coordinate
 even when all physical cells are different.
+
+The [one-row calculation](PRIVATE_ROW.md) averages the
+anchor columns first. This gives a mean square saving
+for the row inner product and isolates the samples still
+needed for the weighted estimate.

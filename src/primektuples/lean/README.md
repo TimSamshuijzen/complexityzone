@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1173 |
-| Proved completely (no `sorry`) | 1173 |
+| Theorems in the project | 1182 |
+| Proved completely (no `sorry`) | 1182 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -518,6 +518,14 @@ The remaining shapes occupy 14 distinct cells and can still
 share rows or columns. Lean checks the finite algebra and
 matching exponents. The analytic estimates are outside Lean.
 
+For [one common private row](PRIVATE_ROW.md) and disjoint
+column triples, the row inner product has mean square
+$O(K^{-3/5})$. The weighted sum costs $O(K^{-1/20})$ outside
+a set of samples on which three matrix statistics are
+simultaneously large. The contribution from that set is
+open. Lean checks finite identities and inequalities.
+The moment arguments are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -626,6 +634,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLargeHeight.lean` | extension | fraction exchange, four corners, matrix trace and fibre cutoff | 0 |
 | `BitstringSieve/MixedAnchorTails.lean` | extension | shared-side count, overlap identity, strip energies and tail bounds | 0 |
 | `BitstringSieve/MixedCrossingCells.lean` | extension | crossings, prescribed coordinates, matching costs and threshold changes | 0 |
+| `BitstringSieve/MixedPrivateRow.lean` | extension | single-row factorization, Gram exchange, truncation and exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
