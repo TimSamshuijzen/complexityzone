@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1149 |
-| Proved completely (no `sorry`) | 1149 |
+| Theorems in the project | 1162 |
+| Proved completely (no `sorry`) | 1162 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -499,6 +499,16 @@ than $K^{-2+1/18}$ in absolute value. The contribution from
 these rare large values remains open. Lean checks finite steps.
 The analytic estimates are outside Lean.
 
+For [exceptional anchors](ANCHOR_TAILS.md), write $A=K^2 a_{bz}$.
+The two averages of squared private weights have limiting
+correlation $1/3$ from shared traces along the anchor's row
+and column. In the signed sum one can discard products
+$|A A'|\le K^{17/90}$ at cost $O(K^{-1/144+o(1)})$.
+When only one anchor exceeds $K^{1/18}$ in magnitude, its
+two private sums can both be required to reinforce across
+rows and columns. Pairs of large anchors remain open.
+Lean checks finite identities and inequalities.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -605,6 +615,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedDirectionCycles.lean` | extension | square-class masks, moments of translated sums and the Gram inequality | 0 |
 | `BitstringSieve/MixedDirectionLags.lean` | extension | weighted moments, direction relations and multiplicative correlations | 0 |
 | `BitstringSieve/MixedLargeHeight.lean` | extension | fraction exchange, four corners, matrix trace and fibre cutoff | 0 |
+| `BitstringSieve/MixedAnchorTails.lean` | extension | shared-side count, overlap identity, strip energies and tail bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

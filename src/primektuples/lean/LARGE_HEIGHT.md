@@ -647,3 +647,9 @@ the signed large-height sums. They suggest studying the
 distribution of large single-anchor values first. Equation
 (17) gives a precise target for that investigation, including
 the terms where only one of the two anchored sums is large.
+
+The [single-anchor investigation](ANCHOR_TAILS.md) separates
+the common traces, private sums and overlap correction. It
+derives a correlation law for the two private energies and
+sharpens (17) by cutting on the product of the two anchor
+magnitudes.

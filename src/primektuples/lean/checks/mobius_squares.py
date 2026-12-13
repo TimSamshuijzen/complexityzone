@@ -38,6 +38,39 @@ def geometry(K):
 
 
 @njit
+def slot_masks(z, ids, cells, masks, slots, good, extra, seen, blocks, stamp):
+    """Clean single rectangles and flag the additional cross-rectangle collisions."""
+    size = len(masks)
+    for i in range(size):
+        for j in range(2):
+            slots[j, i, 0] = ids[0, z]
+            slots[j, i, 4] = ids[j+1, z]
+            for k in range(3):
+                slots[j, i, k+1] = ids[0, cells[z, i, k]]
+                slots[j, i, k+5] = ids[j+1, cells[z, i, k]]
+            stamp += 1
+            good[j, i] = True
+            for a in range(8):
+                key = slots[j, i, a]
+                if seen[key] == stamp:
+                    good[j, i] = False
+                seen[key] = stamp
+        # Skip only the shared s slot. Each rectangle is internally clean.
+        if good[1, i]:
+            for a in range(1, 8):
+                blocks[slots[1, i, a]] |= 1 << i
+    for i in range(size):
+        mask = 0
+        for a in range(1, 8):
+            mask |= blocks[slots[0, i, a]]
+        extra[i] = mask & ~masks[i]
+    for i in range(size):
+        for a in range(1, 8):
+            blocks[slots[1, i, a]] = 0
+    return stamp
+
+
+@njit
 def rectangle_bins(K, p, labels, forms, scales_, log, trace_, cells, masks, bits,
                    retain_anchors=False):
     """Sum valid Q by row and column, then remove remaining label conflicts."""
@@ -63,32 +96,7 @@ def rectangle_bins(K, p, labels, forms, scales_, log, trace_, cells, masks, bits
                 for j in range(2):
                     pairs[l, j, i] = s*trace_[scales_[l]*ids[j+1, i] % p]
         for z in range(K*K):
-            for i in range(size):
-                for j in range(2):
-                    slots[j, i, 0] = ids[0, z]
-                    slots[j, i, 4] = ids[j+1, z]
-                    for k in range(3):
-                        slots[j, i, k+1] = ids[0, cells[z, i, k]]
-                        slots[j, i, k+5] = ids[j+1, cells[z, i, k]]
-                    stamp += 1
-                    good[j, i] = True
-                    for a in range(8):
-                        key = slots[j, i, a]
-                        if seen[key] == stamp:
-                            good[j, i] = False
-                        seen[key] = stamp
-                # Skip only the shared s slot. Each rectangle is internally clean.
-                if good[1, i]:
-                    for a in range(1, 8):
-                        blocks[slots[1, i, a]] |= 1 << i
-            for i in range(size):
-                mask = 0
-                for a in range(1, 8):
-                    mask |= blocks[slots[0, i, a]]
-                extra[i] = mask & ~masks[i]
-            for i in range(size):
-                for a in range(1, 8):
-                    blocks[slots[1, i, a]] = 0
+            stamp = slot_masks(z, ids, cells, masks, slots, good, extra, seen, blocks, stamp)
             column = b*K*K+z if retain_anchors else log[ids[0, z]]
             for l in range(L):
                 rows[:] = 0.

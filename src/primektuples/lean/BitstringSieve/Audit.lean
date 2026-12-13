@@ -51,6 +51,7 @@ import BitstringSieve.MixedPartialTriples
 import BitstringSieve.MixedDirectionCycles
 import BitstringSieve.MixedDirectionLags
 import BitstringSieve.MixedLargeHeight
+import BitstringSieve.MixedAnchorTails
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -813,3 +814,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.LargeHeight.truncation
 #print axioms BitstringSieve.Mixed.LargeHeight.large_mass
 #print axioms BitstringSieve.Mixed.LargeHeight.exponents
+#print axioms BitstringSieve.Mixed.AnchorTails.shared_side
+#print axioms BitstringSieve.Mixed.AnchorTails.side_remainder
+#print axioms BitstringSieve.Mixed.AnchorTails.disjoint
+#print axioms BitstringSieve.Mixed.AnchorTails.overlap
+#print axioms BitstringSieve.Mixed.AnchorTails.strip_product
+#print axioms BitstringSieve.Mixed.AnchorTails.strip_fourth
+#print axioms BitstringSieve.Mixed.AnchorTails.selected
+#print axioms BitstringSieve.Mixed.AnchorTails.reinforcement
+#print axioms BitstringSieve.Mixed.AnchorTails.defect
+#print axioms BitstringSieve.Mixed.AnchorTails.same_sign
+#print axioms BitstringSieve.Mixed.AnchorTails.failed_cut
+#print axioms BitstringSieve.Mixed.AnchorTails.tail
+#print axioms BitstringSieve.Mixed.AnchorTails.exponents
