@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 953 |
-| Proved completely (no `sorry`) | 953 |
+| Theorems in the project | 967 |
+| Proved completely (no `sorry`) | 967 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -334,6 +334,16 @@ rectangles. The exact triple diagonal contributes asymptotically
 argument uses the stratification theorem of Fouvry, Kowalski,
 Michel and Sawin. Lean checks finite identities and inequalities.
 
+The [scalar ratio study](SCALAR_RATIOS.md) estimates the signed
+off-diagonal on each denominator line. Averaging over gaps gives
+a diagonal asymptotic even for gaps of the form `2a^m` when
+`gcd(m,p-1) = o(K/sqrt(log K))`. The argument uses multiplicative
+convolution and a comparison of the four corner sets. At gap two
+the study bounds pairs of reduced height at most `L` by
+`O(K^(-1/2) L^(5/4))` on the diagonal scale, averaged over
+denominators and rectangles. The full fixed-gap sum remains open.
+Lean checks finite parts of the argument.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -423,6 +433,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedQuarticMonodromy.lean` | extension | critical collisions, weight and dimension identities, covariance estimates | 0 |
 | `BitstringSieve/MixedRectangleOverlaps.lean` | extension | fixed rectangle, weighted Gram bounds, overlaps and random restrictions | 0 |
 | `BitstringSieve/MixedProductMatrices.lean` | extension | independent products, edge covers, grouped squares and moment inequalities | 0 |
+| `BitstringSieve/MixedScalarRatios.lean` | extension | scalar pairs, weighted ratio energy, signed roots and rank counts | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

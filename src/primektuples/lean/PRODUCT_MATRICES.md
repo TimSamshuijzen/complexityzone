@@ -547,3 +547,8 @@ between $j\ne j'$ after the absolute-moment argument in (7).
 It would put the scalar mean square at its diagonal scale.
 One would still need cancellation between different denominator
 lines to reach $\mathcal E_2=o(K^{-2})$.
+
+The [scalar ratio study](SCALAR_RATIOS.md) proves the diagonal
+asymptotic after averaging over gaps, including certain cosets.
+At a fixed gap it controls all pairs of sufficiently small
+reduced height.

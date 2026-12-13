@@ -50,4 +50,5 @@ import BitstringSieve.MixedLevelTranslates
 import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.MixedRectangleOverlaps
 import BitstringSieve.MixedProductMatrices
+import BitstringSieve.MixedScalarRatios
 import BitstringSieve.Audit

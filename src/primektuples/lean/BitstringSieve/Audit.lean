@@ -34,6 +34,7 @@ import BitstringSieve.MixedLevelTranslates
 import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.MixedRectangleOverlaps
 import BitstringSieve.MixedProductMatrices
+import BitstringSieve.MixedScalarRatios
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -600,3 +601,17 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ProductMatrices.collision_bound
 #print axioms BitstringSieve.Mixed.ProductMatrices.square_error
 #print axioms BitstringSieve.Mixed.ProductMatrices.product_exponents
+#print axioms BitstringSieve.Mixed.ScalarRatios.height_bound
+#print axioms BitstringSieve.Mixed.ScalarRatios.fourth_subset
+#print axioms BitstringSieve.Mixed.ScalarRatios.grouped_error
+#print axioms BitstringSieve.Mixed.ScalarRatios.gap_change
+#print axioms BitstringSieve.Mixed.ScalarRatios.cross_products
+#print axioms BitstringSieve.Mixed.ScalarRatios.ratio_energy
+#print axioms BitstringSieve.Mixed.ScalarRatios.product_fibres
+#print axioms BitstringSieve.Mixed.ScalarRatios.ratio_cauchy
+#print axioms BitstringSieve.Mixed.ScalarRatios.root_sum
+#print axioms BitstringSieve.Mixed.ScalarRatios.no_symmetry
+#print axioms BitstringSieve.Mixed.ScalarRatios.no_split
+#print axioms BitstringSieve.Mixed.ScalarRatios.end_weights
+#print axioms BitstringSieve.Mixed.ScalarRatios.rank_budget
+#print axioms BitstringSieve.Mixed.ScalarRatios.ratio_exponents
