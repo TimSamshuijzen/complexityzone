@@ -30,6 +30,7 @@ import BitstringSieve.MixedDistinctRectangles
 import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.MixedGapAverages
 import BitstringSieve.MixedQuarticFibres
+import BitstringSieve.MixedLevelTranslates
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -541,3 +542,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.QuarticFibres.difference_energy
 #print axioms BitstringSieve.Mixed.QuarticFibres.sparse
 #print axioms BitstringSieve.Mixed.QuarticFibres.sparse_exponent
+#print axioms BitstringSieve.Mixed.LevelTranslates.inverse_shift
+#print axioms BitstringSieve.Mixed.LevelTranslates.lift_product
+#print axioms BitstringSieve.Mixed.LevelTranslates.block_cap
+#print axioms BitstringSieve.Mixed.LevelTranslates.equal_frequencies
+#print axioms BitstringSieve.Mixed.LevelTranslates.phase_shift
+#print axioms BitstringSieve.Mixed.LevelTranslates.gram
+#print axioms BitstringSieve.Mixed.LevelTranslates.test_sum
+#print axioms BitstringSieve.Mixed.LevelTranslates.doubling
+#print axioms BitstringSieve.Mixed.LevelTranslates.edge_cost
+#print axioms BitstringSieve.Mixed.LevelTranslates.telescope
+#print axioms BitstringSieve.Mixed.LevelTranslates.split_projection
+#print axioms BitstringSieve.Mixed.LevelTranslates.fourth_sum
+#print axioms BitstringSieve.Mixed.LevelTranslates.ambiguity_budget

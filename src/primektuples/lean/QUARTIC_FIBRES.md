@@ -568,3 +568,8 @@ of $r$. Equations (3) and (20) concern concentration, so
 neither gives a sign saving in the unrestricted correlation.
 Even resolving this sample question leaves the long signed
 tail in the prime-tuple problem open.
+
+The [level-translation study](LEVEL_TRANSLATES.md) gives
+a signed saving for the part of the trace average obtained
+by taking means on growing blocks in any arithmetic ordering.
+It reduces the fixed-gap question to covariance within blocks.

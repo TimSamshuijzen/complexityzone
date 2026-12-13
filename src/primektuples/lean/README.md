@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 897 |
-| Proved completely (no `sorry`) | 897 |
+| Theorems in the project | 910 |
+| Proved completely (no `sorry`) | 910 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -291,6 +291,16 @@ size `p^(3/4-δ)` for fixed `δ > 0`, or on a progression of length
 remains open. Lean checks finite identities and inequalities.
 The geometric and analytic arguments are outside Lean.
 
+The [level-translation argument](LEVEL_TRANSLATES.md) shows that
+at a fixed gap the block averages of the regular traces contribute
+`o(1/K)` for every growing minimum block length. It allows a
+quadratic phase and a different arithmetic ordering for each
+denominator pair. This uses a short reciprocal-sum estimate of
+Bourgain and Garaev. A separate power saving applies to averages
+of bounded products at three further terms of a progression.
+The covariance within blocks at gap two is still open. Lean
+checks finite algebra and inequalities.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -376,6 +386,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedReciprocalSections.lean` | extension | node and critical-point algebra, squarefree counting and factor cutoffs | 0 |
 | `BitstringSieve/MixedGapAverages.lean` | extension | gap overlaps and a fourth-moment sampling inequality | 0 |
 | `BitstringSieve/MixedQuarticFibres.lean` | extension | quartic level counts, finite transform energy and sparse sums | 0 |
+| `BitstringSieve/MixedLevelTranslates.lean` | extension | inverse shifts, Gram bounds, projection split and fourth moments | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
