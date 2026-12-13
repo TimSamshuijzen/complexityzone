@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1138 |
-| Proved completely (no `sorry`) | 1138 |
+| Theorems in the project | 1149 |
+| Proved completely (no `sorry`) | 1149 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -488,6 +488,17 @@ Averaging over the relative direction characters controls
 most twists. The principal twist remains open. Lean checks
 finite moment inequalities and correlation identities.
 
+For [large rational heights](LARGE_HEIGHT.md), group the
+anchored sums by their first scalar and take the inner product
+across the two samples. The contribution with both inner
+products at most $K^{-2+1/36}$ in absolute value costs
+$O(K^{-1/36+o(1)})$ even after summing absolute values over
+lags. Before squaring, a separate estimate reduces the original
+signed sum to terms with at least one anchored weight larger
+than $K^{-2+1/18}$ in absolute value. The contribution from
+these rare large values remains open. Lean checks finite steps.
+The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -593,6 +604,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedPartialTriples.lean` | extension | triple cycles, weighted ratio energy, direction means and common rays | 0 |
 | `BitstringSieve/MixedDirectionCycles.lean` | extension | square-class masks, moments of translated sums and the Gram inequality | 0 |
 | `BitstringSieve/MixedDirectionLags.lean` | extension | weighted moments, direction relations and multiplicative correlations | 0 |
+| `BitstringSieve/MixedLargeHeight.lean` | extension | fraction exchange, four corners, matrix trace and fibre cutoff | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

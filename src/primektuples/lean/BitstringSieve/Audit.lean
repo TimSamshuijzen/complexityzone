@@ -50,6 +50,7 @@ import BitstringSieve.MixedPrimeCosets
 import BitstringSieve.MixedPartialTriples
 import BitstringSieve.MixedDirectionCycles
 import BitstringSieve.MixedDirectionLags
+import BitstringSieve.MixedLargeHeight
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -801,3 +802,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.DirectionLags.lag_reverse
 #print axioms BitstringSieve.Mixed.DirectionLags.lag_bound
 #print axioms BitstringSieve.Mixed.DirectionLags.exponents
+#print axioms BitstringSieve.Mixed.LargeHeight.three_factors
+#print axioms BitstringSieve.Mixed.LargeHeight.derivative
+#print axioms BitstringSieve.Mixed.LargeHeight.cubic_bound
+#print axioms BitstringSieve.Mixed.LargeHeight.corners
+#print axioms BitstringSieve.Mixed.LargeHeight.four_entries
+#print axioms BitstringSieve.Mixed.LargeHeight.row_square
+#print axioms BitstringSieve.Mixed.LargeHeight.fourth_trace
+#print axioms BitstringSieve.Mixed.LargeHeight.two_samples
+#print axioms BitstringSieve.Mixed.LargeHeight.truncation
+#print axioms BitstringSieve.Mixed.LargeHeight.large_mass
+#print axioms BitstringSieve.Mixed.LargeHeight.exponents

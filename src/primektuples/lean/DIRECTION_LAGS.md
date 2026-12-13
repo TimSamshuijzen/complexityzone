@@ -596,3 +596,8 @@ $\sqrt p$. Equation (3) already handles the shortest ratios,
 but the large set here needs cancellation. Both samples use
 the same two physical anchors, even as the scale and the
 direction vary independently.
+
+The [large-height calculation](LARGE_HEIGHT.md) obtains a
+signed estimate valid on any set of lags after grouping the
+vectors by first scalar. The remaining term requires a large
+inner product in at least one of the two groups.
