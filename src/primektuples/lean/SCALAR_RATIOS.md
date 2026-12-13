@@ -667,3 +667,8 @@ before the short scalar sums. To use it here one must save after
 summing over the characters with those short sums still present.
 The fixed gap additionally requires control of the phases in the
 first identity.
+
+The [gap character second moment](GAP_CHARACTER_MOMENT.md)
+takes up this question. It gives a proof for review of the
+mean-square estimate, including a version with the square
+taken separately on each denominator line.

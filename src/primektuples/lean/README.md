@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 967 |
-| Proved completely (no `sorry`) | 967 |
+| Theorems in the project | 980 |
+| Proved completely (no `sorry`) | 980 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -344,6 +344,15 @@ the study bounds pairs of reduced height at most `L` by
 denominators and rectangles. The full fixed-gap sum remains open.
 Lean checks finite parts of the argument.
 
+The [second moment across gap characters](GAP_CHARACTER_MOMENT.md)
+gives an argument for the scalar diagonal asymptotic for almost all
+gap multipliers. It estimates the square of the signed off-diagonal
+before averaging the denominator lines. The proof uses triangular
+changes of variables, Fourier transformation of Kloosterman products
+and the stratification theorem of Fouvry, Kowalski, Michel and Sawin.
+The geometric and limiting arguments are outside Lean. The exceptional
+set could still contain the prescribed gap two.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -434,6 +443,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedRectangleOverlaps.lean` | extension | fixed rectangle, weighted Gram bounds, overlaps and random restrictions | 0 |
 | `BitstringSieve/MixedProductMatrices.lean` | extension | independent products, edge covers, grouped squares and moment inequalities | 0 |
 | `BitstringSieve/MixedScalarRatios.lean` | extension | scalar pairs, weighted ratio energy, signed roots and rank counts | 0 |
+| `BitstringSieve/MixedGapCharacterMoment.lean` | extension | Parseval, primitive lifts, triangular transformations and Gram bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

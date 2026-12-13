@@ -35,6 +35,7 @@ import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.MixedRectangleOverlaps
 import BitstringSieve.MixedProductMatrices
 import BitstringSieve.MixedScalarRatios
+import BitstringSieve.MixedGapCharacterMoment
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -615,3 +616,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ScalarRatios.end_weights
 #print axioms BitstringSieve.Mixed.ScalarRatios.rank_budget
 #print axioms BitstringSieve.Mixed.ScalarRatios.ratio_exponents
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.finite_energy
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.two_origins
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.side_ratios
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.block_parity
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.triangular_phase
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.relative_map
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.primitive_step
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.residue_unique
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.extra_pairs
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.gram_expansion
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.gram_rows
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.masked_sum
+#print axioms BitstringSieve.Mixed.GapCharacterMoment.amplification_cost
