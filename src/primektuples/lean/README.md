@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 924 |
-| Proved completely (no `sorry`) | 924 |
+| Theorems in the project | 940 |
+| Proved completely (no `sorry`) | 940 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -312,6 +312,17 @@ Summing the bounds over the full set of rectangles is too costly.
 Lean checks finite steps including the block covariance estimates
 given the moment bounds. The geometry and limit law are outside Lean.
 
+The [rectangle overlap study](RECTANGLE_OVERLAPS.md) bounds
+the complete second moment with arbitrary rectangle weights.
+At a fixed gap the pairs sharing a row or column contribute
+`O(K^(-3))` in the square of the signed mean and `O(K^(-5/2))`
+in the mean of the square. Independent random row and column
+restrictions preserve the signed mean to within `o(1/K)` in
+root mean square for any growing expected side length.
+The disjoint contribution remains open. Lean checks the finite
+Gram, incidence and root identities. The uniform geometric
+count and asymptotic deductions are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -399,6 +410,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedQuarticFibres.lean` | extension | quartic level counts, finite transform energy and sparse sums | 0 |
 | `BitstringSieve/MixedLevelTranslates.lean` | extension | inverse shifts, Gram bounds, projection split and fourth moments | 0 |
 | `BitstringSieve/MixedQuarticMonodromy.lean` | extension | critical collisions, weight and dimension identities, covariance estimates | 0 |
+| `BitstringSieve/MixedRectangleOverlaps.lean` | extension | fixed rectangle, weighted Gram bounds, overlaps and random restrictions | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

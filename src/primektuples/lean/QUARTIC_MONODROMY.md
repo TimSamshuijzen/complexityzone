@@ -238,10 +238,12 @@ $\asymp K^4$ corner sets, so its coefficient one-norm is
 $\asymp K^2$. The one-norm for $W$ can be of order $K$.
 Summing the complete estimates absolutely can therefore give
 a bound of order $K$ where we need $o(1)$.
-The next issue is cancellation across the many different
-rectangles in the complete mixed sums. In particular,
-a Gaussian law for small subfamilies alone cannot settle the
+A Gaussian law for small subfamilies alone cannot settle the
 [within-block estimate (17)](LEVEL_TRANSLATES.md#6-the-remaining-correlation-within-blocks).
+The [rectangle overlap study](RECTANGLE_OVERLAPS.md) uses the
+denominator average as well. It controls arbitrary rectangle
+weights in a complete second moment and separates the contribution
+from rectangles sharing rows or columns.
 
 ## 3. The quartic family
 

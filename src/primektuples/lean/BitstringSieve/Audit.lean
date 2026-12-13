@@ -32,6 +32,7 @@ import BitstringSieve.MixedGapAverages
 import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.MixedLevelTranslates
 import BitstringSieve.MixedQuarticMonodromy
+import BitstringSieve.MixedRectangleOverlaps
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -569,3 +570,19 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.QuarticMonodromy.kernel_energy
 #print axioms BitstringSieve.Mixed.QuarticMonodromy.kernel_mass
 #print axioms BitstringSieve.Mixed.QuarticMonodromy.covariance_error
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.cubes
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.second_shift
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.opposite_squares
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.schur
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.synthesis
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.bessel
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.remove_diagonal
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.row_squares
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.row_contraction
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.one_side
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.incidence
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.common_part
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.joint_weight
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.incidence_sum
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.row_error
+#print axioms BitstringSieve.Mixed.RectangleOverlaps.thinning_cost
