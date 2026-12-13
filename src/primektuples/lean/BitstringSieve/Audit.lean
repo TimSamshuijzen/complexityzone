@@ -29,6 +29,7 @@ import BitstringSieve.MixedColumnRatios
 import BitstringSieve.MixedDistinctRectangles
 import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.MixedGapAverages
+import BitstringSieve.MixedQuarticFibres
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -525,3 +526,18 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.GapAverages.gram_identity
 #print axioms BitstringSieve.Mixed.GapAverages.sampling_bound
 #print axioms BitstringSieve.Mixed.GapAverages.scale
+#print axioms BitstringSieve.Mixed.QuarticFibres.signed_roots
+#print axioms BitstringSieve.Mixed.QuarticFibres.omitted_orbits
+#print axioms BitstringSieve.Mixed.QuarticFibres.transverse
+#print axioms BitstringSieve.Mixed.QuarticFibres.pair_equation
+#print axioms BitstringSieve.Mixed.QuarticFibres.shared_phase
+#print axioms BitstringSieve.Mixed.QuarticFibres.boundary_rank
+#print axioms BitstringSieve.Mixed.QuarticFibres.boundary
+#print axioms BitstringSieve.Mixed.QuarticFibres.torus_count
+#print axioms BitstringSieve.Mixed.QuarticFibres.elliptic_term
+#print axioms BitstringSieve.Mixed.QuarticFibres.trace_mass
+#print axioms BitstringSieve.Mixed.QuarticFibres.transform_energy
+#print axioms BitstringSieve.Mixed.QuarticFibres.divisor_lift
+#print axioms BitstringSieve.Mixed.QuarticFibres.difference_energy
+#print axioms BitstringSieve.Mixed.QuarticFibres.sparse
+#print axioms BitstringSieve.Mixed.QuarticFibres.sparse_exponent

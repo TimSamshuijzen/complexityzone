@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 882 |
-| Proved completely (no `sorry`) | 882 |
+| Theorems in the project | 897 |
+| Proved completely (no `sorry`) | 897 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -281,6 +281,16 @@ finite fourth-moment inequality from two bounds on overlaps.
 The point counts and trace estimates remain outside Lean.
 The signed distinct mean at gap two is still open.
 
+The [quartic-fibre study](QUARTIC_FIBRES.md) expresses the fixed-gap
+signed mean through the remaining six cohomology dimensions of a
+resolved quartic K3 surface at each regular level. Removing the
+zero level and all extra singularities costs `O(K^(-2))`. The
+remaining correlation cannot be concentrated on sets of average
+size `p^(3/4-δ)` for fixed `δ > 0`, or on a progression of length
+`o(p)` per denominator pair. Cancellation over all regular levels
+remains open. Lean checks finite identities and inequalities.
+The geometric and analytic arguments are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -365,6 +375,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedDistinctRectangles.lean` | extension | short integer relations, second-moment costs and factor cutoffs | 0 |
 | `BitstringSieve/MixedReciprocalSections.lean` | extension | node and critical-point algebra, squarefree counting and factor cutoffs | 0 |
 | `BitstringSieve/MixedGapAverages.lean` | extension | gap overlaps and a fourth-moment sampling inequality | 0 |
+| `BitstringSieve/MixedQuarticFibres.lean` | extension | quartic level counts, finite transform energy and sparse sums | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

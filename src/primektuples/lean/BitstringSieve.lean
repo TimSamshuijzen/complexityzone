@@ -45,4 +45,5 @@ import BitstringSieve.MixedColumnRatios
 import BitstringSieve.MixedDistinctRectangles
 import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.MixedGapAverages
+import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.Audit

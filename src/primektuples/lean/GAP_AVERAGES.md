@@ -484,6 +484,11 @@ unproved. Even that estimate would settle only this sample
 asymptotic. The long signed tail in the prime-tuple problem
 would remain.
 
+The [quartic-fibre study](QUARTIC_FIBRES.md) transforms these
+coefficients into inverse phases against level counts, separates
+the zero and singular levels and bounds the contribution from
+small sets of the remaining levels.
+
 ## 7. Checks
 
 The [calculation](checks/gap_averages.py) evaluates every gap
