@@ -38,11 +38,13 @@ def geometry(K):
 
 
 @njit
-def rectangle_bins(K, p, labels, forms, scales_, log, trace_, cells, masks, bits):
+def rectangle_bins(K, p, labels, forms, scales_, log, trace_, cells, masks, bits,
+                   retain_anchors=False):
     """Sum valid Q by row and column, then remove remaining label conflicts."""
     L, side = len(scales_), K-1
     size = side**2
-    bins = np.zeros((L, p-1))
+    # Optionally retain the vector and common cell for determinant tests.
+    bins = np.zeros((L, len(forms)*K*K if retain_anchors else p-1))
     seen = np.zeros(p, np.int64)
     blocks = np.zeros(p, np.int64)
     ids = np.empty((3, K*K), np.int64)
@@ -87,7 +89,7 @@ def rectangle_bins(K, p, labels, forms, scales_, log, trace_, cells, masks, bits
             for i in range(size):
                 for a in range(1, 8):
                     blocks[slots[1, i, a]] = 0
-            column = log[ids[0, z]]
+            column = b*K*K+z if retain_anchors else log[ids[0, z]]
             for l in range(L):
                 rows[:] = 0.
                 cols[:] = 0.

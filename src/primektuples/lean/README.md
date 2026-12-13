@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1101 |
-| Proved completely (no `sorry`) | 1101 |
+| Theorems in the project | 1114 |
+| Proved completely (no `sorry`) | 1114 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -459,6 +459,15 @@ shift comes entirely from partially occupied triples.
 Lean checks finite steps. The analytic estimates and
 the full signed cancellation problem remain outside Lean.
 
+The [signed sum over partial triples](PARTIAL_TRIPLES.md)
+removes the pairs of parallel common cells using a sixth
+moment restricted by the coordinate gcd. On the other
+pairs, any $K^{1/9-\epsilon}$ direction frequencies have
+negligible total cost. The remaining correlation is a
+covariance on the original square class of grid directions.
+Lean checks finite identities. The analytic argument
+and the open covariance estimate are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -561,6 +570,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedMobiusSquares.lean` | extension | Möbius selection, lifted phases, orthogonality and energy bounds | 0 |
 | `BitstringSieve/MixedPhaseZero.lean` | extension | anchor directions, centered character sums, power-sum limit and orbit bound | 0 |
 | `BitstringSieve/MixedPrimeCosets.lean` | extension | short ratios, coset moments, kernel shifts and integer variance | 0 |
+| `BitstringSieve/MixedPartialTriples.lean` | extension | triple cycles, weighted ratio energy, direction means and common rays | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

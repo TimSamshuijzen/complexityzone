@@ -635,3 +635,9 @@ calculation. A proof must distinguish the actual Kloosterman
 weights from the interval examples of Section 5. The remaining
 within-order covariance, the principal energy and the
 prime-tuple conjecture are open.
+
+The [partial-triple calculation](PARTIAL_TRIPLES.md) takes
+up these second differences. It bounds the entire contribution
+of parallel common cells and separates the direction means on
+the nonparallel pairs. The remaining covariance uses the same
+short denominator and the original square class.

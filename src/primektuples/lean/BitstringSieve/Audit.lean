@@ -47,6 +47,7 @@ import BitstringSieve.MixedCommonHeights
 import BitstringSieve.MixedMobiusSquares
 import BitstringSieve.MixedPhaseZero
 import BitstringSieve.MixedPrimeCosets
+import BitstringSieve.MixedPartialTriples
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -761,3 +762,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.PrimeCosets.cube_norm
 #print axioms BitstringSieve.Mixed.PrimeCosets.interval_floor
 #print axioms BitstringSieve.Mixed.PrimeCosets.exponents
+#print axioms BitstringSieve.Mixed.PartialTriples.orbit_zero
+#print axioms BitstringSieve.Mixed.PartialTriples.partial_orbit
+#print axioms BitstringSieve.Mixed.PartialTriples.conjugate_cycle
+#print axioms BitstringSieve.Mixed.PartialTriples.transpose_cycle
+#print axioms BitstringSieve.Mixed.PartialTriples.remove_mean
+#print axioms BitstringSieve.Mixed.PartialTriples.ratio_product
+#print axioms BitstringSieve.Mixed.PartialTriples.fibre_norm
+#print axioms BitstringSieve.Mixed.PartialTriples.phase_square
+#print axioms BitstringSieve.Mixed.PartialTriples.levels
+#print axioms BitstringSieve.Mixed.PartialTriples.row_scaling
+#print axioms BitstringSieve.Mixed.PartialTriples.ray_det
+#print axioms BitstringSieve.Mixed.PartialTriples.ray_square
+#print axioms BitstringSieve.Mixed.PartialTriples.exponents
