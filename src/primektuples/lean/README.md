@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 762 |
-| Proved completely (no `sorry`) | 762 |
+| Theorems in the project | 781 |
+| Proved completely (no `sorry`) | 781 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -217,6 +217,17 @@ reaches fixed `δ < 3/47` on boxes near or above the square root.
 Lean checks the finite identities and exponent comparisons.
 The analytic estimates are in the note. The longer steps remain open.
 
+The [Kloosterman rectangle study](KLOOSTERMAN_BOXES.md) uses
+a fourth moment over pairs of unit coefficients and a stratification
+theorem from a preprint of Fouvry, Kowalski, Michel and Sawin.
+It gives cancellation at the previous transition after averaging
+over the selected inverses. The original step estimate reaches
+`δ = 1/11 + 1/2000` and the separate-error uniform count reaches
+`δ = 3/47 + 1/2000`. The prescribed three-prime asymptotic now
+includes `β = 6/11 + 1/4000`. Lean checks finite identities and
+exponent bounds. The analytic proof is in the note, and the full
+signed tail remains open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -295,6 +306,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLiftVariance.lean` | extension | variance on lifts, complementary divisors and exponent bounds | 0 |
 | `BitstringSieve/MixedLocalDensities.lean` | extension | shared prime powers, shifted products and moment exponents | 0 |
 | `BitstringSieve/MixedSelectedFrequencies.lean` | extension | inverse phases, selected second moment and step exponents | 0 |
+| `BitstringSieve/MixedKloostermanBoxes.lean` | extension | rectangle inequality, local factors and step exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

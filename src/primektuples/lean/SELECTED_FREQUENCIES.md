@@ -656,3 +656,9 @@ restricted sum than the one before (19), but the power
 saving on it remains open. Crossing the full step threshold
 would also require uniformity in nearby scales and a check of
 the free-factor cutoff.
+
+The [Kloosterman rectangle study](KLOOSTERMAN_BOXES.md)
+obtains the joint saving by averaging a product at the four
+corners of a rectangle over two unit coefficients. It checks
+the nearby scales and the free-factor cutoff. This improvement
+uses a stratification theorem from a preprint.

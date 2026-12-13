@@ -23,6 +23,7 @@ import BitstringSieve.MixedDistinguishedPrimes
 import BitstringSieve.MixedLiftVariance
 import BitstringSieve.MixedLocalDensities
 import BitstringSieve.MixedSelectedFrequencies
+import BitstringSieve.MixedKloostermanBoxes
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -399,3 +400,22 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.SelectedFrequencies.cutoff
 #print axioms BitstringSieve.Mixed.SelectedFrequencies.regroup
 #print axioms BitstringSieve.Mixed.SelectedFrequencies.boundary
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.gram
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.rectangle
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.corners
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.determinant
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.local_left
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.local_right
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.exceptional_line
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.square_part
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.dimensions
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.strata
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.shared_divisor
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.mean_gcd
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.density
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.budget
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.row
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.separate
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.separate_cut
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.separate_long
+#print axioms BitstringSieve.Mixed.KloostermanBoxes.limits
