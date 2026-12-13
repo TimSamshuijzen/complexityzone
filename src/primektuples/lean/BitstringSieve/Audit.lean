@@ -20,6 +20,7 @@ import BitstringSieve.MixedBinaryTernary
 import BitstringSieve.MixedSingleTwist
 import BitstringSieve.MixedShortLines
 import BitstringSieve.MixedDistinguishedPrimes
+import BitstringSieve.MixedLiftVariance
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -340,3 +341,17 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.DistinguishedPrimes.sixth
 #print axioms BitstringSieve.Mixed.DistinguishedPrimes.type_one
 #print axioms BitstringSieve.Mixed.DistinguishedPrimes.centered
+#print axioms BitstringSieve.Mixed.LiftVariance.fiber
+#print axioms BitstringSieve.Mixed.LiftVariance.remove_zero
+#print axioms BitstringSieve.Mixed.LiftVariance.good_divisors
+#print axioms BitstringSieve.Mixed.LiftVariance.switch_divisor
+#print axioms BitstringSieve.Mixed.LiftVariance.switch_error
+#print axioms BitstringSieve.Mixed.LiftVariance.progression_nonzero
+#print axioms BitstringSieve.Mixed.LiftVariance.common_prime
+#print axioms BitstringSieve.Mixed.LiftVariance.fourth_box
+#print axioms BitstringSieve.Mixed.LiftVariance.sixth_box
+#print axioms BitstringSieve.Mixed.LiftVariance.loss_budget
+#print axioms BitstringSieve.Mixed.LiftVariance.regroup
+#print axioms BitstringSieve.Mixed.LiftVariance.comparable_fourth
+#print axioms BitstringSieve.Mixed.LiftVariance.comparable_edge
+#print axioms BitstringSieve.Mixed.LiftVariance.uniform_edge

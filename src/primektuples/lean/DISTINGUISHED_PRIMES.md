@@ -665,7 +665,8 @@ lake build
 At $\beta=8/15$ the upper frequency scale is
 $K\asymp R^{1/8}$ before smoothing. For $A\asymp R^{1/4}$
 the exact-equality term in the fourth moment loses its saving.
-The sixth moment can cover that end. At $A\asymp B\asymp\sqrt R$,
+The second term of the sixth moment also reaches one there,
+since $K^6/B\asymp R^{3/4}/R^{3/4}$. At $A\asymp B\asymp\sqrt R$,
 however, $K^4/B$ reaches one. Higher moments worsen this term.
 It comes from the nonzero numerators in (9).
 
@@ -729,3 +730,9 @@ Indeed $(AK)^4/q\asymp R^{3/2}$ there. This is a question
 about the distribution of sums of two fractions across the
 $p$ lifts of a class modulo $M\ell$. The full tail and the
 Hardy–Littlewood problem remain open.
+
+The [next study](LIFT_VARIANCE.md) obtains the requested
+variance saving using a complementary divisor and a smooth
+numerator weight. It also handles the sixth moment at the
+shorter endpoint. The two ranges now include their former
+endpoints and extend a small fixed power beyond them.

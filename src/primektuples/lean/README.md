@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 706 |
-| Proved completely (no `sorry`) | 706 |
+| Theorems in the project | 720 |
+| Proved completely (no `sorry`) | 720 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -188,6 +188,15 @@ the row, first divisor and small partner factor. The remaining
 tail is open. Lean checks the finite collision bound, moment
 inequality and exponent calculations. The analysis is in the note.
 
+The [lift variance study](LIFT_VARIANCE.md) subtracts the zero
+frequency and switches to complementary divisors in the fourth
+and sixth moments. For the required separated coefficients this
+gives a power saving at the balanced endpoint. The comparable
+exponent now reaches `8/15 + 10⁻⁷`, and the uniform step exponent
+reaches `1 + 1/18 + 10⁻⁷`. The latter retains absolute values in
+the original rows. Lean checks the finite identities and exponent
+bounds. The analytic proof is in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -263,6 +272,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedSingleTwist.lean` | extension | conductor 1080, half-period cancellation and large factors | 0 |
 | `BitstringSieve/MixedShortLines.lean` | extension | truncated convolution, short determinant lines and Fourier modes | 0 |
 | `BitstringSieve/MixedDistinguishedPrimes.lean` | extension | rational collisions, moment bounds and the prime factor ranges | 0 |
+| `BitstringSieve/MixedLiftVariance.lean` | extension | variance on lifts, complementary divisors and exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
