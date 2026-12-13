@@ -36,6 +36,7 @@ import BitstringSieve.MixedRectangleOverlaps
 import BitstringSieve.MixedProductMatrices
 import BitstringSieve.MixedScalarRatios
 import BitstringSieve.MixedGapCharacterMoment
+import BitstringSieve.MixedFixedTriangles
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -629,3 +630,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.GapCharacterMoment.gram_rows
 #print axioms BitstringSieve.Mixed.GapCharacterMoment.masked_sum
 #print axioms BitstringSieve.Mixed.GapCharacterMoment.amplification_cost
+#print axioms BitstringSieve.Mixed.FixedTriangles.dual_fourth
+#print axioms BitstringSieve.Mixed.FixedTriangles.fourth_from_second
+#print axioms BitstringSieve.Mixed.FixedTriangles.restricted_square
+#print axioms BitstringSieve.Mixed.FixedTriangles.ratio_polynomial
+#print axioms BitstringSieve.Mixed.FixedTriangles.forced_direction
+#print axioms BitstringSieve.Mixed.FixedTriangles.scaled_match
+#print axioms BitstringSieve.Mixed.FixedTriangles.both_rows
+#print axioms BitstringSieve.Mixed.FixedTriangles.anchored_square
+#print axioms BitstringSieve.Mixed.FixedTriangles.row_gram
+#print axioms BitstringSieve.Mixed.FixedTriangles.paired_product
+#print axioms BitstringSieve.Mixed.FixedTriangles.main_count
+#print axioms BitstringSieve.Mixed.FixedTriangles.costs

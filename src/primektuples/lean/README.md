@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 980 |
-| Proved completely (no `sorry`) | 980 |
+| Theorems in the project | 992 |
+| Proved completely (no `sorry`) | 992 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -353,6 +353,14 @@ and the stratification theorem of Fouvry, Kowalski, Michel and Sawin.
 The geometric and limiting arguments are outside Lean. The exceptional
 set could still contain the prescribed gap two.
 
+The [fixed-gap triangular correlation](FIXED_TRIANGLES.md)
+separates equal Kloosterman inputs in the square at gap two.
+A fourth moment improves the general upper bound from order
+`K^4` to `K^3` for a fixed matrix list. The argument isolates
+the exact diagonal among terms with at least four coordinate
+constraints. Three signed sums remain, including pairs sharing
+one scaled cell. The analytic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -444,6 +452,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedProductMatrices.lean` | extension | independent products, edge covers, grouped squares and moment inequalities | 0 |
 | `BitstringSieve/MixedScalarRatios.lean` | extension | scalar pairs, weighted ratio energy, signed roots and rank counts | 0 |
 | `BitstringSieve/MixedGapCharacterMoment.lean` | extension | Parseval, primitive lifts, triangular transformations and Gram bounds | 0 |
+| `BitstringSieve/MixedFixedTriangles.lean` | extension | fourth moment exchange, forced directions, anchored sums and diagonal count | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

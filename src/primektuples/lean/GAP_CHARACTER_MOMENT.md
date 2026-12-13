@@ -739,3 +739,8 @@ this would cost $O(A^{-\eta}\log^2 A)$ in squared norm for
 the main inner boxes. One would also need restricted estimates
 for the boundary, the common-divisor tail and the subtractions
 in Section 4. Such a restriction does not follow from (13).
+
+The [fixed-gap triangular study](FIXED_TRIANGLES.md) examines
+this restriction directly at gap two. It improves the dependence
+on `K` and separates the exact diagonal and several classes
+of repeated inputs. The bound uniform in `K` remains open.

@@ -52,4 +52,5 @@ import BitstringSieve.MixedRectangleOverlaps
 import BitstringSieve.MixedProductMatrices
 import BitstringSieve.MixedScalarRatios
 import BitstringSieve.MixedGapCharacterMoment
+import BitstringSieve.MixedFixedTriangles
 import BitstringSieve.Audit
