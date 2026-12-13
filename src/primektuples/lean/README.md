@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1190 |
-| Proved completely (no `sorry`) | 1190 |
+| Theorems in the project | 1200 |
+| Proved completely (no `sorry`) | 1200 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -535,6 +535,13 @@ support $\gg K^{7/10-\epsilon}$. The unrestricted exponent
 improves from $1/10$ to $13/160$. The arithmetic estimates
 are outside Lean.
 
+For [two different roots in the same matrix](TWO_ROOT_TAIL.md),
+the cube of the matrix mean has bounded arithmetic average.
+Keeping their inner product through other rows and estimating
+a tenth moment of their direct Gram entry improves the signed
+bound to $O(K^{11/420})$. A power saving remains open. Lean
+checks finite algebra and exponents.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -645,6 +652,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedCrossingCells.lean` | extension | crossings, prescribed coordinates, matching costs and threshold changes | 0 |
 | `BitstringSieve/MixedPrivateRow.lean` | extension | single-row factorization, Gram exchange, truncation and exponents | 0 |
 | `BitstringSieve/MixedRowEnergyTail.lean` | extension | centered rectangles, repeated rows, tail and concentration inequalities | 0 |
+| `BitstringSieve/MixedTwoRootTail.lean` | extension | ordered roots, common edge removal, weighted factorizations and exponents | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

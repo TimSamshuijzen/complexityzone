@@ -71,4 +71,5 @@ import BitstringSieve.MixedAnchorTails
 import BitstringSieve.MixedCrossingCells
 import BitstringSieve.MixedPrivateRow
 import BitstringSieve.MixedRowEnergyTail
+import BitstringSieve.MixedTwoRootTail
 import BitstringSieve.Audit

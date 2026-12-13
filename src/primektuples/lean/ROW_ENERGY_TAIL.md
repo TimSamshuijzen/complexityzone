@@ -620,3 +620,9 @@ $$
 This criterion only counts **different** root rows for the
 same vector and role. A bound for the left side of (16) at
 this strength is open.
+
+The [two-root continuation](TWO_ROOT_TAIL.md) bounds the
+joint tail using the cube of the matrix mean. It also
+keeps the interaction through the other rows in the signed
+estimate, improving the unrestricted exponent to $11/420$.
+The sufficient estimate for $P_2$ in (16) remains open.
