@@ -62,6 +62,7 @@ import BitstringSieve.MixedSlopeSquares
 import BitstringSieve.MixedCubicRotations
 import BitstringSieve.MixedNumeratorSums
 import BitstringSieve.MixedFourfoldRelations
+import BitstringSieve.MixedOrbitNorms
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -924,3 +925,12 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.FourfoldRelations.matching
 #print axioms BitstringSieve.Mixed.FourfoldRelations.absorb
 #print axioms BitstringSieve.Mixed.FourfoldRelations.exponents
+#print axioms BitstringSieve.Mixed.OrbitNorms.occupancy
+#print axioms BitstringSieve.Mixed.OrbitNorms.cubic
+#print axioms BitstringSieve.Mixed.OrbitNorms.scales
+#print axioms BitstringSieve.Mixed.OrbitNorms.norm_bounds
+#print axioms BitstringSieve.Mixed.OrbitNorms.fiber
+#print axioms BitstringSieve.Mixed.OrbitNorms.ranks
+#print axioms BitstringSieve.Mixed.OrbitNorms.far_square
+#print axioms BitstringSieve.Mixed.OrbitNorms.balance
+#print axioms BitstringSieve.Mixed.OrbitNorms.exponents

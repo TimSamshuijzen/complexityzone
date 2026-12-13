@@ -18,7 +18,7 @@ from private_row import contract
 from scalar_ratios import powers
 
 
-def layout(K):
+def layout(K, *, parallel=False):
     """Fold private assignments as in private_row.contract. The third index is unused."""
     if K < 6:
         raise ValueError("separation requires at least six coordinates on each axis")
@@ -38,7 +38,7 @@ def layout(K):
         x, y = divmod(z, K)
         for w in range(z):
             u, v = divmod(w, K)
-            if (K+x)*(K+v) == (K+u)*(K+y):
+            if ((K+x)*(K+v) == (K+u)*(K+y)) != parallel:
                 continue
             all_edges.append((z, w))
             if x == u or y == v:

@@ -47,7 +47,10 @@ class CubicRotationTests(unittest.TestCase):
         group = group.ravel()
         data = shapes(K, p, labels, forms, scale, f, cells, corners, group, len(sc))
         logs = log[sc[:, None]*labels % p]
-        take = [0, 37, 214]
+        _, _, _, aligned, idx, _ = layout(K, parallel=True)
+        take = [0, 37, 214, len(edges), len(edges)+len(aligned)-1]
+        edges = np.concatenate((edges, aligned))
+        index = np.concatenate((index, idx))
         got = contract(p, edges[take], index[take], logs, group, mass, *data)
         direct = np.zeros_like(got)
         rejected = 0

@@ -127,13 +127,13 @@ def contract(p, edges, index, logs, group, mass, keys, values, sums):
     return out
 
 
-def calculate(K=6, p=1297, workers=4):
+def calculate(K=6, p=1297, workers=4, *, parallel=False):
     g, f = powers(p), trace(p)
     law = [scales(p, K, g, int(t)) for t in g[:2]]
     forms = active_forms(K, p)
     sc, group = np.unique(forms[:, 0], return_inverse=True)
     group = group.ravel()
-    cells, _, corners, edges, index, _ = layout(K)
+    cells, _, corners, edges, index, _ = layout(K, parallel=parallel)
     log = np.full(p, -1, dtype=int)
     log[g] = np.arange(p-1) % (p//2)
     x, y = np.indices((K, K)).reshape(2, -1)+K
@@ -156,9 +156,9 @@ def calculate(K=6, p=1297, workers=4):
     return g, result*(256/K**12)
 
 
-def output(writer):
+def output(writer, *, parallel=False):
     K, p = 6, 1297
-    g, data = calculate(K, p)
+    g, data = calculate(K, p, parallel=parallel)
     n = p//2
     h = heights(p)[g[:n]]
     selected = (K < h) & (h <= isqrt(p)//2)
@@ -169,4 +169,6 @@ def output(writer):
 
 
 if __name__ == "__main__":
-    output(csv.writer(sys.stdout, lineterminator="\n"))
+    if sys.argv[1:] not in ([], ["--parallel"]):
+        raise SystemExit("usage: cubic_rotations.py [--parallel]")
+    output(csv.writer(sys.stdout, lineterminator="\n"), parallel=bool(sys.argv[1:]))

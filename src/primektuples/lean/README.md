@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1249 |
-| Proved completely (no `sorry`) | 1249 |
+| Theorems in the project | 1258 |
+| Proved completely (no `sorry`) | 1258 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -592,6 +592,14 @@ The remaining lower bound for the disjoint fourfold sum
 is open. The note also gives a test using the two pure
 occupancies and the sign of one mixed term.
 
+The [occupied and missing members](ORBIT_NORMS.md) have a
+common description by primitive points on the cubic lattice.
+Grouping absolute scores by their Eisenstein norm divided by
+$p$ gives a squared sum of $O(K^{-107/660+o(1)})$.
+Pairs with nearby labels or small determinant can be removed
+from the signed square. The remaining comparison of equal
+and different types is open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -709,6 +717,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedCubicRotations.lean` | extension | orbit scores, degree bounds, centering and interpolation | 0 |
 | `BitstringSieve/MixedNumeratorSums.lean` | extension | frequency multiplicities, numerator pairs and connected graph identities | 0 |
 | `BitstringSieve/MixedFourfoldRelations.lean` | extension | rooted moments, bounded incidences and fourfold matching algebra | 0 |
+| `BitstringSieve/MixedOrbitNorms.lean` | extension | cubic lattice, norm and scale identities, ranks and pair separation | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

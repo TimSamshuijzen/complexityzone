@@ -603,3 +603,9 @@ one set is inside the height band and the other outside
 it. The unresolved issue is the arithmetic source of a
 common sign and matching magnitudes, or of decay in
 both lists separately.
+
+The [comparison on the cubic lattice](ORBIT_NORMS.md)
+groups both lists by a primitive norm and bounds the
+mass of pairs with nearby labels or small determinants.
+It also restores the parallel anchors in the separated
+arithmetic sample.
