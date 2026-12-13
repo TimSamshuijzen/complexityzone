@@ -33,6 +33,7 @@ import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.MixedLevelTranslates
 import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.MixedRectangleOverlaps
+import BitstringSieve.MixedProductMatrices
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -586,3 +587,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.RectangleOverlaps.incidence_sum
 #print axioms BitstringSieve.Mixed.RectangleOverlaps.row_error
 #print axioms BitstringSieve.Mixed.RectangleOverlaps.thinning_cost
+#print axioms BitstringSieve.Mixed.ProductMatrices.independent_product
+#print axioms BitstringSieve.Mixed.ProductMatrices.two_edge_cover
+#print axioms BitstringSieve.Mixed.ProductMatrices.stratum_cost
+#print axioms BitstringSieve.Mixed.ProductMatrices.fourth_budget
+#print axioms BitstringSieve.Mixed.ProductMatrices.eighth_subset
+#print axioms BitstringSieve.Mixed.ProductMatrices.sixth_subset
+#print axioms BitstringSieve.Mixed.ProductMatrices.scalar_orbit
+#print axioms BitstringSieve.Mixed.ProductMatrices.denominator_orbits
+#print axioms BitstringSieve.Mixed.ProductMatrices.slice_square
+#print axioms BitstringSieve.Mixed.ProductMatrices.center
+#print axioms BitstringSieve.Mixed.ProductMatrices.collision_bound
+#print axioms BitstringSieve.Mixed.ProductMatrices.square_error
+#print axioms BitstringSieve.Mixed.ProductMatrices.product_exponents

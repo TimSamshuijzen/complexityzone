@@ -557,7 +557,7 @@ python -B -m unittest discover -s checks -p "test_*.py"
 lake build
 ```
 
-My next target is
+A sufficient target is
 $$
                            \sum_R C_R^2=o(K^2).
 $$
@@ -572,3 +572,6 @@ $$
 where $\circ$ means entrywise product. The issue is to evaluate the
 distinct part for that product below the $K^{-2}$ scale,
 retaining the cancellation of its repeated coordinates.
+The [two-sample study](PRODUCT_MATRICES.md) evaluates the
+triple diagonal, controls pairs satisfying polynomial relations
+and proves a maximal estimate for one varying coordinate.

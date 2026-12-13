@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 940 |
-| Proved completely (no `sorry`) | 940 |
+| Theorems in the project | 953 |
+| Proved completely (no `sorry`) | 953 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -323,6 +323,17 @@ The disjoint contribution remains open. Lean checks the finite
 Gram, incidence and root identities. The uniform geometric
 count and asymptotic deductions are outside Lean.
 
+The [two-sample calculation](PRODUCT_MATRICES.md) rewrites
+the squared bias of individual rectangles using the entrywise
+product of two Kloosterman matrices. Pairs with a matching
+arithmetic coordinate cost `O(K^(-9/4))` in normalized energy.
+A sixth moment gives cancellation on growing blocks when one
+of `d,e,j` varies, averaged over the two fixed coordinates and
+rectangles. The exact triple diagonal contributes asymptotically
+`1/N`. The unrestricted signed estimate remains open. The
+argument uses the stratification theorem of Fouvry, Kowalski,
+Michel and Sawin. Lean checks finite identities and inequalities.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -411,6 +422,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedLevelTranslates.lean` | extension | inverse shifts, Gram bounds, projection split and fourth moments | 0 |
 | `BitstringSieve/MixedQuarticMonodromy.lean` | extension | critical collisions, weight and dimension identities, covariance estimates | 0 |
 | `BitstringSieve/MixedRectangleOverlaps.lean` | extension | fixed rectangle, weighted Gram bounds, overlaps and random restrictions | 0 |
+| `BitstringSieve/MixedProductMatrices.lean` | extension | independent products, edge covers, grouped squares and moment inequalities | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -49,4 +49,5 @@ import BitstringSieve.MixedQuarticFibres
 import BitstringSieve.MixedLevelTranslates
 import BitstringSieve.MixedQuarticMonodromy
 import BitstringSieve.MixedRectangleOverlaps
+import BitstringSieve.MixedProductMatrices
 import BitstringSieve.Audit
