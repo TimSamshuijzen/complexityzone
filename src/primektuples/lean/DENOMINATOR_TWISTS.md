@@ -517,3 +517,8 @@ average $\mathbb E_a T(a^{-3},a)$ tends to zero. Equation
 lines at cost $o(1)$ in mean over generators. The full
 fixed-gap correlation and the prime-tuple conjecture remain
 open.
+
+The [follow-up on the cubic lines](CUBIC_LINES.md) removes
+additional input collisions and, for the fixed matrices,
+a growing set of small rational ratios across the two
+copies. The correlation at the remaining inputs is open.

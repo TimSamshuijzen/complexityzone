@@ -42,6 +42,7 @@ import BitstringSieve.MixedLargeDeterminants
 import BitstringSieve.MixedConstantDirection
 import BitstringSieve.MixedEvenRatios
 import BitstringSieve.MixedDenominatorTwists
+import BitstringSieve.MixedCubicLines
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -700,3 +701,16 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.DenominatorTwists.two_lifts
 #print axioms BitstringSieve.Mixed.DenominatorTwists.sparse
 #print axioms BitstringSieve.Mixed.DenominatorTwists.exponents
+#print axioms BitstringSieve.Mixed.CubicLines.quadratic_input
+#print axioms BitstringSieve.Mixed.CubicLines.common_root
+#print axioms BitstringSieve.Mixed.CubicLines.internal_direction
+#print axioms BitstringSieve.Mixed.CubicLines.height_balance
+#print axioms BitstringSieve.Mixed.CubicLines.anchored_square
+#print axioms BitstringSieve.Mixed.CubicLines.anchored_cost
+#print axioms BitstringSieve.Mixed.CubicLines.label_energy
+#print axioms BitstringSieve.Mixed.CubicLines.matching
+#print axioms BitstringSieve.Mixed.CubicLines.disjoint_expansion
+#print axioms BitstringSieve.Mixed.CubicLines.square_error
+#print axioms BitstringSieve.Mixed.CubicLines.incidence_bound
+#print axioms BitstringSieve.Mixed.CubicLines.cycle_identity
+#print axioms BitstringSieve.Mixed.CubicLines.exponents

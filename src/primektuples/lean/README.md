@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1045 |
-| Proved completely (no `sorry`) | 1045 |
+| Theorems in the project | 1058 |
+| Proved completely (no `sorry`) | 1058 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -409,6 +409,15 @@ selections. The triangular test reduces to a mixed sum with
 both characters nontrivial. That sum remains open. Lean
 checks finite steps. The asymptotic estimates are outside Lean.
 
+The [two cubic lines](CUBIC_LINES.md) complete one denominator
+in its square class. Quadratic trace cancellation and a divisor
+count bound the signed contribution of additional input
+collisions. With fixed rational matrices one may also exclude
+up to $K^{4/5-\epsilon}$ prescribed ratios at each cross-copy
+comparison. The remaining correlation at 30 distinct inputs
+is open. Lean checks finite steps. The trace and asymptotic
+estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -506,6 +515,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedConstantDirection.lean` | extension | shape exchange, primitive lifts, singular vectors and sparse character sums | 0 |
 | `BitstringSieve/MixedEvenRatios.lean` | extension | fixed-column exchange, character ratios, interval errors and the triangular bound | 0 |
 | `BitstringSieve/MixedDenominatorTwists.lean` | extension | reciprocal denominator changes, character columns, product energy and fourth-norm selection | 0 |
+| `BitstringSieve/MixedCubicLines.lean` | extension | quadratic inputs, tuple energies, incidence bounds and the cycle equation | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
