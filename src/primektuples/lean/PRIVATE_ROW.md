@@ -600,7 +600,7 @@ not sample random colors.
 ### 7.2. Matrix diagnostics
 
 The [matrix computation](checks/private_row_gram.py)
-uses the same family, with $K=5,8$ added. For comparability
+uses the same family for $5\le K\le10$. For comparability
 of the matrix statistics the [table](checks/private_row_gram.csv)
 takes a mean over active vectors and both roles instead of
 the weight $K^{-4}$ in (3), and omits the added 1. An overbar
@@ -618,6 +618,8 @@ the bounded anchor factor removed.
 | 6 | 6.780 | 92.481 | 53.463 | 4.015 | 112.670 | 0.34684 |
 | 7 | 6.614 | 76.566 | 47.747 | 3.989 | 90.830 | 0.25711 |
 | 8 | 6.429 | 64.995 | 43.735 | 3.917 | 73.042 | 0.20419 |
+| 9 | 6.281 | 57.191 | 41.057 | 3.851 | 60.624 | 0.17157 |
+| 10 | 6.163 | 51.771 | 39.143 | 3.794 | 51.961 | 0.14831 |
 
 The large change between the two second-moment columns
 is one reason to retain the sample average when studying
@@ -626,8 +628,9 @@ other rectangles are inserted.
 
 The last two CSV columns use the original normalization
 (3). The largest $\mathcal B$ over all samples was 1.620,
-1.422, 1.299 and 1.259 respectively. The corresponding
-thresholds $K^{3/5}$ were 2.627, 2.930, 3.214 and 3.482.
+1.422, 1.299, 1.259, 1.241 and 1.207 respectively. The
+corresponding thresholds $K^{3/5}$ were 2.627, 2.930,
+3.214, 3.482, 3.737 and 3.981.
 Thus none of these runs reaches $E_*$. This comparison
 depends on the small inner box through the factor
 $2\,\#\{b\}/K^4$ multiplying $\overline B$ in (3).
@@ -670,3 +673,10 @@ separate these two sources on $E_*$ and try to estimate
 the contribution of the large positive values of $R_x$
 directly on the sampled denominators. That would address
 the exact sign problem left by (20).
+
+The [row-energy continuation](ROW_ENERGY_TAIL.md) bounds two
+nonnegative moments on these denominators. It narrows the
+remaining range of energies and shows that correlations
+concentrated on a small set of other rows give a power
+saving in the majorant. The unrestricted estimate for (2)
+improves to $O(K^{13/160})$.

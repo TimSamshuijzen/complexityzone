@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1182 |
-| Proved completely (no `sorry`) | 1182 |
+| Theorems in the project | 1190 |
+| Proved completely (no `sorry`) | 1190 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -526,6 +526,15 @@ simultaneously large. The contribution from that set is
 open. Lean checks finite identities and inequalities.
 The moment arguments are outside Lean.
 
+The [row-energy tail estimate](ROW_ENERGY_TAIL.md) gives
+a sampled fourth moment $O(K^{3/4})$ and a separate bound
+for correlations concentrated on a few neighbors. In the
+signed estimate the remaining rows have energy between
+$K^{1/3-\epsilon}$ and $K^{11/20+\epsilon}$ and effective
+support $\gg K^{7/10-\epsilon}$. The unrestricted exponent
+improves from $1/10$ to $13/160$. The arithmetic estimates
+are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -635,6 +644,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedAnchorTails.lean` | extension | shared-side count, overlap identity, strip energies and tail bounds | 0 |
 | `BitstringSieve/MixedCrossingCells.lean` | extension | crossings, prescribed coordinates, matching costs and threshold changes | 0 |
 | `BitstringSieve/MixedPrivateRow.lean` | extension | single-row factorization, Gram exchange, truncation and exponents | 0 |
+| `BitstringSieve/MixedRowEnergyTail.lean` | extension | centered rectangles, repeated rows, tail and concentration inequalities | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

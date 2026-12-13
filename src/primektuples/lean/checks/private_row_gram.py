@@ -85,9 +85,9 @@ def calculate(K, p, workers=4):
     return len(forms), result
 
 
-def output(writer, cutoff=8):
+def output(writer, cutoff=10):
     writer.writerow("K,p,vectors,B,B2,D,row_cubic,gram_sq,B_gram,sample_B2,rare_mass,max_B".split(","))
-    for K, p in ((5, 631), (6, 1297), (7, 2437), (8, 4099)):
+    for K, p in ((5, 631), (6, 1297), (7, 2437), (8, 4099), (9, 6571), (10, 10009)):
         if K > cutoff:
             continue
         count, result = calculate(K, p)
@@ -95,4 +95,4 @@ def output(writer, cutoff=8):
 
 
 if __name__ == "__main__":
-    output(csv.writer(sys.stdout, lineterminator="\n"), int(sys.argv[1]) if len(sys.argv)>1 else 8)
+    output(csv.writer(sys.stdout, lineterminator="\n"), int(sys.argv[1]) if len(sys.argv)>1 else 10)
