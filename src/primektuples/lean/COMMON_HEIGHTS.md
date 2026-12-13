@@ -796,3 +796,8 @@ the other. The estimates in Sections 1–6 cover sets
 of vanishing density. The two cubic lines, the full
 mixed-character estimate and the prime-tuple conjecture
 remain open.
+
+The [Möbius calculation](MOBIUS_SQUARES.md) treats the
+diagonal and thin strips in (13) at the original
+parameter. It also gives a maximal mean-square bound
+over quadratic phases inserted in the dilate sums.

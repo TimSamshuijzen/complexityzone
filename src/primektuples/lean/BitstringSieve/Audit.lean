@@ -44,6 +44,7 @@ import BitstringSieve.MixedEvenRatios
 import BitstringSieve.MixedDenominatorTwists
 import BitstringSieve.MixedCubicLines
 import BitstringSieve.MixedCommonHeights
+import BitstringSieve.MixedMobiusSquares
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -726,3 +727,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.CommonHeights.weighted_cube
 #print axioms BitstringSieve.Mixed.CommonHeights.mixed_energy
 #print axioms BitstringSieve.Mixed.CommonHeights.exponents
+#print axioms BitstringSieve.Mixed.MobiusSquares.gcd_coefficient
+#print axioms BitstringSieve.Mixed.MobiusSquares.primitive_mask
+#print axioms BitstringSieve.Mixed.MobiusSquares.diagonal
+#print axioms BitstringSieve.Mixed.MobiusSquares.phase_lift
+#print axioms BitstringSieve.Mixed.MobiusSquares.orthogonal_square
+#print axioms BitstringSieve.Mixed.MobiusSquares.shifted_product
+#print axioms BitstringSieve.Mixed.MobiusSquares.divisor_product
+#print axioms BitstringSieve.Mixed.MobiusSquares.interpolate
+#print axioms BitstringSieve.Mixed.MobiusSquares.local_square
+#print axioms BitstringSieve.Mixed.MobiusSquares.exponents
