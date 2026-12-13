@@ -42,4 +42,6 @@ import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
 import BitstringSieve.MixedPrimeSquares
 import BitstringSieve.MixedColumnRatios
+import BitstringSieve.MixedDistinctRectangles
+import BitstringSieve.MixedReciprocalSections
 import BitstringSieve.Audit

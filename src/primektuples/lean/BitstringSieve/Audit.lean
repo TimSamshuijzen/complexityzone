@@ -26,6 +26,8 @@ import BitstringSieve.MixedSelectedFrequencies
 import BitstringSieve.MixedKloostermanBoxes
 import BitstringSieve.MixedPrimeSquares
 import BitstringSieve.MixedColumnRatios
+import BitstringSieve.MixedDistinctRectangles
+import BitstringSieve.MixedReciprocalSections
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -473,3 +475,40 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ColumnRatios.row_center
 #print axioms BitstringSieve.Mixed.ColumnRatios.row_dimensions
 #print axioms BitstringSieve.Mixed.ColumnRatios.thinning
+#print axioms BitstringSieve.Mixed.DistinctRectangles.remove_repeats
+#print axioms BitstringSieve.Mixed.DistinctRectangles.unique_corner
+#print axioms BitstringSieve.Mixed.DistinctRectangles.match_rows
+#print axioms BitstringSieve.Mixed.DistinctRectangles.affine_match
+#print axioms BitstringSieve.Mixed.DistinctRectangles.slice_dimension
+#print axioms BitstringSieve.Mixed.DistinctRectangles.proportional_minor
+#print axioms BitstringSieve.Mixed.DistinctRectangles.small_minor
+#print axioms BitstringSieve.Mixed.DistinctRectangles.slope_gap
+#print axioms BitstringSieve.Mixed.DistinctRectangles.short_relation
+#print axioms BitstringSieve.Mixed.DistinctRectangles.plane_counts
+#print axioms BitstringSieve.Mixed.DistinctRectangles.plane_budget
+#print axioms BitstringSieve.Mixed.DistinctRectangles.box_budget
+#print axioms BitstringSieve.Mixed.DistinctRectangles.bad_pairs
+#print axioms BitstringSieve.Mixed.DistinctRectangles.saturated
+#print axioms BitstringSieve.Mixed.DistinctRectangles.unfilled
+#print axioms BitstringSieve.Mixed.DistinctRectangles.prime_saving
+#print axioms BitstringSieve.Mixed.DistinctRectangles.charge
+#print axioms BitstringSieve.Mixed.DistinctRectangles.row_free
+#print axioms BitstringSieve.Mixed.DistinctRectangles.row
+#print axioms BitstringSieve.Mixed.DistinctRectangles.comparable
+#print axioms BitstringSieve.Mixed.DistinctRectangles.separate
+#print axioms BitstringSieve.Mixed.DistinctRectangles.separate_free
+#print axioms BitstringSieve.Mixed.DistinctRectangles.separate_long
+#print axioms BitstringSieve.Mixed.ReciprocalSections.orbit_total
+#print axioms BitstringSieve.Mixed.ReciprocalSections.node_correction
+#print axioms BitstringSieve.Mixed.ReciprocalSections.critical_chart
+#print axioms BitstringSieve.Mixed.ReciprocalSections.radial_kernel
+#print axioms BitstringSieve.Mixed.ReciprocalSections.block_obstruction
+#print axioms BitstringSieve.Mixed.ReciprocalSections.translate_block
+#print axioms BitstringSieve.Mixed.ReciprocalSections.axis_second
+#print axioms BitstringSieve.Mixed.ReciprocalSections.squarefree_budget
+#print axioms BitstringSieve.Mixed.ReciprocalSections.selected_cost
+#print axioms BitstringSieve.Mixed.ReciprocalSections.row
+#print axioms BitstringSieve.Mixed.ReciprocalSections.comparable
+#print axioms BitstringSieve.Mixed.ReciprocalSections.separate
+#print axioms BitstringSieve.Mixed.ReciprocalSections.separate_free
+#print axioms BitstringSieve.Mixed.ReciprocalSections.separate_long

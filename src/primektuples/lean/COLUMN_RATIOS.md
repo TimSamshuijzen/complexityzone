@@ -733,7 +733,9 @@ trivial bound for $T_{\rm rep}$. A proof of (21) would give
 $\mathbb E_{\rm sel} T_q^{1/4}\ll K^{-1/8-\eta/4}$ by Jensen.
 The corresponding gain in the original step estimate would
 still require the other moduli, weights and nearby ranges
-of scales. Equation (21) remains open here.
+of scales. The [distinct-rectangle estimate](DISTINCT_RECTANGLES.md)
+proves (21) with a mean absolute bound $O_\epsilon(K^{-5/8+\epsilon})$
+and treats the transfer to the step ranges.
 
 ## 9. Reproducible checks
 

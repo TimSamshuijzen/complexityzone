@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 833 |
-| Proved completely (no `sorry`) | 833 |
+| Theorems in the project | 870 |
+| Proved completely (no `sorry`) | 870 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -248,6 +248,29 @@ also separates the repeated rows and columns in the prime-modulus
 sample. Lean checks finite inequalities and algebra. The analytic
 proofs and the remaining signed average are discussed in the note.
 
+The [distinct-rectangle estimate](DISTINCT_RECTANGLES.md) bounds the
+mean absolute remainder in that sample by `O(K^(-5/8+ε))`.
+It uses a second moment after removing repeated coordinates and
+counts exceptional rectangles with short integer relations.
+The squarefree bound and the weighted average improve the original
+step range to `δ < 373/3921`, the separate-error uniform range to
+`δ < 613/8913` and the prescribed three-prime asymptotic to
+`1/2 < β < 1034/1887`. These analytic arguments use the same
+trace-function preprint. Lean checks the finite algebra, the
+pigeonhole relation and the exponent comparisons.
+
+The [reciprocal-section argument](RECIPROCAL_SECTIONS.md) gives
+`V(q,K) ≪ q^ε (1/q + 1/K^4)` for the distinct second moment at
+squarefree moduli. At a prime of size `K^4` the selected mean
+absolute remainder is `O(1/K)`, and the mean of the fourth root
+of the full rectangle average has order `K^(-1/4)`. Applying the
+earlier analytic reductions gives `δ < 8/81` for the original
+rows and fixed partners, `δ < 2/29` for separate errors and
+`1/2 < β < 11/20` for the prescribed representation. Lean checks
+finite algebra and exponent inequalities. The geometric proof
+and its analytic applications are outside Lean.
+The signed tail on longer steps remains open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -329,6 +352,8 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedKloostermanBoxes.lean` | extension | rectangle inequality, local factors and step exponents | 0 |
 | `BitstringSieve/MixedPrimeSquares.lean` | extension | prime-square lifts, local costs and improved step exponents | 0 |
 | `BitstringSieve/MixedColumnRatios.lean` | extension | common columns, multiplicities, critical ratios and exponent bounds | 0 |
+| `BitstringSieve/MixedDistinctRectangles.lean` | extension | short integer relations, second-moment costs and factor cutoffs | 0 |
+| `BitstringSieve/MixedReciprocalSections.lean` | extension | node and critical-point algebra, squarefree counting and factor cutoffs | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
