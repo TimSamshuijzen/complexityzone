@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 694 |
-| Proved completely (no `sorry`) | 694 |
+| Theorems in the project | 706 |
+| Proved completely (no `sorry`) | 706 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -178,6 +178,16 @@ The longer steps still require cancellation. Lean verifies the
 divisor weights and finite parts of the argument. The analytic
 estimates and a further range using a preprint are in the note.
 
+The [two distinguished primes study](DISTINGUISHED_PRIMES.md)
+counts representations at the fixed gap with prescribed prime
+residues. Averaging modular collisions of rational fractions
+extends the comparable range to exponents below `8/15` and
+the uniform step range to `X^(1+δ)` for `0 < δ < 1/18`.
+The first estimate takes absolute values for each choice of
+the row, first divisor and small partner factor. The remaining
+tail is open. Lean checks the finite collision bound, moment
+inequality and exponent calculations. The analysis is in the note.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -252,6 +262,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedBinaryTernary.lean` | extension | binary and ternary interaction, digit depths and quadratic coefficient | 0 |
 | `BitstringSieve/MixedSingleTwist.lean` | extension | conductor 1080, half-period cancellation and large factors | 0 |
 | `BitstringSieve/MixedShortLines.lean` | extension | truncated convolution, short determinant lines and Fourier modes | 0 |
+| `BitstringSieve/MixedDistinguishedPrimes.lean` | extension | rational collisions, moment bounds and the prime factor ranges | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

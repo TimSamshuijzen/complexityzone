@@ -619,3 +619,9 @@ the average over $r$ while using the factor $p$ and the
 distinguished prime $v$ is a specific remaining challenge.
 The rest of the tail, including its full-divisor corrections,
 also remains open.
+
+The [following study](DISTINGUISHED_PRIMES.md) now controls (17)
+through all fixed comparable exponents below $8/15$. It keeps
+separate absolute values for $p,\ell,c$ and obtains a counting
+formula for fixed classes of $v,e$. It also extends the uniform
+step estimate to any fixed $0<\delta<1/18$ in $D\le X^{1+\delta}$.

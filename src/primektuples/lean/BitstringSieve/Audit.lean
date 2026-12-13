@@ -19,6 +19,7 @@ import BitstringSieve.MixedFixedPower
 import BitstringSieve.MixedBinaryTernary
 import BitstringSieve.MixedSingleTwist
 import BitstringSieve.MixedShortLines
+import BitstringSieve.MixedDistinguishedPrimes
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -327,3 +328,15 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.ShortLines.unbalanced
 #print axioms BitstringSieve.Mixed.ShortLines.one_large_prime
 #print axioms BitstringSieve.Mixed.ShortLines.comparable
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.progression
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.clear_denominators
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.average_collisions
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.moment
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.multiplicity
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.long_factor
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.normalize
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.comparable
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.fourth
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.sixth
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.type_one
+#print axioms BitstringSieve.Mixed.DistinguishedPrimes.centered
