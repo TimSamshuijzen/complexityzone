@@ -695,3 +695,9 @@ rational height, using the dependence of the quadratic
 arguments on the still short denominator $e$. The two
 cubic lines, the wider [mixed-character sum](DENOMINATOR_TWISTS.md#5-removing-both-trivial-characters-from-the-short-test)
 and the prime-tuple conjecture remain open.
+
+The [common-cell calculation](COMMON_HEIGHTS.md) uses the
+average over $e$ to reach rational heights just beyond $K$
+at the nine comparisons between common cells. It also
+gives a [simultaneous cutoff](COMMON_HEIGHTS.md#6-simultaneous-tests-at-all-slots)
+for the remaining comparisons.

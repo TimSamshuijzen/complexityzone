@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1058 |
-| Proved completely (no `sorry`) | 1058 |
+| Theorems in the project | 1069 |
+| Proved completely (no `sorry`) | 1069 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -418,6 +418,16 @@ comparison. The remaining correlation at 30 distinct inputs
 is open. Lean checks finite steps. The trace and asymptotic
 estimates are outside Lean.
 
+The [common-cell height estimate](COMMON_HEIGHTS.md) uses
+the remaining short denominator and a sixth moment through
+one cell. For fixed rational matrices it removes all ratios
+of height up to $K^{19/18-\epsilon}$ at the nine comparisons
+between common cells. One can at the same time exclude
+ratios of height up to $K^{2/9-\epsilon}$ at the other
+216 comparisons. The signed contribution at larger heights
+remains open. Lean checks finite inequalities in this
+analytic argument.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -516,6 +526,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedEvenRatios.lean` | extension | fixed-column exchange, character ratios, interval errors and the triangular bound | 0 |
 | `BitstringSieve/MixedDenominatorTwists.lean` | extension | reciprocal denominator changes, character columns, product energy and fourth-norm selection | 0 |
 | `BitstringSieve/MixedCubicLines.lean` | extension | quadratic inputs, tuple energies, incidence bounds and the cycle equation | 0 |
+| `BitstringSieve/MixedCommonHeights.lean` | extension | private row sums, projection variance, degree bounds and ratio energy | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

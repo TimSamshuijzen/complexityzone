@@ -43,6 +43,7 @@ import BitstringSieve.MixedConstantDirection
 import BitstringSieve.MixedEvenRatios
 import BitstringSieve.MixedDenominatorTwists
 import BitstringSieve.MixedCubicLines
+import BitstringSieve.MixedCommonHeights
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -714,3 +715,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.CubicLines.incidence_bound
 #print axioms BitstringSieve.Mixed.CubicLines.cycle_identity
 #print axioms BitstringSieve.Mixed.CubicLines.exponents
+#print axioms BitstringSieve.Mixed.CommonHeights.intercepts
+#print axioms BitstringSieve.Mixed.CommonHeights.private_rows
+#print axioms BitstringSieve.Mixed.CommonHeights.cubic_product
+#print axioms BitstringSieve.Mixed.CommonHeights.projection
+#print axioms BitstringSieve.Mixed.CommonHeights.projection_square
+#print axioms BitstringSieve.Mixed.CommonHeights.centering
+#print axioms BitstringSieve.Mixed.CommonHeights.deviation_cube
+#print axioms BitstringSieve.Mixed.CommonHeights.degree_sum
+#print axioms BitstringSieve.Mixed.CommonHeights.weighted_cube
+#print axioms BitstringSieve.Mixed.CommonHeights.mixed_energy
+#print axioms BitstringSieve.Mixed.CommonHeights.exponents
