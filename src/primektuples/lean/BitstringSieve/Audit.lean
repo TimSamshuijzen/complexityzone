@@ -38,6 +38,7 @@ import BitstringSieve.MixedScalarRatios
 import BitstringSieve.MixedGapCharacterMoment
 import BitstringSieve.MixedFixedTriangles
 import BitstringSieve.MixedSharedCells
+import BitstringSieve.MixedLargeDeterminants
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -654,3 +655,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.SharedCells.pencil_sum
 #print axioms BitstringSieve.Mixed.SharedCells.pair_weight
 #print axioms BitstringSieve.Mixed.SharedCells.shared_exponents
+#print axioms BitstringSieve.Mixed.LargeDeterminants.move_endpoint
+#print axioms BitstringSieve.Mixed.LargeDeterminants.signed_moment
+#print axioms BitstringSieve.Mixed.LargeDeterminants.eigen_term
+#print axioms BitstringSieve.Mixed.LargeDeterminants.mask_error
+#print axioms BitstringSieve.Mixed.LargeDeterminants.tail_energy
+#print axioms BitstringSieve.Mixed.LargeDeterminants.independent_count
+#print axioms BitstringSieve.Mixed.LargeDeterminants.parallel_hit
+#print axioms BitstringSieve.Mixed.LargeDeterminants.centered_gram
+#print axioms BitstringSieve.Mixed.LargeDeterminants.constant_part
+#print axioms BitstringSieve.Mixed.LargeDeterminants.exponents

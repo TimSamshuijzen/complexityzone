@@ -666,12 +666,10 @@ python -B -m unittest discover -s checks -p "test_*.py"
 lake build
 ```
 
-For the fixed-list problem I would next study the bulk of
-(17) for the displayed matrices. One concrete target is the
-signed sum at determinants comparable to the maximum in
-the box. These directions are separated in angle and have
-bounded multiplicity per vector at a given determinant. The
-missing step is cancellation over many different determinants.
-A bound for this range would still leave the other ranges,
+The [large determinant calculation](LARGE_DETERMINANTS.md)
+takes up (17) for the displayed matrices. It bounds the
+spectral tail of the full signed sum and compares nonzero
+residue classes in a sharp band of large determinants.
+The common contribution of the leading eigenvectors, the
 other terms in the [triangular square](FIXED_TRIANGLES.md)
-and the prime-tuple problem open.
+and the prime-tuple problem remain open.

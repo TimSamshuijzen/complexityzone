@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1003 |
-| Proved completely (no `sorry`) | 1003 |
+| Theorems in the project | 1013 |
+| Proved completely (no `sorry`) | 1013 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -373,6 +373,15 @@ among matrices with the same first row is `o(A^4)` for
 `A ≥ K^(5/4)`. This leaves the fixed-`A` limit open. Lean
 checks the finite identities and inequalities.
 
+The [large determinant calculation](LARGE_DETERMINANTS.md)
+keeps both matrices fixed at gap two. It bounds the contribution
+from the tail of the arithmetic second-moment matrix uniformly
+over determinant intervals. In a sharp large band the signed
+sums in any two nonzero residue classes modulo a prime of size
+`K^2` differ by `O(K^(-1/6))`. The leading eigenvectors can
+still carry a common contribution. Lean verifies finite steps
+of the argument. The asymptotic estimates are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -466,6 +475,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedGapCharacterMoment.lean` | extension | Parseval, primitive lifts, triangular transformations and Gram bounds | 0 |
 | `BitstringSieve/MixedFixedTriangles.lean` | extension | fourth moment exchange, forced directions, anchored sums and diagonal count | 0 |
 | `BitstringSieve/MixedSharedCells.lean` | extension | shared cells, covariance exchange, pairwise independence, variance and affine line means | 0 |
+| `BitstringSieve/MixedLargeDeterminants.lean` | extension | signed matrix sums, spectral tail inequality and determinant incidence counts | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

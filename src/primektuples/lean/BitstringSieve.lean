@@ -54,4 +54,5 @@ import BitstringSieve.MixedScalarRatios
 import BitstringSieve.MixedGapCharacterMoment
 import BitstringSieve.MixedFixedTriangles
 import BitstringSieve.MixedSharedCells
+import BitstringSieve.MixedLargeDeterminants
 import BitstringSieve.Audit
