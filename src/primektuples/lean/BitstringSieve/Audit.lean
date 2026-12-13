@@ -52,6 +52,7 @@ import BitstringSieve.MixedDirectionCycles
 import BitstringSieve.MixedDirectionLags
 import BitstringSieve.MixedLargeHeight
 import BitstringSieve.MixedAnchorTails
+import BitstringSieve.MixedCrossingCells
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -827,3 +828,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.AnchorTails.failed_cut
 #print axioms BitstringSieve.Mixed.AnchorTails.tail
 #print axioms BitstringSieve.Mixed.AnchorTails.exponents
+#print axioms BitstringSieve.Mixed.CrossingCells.crossings
+#print axioms BitstringSieve.Mixed.CrossingCells.pinned
+#print axioms BitstringSieve.Mixed.CrossingCells.crossing_union
+#print axioms BitstringSieve.Mixed.CrossingCells.product_fourth
+#print axioms BitstringSieve.Mixed.CrossingCells.interpolate
+#print axioms BitstringSieve.Mixed.CrossingCells.one_corner
+#print axioms BitstringSieve.Mixed.CrossingCells.two_corners
+#print axioms BitstringSieve.Mixed.CrossingCells.matching_cost
+#print axioms BitstringSieve.Mixed.CrossingCells.half_threshold
+#print axioms BitstringSieve.Mixed.CrossingCells.side_change
+#print axioms BitstringSieve.Mixed.CrossingCells.exponents

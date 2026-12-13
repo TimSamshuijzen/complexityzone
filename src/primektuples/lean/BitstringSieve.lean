@@ -68,4 +68,5 @@ import BitstringSieve.MixedDirectionCycles
 import BitstringSieve.MixedDirectionLags
 import BitstringSieve.MixedLargeHeight
 import BitstringSieve.MixedAnchorTails
+import BitstringSieve.MixedCrossingCells
 import BitstringSieve.Audit

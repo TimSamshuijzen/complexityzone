@@ -673,3 +673,8 @@ and see how much of the dependence remains after removing
 them from the private sums. The target uses absolute values
 and is sufficient for this part. The signed test could still
 give cancellation if that stronger estimate fails.
+
+The [crossing calculation](CROSSING_CELLS.md) identifies the
+effect on the side energies, bounds the signed contribution
+of all shape pairs sharing a physical cell, and transfers the
+positive target above to sums with both crossings deleted.
