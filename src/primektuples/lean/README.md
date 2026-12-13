@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1013 |
-| Proved completely (no `sorry`) | 1013 |
+| Theorems in the project | 1023 |
+| Proved completely (no `sorry`) | 1023 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -382,6 +382,15 @@ sums in any two nonzero residue classes modulo a prime of size
 still carry a common contribution. Lean verifies finite steps
 of the argument. The asymptotic estimates are outside Lean.
 
+The [constant direction study](CONSTANT_DIRECTION.md) uses
+a complete second moment for pairs of rectangles sharing one
+cell. With independent second rows it bounds the contribution
+from sparse sets of multiplicative characters and eigenvalues
+of low algebraic degree. Grid transposition eliminates odd
+character ratios. The even ratios can still add coherently
+at gap two. Lean checks finite steps. The analytic estimates
+and the exact modular computations are outside Lean.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -476,6 +485,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedFixedTriangles.lean` | extension | fourth moment exchange, forced directions, anchored sums and diagonal count | 0 |
 | `BitstringSieve/MixedSharedCells.lean` | extension | shared cells, covariance exchange, pairwise independence, variance and affine line means | 0 |
 | `BitstringSieve/MixedLargeDeterminants.lean` | extension | signed matrix sums, spectral tail inequality and determinant incidence counts | 0 |
+| `BitstringSieve/MixedConstantDirection.lean` | extension | shape exchange, primitive lifts, singular vectors and sparse character sums | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

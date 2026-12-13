@@ -39,6 +39,7 @@ import BitstringSieve.MixedGapCharacterMoment
 import BitstringSieve.MixedFixedTriangles
 import BitstringSieve.MixedSharedCells
 import BitstringSieve.MixedLargeDeterminants
+import BitstringSieve.MixedConstantDirection
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -665,3 +666,13 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.LargeDeterminants.centered_gram
 #print axioms BitstringSieve.Mixed.LargeDeterminants.constant_part
 #print axioms BitstringSieve.Mixed.LargeDeterminants.exponents
+#print axioms BitstringSieve.Mixed.ConstantDirection.recover_second
+#print axioms BitstringSieve.Mixed.ConstantDirection.selected_partner
+#print axioms BitstringSieve.Mixed.ConstantDirection.three_phases
+#print axioms BitstringSieve.Mixed.ConstantDirection.shape_exchange
+#print axioms BitstringSieve.Mixed.ConstantDirection.lift_sum
+#print axioms BitstringSieve.Mixed.ConstantDirection.orthogonal_sum
+#print axioms BitstringSieve.Mixed.ConstantDirection.modal_identity
+#print axioms BitstringSieve.Mixed.ConstantDirection.sparse_harmonics
+#print axioms BitstringSieve.Mixed.ConstantDirection.alignment_budget
+#print axioms BitstringSieve.Mixed.ConstantDirection.exponents

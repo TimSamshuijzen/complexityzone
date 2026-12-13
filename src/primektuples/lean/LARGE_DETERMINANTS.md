@@ -546,10 +546,9 @@ python -B -m unittest discover -s checks -p "test_*.py"
 lake build
 ```
 
-My next target is the projection onto the constant vector in
-(14). In particular, a large eigenvalue could be harmless
-if its eigenvector has small signed sum. This asks for
-information about the Kloosterman products beyond the
-norm bound (1). The prescribed-partner estimate, the other
+The [constant direction study](CONSTANT_DIRECTION.md) takes
+up (14) for the exact-one-cell weight. It compares each
+eigenvector at gap two with the same vector over all field
+dilations. The surviving even character ratios, the other
 parts of the [triangular square](FIXED_TRIANGLES.md) and
 the prime-tuple problem remain open.
