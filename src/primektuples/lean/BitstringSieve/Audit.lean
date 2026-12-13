@@ -49,6 +49,7 @@ import BitstringSieve.MixedPhaseZero
 import BitstringSieve.MixedPrimeCosets
 import BitstringSieve.MixedPartialTriples
 import BitstringSieve.MixedDirectionCycles
+import BitstringSieve.MixedDirectionLags
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -789,3 +790,14 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.DirectionCycles.incident_mass
 #print axioms BitstringSieve.Mixed.DirectionCycles.strata
 #print axioms BitstringSieve.Mixed.DirectionCycles.exponents
+#print axioms BitstringSieve.Mixed.DirectionLags.weighted
+#print axioms BitstringSieve.Mixed.DirectionLags.first_third
+#print axioms BitstringSieve.Mixed.DirectionLags.fourth_control
+#print axioms BitstringSieve.Mixed.DirectionLags.scale_energy
+#print axioms BitstringSieve.Mixed.DirectionLags.direction_energy
+#print axioms BitstringSieve.Mixed.DirectionLags.restricted_pairs
+#print axioms BitstringSieve.Mixed.DirectionLags.multiplier
+#print axioms BitstringSieve.Mixed.DirectionLags.lag_sum
+#print axioms BitstringSieve.Mixed.DirectionLags.lag_reverse
+#print axioms BitstringSieve.Mixed.DirectionLags.lag_bound
+#print axioms BitstringSieve.Mixed.DirectionLags.exponents

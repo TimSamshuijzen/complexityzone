@@ -26,12 +26,18 @@ def centered_test(labels, test, mean, det):
     return values
 
 
-def moment(K, p):
+def active_forms(K, p):
+    return np.array([(2*m, 5*r, m+7*r) for m, r in sample(K)[0]
+                      if len({0, 2*m % p, 5*r % p, (m+7*r) % p}) == 4])
+
+
+def moment(K, p, observer=None, *, first_only=False):
     orbit, f = powers(p), trace(p)
     n = p//2
     test, occ = masks(K, p, orbit)
-    forms = np.array([(2*m, 5*r, m+7*r) for m, r in sample(K)[0]
-                      if len({0, 2*m % p, 5*r % p, (m+7*r) % p}) == 4])
+    forms = active_forms(K, p)
+    if first_only:
+        forms = forms[:1]
     log = np.full(p, -1, dtype=int)
     log[orbit] = np.arange(p-1) % n
     cells, private, bits = geometry(K)
@@ -61,6 +67,8 @@ def moment(K, p):
         mask = centered_test(labels, test, mean[j % 2], det)
         amps = rectangle_bins(K, p, values, forms, scale, log, f, cells, private, bits, True)/K**4
         products = (amps.T @ (mass[:, None]*amps))*mask
+        if observer is not None:
+            observer(t, products, mask, scale, mass, amps)
         blocks += products
         same_direction += np.sum(products**2)
         squares = mass[:, None]*amps**2
@@ -70,7 +78,8 @@ def moment(K, p):
     old = np.loadtxt(Path(__file__).with_name("partial_triples_by_det.csv"),
                      delimiter=",", skiprows=1)
     rows = old[(old[:, 0] == K) & (old[:, 3] != 0)]
-    np.testing.assert_allclose(scaled, rows[:, 6].sum()-rows[:, 9:].sum(), atol=1e-16)
+    if not first_only:
+        np.testing.assert_allclose(scaled, rows[:, 6].sum()-rows[:, 9:].sum(), atol=1e-16)
     return (K, p, scaled, total/K**4, diagonal/K**4,
             (same_direction-diagonal)/K**4, (total-same_direction)/K**4)
 

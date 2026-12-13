@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1127 |
-| Proved completely (no `sorry`) | 1127 |
+| Theorems in the project | 1138 |
+| Proved completely (no `sorry`) | 1138 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -479,6 +479,15 @@ diagonal costs $O(K^{-7/6})$. Lean checks finite identities
 including moment exchange. The analytic estimates and the
 full covariance remain outside Lean.
 
+The [two independent directions](DIRECTION_LAGS.md) admit
+$K^{7/12-\epsilon}$ partner directions per direction in both
+orders at negligible total cost, allowing every short scale.
+This removes all returns to the same triple modulo sign.
+The parallel-cell error improves to $O(K^{-19/36+o(1)})$.
+Averaging over the relative direction characters controls
+most twists. The principal twist remains open. Lean checks
+finite moment inequalities and correlation identities.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -583,6 +592,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedPrimeCosets.lean` | extension | short ratios, coset moments, kernel shifts and integer variance | 0 |
 | `BitstringSieve/MixedPartialTriples.lean` | extension | triple cycles, weighted ratio energy, direction means and common rays | 0 |
 | `BitstringSieve/MixedDirectionCycles.lean` | extension | square-class masks, moments of translated sums and the Gram inequality | 0 |
+| `BitstringSieve/MixedDirectionLags.lean` | extension | weighted moments, direction relations and multiplicative correlations | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

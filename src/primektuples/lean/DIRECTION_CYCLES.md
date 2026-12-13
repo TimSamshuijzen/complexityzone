@@ -801,3 +801,9 @@ The two rightmost columns are signed. The large share of
 the exact diagonal at these two sizes is a finite observation.
 Both primes have composite $(p-1)/6$. To regenerate this
 smaller table run `python -B checks/direction_moment.py`.
+
+The [next estimate](DIRECTION_LAGS.md) removes the restriction
+on scale ratios for $K^{7/12-\epsilon}$ partner directions per
+direction in both orders. It also improves the parallel error in
+(14) and separates the same-triple part of the second moment
+from the remaining signed correlation.

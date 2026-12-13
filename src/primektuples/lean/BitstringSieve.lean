@@ -65,4 +65,5 @@ import BitstringSieve.MixedPhaseZero
 import BitstringSieve.MixedPrimeCosets
 import BitstringSieve.MixedPartialTriples
 import BitstringSieve.MixedDirectionCycles
+import BitstringSieve.MixedDirectionLags
 import BitstringSieve.Audit
