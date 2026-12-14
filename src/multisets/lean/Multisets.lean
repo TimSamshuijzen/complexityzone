@@ -13,5 +13,15 @@ import Multisets.GcdSums
 import Multisets.TwinCounts
 import Multisets.Diagonal
 import Multisets.DiagonalSteps
+import Multisets.TwoColumns
+import Multisets.SupportBound
+import Multisets.DiagonalRates
+import Multisets.DistanceLimits
+import Multisets.PrimeWindows
+import Multisets.PrimeEstimates
+import Multisets.PrimeCoverage
+import Multisets.FixedInterval
+import Multisets.Residues
+import Multisets.Obstruction
 import Multisets.Tests
 import Multisets.Audit

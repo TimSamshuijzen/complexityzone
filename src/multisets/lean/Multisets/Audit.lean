@@ -1,4 +1,6 @@
 import Multisets.Tests
+import Multisets.FixedInterval
+import Multisets.Obstruction
 
 /-!
 # Proof audit
@@ -52,3 +54,23 @@ run_cmd do
 #print axioms Multisets.zeroFraction_drop
 #print axioms Multisets.zeroFraction_rise
 #print axioms Multisets.infinite_twins_iff_drops
+#print axioms Multisets.twoColumns_iff
+#print axioms Multisets.center_iff
+#print axioms Multisets.offCenter_twoColumns
+#print axioms Multisets.diagonal_layer
+#print axioms Multisets.missTwo_weighted
+#print axioms Multisets.missTwo_rate
+#print axioms Multisets.missBoth_rate
+#print axioms Multisets.conditionalMiss_rate
+#print axioms Multisets.secondDistance_eq
+#print axioms Multisets.infinite_twins_iff_secondDistance
+#print axioms Multisets.exponent_range
+#print axioms Multisets.manyTriples
+#print axioms Multisets.closeShift_bound
+#print axioms Multisets.diagonal_rates
+#print axioms Multisets.diagonal_rates_of_fixed
+#print axioms Multisets.sparseTwins_of_residues
+#print axioms Multisets.conditional_rate_of_estimates
+#print axioms Multisets.nearWithoutCenter_spec
+#print axioms Multisets.nearWithoutCenter_limit
+#print axioms Multisets.Tests.row_nine_distance_two

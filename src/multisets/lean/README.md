@@ -2,8 +2,9 @@
 
 This Lean 4.19.0 / Mathlib v4.19.0 project formalizes the
 [Multisets visualization](../index.html). It covers the first-sum theorem,
-[six further properties](#six-further-properties) and
-[five properties related to twin primes](#five-properties-related-to-twin-primes).
+[six further properties](#six-further-properties),
+[five properties related to twin primes](#five-properties-related-to-twin-primes)
+and the [distance-two study](#one-and-two-columns-from-the-sum).
 All statements concern the full grid. The slider can hide entries above the
 selected cutoff.
 
@@ -232,6 +233,82 @@ in any fixed column $k\ge2$ (`drop_iff_largest`). The theorem
 `infinite_twins_iff_drops` proves that infinitely many drops are equivalent
 to infinitely many twin primes.
 
+## One and two columns from the sum
+
+The [research note](One-and-two-columns.md) studies sums for which
+the gcd lies **exactly two columns** to the left. The finite grid
+arguments below are unconditional. The asymptotic results about prime
+products use explicit analytic hypotheses. Their proposed proofs in the
+note remain outside Lean. None of the hypotheses asserts infinitely
+many twin primes.
+
+### Results checked without analytic hypotheses
+
+[TwoColumns.lean](Multisets/TwoColumns.lean) proves `twoColumns_iff`.
+Canceling the gcd leaves a coprime sum $u+v=w$ with exactly two prime
+factors in each number. This characterization includes even sums and
+squares. For $st=2a+bc$ with all five variables prime, `center_iff`
+proves that imposing $a=s$ is possible exactly when $t-2$ is prime.
+For odd $s,t$ and $a$ different from both, `offCenter_twoColumns`
+constructs a distance-two representation whenever $st\mid n/p_r$.
+
+[SupportBound.lean](Multisets/SupportBound.lean) counts missing ordered
+prime pairs, including the diagonal. If there are $B$ such pairs, set
+$m=r-1$ and $d=\min(m,\lfloor\sqrt B\rfloor)$. The number of entries
+in $C(r,r)$ with no distance-two representation satisfies
+
+$$
+|\mathrm{missTwo}(r)|\le \sum_{j=0}^{d}\binom mj^2.
+$$
+
+Indeed every pair of distinct odd free factors of a failing entry
+is missing. The square of the number of such distinct factors is at
+most $B$. Marking every odd prime in the generalized counting argument
+in [TwinCounts.lean](Multisets/TwinCounts.lean) gives exactly
+$\binom mj^2$ entries with $j$ marks. The theorem `missTwo_weighted`
+bounds the sum using the binomial theorem.
+
+### Asymptotic deductions and their inputs
+
+[DiagonalRates.lean](Multisets/DiagonalRates.lean) and
+[DistanceLimits.lean](Multisets/DistanceLimits.lean) prove that
+`PairDensity`, meaning $B/r^2\to0$, implies the fraction missing
+distance two and the fraction missing both distances each have size
+$4^{-r+o(r)}$. The predicate `QuarterRate` states eventual positivity
+and $\log(f_r)/r\to-\log 4$. The same rate for failure conditional on
+missing distance one also uses `SparseTwins`, meaning $T_r/r\to0$.
+Under `PairDensity` the limiting fraction whose minimum distance is
+two is $2^{-T}$ if there are finitely many twins, and zero exactly
+when there are infinitely many.
+
+The project includes two separate reductions of `PairDensity`.
+Each uses `PrimeScaling`, the prime number theorem at fixed multiples
+of the row prime. The remaining analytic inputs are as follows.
+
+| Lean conclusion | Additional input | Files |
+| --- | --- | --- |
+| `diagonal_rates_of_fixed` | `FixedIntervalEstimate`, one mean-square bound over integers without small prime factors | [FixedInterval](Multisets/FixedInterval.lean) |
+| `diagonal_rates` | `CircleEstimates`, the normalized error bounds for moving intervals | [PrimeCoverage](Multisets/PrimeCoverage.lean) |
+| `manyTriples` and `closeShift_bound` | `CircleEstimates` alone, without `PrimeScaling` | [PrimeWindows](Multisets/PrimeWindows.lean), [PrimeEstimates](Multisets/PrimeEstimates.lean), [PrimeCoverage](Multisets/PrimeCoverage.lean) |
+| `sparseTwins_of_residues` | `FixedResidues` alone, the fixed-modulus prime densities after excluding one class per odd prime | [Residues](Multisets/Residues.lean) |
+| `nearWithoutCenter_limit` | `CircleEstimates` and `FixedResidues` in addition to `PrimeScaling` | [Obstruction](Multisets/Obstruction.lean) |
+
+For every $\varepsilon>0$, `closeShift_bound` gives
+$0<a-s\le x^{32/33+\varepsilon}$ for all but at most
+$x^2/(\log x)^D$ ordered prime pairs in the specified interior
+interval for every fixed natural $D$ and sufficiently large $x$.
+This conclusion cannot force equality. In particular
+`nearWithoutCenter_spec` proves both centers impossible for the
+family restricted to primes above 5 congruent to 2 modulo 3.
+With the inputs in the table, that family with a close shift
+has limiting density $1/4$ among ordered prime pairs in the whole row.
+
+[Tests.lean](Multisets/Tests.lean) checks the row 9 example
+$26g+161g=187g$ with $g=23\cdot 2^6$, including the absence of a
+distance-one representation. Run `python3 check_grid.py` to reproduce
+the larger finite counts in the note. The Python check is independent
+of the Lean build.
+
 ## Build
 
 Copy this directory outside the synced or deployed source tree to keep
@@ -247,5 +324,7 @@ The default target includes [Tests.lean](Multisets/Tests.lean) and
 [Audit.lean](Multisets/Audit.lean). The audit fails the build if a project
 declaration depends on an axiom outside `propext`, `Classical.choice` and
 `Quot.sound`. This also catches unfinished proofs. It prints the axiom
-dependencies of the main results. The count includes private lemmas,
-examples and equations generated by Lean.
+dependencies of the main results. The current audit covers 264 theorem
+declarations, including private lemmas, examples and equations generated
+by Lean. It checks the proofs of the implications above. The external
+analytic inputs remain hypotheses.

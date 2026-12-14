@@ -5,7 +5,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Counting qualifying pairs and their distribution
 
-A mark is an upper twin prime. In a product with the mandatory row prime
+We first mark upper twin primes, then allow arbitrary sets of primes. In a product with the mandatory row prime
 removed, a mark is counted once if it occurs at all. We add the marks one
 at a time and split the products according to divisibility by the new mark.
 -/
@@ -70,12 +70,24 @@ theorem gcdMean_eq (hr : 1 ≤ r) (hk : 2 ≤ k) :
     : twinCount (rowPrime r) * (r-1+m).choose m * (r-1+m+1) =
       twinCount (rowPrime r) * (m+1) * (r-1+m+1).choose (m+1))
 
+/-- Available primes, including the row prime itself. -/
+noncomputable def rowPrimes (r : ℕ) :=
+  (Finset.range (rowPrime r + 1)).filter Nat.Prime
+
+theorem mem_rowPrimes : t ∈ rowPrimes r ↔ t.Prime ∧ t ≤ rowPrime r := by
+  simp [rowPrimes, Nat.lt_succ_iff, and_comm]
+
+theorem twinEnds_subset (r : ℕ) : twinEnds r ⊆ rowPrimes r := by
+  intro t ht
+  obtain ⟨hp, _, hle⟩ := mem_twinEnds.mp ht
+  exact mem_rowPrimes.mpr ⟨hp, hle⟩
+
 /-- The layer with j marks, in column k+1 (there are k free factors). -/
 private noncomputable def layer (r k : ℕ) (s : Finset ℕ) (j : ℕ) :=
   (cell r (k+1)).filter (fun n => hits r s n = j)
 
 private theorem hits_mul {g : ℕ} (hg : InCell r (k+1) g) (ht : t.Prime)
-    (hs : s ⊆ twinEnds r) (hnot : t ∉ s) : hits r s (t*g) = hits r s g := by
+    (hs : s ⊆ rowPrimes r) (hnot : t ∉ s) : hits r s (t*g) = hits r s g := by
   obtain ⟨hp, y, _, rfl⟩ := cell_product.mp hg
   unfold hits
   rw [mul_left_comm t]
@@ -84,15 +96,15 @@ private theorem hits_mul {g : ℕ} (hg : InCell r (k+1) g) (ht : t.Prime)
   ext q
   rw [Finset.mem_filter, Finset.mem_filter]
   refine and_congr_right (fun hq => ?_)
-  have hqp := (mem_twinEnds.mp (hs hq)).1
+  have hqp := (mem_rowPrimes.mp (hs hq)).1
   have hne : q ≠ t := fun h => hnot (h ▸ hq)
   rw [hqp.dvd_mul, Nat.prime_dvd_prime_iff_eq hqp ht, or_iff_right hne]
 
-private theorem layer_divisible (hs : s ⊆ twinEnds r) (ht : t ∈ twinEnds r)
+private theorem layer_divisible (hs : s ⊆ rowPrimes r) (ht : t ∈ rowPrimes r)
     (hnot : t ∉ s) (k j : ℕ) :
     ((layer r (k+1) s j).filter (fun n => t ∣ n / rowPrime r)).card =
       (layer r k s j).card := by
-  obtain ⟨hp, _, hle⟩ := mem_twinEnds.mp ht
+  obtain ⟨hp, hle⟩ := mem_rowPrimes.mp ht
   symm
   refine Finset.card_bij (fun g _ => t*g) ?_ (fun _ _ _ _ he => Nat.mul_left_cancel hp.pos he) ?_
   · intro g hg
@@ -116,7 +128,7 @@ private theorem hits_insert (hnot : t ∉ s) (r n : ℕ) :
 
 /-- On adding a mark, divisibility raises the old count by one. Products
 divisible by t are counted in the preceding column after dividing by t. -/
-private theorem layer_step (hs : s ⊆ twinEnds r) (ht : t ∈ twinEnds r)
+private theorem layer_step (hs : s ⊆ rowPrimes r) (ht : t ∈ rowPrimes r)
     (hnot : t ∉ s) (k j : ℕ) :
     (layer r (k+1) (insert t s) j).card + (layer r k s j).card =
       (layer r (k+1) s j).card + if j = 0 then 0 else (layer r k s (j-1)).card := by
@@ -150,7 +162,7 @@ private theorem layer_step (hs : s ⊆ twinEnds r) (ht : t ∈ twinEnds r)
   change new.card + _ = old.card + _
   omega
 
-private theorem layer_zero (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (j : ℕ) :
+private theorem layer_zero (hr : 1 ≤ r) (hs : s ⊆ rowPrimes r) (j : ℕ) :
     (layer r 0 s j).card = if j = 0 then 1 else 0 := by
   have hc : cell r 1 = {rowPrime r} := by
     ext n
@@ -160,7 +172,7 @@ private theorem layer_zero (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (j : ℕ) :
       ext t
       simp [Nat.div_self (rowPrime_prime hr).pos]
       intro h
-      exact (mem_twinEnds.mp (hs h)).1.ne_one
+      exact (mem_rowPrimes.mp (hs h)).1.ne_one
     exact Finset.card_eq_zero.mpr he
   by_cases hj : j = 0
   · simp [layer, hc, Finset.filter_singleton, h0, hj]
@@ -168,7 +180,7 @@ private theorem layer_zero (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (j : ℕ) :
 
 /-- Use the complementary lower index in the second binomial so that
 j > k automatically gives zero without truncated subtraction. -/
-private theorem layer_card (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (k j : ℕ) :
+private theorem layer_card (hr : 1 ≤ r) (hs : s ⊆ rowPrimes r) (hsize : s.card ≤ r-1) (k j : ℕ) :
     (layer r k s j).card =
       s.card.choose j * (r-1-s.card+k).choose (r-1-s.card+j) := by
   induction s using Finset.induction_on generalizing k j with
@@ -183,9 +195,8 @@ private theorem layer_card (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (k j : ℕ) :
       simp [he]
   | @insert t s hnot ih =>
     obtain ⟨ht, hs'⟩ := Finset.insert_subset_iff.mp hs
-    have hle := Finset.card_le_card hs
-    rw [Finset.card_insert_of_not_mem hnot, card_twinEnds] at hle
-    have hbound := twinCount_le hr
+    rw [Finset.card_insert_of_not_mem hnot] at hsize
+    have hle : s.card ≤ r-1 := by omega
     let d := r-1-(s.card+1)
     have hd : r-1-s.card = d+1 := by unfold d; omega
     rw [Finset.card_insert_of_not_mem hnot]
@@ -198,7 +209,7 @@ private theorem layer_card (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (k j : ℕ) :
                       r-1-(s.card+1)+(j+1))]; simp
     | succ k =>
       have h := layer_step hs' ht hnot k j
-      rw [ih hs' k j, ih hs' (k+1) j, ih hs' k (j-1), hd] at h
+      rw [ih hs' hle k j, ih hs' hle (k+1) j, ih hs' hle k (j-1), hd] at h
       change _ = (s.card+1).choose j * (d+(k+1)).choose (d+j)
       rw [show d+1+k = d+k+1 by omega, show d+1+(k+1) = d+(k+1)+1 by omega,
         show d+1+j = d+j+1 by omega, Nat.choose_succ_succ (d+(k+1)) (d+j),
@@ -213,6 +224,15 @@ private theorem layer_card (hr : 1 ≤ r) (hs : s ⊆ twinEnds r) (k j : ℕ) :
         rw [Nat.choose_succ_succ s.card j, add_mul]
         simp only [Nat.succ_eq_add_one, ← Nat.add_assoc] at h ⊢
         omega
+
+/-- Marking all primes strictly below the row prime gives a square of
+a binomial coefficient on the diagonal. Repeated factors count only once. -/
+theorem diagonal_layer (hr : 1 ≤ r) (hs : s ⊆ rowPrimes r) (hsize : s.card = r-1) (j : ℕ) :
+    ((cell r r).filter (fun n => hits r s n = j)).card = ((r-1).choose j)^2 := by
+  have h := layer_card hr hs hsize.le (r-1) j
+  unfold layer at h
+  rw [Nat.sub_add_cancel hr, hsize, Nat.sub_self, zero_add, zero_add] at h
+  exact h.trans (sq _).symm
 
 /-- Number of entries in one cell having exactly j qualifying pairs. -/
 noncomputable def frequency (r k j : ℕ) : ℕ :=
@@ -230,7 +250,8 @@ theorem frequency_eq (hr : 1 ≤ r) (hk : 2 ≤ k) (j : ℕ) :
     apply Finset.filter_congr
     intro x hx
     rw [gcdCount_eq_hits (mem_cell.mp hx)]
-  rw [he, layer_card hr (Finset.Subset.refl _), card_twinEnds]
+  rw [he, layer_card hr (twinEnds_subset r) (by rw [card_twinEnds]; exact twinCount_le hr),
+    card_twinEnds]
   rfl
 
 /-- The usual binomial expression when j does not exceed the number of free factors. -/

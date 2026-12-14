@@ -4,6 +4,7 @@ import Multisets.RowThree
 import Multisets.TwinPrimes
 import Multisets.Density
 import Multisets.DiagonalSteps
+import Multisets.Residues
 
 /-!
 # Examples from the grid
@@ -104,5 +105,54 @@ theorem diagonal_turn :
   · apply zeroFraction_rise (r := 4) le_rfl
     rw [show 4 + 1 = 5 by decide, rowPrime_five]
     decide
+
+private theorem rowNine : rowPrime 9 = 23 := by
+  have he := Nat.nth_count (p := Nat.Prime) (by decide : Nat.Prime 23)
+  rw [show Nat.count Nat.Prime 23 = 8 by decide] at he
+  exact he
+
+/-- 11 · 17 = 2 · 13 + 7 · 23, with neither factor an upper twin prime. -/
+theorem close_but_not_center :
+    OffCenter 9 11 17 ∧ 11 ∉ twinEnds 9 ∧ 17 ∉ twinEnds 9 := by
+  refine ⟨⟨13,?_,by decide,by decide,7,?_,23,?_,by decide⟩,?_,?_⟩
+  all_goals simp only [mem_rowPrimes, mem_twinEnds, rowNine]; decide
+
+/-- The example in §7 lives in the actual cell, including the mandatory
+copy of 23. Its minimum distance is precisely two. -/
+theorem row_nine_distance_two :
+    TwoColumns 9 9 (187 * (23 * 2^6)) ∧ gcdCount 9 9 (187 * (23 * 2^6)) = 0 := by
+  have h11 : 11 ∈ rowPrimes 9 := by rw [mem_rowPrimes,rowNine]; decide
+  have h17 : 17 ∈ rowPrimes 9 := by rw [mem_rowPrimes,rowNine]; decide
+  have h7 : InCell 9 7 (23 * 2^6) := by
+    apply cell_product.mpr
+    rw [rowNine]
+    refine ⟨by decide,2^6,⟨List.replicate 6 2,by simp,?_,by simp⟩,rfl⟩
+    intro q hq
+    rw [List.eq_of_mem_replicate hq]
+    decide
+  have hn : InCell 9 9 (187 * (23 * 2^6)) := by
+    rw [show 187 = 17*11 by decide, mul_assoc]
+    exact (h7.mul_prime (mem_rowPrimes.mp h11).1 (mem_rowPrimes.mp h11).2).mul_prime
+      (mem_rowPrimes.mp h17).1 (mem_rowPrimes.mp h17).2
+  constructor
+  · apply offCenter_twoColumns (k := 6) hn h11 h17 (by decide) (by decide) _
+      close_but_not_center.1
+    rw [rowNine]; decide
+  rw [gcdCount_eq_hits (k := 7) hn, hits, Finset.card_eq_zero]
+  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  intro t ht
+  obtain ⟨ht,hd⟩ := Finset.mem_filter.mp ht
+  have pt := (mem_twinEnds.mp ht).1
+  rw [rowNine] at hd
+  rw [show 187 * (23 * 2^6) / 23 = 11*17 * 2^6 by decide] at hd
+  rcases pt.dvd_mul.mp hd with h | h
+  · rcases pt.dvd_mul.mp h with h | h
+    · have he := (Nat.prime_dvd_prime_iff_eq pt (by decide : Nat.Prime 11)).mp h
+      exact close_but_not_center.2.1 (he ▸ ht)
+    · have he := (Nat.prime_dvd_prime_iff_eq pt (by decide : Nat.Prime 17)).mp h
+      exact close_but_not_center.2.2 (he ▸ ht)
+  · have he := (Nat.prime_dvd_prime_iff_eq pt Nat.prime_two).mp (pt.dvd_of_dvd_pow h)
+    subst t
+    exact (by decide : ¬Nat.Prime (2-2)) (mem_twinEnds.mp ht).2.1
 
 end Multisets.Tests
