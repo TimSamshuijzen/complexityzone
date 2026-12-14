@@ -1,10 +1,11 @@
-# The sum of the first two entries in the multiset grid
+# Prime multiset grid
 
-This Lean 4.19.0 / Mathlib v4.19.0 project proves the exact position of the
-sum in the [Multisets visualization](../index.html). The theorem concerns the
-full grid. The slider can hide the sum until the cutoff reaches it.
+This Lean 4.19.0 / Mathlib v4.19.0 project proves the first-sum theorem and
+[six further properties](#six-further-properties) of the
+[Multisets visualization](../index.html). All statements concern the full
+grid. The slider can hide entries above the selected cutoff.
 
-## Result
+## The sum of the first two entries
 
 Suppose a cell in row `r`, column `k` contains at least three numbers.
 Let `a` and `b` be the first two in increasing order. **Their sum always
@@ -17,10 +18,9 @@ stays in column `k`.** Its row and position are as follows.
 | Row 3 or later, column 3 or later | Fourth in the same cell | 20 + 30 = 50, with 45 in third place |
 
 [Multisets/Main.lean](Multisets/Main.lean) proves `Multisets.first_two_exist`
-and `Multisets.first_two_sum`. All 27 theorems, including the three examples,
-pass the axiom audit.
+and `Multisets.first_two_sum`.
 
-## How the proof works
+### How the proof works
 
 [Basic.lean](Multisets/Basic.lean) defines `InCell r k n` using
 `Nat.primeFactorsList`. The list has length `k`, counting repetitions,
@@ -43,6 +43,100 @@ when two places are available after setting aside `p`. For `p = 3`,
 the product `5u` has largest prime 5 and is the second entry of row 3.
 Row 1 and column 1 each have at most one entry per cell.
 
+## Six further properties
+
+For these results, an additive relation is a pair `a < b` such that `a`, `b`
+and `a + b` lie in one cell. The pair is counted once. Equal addends are
+impossible because doubling moves an entry one column to the right.
+[Relations.lean](Multisets/Relations.lean) defines `SumPair`, `DoubleSum`
+and the finite set `relations`.
+
+### 1. The first entry with two representations
+
+Fix a row `r ≥ 4` and a column `k ≥ 3`. Let `p` be the row prime and write
+`k = m + 3`, so `u = p · 2^m`. The least entry with two representations
+is **25u**. Its only pairs are **4u + 21u** and **10u + 15u**.
+
+[FirstDouble.lean](Multisets/FirstDouble.lean) proves `first_double_sum`.
+For every entry `n ≤ 25u`, induction on the factor list shows that `4n/u`
+is in the following list.
+
+```text
+16  24  36  40  54  56  60  81  84  88  90  100
+```
+
+Among these possible indices, only 100 occurs as the sum of two different
+pairs. All four required addends are present since their prime factors
+after removing `u` are at most 7. For example, in row 4, column 3,
+`28 + 147 = 70 + 105 = 175`.
+
+### 2. Position of the first double sum
+
+[DoubleRank.lean](Multisets/DoubleRank.lean) proves `first_double_rank`.
+It counts the entries strictly below `25u` using the same scaled indices.
+
+| Row | Column 3 | Column 4 | Columns 5 and later |
+| --- | ---: | ---: | ---: |
+| 4 | 8 | 10 | 11 |
+| 5 and later | 9 | 11 | 12 |
+
+Index 88 requires the prime 11. Indices 54 and 90 need three places
+after removing the row prime, and index 81 needs four.
+
+### 3. Uniqueness in row three
+
+[RowThree.lean](Multisets/RowThree.lean) proves that rows one and two
+have no such relations (`no_sum_first_rows`). In row three, every relation
+is a multiple of `2 + 3 = 5` (`row_three_sum`). An entry is representable
+exactly when it is divisible by 25 (`row_three_iff`), and the ordered
+pair is unique (`row_three_unique`).
+
+The proof cancels common prime factors. The three remaining products have
+disjoint prime supports, equal factor counts and only three primes to choose
+from. Hence the reduced equation is `2^d + 3^d = 5^d`, forcing `d = 1`.
+
+### 4. Twin primes in column two
+
+[TwinPrimes.lean](Multisets/TwinPrimes.lean) proves `column_two_relation`
+and `column_two_count`. Dividing by the row prime `p` leaves a sum of two
+primes that is itself prime. The smaller addend is 2. Thus the number of
+relations equals the number of twin-prime pairs whose larger member is at
+most `p`. The theorem `infinite_twins_iff` proves that unbounded counts are
+equivalent to infinitely many twin primes. The conjecture itself remains open.
+
+### 5. Cell populations
+
+[Population.lean](Multisets/Population.lean) defines the full finite
+set `cell r k` and proves that membership is equivalent to `InCell r k`.
+For positive row and column indices, `cell_card` gives
+
+$$
+|C(r,k)| = \binom{r+k-2}{k-1}.
+$$
+
+After removing the mandatory copy of the largest prime, split the remaining
+products according to whether that prime occurs again. This gives Pascal's
+recurrence (`cell_card_pascal`). Exchanging the row and column preserves the count
+(`cell_card_symm`).
+
+### 6. Limiting proportion of double sums
+
+[Density.lean](Multisets/Density.lean) proves `double_of_entry` and
+`double_of_dvd_twentyfive`. For every fixed `r ≥ 4`, multiplication by 25
+sends every entry to a double sum two columns later. Every multiple of 25
+in the cell arises this way. For `k ≥ 3`, the proportion of double sums
+therefore satisfies
+
+$$
+\frac{(k-1)(k-2)}{(r+k-2)(r+k-3)}
+\leq \frac{|\mathrm{doubleEntries}(r,k)|}{|C(r,k)|} \leq 1.
+$$
+
+The lower bound (`double_fraction_lower`) is stated as a product of two
+ratios with `k = m + 3`. Both approach 1 as the column grows.
+The theorem `double_fraction_tendsto` proves the limit of the actual
+proportion is 1.
+
 ## Build
 
 Copy this directory outside the synced or deployed source tree to keep
@@ -58,4 +152,5 @@ The default target includes [Tests.lean](Multisets/Tests.lean) and
 [Audit.lean](Multisets/Audit.lean). The audit fails the build if a project
 declaration depends on an axiom outside `propext`, `Classical.choice` and
 `Quot.sound`. This also catches unfinished proofs. It prints the axiom
-dependencies of both main theorems.
+dependencies of the main results. The count includes private lemmas,
+examples and equations generated by Lean.

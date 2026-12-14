@@ -1,5 +1,12 @@
 import Multisets.Basic
 import Multisets.Products
 import Multisets.Main
+import Multisets.Population
+import Multisets.Relations
+import Multisets.FirstDouble
+import Multisets.DoubleRank
+import Multisets.RowThree
+import Multisets.TwinPrimes
+import Multisets.Density
 import Multisets.Tests
 import Multisets.Audit

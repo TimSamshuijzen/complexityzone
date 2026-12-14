@@ -18,18 +18,24 @@ noncomputable def rowPrime : ℕ → ℕ
 @[simp] theorem rowPrime_one : rowPrime 1 = 2 := Nat.nth_prime_zero_eq_two
 @[simp] theorem rowPrime_two : rowPrime 2 = 3 := Nat.nth_prime_one_eq_three
 @[simp] theorem rowPrime_three : rowPrime 3 = 5 := Nat.nth_prime_two_eq_five
+@[simp] theorem rowPrime_four : rowPrime 4 = 7 := Nat.nth_prime_three_eq_seven
+@[simp] theorem rowPrime_five : rowPrime 5 = 11 := Nat.nth_prime_four_eq_eleven
 
 theorem rowPrime_prime {r : ℕ} (hr : 1 ≤ r) : (rowPrime r).Prime := by
   cases r with
   | zero => omega
   | succ i => exact Nat.prime_nth_prime i
 
-theorem rowPrime_mono : Monotone rowPrime := by
-  apply monotone_nat_of_le_succ
-  intro r
+theorem rowPrime_lt_succ (r : ℕ) : rowPrime r < rowPrime (r + 1) := by
   cases r with
   | zero => simp [rowPrime]
-  | succ i => exact (Nat.nth_strictMono Nat.infinite_setOf_prime (Nat.lt_succ_self i)).le
+  | succ i => exact Nat.nth_strictMono Nat.infinite_setOf_prime (Nat.lt_succ_self i)
+
+theorem rowPrime_mono : Monotone rowPrime :=
+  (strictMono_nat_of_lt_succ rowPrime_lt_succ).monotone
+
+theorem seven_le_rowPrime {r : ℕ} (hr : 4 ≤ r) : 7 ≤ rowPrime r :=
+  rowPrime_four ▸ rowPrime_mono hr
 
 /-- Column `k` counts prime factors with multiplicity. The largest factor is
 the prime labelling row `r`. -/
