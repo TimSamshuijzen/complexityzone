@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multisets</title>
+  <style>
+    body {
+      margin: 0px;
+      padding: 0px; 
+      background-color: #eeeeee;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+  <div style="padding-left: 40px; padding-top: 20px;">
+    <div id="header" style="height: 100px;">
+      <h1>Multisets</h1>
+    </div>
+    <div id="controls" style="height: 100px;">
+      <label>n</label>
+      <input type="range" id="nInput" min="1" max="5000" value="30" step="1" style="width: 900px;">
+      <span id="nVal">30</span>
+    </div>
+    <div id="view" style="position: relative;">
+    </div>
+    <div id="footer" style="height: 100px;">
+    </div>
+  </div>
+  <script>
+  
+const Multisets = {
+  number: 0,
+  multisets: [],
+  init(number) {
+    this.number = number;
+    const lpf = new Uint32Array(this.number + 1);
+    for (let i = 2; i <= this.number; i++) {
+      if (lpf[i] === 0) {
+        lpf[i] = i;
+        if ((i * i) <= this.number) {
+          for (let j = (i * i); j <= this.number; j += i) {
+            if (lpf[j] === 0) {
+              lpf[j] = i;
+            }
+          }
+        }
+      }
+    }
+    function factorize(num) {
+      const factors = [];
+      while (num > 1) {
+        const p = lpf[num] || num;
+        factors.push(p);
+        num = Math.floor(num / p);
+      }
+      return factors;
+    }
+    this.multisets = [null, null];
+    let primeCount = 0;
+    let primes = [];
+    for (let num = 2; num <= this.number; num++) {
+      if (lpf[num] === num) {
+        primeCount++;
+        primes.push(num);
+      }
+      const factors = factorize(num);
+      const multiset = {
+        number: num,
+        factors: factors,
+        setCardinality: primes.indexOf(factors[factors.length - 1]) + 1,
+        multisetCardinality: factors.length
+      };
+      this.multisets.push(multiset);
+    }
+    // console.log(this.multisets);
+  }
+};
+Multisets.init(100);
+
+const View = {
+  components: {
+    nInput: null,
+    nVal: null,
+    view: null,
+    tableOuter: null,
+    tableInner: null,
+    columns: []
+  },
+  numberOfColumns: 10,
+  numberOfRows: 100,
+  columnWidth: 300,
+  rowHeight: 20,
+  init() {
+    this.components.nInput = document.getElementById('nInput');
+    this.components.nVal = document.getElementById('nVal');
+    this.components.view = document.getElementById('view');
+    this.components.nInput.value = Multisets.number;
+    this.components.nVal.textContent = Multisets.number;
+    this.components.nInput.addEventListener('input', (e) => {
+      const num = parseInt(e.target.value);
+      Multisets.init(num);
+      this.update();
+    });
+    this.components.view.style.width = `${((this.numberOfColumns + 1) * this.columnWidth) + 50}px`;
+    this.components.view.style.height = `${((this.numberOfRows + 1) * this.rowHeight) + 50}px`;
+    this.components.tableOuter = document.createElement('div');
+    this.components.tableOuter.style.position = 'absolute';
+    this.components.tableOuter.style.left = '0px';
+    this.components.tableOuter.style.top = '0px';
+    this.components.tableOuter.style.width = `${((this.numberOfColumns + 1) * this.columnWidth)}px`;
+    this.components.tableOuter.style.height = `${((this.numberOfRows + 1) * this.rowHeight)}px`;
+    this.components.tableOuter.style.backgroundColor = 'transparent';
+    this.components.tableOuter.style.overflow = 'hidden';
+    this.components.view.appendChild(this.components.tableOuter);
+    this.components.tableInner = document.createElement('div');
+    this.components.tableInner.style.position = 'absolute';
+    this.components.tableInner.style.left = `${this.columnWidth}px`;
+    this.components.tableInner.style.top = `${this.rowHeight}px`;
+    this.components.tableInner.style.width = `${(this.numberOfColumns * this.columnWidth)}px`;
+    this.components.tableInner.style.height = `${(this.numberOfRows * this.rowHeight)}px`;
+    this.components.tableInner.style.boxSizing = 'border-box';
+    this.components.tableInner.style.border = '1px solid #888888';
+    this.components.tableInner.style.backgroundColor = 'transparent';
+    this.components.tableInner.style.overflow = 'hidden';
+    this.components.tableOuter.appendChild(this.components.tableInner);
+    for (let ci = 0; ci < this.numberOfColumns; ci++) {
+      const columnHeader = document.createElement('div');
+      columnHeader.style.position = 'absolute';
+      columnHeader.style.left = `${((ci + 1) * this.columnWidth)}px`;
+      columnHeader.style.top = '0px';
+      columnHeader.style.width = `${this.columnWidth}px`;
+      columnHeader.style.height = `${this.rowHeight}px`;
+      columnHeader.style.backgroundColor = '#C9DAF8';
+      columnHeader.style.boxSizing = 'border-box';
+      columnHeader.style.border = '1px solid #666666';
+      columnHeader.style.overflow = 'hidden';
+      columnHeader.style.fontSize = '12px';
+      columnHeader.style.lineHeight = `${this.rowHeight}px`;
+      columnHeader.style.fontWeight = 'bold';
+      columnHeader.style.textAlign = 'left';
+      columnHeader.innerHTML = `${ci + 1}`;
+      this.components.tableOuter.appendChild(columnHeader);
+    }
+    for (let ri = 0; ri < this.numberOfRows; ri++) {
+      const rowHeader = document.createElement('div');
+      rowHeader.style.position = 'absolute';
+      rowHeader.style.left = '0px';
+      rowHeader.style.top = `${((ri + 1) * this.rowHeight)}px`;
+      rowHeader.style.width = `${this.columnWidth}px`;
+      rowHeader.style.height = `${this.rowHeight}px`;
+      rowHeader.style.backgroundColor = '#C9DAF8';
+      rowHeader.style.boxSizing = 'border-box';
+      rowHeader.style.border = '1px solid #666666';
+      rowHeader.style.overflow = 'hidden';
+      rowHeader.style.fontSize = '12px';
+      rowHeader.style.lineHeight = `${this.rowHeight}px`;
+      rowHeader.style.fontWeight = 'bold';
+      rowHeader.style.textAlign = 'left';
+      rowHeader.innerHTML = `${ri + 1}`;
+      this.components.tableOuter.appendChild(rowHeader);
+    }
+    this.components.columns = [];
+    for (let ci = 0; ci < this.numberOfColumns; ci++) {
+      const column = document.createElement('div');
+      column.style.position = 'absolute';
+      column.style.left = `${(ci * this.columnWidth)}px`;
+      column.style.top = '0px';
+      column.style.width = `${this.columnWidth}px`;
+      column.style.height = `${(this.numberOfRows * this.rowHeight)}px`;
+      column.style.overflow = 'hidden';
+      this.components.tableInner.appendChild(column);
+      const columnObject = {
+        column: column,
+        cells: []
+      };
+      this.components.columns.push(columnObject);
+      for (let ri = 0; ri < this.numberOfRows; ri++) {
+        const cell = document.createElement('div');
+        cell.style.position = 'absolute';
+        cell.style.left = '0px';
+        cell.style.top = `${(ri * this.rowHeight)}px`;
+        cell.style.width = `${this.columnWidth}px`;
+        cell.style.height = `${this.rowHeight}px`;
+        cell.style.boxSizing = 'border-box';
+        cell.style.border = '1px solid #888888';
+        cell.style.overflow = 'hidden';
+        cell.style.whiteSpace = 'nowrap';
+        cell.style.fontSize = '12px';
+        cell.style.lineHeight = `${this.rowHeight}px`;
+        cell.style.textAlign = 'left';
+        column.appendChild(cell);
+        const cellObject = {
+          cell: cell,
+          numbers: []
+        };
+        columnObject.cells.push(cellObject);
+      }
+    }
+    this.update();
+  },
+  update() {
+    this.components.nVal.textContent = Multisets.number + (Multisets.number > 1 ? ' = ' + Multisets.multisets[Multisets.number].factors.join(' × ') : '');
+    for (let ci = 0; ci < this.numberOfColumns; ci++) {
+      const columnObject = this.components.columns[ci];
+      for (let ri = 0; ri < this.numberOfRows; ri++) {
+        const cellObject = columnObject.cells[ri];
+        cellObject.numbers = [];
+        cellObject.cell.style.backgroundColor = 'transparent';
+      }
+    }
+    for (let num = 2; num <= Multisets.number; num++) {
+      const multiset = Multisets.multisets[num];
+      if (multiset) {
+        const sc = multiset.multisetCardinality;
+        const mc = multiset.setCardinality;
+        if ((sc > 0) && (sc <= this.numberOfColumns) && (mc > 0) && (mc <= this.numberOfRows)) {
+          const columnObject = this.components.columns[sc - 1];
+          const cellObject = columnObject.cells[mc - 1];
+          cellObject.numbers.push(num);
+          if (num === Multisets.number) {
+            cellObject.cell.style.backgroundColor = '#FFFF00';
+          }
+        }
+      }
+    }
+    for (let ci = 0; ci < this.numberOfColumns; ci++) {
+      const columnObject = this.components.columns[ci];
+      for (let ri = 0; ri < this.numberOfRows; ri++) {
+        const cellObject = columnObject.cells[ri];
+        cellObject.cell.textContent = cellObject.numbers.join(', ');
+      }
+    }
+  }
+
+};
+View.init();
+
+/*
+Properties
+
+Pick any number n in the grid, with at least two numbers to the left of it (in any column).
+Then there will be two numbers to the left of n in the same row, or just below it, which add up to n.
+
+In any column, in any row with at least three numbers, the sum of the first two numbers is either the third number, or the fourth numnber, or at least in the same row, or just below it.
+
+*/
+
+  </script>
+</body>
+</html>
