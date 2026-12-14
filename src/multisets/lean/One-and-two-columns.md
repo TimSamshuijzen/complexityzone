@@ -1,6 +1,6 @@
 # One and two columns from the sum
 
-This is a research note about the full prime multiset grid. It contains a proposed analytic proof using published estimates. The [Lean project](README.md#one-and-two-columns-from-the-sum) verifies the finite grid arguments and the deductions from the analytic estimates. The estimates themselves are argued here and have not been independently reviewed or proved in Lean. It gives no lower bound for the number of new twin primes.
+This research note concerns the full prime multiset grid. It proposes analytic proofs of Theorems 1 and 2 below. The [Lean project](README.md#one-and-two-columns-from-the-sum) verifies the finite arguments, the prime number theorem in fixed progressions, several Fourier bounds and the deductions from the remaining estimates. The proposed proofs of the estimates on the major and minor arcs have not been independently reviewed or fully formalized. Neither theorem gives a lower bound for the number of new twin primes.
 
 For the correspondence between the mathematical estimates and the Lean hypotheses, see [§9](#9-lean-formalization).
 
@@ -340,9 +340,39 @@ $$
 
 Taking $D>2$ leaves almost every pair in this family with the stated approximations. Yet once $s,t>5$, both $s-2$ and $t-2$ are composite. Neither choice of which factor to cancel can work. Even the positive main term (3) therefore holds on a family of positive relative density where the desired central terms all vanish.
 
+There is a stronger statement for the full row that requires no approximation estimate. Write $T_r$ for the number of upper twin primes at most $p_r$. By the two center equivalences, the number of ordered pairs for which **neither** center works is exactly $(r-T_r)^2$. The unconditional estimate $T_r=o(r)$ below gives limiting proportion one. The assertion that almost every such pair **also** has a nearby shift still depends on the moving-interval estimate.
+
 ## 9. Lean formalization
 
-The following explains which steps are checked and which estimates still require mathematical proof outside Lean. The default build audits the proofs for axioms. A theorem taking an input as an argument is checked as an implication.
+The default build checks transitive axiom dependencies. Every input in a theorem signature is a hypothesis of an implication. There are now unconditional proofs of `PrimeScaling` and `FixedResidues`. The two remaining inputs for the prime-product estimates are `CircleEstimates` and `FixedIntervalEstimate`. They give **alternative** routes to Theorem 2. Only the moving route gives Theorem 1 here.
+
+### Prime counting and the fixed-modulus sieve
+
+For $a$ a unit modulo a **fixed** $q$, [PrimeProgressions.lean](Multisets/PrimeProgressions.lean) applies the proved Wiener–Ikehara theorem in [PNT+](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/426b540a86d5b4a103cec5528e68168ea172da66/PrimeNumberTheoremAnd/Wiener.lean#L2157) to the von Mangoldt function restricted to $a$. Mathlib provides the continuation of the Dirichlet series after subtracting the pole of residue $1/\phi(q)$. The Chebyshev bound follows by comparison with the unrestricted sum. [PrimeWeights.lean](Multisets/PrimeWeights.lean) removes higher prime powers by dominated convergence and splits the count at $x^\alpha$, then lets $\alpha$ increase to one. In particular `progression_count` states
+
+$$
+\frac{\log x}{x}\#\{p\le x:p\text{ prime},\ p\equiv a\bmod q\}\longrightarrow\frac1{\phi(q)}.
+$$
+
+Taking $q=1$ gives the ordinary prime number theorem. Evaluating at fixed multiples of the row prime gives `primeScaling`, the limit $\pi(yp_r)\log(p_r)/p_r\to y$ for each fixed $y>0$.
+
+[PrimeIntervals.lean](Multisets/PrimeIntervals.lean) gives a limited extension to growing moduli. For any fixed $0<\alpha<\beta$, there is a function $R(x)\to\infty$ such that for every natural $D$, eventually
+
+$$
+\max_{q\le R(x)}\ \max_{(a,q)=1}
+\left|\frac{1}{x}\sum_{\substack{\alpha x<p\le\beta x\\p\equiv a\bmod q}}\log p
+-\frac{\beta-\alpha}{\phi(q)}\right|<\frac{1}{R(x)^D}.
+$$
+
+Here $q$ is positive and the sum runs over primes. For each fixed $k>0$ the bound $k^{-k}$ is eventually valid simultaneously for the finitely many moduli through $k$ and their reduced classes. Take the largest admissible $k\le\lfloor x\rfloor$, allowing zero as a fallback. Every fixed $k$ eventually qualifies, so this maximum tends to infinity. This is `intervalUniform_growing`. It gives **no lower bound** on the growth of $R$. In particular it does not supply $R=L^B$ or errors $O_A(L^{-A})$ in §6.
+
+[FixedResidues.lean](Multisets/FixedResidues.lean) counts primes $t\equiv 2\bmod q$ with $\ell\nmid t-2$ for every $\ell$ in a finite set $P$ of odd primes, with $q$ odd and coprime to every member of $P$. When inserting another such prime $p$, the excluded terms are counted by the same problem with modulus $qp$. Induction gives the limiting fraction
+
+$$
+\frac1{\phi(q)}\prod_{\ell\in P}\left(1-\frac1{\ell-1}\right).
+$$
+
+For $q=1$ this proves `fixedResidues`. [Residues.lean](Multisets/Residues.lean) bounds the finite exceptional set and uses divergence of the sum of prime reciprocals. The result is `sparseTwins`, or $T_r/r\to0$. Consequently `zeroFraction_log_limit` gives $\log F_r/r\to0$ for the distance-one failure fraction. This does not decide whether $F_r$ tends to zero.
 
 ### Counting the exceptional entries
 
@@ -356,15 +386,57 @@ $$
 
 Under $B=o(r^2)$, take logarithms, divide by $r$, then let $z$ decrease to zero. The least entry supplies a positive lower bound of 1 for both failure counts. [DiagonalRates.lean](Multisets/DiagonalRates.lean) and [DistanceLimits.lean](Multisets/DistanceLimits.lean) verify this argument, the corresponding denominator limits and the deductions about the minimum distance.
 
-### The two routes to the prime graph
+### Common Fourier and main-term estimates
 
-* **Moving intervals.** [PrimeEstimates.lean](Multisets/PrimeEstimates.lean) names the analytic input `CircleEstimates`. Its constituent `PrimeMoments` uses the actual [weighted count](Multisets/PrimeWindows.lean) divided by $H$. Choose $0\le w\le1$ by rescaling, with support inside $[\rho,1-\rho]$ for some $\rho>0$. The fixed profile $M$ in the definition is the product of $W$ and the singular series in (3). The required decomposition is $M+u+v+z$, where $u,v$ collect the major-arc errors controlled in absolute sum and squared sum, respectively. Their combined cost $\sum(|u|+v^2)$ must be at most $x^2/L^D$ for each requested natural $D$, eventually in $x$. To pass to the full singular series use $\sum_{q>R} 2/\phi(q)^2\ll (\log(2R))^2/R$ and increase the power defining $R$. For the minor-arc error $z$, dividing the bound of §2 by $H^2$ gives $O(x^{2+3\delta-\kappa}L^{12})$. An extra power of $L$ absorbs the constant in the Lean input. The estimates in §§2–5 up to these moment bounds remain external. Lean checks the parameter range, the exceptional-set deduction, the loss from removing $a=t$, and the $32/33+\varepsilon$ conclusion.
-* **Fixed interval.** [FixedInterval.lean](Multisets/FixedInterval.lean) isolates `FixedIntervalEstimate`. Here the interval is $(\eta x/4,\eta x/2]$. For every integer $m$ with $m/x^2\in[\eta^2,(1-\eta)^2]$ and every prime divisor at least $\eta x$, the small-modulus coefficient computation of §6 applies since $(m,q)=1$ for $q\le L^B$. The same Parseval bounds sum over all these integers. After dividing the weighted count by $x$, take the profile to be $(\eta/4)W$ times the singular series. The required squared error summed over these integers is at most $x^2/L^4$ for large $x$. The proof of this estimate remains external. Lean checks the restriction to products of two interior primes, the multiplicity bound of two, and the conversion to graph density.
+[PrimeProfile.lean](Multisets/PrimeProfile.lean) uses a smooth bump $w$ supported in $[\eta/4,1-\eta/4]$ and equal to one on $[\eta/2,1-\eta/2]$. If $r_0=\sqrt y\in[\eta,1-\eta]$, both weights in $W(y)$ equal one for $r_0\le v\le r_0+\eta/2$. Integrating gives $W(y)\ge\eta/2$. For the singular constant $\mathfrak S$ in (3), the partial products satisfy
 
-Both routes use `PrimeScaling` from [PrimeCoverage.lean](Multisets/PrimeCoverage.lean), the input $\pi(yp_r)\log(p_r)/p_r\to y$ for each fixed $y>0$. This follows from the prime number theorem. Neither route assumes an asymptotic formula for twin primes.
+$$
+2\prod_{2<p\le N+2}\left(1-\frac1{(p-1)^2}\right)
+\ge 2\prod_{j=2}^{N+1}(1-j^{-2})
+=\frac{N+2}{N+1}.
+$$
 
-### Conditional failure and the obstruction
+They decrease to a limit $\mathfrak S\ge1$. This proves positivity and convergence of the Euler product. Identifying this constant in the evaluation of the major arcs is a separate step.
 
-[Residues.lean](Multisets/Residues.lean) starts with `FixedResidues`. This is the prime number theorem in fixed progressions after combining the allowed classes by the Chinese remainder theorem. The proportion of primes $t\le p_r$ with $\ell\nmid t-2$ for every $\ell$ in a fixed finite set $P$ of odd primes tends to $\prod_{\ell\in P}(1-1/(\ell-1))$. Lean checks the finite exceptional bound, the passage to arbitrarily large prime reciprocal sums, and $T_r=o(r)$ from this input. The rate for joint failure among **all** entries does not use this additional input.
+All norms below use probability Haar measure on $\mathbb R/\mathbb Z$. [PrimeFourier.lean](Multisets/PrimeFourier.lean) and [MovingCounts.lean](Multisets/MovingCounts.lean) identify the actual log-weighted prime counts with the coefficients of $AB$ and $A_sB$. Bessel's inequality and unique factorization give
 
-[Obstruction.lean](Multisets/Obstruction.lean) verifies the impossibility of either center for the family in §8. It also checks a whole-row version of the density statement. Under the three moving-interval and distribution inputs, the fraction of all ordered prime pairs up to $p_r$ that are both above 5 and congruent to 2 modulo 3 and admit the stated approximation tends to $1/4$. The approximation in this version uses $x=p_r$.
+$$
+\|B\|_2^2\le 2\pi(x)^2L^4\le 2x^2L^4.
+$$
+
+Using the proved prime number theorem sharpens this to $8x^2L^2$ for all sufficiently large $x$. These estimates are unconditional.
+
+### Fixed interval
+
+Write $A$ for the polynomial with $a$ in $(\eta x/4,\eta x/2]$ and $M=(\eta/4)\mathfrak S W$. The bound $M\ge\eta^2/8$ holds on the interior. Let $S$ be the set `roughInterior` of integers $m$ with $m/x^2\in[\eta^2,(1-\eta)^2]$ and every prime divisor at least $\eta x$. For the Lean deduction from §6 it suffices to find a major-arc cutoff $\chi$ and a model $V$ satisfying the following three bounds for large $x$.
+
+$$
+\|(1-\chi)A\|_\infty\le x/L^4,\qquad
+\|\chi B-V\|_2^2\le x^2/L^6,\qquad
+\sup_{m\in S}\left|\widehat{AV}(m)-xM(m/x^2)\right|\le x/L^3.
+$$
+
+These bounds constitute `PrimeFourier.FixedArcBounds` and **remain unproved in Lean**. [FixedArcs.lean](Multisets/FixedArcs.lean) decomposes $AB=(1-\chi)AB+A(\chi B-V)+AV$. For the three unnormalized errors, the sums of squares are bounded by $8,4,2$ times $x^4/L^6$, respectively. Here $\|A\|_\infty\le2x$ eventually and $|S|\le2x^2$. Thus `fixed_transfer` bounds the combined squared error by $42x^4/L^6$. After dividing each coefficient by $x$ this is at most $x^2/L^4$ eventually. This is precisely the bound in `FixedIntervalEstimate`. [FixedInterval.lean](Multisets/FixedInterval.lean) checks restriction to products of two interior primes, multiplicity at most two and conversion to graph density.
+
+### Moving intervals
+
+[MovingArcs.lean](Multisets/MovingArcs.lean) and [MovingCounts.lean](Multisets/MovingCounts.lean) prove the two energy estimates for §2 and §4.
+
+* For $J$ distinct shift polynomials, if $\|(1-\chi)A_s\|_\infty\le U$ for each, the total minor-arc square error is at most $4JU^2x^2L^4$. This uses the multiplicity bound within each bin.
+* A common discarded signal $E$ contributes at most $32 H^2 L^2\|E\|_2^2$ to the sum of squared errors when $H\ge1$, $\eta x>2$ and $(\eta x)^3>x^2$. The identity in §4 is proved by changing variables to $h=a-s$. For each $h$, three different first primes giving the same frequency would have product greater than $x^2$ and would all divide $s(t-2)\le x^2$. Each first prime determines its partner. This removes any factor $J$ from the common error.
+
+[MovingTransfer.lean](Multisets/MovingTransfer.lean) states the remaining estimates as `PrimeFourier.MovingArcBounds`. Lean checks that every translation $\tau\in[0,H]$ gives admissible intervals and $J\le4x^\delta$. For an anchor $s$ use the bin with right endpoint $b=H\lceil(s+\tau)/H\rceil-\tau$ and take $I_s=(b+H,b+2H]$. Given $\eta,\delta,\kappa$ in the indicated ranges and any natural $D$, one must still find a translation, $\chi$ and a retained signal $V$ with $U\le Cx^{1-\kappa/2}L^4$ and
+
+$$
+\|\chi B-V\|_2^2\le x^2/L^{D+3},\qquad
+\sum_{s,t}\left|\frac{\Re\widehat{A_sV}(st)}{H}
+  -\mathfrak S W(st/x^2)\right|\le x^2/L^{D+1}.
+$$
+
+The sum runs over the interior prime pairs. These bounds **remain unproved in Lean**. The estimates for prime exponential sums in §2 and the uniform character sums, reconstruction and averaging in §§3–5 are the outstanding work on this route. The slowly growing cutoff above provides no such quantitative control.
+
+`circle_of_arcs` proves that these bounds imply `CircleEstimates`. After division by $H$, the minor-arc squared error is at most $x^2 L^{13}/x^{\kappa-3\delta}$ eventually. The other two errors together cost at most $x^2/L^D$ in the mixed norm of `PrimeMoments`. [PrimeEstimates.lean](Multisets/PrimeEstimates.lean) and [PrimeCoverage.lean](Multisets/PrimeCoverage.lean) check the parameter range, exceptional set, removal of $a=t$, the $32/33+\varepsilon$ conclusion and conversion to graph density.
+
+### Consequences for the diagonal
+
+[AnalyticResults.lean](Multisets/AnalyticResults.lean) gives `rates_of_fixed` and `rates_of_circle` with one remaining input each. Either yields all three rates in Theorem 2, using `sparseTwins` for conditional failure. `noCenters_limit` proves the unconditional obstruction at the end of §8. Under `CircleEstimates`, `near_noCenters_limit` gives limiting density one for pairs that admit a close shift and neither center. The subfamily in [Obstruction.lean](Multisets/Obstruction.lean) with both primes above 5 and congruent to 2 modulo 3 has limiting density $1/4$ under the same hypothesis. In these whole-row statements $x=p_r$.

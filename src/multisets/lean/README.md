@@ -236,11 +236,12 @@ to infinitely many twin primes.
 ## One and two columns from the sum
 
 The [research note](One-and-two-columns.md) studies sums for which
-the gcd lies **exactly two columns** to the left. The finite grid
-arguments below are unconditional. The asymptotic results about prime
-products use explicit analytic hypotheses. Their proposed proofs in the
-note remain outside Lean. None of the hypotheses asserts infinitely
-many twin primes.
+the gcd lies **exactly two columns** to the left. Lean proves the
+fixed-modulus prime counts, sparseness of upper twin primes and several
+Fourier estimates unconditionally. The two prime-product estimates
+needed for the distance-two rates and the nearby shifts remain open in
+this formalization. See [§9](One-and-two-columns.md#9-lean-formalization)
+for the precise bounds.
 
 ### Results checked without analytic hypotheses
 
@@ -268,40 +269,77 @@ in [TwinCounts.lean](Multisets/TwinCounts.lean) gives exactly
 $\binom mj^2$ entries with $j$ marks. The theorem `missTwo_weighted`
 bounds the sum using the binomial theorem.
 
-### Asymptotic deductions and their inputs
+[PrimeWeights.lean](Multisets/PrimeWeights.lean) and
+[PrimeProgressions.lean](Multisets/PrimeProgressions.lean) prove the
+prime number theorem in every **fixed** reduced residue class.
+`primeScaling` supplies the limit $\pi(yp_r)\log(p_r)/p_r\to y$ for
+each fixed $y>0$. [PrimeIntervals.lean](Multisets/PrimeIntervals.lean)
+also proves uniform convergence for log-weighted prime counts over
+all reduced classes up to a common unbounded cutoff. Its growth rate
+is unspecified.
+
+[FixedResidues.lean](Multisets/FixedResidues.lean)
+proves `fixedResidues` by successively excluding the class 2 at each
+of finitely many odd primes. This discharges the input of
+[Residues.lean](Multisets/Residues.lean) and gives two limits
+
+$$
+\frac{T_r}{r}\longrightarrow0,\qquad
+\frac{\log F_r}{r}\longrightarrow0,
+$$
+
+where $T_r$ counts upper twin primes in the row and $F_r$ is the
+fraction of diagonal entries missing distance one. These are
+`sparseTwins` and `zeroFraction_log_limit`. The second limit allows
+both a positive limiting fraction and decay to zero.
+
+[AnalyticResults.lean](Multisets/AnalyticResults.lean) proves
+`mem_noCenters` and `noCenters_limit`. Among all $r^2$ ordered prime
+pairs the fraction for which **neither** $a=s$ nor $a=t$ works is
+$(1-T_r/r)^2\to1$. This conclusion needs no estimate for nearby shifts.
+
+[PrimeProfile.lean](Multisets/PrimeProfile.lean) proves convergence and a
+positive lower bound for the Euler product and gives an explicit smooth
+weight with $W(y)\ge\eta/2$ on the whole interior.
+[PrimeFourier.lean](Multisets/PrimeFourier.lean) and
+[MovingCounts.lean](Multisets/MovingCounts.lean) identify the weighted
+counts with Fourier coefficients. Lean also verifies the product
+second moment and the two-to-one multiplicity used to control shared
+errors in [MovingArcs.lean](Multisets/MovingArcs.lean).
+
+### Results that still need prime-product estimates
 
 [DiagonalRates.lean](Multisets/DiagonalRates.lean) and
-[DistanceLimits.lean](Multisets/DistanceLimits.lean) prove that
-`PairDensity`, meaning $B/r^2\to0$, implies the fraction missing
-distance two and the fraction missing both distances each have size
-$4^{-r+o(r)}$. The predicate `QuarterRate` states eventual positivity
-and $\log(f_r)/r\to-\log 4$. The same rate for failure conditional on
-missing distance one also uses `SparseTwins`, meaning $T_r/r\to0$.
+[DistanceLimits.lean](Multisets/DistanceLimits.lean) prove the
+implications from `PairDensity`, meaning $B/r^2\to0$. With the
+unconditional proof of `SparseTwins`, `rates_of_density` gives all
+three fractions at once. Failure at distance two, simultaneous failure
+at both distances and failure at distance two conditional on failure
+at distance one all have size $4^{-r+o(r)}$. The predicate `QuarterRate`
+states eventual positivity and $\log(f_r)/r\to-\log 4$.
 Under `PairDensity` the limiting fraction whose minimum distance is
 two is $2^{-T}$ if there are finitely many twins, and zero exactly
 when there are infinitely many.
 
-The project includes two separate reductions of `PairDensity`.
-Each uses `PrimeScaling`, the prime number theorem at fixed multiples
-of the row prime. The remaining analytic inputs are as follows.
+Either route below suffices for the three rates. Each row lists **all**
+remaining analytic hypotheses for the indicated implications.
 
-| Lean conclusion | Additional input | Files |
+| Lean conclusions | Input | Reduction |
 | --- | --- | --- |
-| `diagonal_rates_of_fixed` | `FixedIntervalEstimate`, one mean-square bound over integers without small prime factors | [FixedInterval](Multisets/FixedInterval.lean) |
-| `diagonal_rates` | `CircleEstimates`, the normalized error bounds for moving intervals | [PrimeCoverage](Multisets/PrimeCoverage.lean) |
-| `manyTriples` and `closeShift_bound` | `CircleEstimates` alone, without `PrimeScaling` | [PrimeWindows](Multisets/PrimeWindows.lean), [PrimeEstimates](Multisets/PrimeEstimates.lean), [PrimeCoverage](Multisets/PrimeCoverage.lean) |
-| `sparseTwins_of_residues` | `FixedResidues` alone, the fixed-modulus prime densities after excluding one class per odd prime | [Residues](Multisets/Residues.lean) |
-| `nearWithoutCenter_limit` | `CircleEstimates` and `FixedResidues` in addition to `PrimeScaling` | [Obstruction](Multisets/Obstruction.lean) |
+| `density_of_fixed`, `rates_of_fixed` | `FixedIntervalEstimate` | [FixedInterval](Multisets/FixedInterval.lean) |
+| `fixedInterval_of_arcs`, `rates_of_fixed_arcs` | `PrimeFourier.FixedArcBounds` | [FixedArcs](Multisets/FixedArcs.lean) |
+| `density_of_circle`, `rates_of_circle`, `manyTriples`, `closeShift_bound` | `CircleEstimates` | [PrimeEstimates](Multisets/PrimeEstimates.lean), [PrimeCoverage](Multisets/PrimeCoverage.lean) |
+| `circle_of_arcs` | `PrimeFourier.MovingArcBounds` | [MovingTransfer](Multisets/MovingTransfer.lean) |
+| `obstruction_of_circle`, `near_noCenters_limit` | `CircleEstimates` | [Obstruction](Multisets/Obstruction.lean), [AnalyticResults](Multisets/AnalyticResults.lean) |
 
 For every $\varepsilon>0$, `closeShift_bound` gives
 $0<a-s\le x^{32/33+\varepsilon}$ for all but at most
 $x^2/(\log x)^D$ ordered prime pairs in the specified interior
 interval for every fixed natural $D$ and sufficiently large $x$.
-This conclusion cannot force equality. In particular
-`nearWithoutCenter_spec` proves both centers impossible for the
-family restricted to primes above 5 congruent to 2 modulo 3.
-With the inputs in the table, that family with a close shift
-has limiting density $1/4$ among ordered prime pairs in the whole row.
+If `CircleEstimates` holds, the fraction of all ordered prime pairs
+in a row admitting such a shift while both centers fail tends to one.
+The subfamily with both primes above 5 and congruent to 2 modulo 3
+has limiting density $1/4$. Neither implication settles twin primes.
 
 [Tests.lean](Multisets/Tests.lean) checks the row 9 example
 $26g+161g=187g$ with $g=23\cdot 2^6$, including the absence of a
@@ -320,11 +358,17 @@ lake exe cache get
 lake build
 ```
 
+The pinned [PNT+ revision](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/426b540a86d5b4a103cec5528e68168ea172da66/PrimeNumberTheoremAnd/Wiener.lean#L2157)
+supplies `WienerIkeharaTheorem'` and `vonMangoldt_cheby`. Its
+`Wiener.lean` emits three warnings for unfinished declarations elsewhere
+in the file. The project uses neither those declarations nor an assumed
+prime number theorem.
+
 The default target includes [Tests.lean](Multisets/Tests.lean) and
-[Audit.lean](Multisets/Audit.lean). The audit fails the build if a project
-declaration depends on an axiom outside `propext`, `Classical.choice` and
-`Quot.sound`. This also catches unfinished proofs. It prints the axiom
-dependencies of the main results. The current audit covers 264 theorem
-declarations, including private lemmas, examples and equations generated
-by Lean. It checks the proofs of the implications above. The external
-analytic inputs remain hypotheses.
+[Audit.lean](Multisets/Audit.lean). The audit checks transitive
+dependencies, including imported proofs, and fails on any axiom outside
+`propext`, `Classical.choice` and `Quot.sound`. This also catches
+`sorryAx`. It prints the axiom dependencies of the main results.
+The current audit covers 362 theorem declarations, including private
+lemmas, examples and equations generated by Lean. The check verifies
+conditional theorems as implications.

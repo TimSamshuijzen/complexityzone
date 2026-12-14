@@ -23,5 +23,16 @@ import Multisets.PrimeCoverage
 import Multisets.FixedInterval
 import Multisets.Residues
 import Multisets.Obstruction
+import Multisets.PrimeWeights
+import Multisets.PrimeProgressions
+import Multisets.PrimeIntervals
+import Multisets.PrimeFourier
+import Multisets.FixedResidues
+import Multisets.PrimeProfile
+import Multisets.FixedArcs
+import Multisets.MovingArcs
+import Multisets.MovingCounts
+import Multisets.MovingTransfer
+import Multisets.AnalyticResults
 import Multisets.Tests
 import Multisets.Audit

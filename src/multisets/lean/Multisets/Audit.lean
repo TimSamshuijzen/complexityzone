@@ -1,6 +1,9 @@
 import Multisets.Tests
 import Multisets.FixedInterval
 import Multisets.Obstruction
+import Multisets.AnalyticResults
+import Multisets.MovingTransfer
+import Multisets.PrimeIntervals
 
 /-!
 # Proof audit
@@ -17,11 +20,15 @@ run_cmd do
     let userName := privateToUserName n
     if (`Multisets).isPrefixOf userName && !userName.isInternal then acc.push n else acc) #[]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  -- Reuse Lean's visited set. The analytic proofs share large subtrees.
+  let mut checked : CollectAxioms.State := {}
   let mut count := 0
   for n in names do
     if let some (.thmInfo _) := env.find? n then
       count := count + 1
-    let bad := (← collectAxioms n).filter fun a => !allowed.contains a
+    let (_, next) := ((CollectAxioms.collect n).run env).run checked
+    checked := next
+    let bad := checked.axioms.filter fun a => !allowed.contains a
     unless bad.isEmpty do
       throwError "Unexpected axioms in {n}: {bad}"
   logInfo m!"AUDIT: {count} theorem declarations checked, including equation lemmas. Only standard axioms used."
@@ -73,4 +80,34 @@ run_cmd do
 #print axioms Multisets.conditional_rate_of_estimates
 #print axioms Multisets.nearWithoutCenter_spec
 #print axioms Multisets.nearWithoutCenter_limit
+#print axioms Multisets.progression_mangoldt
+#print axioms Multisets.progression_count
+#print axioms Multisets.intervalMass_limit
+#print axioms Multisets.intervalUniform_growing
+#print axioms Multisets.primeScaling
+#print axioms Multisets.fixedResidues
+#print axioms Multisets.sparseTwins
+#print axioms Multisets.zeroFraction_log_limit
+#print axioms Multisets.mem_noCenters
+#print axioms Multisets.noCenters_limit
+#print axioms Multisets.singular_limit
+#print axioms Multisets.singular_lower
+#print axioms Multisets.productProfile_lower
+#print axioms Multisets.PrimeFourier.mainTerm_lower
+#print axioms Multisets.PrimeFourier.products_energy_sharp
+#print axioms Multisets.PrimeFourier.shifted_products_le_two
+#print axioms Multisets.PrimeFourier.movingMass_eq
+#print axioms Multisets.PrimeFourier.moving_minor_bound
+#print axioms Multisets.PrimeFourier.moving_major_bound
+#print axioms Multisets.PrimeFourier.circle_of_arcs
+#print axioms Multisets.PrimeFourier.fixedMass_eq
+#print axioms Multisets.PrimeFourier.products_energy
+#print axioms Multisets.PrimeFourier.fixed_transfer
+#print axioms Multisets.PrimeFourier.fixedInterval_of_arcs
+#print axioms Multisets.rates_of_density
+#print axioms Multisets.rates_of_fixed
+#print axioms Multisets.rates_of_fixed_arcs
+#print axioms Multisets.rates_of_circle
+#print axioms Multisets.obstruction_of_circle
+#print axioms Multisets.near_noCenters_limit
 #print axioms Multisets.Tests.row_nine_distance_two
