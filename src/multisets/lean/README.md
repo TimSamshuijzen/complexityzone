@@ -1,9 +1,11 @@
 # Prime multiset grid
 
-This Lean 4.19.0 / Mathlib v4.19.0 project proves the first-sum theorem and
-[six further properties](#six-further-properties) of the
-[Multisets visualization](../index.html). All statements concern the full
-grid. The slider can hide entries above the selected cutoff.
+This Lean 4.19.0 / Mathlib v4.19.0 project formalizes the
+[Multisets visualization](../index.html). It covers the first-sum theorem,
+[six further properties](#six-further-properties) and
+[five properties related to twin primes](#five-properties-related-to-twin-primes).
+All statements concern the full grid. The slider can hide entries above the
+selected cutoff.
 
 ## The sum of the first two entries
 
@@ -136,6 +138,99 @@ The lower bound (`double_fraction_lower`) is stated as a product of two
 ratios with `k = m + 3`. Both approach 1 as the column grows.
 The theorem `double_fraction_tendsto` proves the limit of the actual
 proportion is 1.
+
+## Five properties related to twin primes
+
+Write $p_r$ for the row prime and $T_r$ for the number of twin-prime pairs
+whose larger member is at most $p_r$. The equivalences below are unconditional.
+Whether there are infinitely many twin primes remains open.
+
+### 1. The largest entry
+
+For $r\ge 3$ and $k\ge 2$, write $p=p_r$, $q=p_{r-1}$ and $u=p^{k-1}$.
+The largest entry is $pu$, the second largest is $qu$, and the largest
+even entry is $2u$. Since $pu$ is odd, any pair adding to it must have an
+even member. Its sum is at most $(q+2)u\le pu$, so equality forces both
+addends and the prime gap.
+
+[Largest.lean](Multisets/Largest.lean) proves the three extrema,
+the unique pair criterion (`largest_pair_iff`) and `max_is_sum_iff`.
+For every fixed column from column two on, infinitely many rows have
+a representable maximum exactly when there are infinitely many twin
+primes (`infinite_twins_iff_largest`).
+
+### 2. The exact mean in every cell
+
+For $n\in C(r,k)$, let $X(n)$ count pairs $a<b$ in the cell with $a+b=n$
+and $\gcd(a,b)\in C(r,k-1)$. In row 4, column 3, for instance,
+$X(175)=1$ and $X(245)=2$. Both entries have two representations if the
+gcd condition is dropped.
+
+[GcdSums.lean](Multisets/GcdSums.lean) defines `gcdPairs` and `gcdCount`
+from the grid. Dividing by the gcd leaves two primes adding to a third.
+The theorem `gcdCount_eq_hits` identifies $X(n)$ with the number of distinct
+upper members of twin pairs dividing $n/p_r$.
+
+[TwinCounts.lean](Multisets/TwinCounts.lean) counts each upper prime's
+contribution once per entry in the preceding column. For $r\ge 1$ and
+$k\ge 2$, `gcdCount_total` and `gcdMean_eq` give
+
+$$
+\sum_{n\in C(r,k)} X(n)=T_r |C(r,k-1)|,\qquad
+\operatorname{mean}(X)=T_r\frac{k-1}{r+k-2}.
+$$
+
+### 3. Symmetric diagonal frequencies
+
+For $0\le j\le k-1$, `frequency_choose` in
+[TwinCounts.lean](Multisets/TwinCounts.lean) proves
+
+$$
+N_j=\#\{n\in C(r,k): X(n)=j\}
+=\binom{T_r}{j}\binom{r+k-2-T_r}{k-1-j}.
+$$
+
+The proof adds the upper primes one at a time. Dividing out a newly counted
+prime moves an entry one column left and preserves every other counted prime.
+The complementary binomial index in `frequency_eq` also handles $j>k-1$.
+
+When $k=r\ge2$, complementary subsets give $N_j=N_{T_r-j}$ for
+$0\le j\le T_r$ (`diagonal_symmetry`). The mean is $T_r/2$
+(`diagonal_mean`), so unbounded diagonal means are equivalent to infinitely
+many twins (`infinite_twins_iff_mean`).
+
+### 4. The fraction with zero qualifying pairs
+
+[Diagonal.lean](Multisets/Diagonal.lean) defines `zeroFraction r` as the
+fraction of entries in $C(r,r)$ with $X=0$. For $m=r-1$ and $r\ge2$,
+`zeroFraction_eq`, `binomialRatio_prod` and `binomialRatio_le_half_pow` give
+
+$$
+F_r=\frac{\binom{2m-T_r}{m}}{\binom{2m}{m}}
+=\prod_{i=0}^{T_r-1}\frac{m-i}{2m-i}\le 2^{-T_r}.
+$$
+
+If there are finitely many twin pairs, say $T$, the fraction tends to
+$2^{-T}$ (`zeroFraction_finite_limit`). The theorem
+`infinite_twins_iff_zeroFraction` proves that $F_r\to0$ exactly when there
+are infinitely many twins.
+
+### 5. Changes between successive diagonal cells
+
+[DiagonalSteps.lean](Multisets/DiagonalSteps.lean) proves the exact quotient
+when $p_{r+1}$ completes a twin pair (`zeroFraction_ratio`).
+
+$$
+\frac{F_{r+1}}{F_r}=\frac{2r-1-T_r}{2(2r-1)}.
+$$
+
+From row 3 onward the new fraction is then less than half the previous one
+(`zeroFraction_drop`). Without a new pair the fraction strictly increases
+from row 4 onward (`zeroFraction_rise`). For $r\ge4$, a drop detects a
+twin pair (`diagonal_drop_iff`) and a representable maximum in row $r+1$
+in any fixed column $k\ge2$ (`drop_iff_largest`). The theorem
+`infinite_twins_iff_drops` proves that infinitely many drops are equivalent
+to infinitely many twin primes.
 
 ## Build
 

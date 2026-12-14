@@ -106,7 +106,8 @@ private theorem mem_products : n ∈ products r k ↔ PrimeProduct (rowPrime r) 
   rintro ⟨l, rfl, hl, rfl⟩
   exact Nat.lt_succ_of_le (l.prod_le_pow_card _ (fun x hx => (hl x hx).2))
 
-private theorem row_gap (hq : q.Prime) (hlt : q < rowPrime (r + 1)) :
+/-- A prime below the next row prime cannot exceed the current one. -/
+theorem row_gap (hq : q.Prime) (hlt : q < rowPrime (r + 1)) :
     q ≤ rowPrime r := by
   cases r with
   | zero =>

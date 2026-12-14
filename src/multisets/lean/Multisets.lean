@@ -8,5 +8,10 @@ import Multisets.DoubleRank
 import Multisets.RowThree
 import Multisets.TwinPrimes
 import Multisets.Density
+import Multisets.Largest
+import Multisets.GcdSums
+import Multisets.TwinCounts
+import Multisets.Diagonal
+import Multisets.DiagonalSteps
 import Multisets.Tests
 import Multisets.Audit

@@ -3,6 +3,7 @@ import Multisets.DoubleRank
 import Multisets.RowThree
 import Multisets.TwinPrimes
 import Multisets.Density
+import Multisets.DiagonalSteps
 
 /-!
 # Examples from the grid
@@ -62,5 +63,46 @@ theorem ten_of_35 :
   · have h := double_count_lower (r := 4) le_rfl 3
     rw [cell_card (by decide) (by decide)] at h
     exact h
+
+/-- The row of 7 passes the maximum test, while the row of 11 fails it. -/
+theorem largest_343 :
+    (∀ a b, SumPair 4 3 343 a b ↔ a = 98 ∧ b = 245) ∧ ¬MaxIsSum 5 3 := by
+  constructor
+  · intro a b
+    have h := largest_pair_iff (a := a) (b := b) (r := 3) (by decide) 1
+    norm_num at h
+    exact h
+  · rw [max_is_sum_iff (r := 5) (by decide) 1, rowPrime_five]
+    decide
+
+/-- In the same cell, 175 and 245 both have two pairs, but only one of
+the pairs for 175 has its gcd in column two. -/
+theorem gcd_175_245 : gcdCount 4 3 175 = 1 ∧ gcdCount 4 3 245 = 2 := by
+  have h245 : InCell 4 3 245 := by
+    simpa using two_factors (r := 4) le_rfl 0 Nat.prime_five Nat.prime_seven (by decide) le_rfl
+  rw [gcdCount_eq_hits first_175.1.1.1, gcdCount_eq_hits h245]
+  unfold hits twinEnds
+  rw [rowPrime_four]
+  decide
+
+/-- The diagonal cell (4,4) has frequencies 4, 12, 4 and mean 1. -/
+theorem fourth_diagonal :
+    frequency 4 4 0 = 4 ∧ frequency 4 4 1 = 12 ∧ frequency 4 4 2 = 4 ∧ gcdMean 4 4 = 1 := by
+  rw [frequency_eq (by decide) (by decide), frequency_eq (by decide) (by decide),
+    frequency_eq (by decide) (by decide), diagonal_mean (by decide), rowPrime_four,
+    show twinCount 7 = 2 by decide]
+  refine ⟨by decide, by decide, by decide, ?_⟩
+  norm_num
+
+/-- The step to 7 more than halves the fraction. The step to 11 raises it. -/
+theorem diagonal_turn :
+    zeroFraction 4 < zeroFraction 3 / 2 ∧ zeroFraction 4 < zeroFraction 5 := by
+  constructor
+  · apply zeroFraction_drop (r := 3) le_rfl
+    rw [show 3 + 1 = 4 by decide, rowPrime_four]
+    decide
+  · apply zeroFraction_rise (r := 4) le_rfl
+    rw [show 4 + 1 = 5 by decide, rowPrime_five]
+    decide
 
 end Multisets.Tests
