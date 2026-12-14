@@ -16,7 +16,7 @@ namespace Multisets.PrimeFourier
 
 variable {η x : ℝ}
 
-private theorem product_norm_eventually (hη : 0 < η) (hη' : η < 1/2) :
+theorem product_norm_eventually (hη : 0 < η) (hη' : η < 1/2) :
     ∀ᶠ x in atTop, ‖asL2 (products (primeBump hη hη') x)‖ ≤ 3*x*Real.log x := by
   filter_upwards [prime_card_bound,eventually_gt_atTop 1] with x hp hx
   have hx0 : 0 < x := by linarith

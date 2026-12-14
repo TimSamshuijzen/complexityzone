@@ -35,8 +35,10 @@ def ScalarBound (A B : Signal) (D : ℕ → ℂ) (U R T : ℝ) (c : S → ℂ) :
     U * minorCost A (B * star (poly S c)) + R * ‖asL2 (star A * poly S c)‖ +
       T * ∑ i : S, ‖c i‖
 
-theorem scalar_necessary {χ : Signal} (hu : ‖A - χ*A‖ ≤ U)
-    (h : DiscrepancyBound A (χ*B) S D R T) (c : S → ℂ) :
+theorem scalar_necessary_at {χ : Signal} (hu : ‖A - χ*A‖ ≤ U)
+    (c : S → ℂ)
+    (h : ‖∑ i : S, conj (c i) * (coeff (A*(χ*B)) i.val - D i.val)‖ ≤
+      R * ‖asL2 (star A * poly S c)‖ + T * ∑ i : S, ‖c i‖) :
     ScalarBound A B D U R T c := by
   have hw : ‖(1-χ)*A‖ ≤ U := by rwa [sub_mul,one_mul]
   have he : (∑ i : S, conj (c i) * (coeff (A*B) i.val - D i.val)) =
@@ -49,7 +51,12 @@ theorem scalar_necessary {χ : Signal} (hu : ‖A - χ*A‖ ≤ U)
     ring
   unfold ScalarBound
   rw [he,pairing,add_assoc]
-  exact (norm_add_le _ _).trans (add_le_add (minor_upper hw _) (h c))
+  exact (norm_add_le _ _).trans (add_le_add (minor_upper hw _) h)
+
+theorem scalar_necessary {χ : Signal} (hu : ‖A - χ*A‖ ≤ U)
+    (h : DiscrepancyBound A (χ*B) S D R T) (c : S → ℂ) :
+    ScalarBound A B D U R T c :=
+  scalar_necessary_at hu c (h c)
 
 theorem scalar_sufficient (hu : 0 ≤ U) (hr : 0 ≤ R) (ht : 0 ≤ t) (hlt : t < T)
     (h : ∀ c : S → ℂ, ScalarBound A B D U R t c) :

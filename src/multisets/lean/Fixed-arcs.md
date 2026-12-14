@@ -192,3 +192,5 @@ W=1,\qquad
 $$
 
 The quantifiers are still for each fixed $\eta$ and all sufficiently large $x$. An arbitrarily small fixed $\varepsilon$ does not empty this interval as $x$ grows. Proving cancellation for these tests remains open here. The theorem `rates_of_middle` gives the three distance-two rates **conditional on** this outstanding estimate.
+
+The note [Arithmetic estimates for the middle tests](Middle-tests.md) describes a further unconditional case using energy near the peaks of $A$. It also constructs a model from odd squarefree moduli and derives a sufficient criterion for the entire range in terms of three quantitative estimates on primes.

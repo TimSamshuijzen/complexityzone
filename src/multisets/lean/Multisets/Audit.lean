@@ -5,6 +5,8 @@ import Multisets.AnalyticResults
 import Multisets.FixedInterpolation
 import Multisets.FixedSparse
 import Multisets.MiddleTests
+import Multisets.PeakTests
+import Multisets.ProductWindows
 import Multisets.MovingTransfer
 import Multisets.PrimeIntervals
 
@@ -137,4 +139,20 @@ run_cmd do
 #print axioms Multisets.PrimeFourier.primeTest_interval
 #print axioms Multisets.PrimeFourier.remainingTests_iff_middle
 #print axioms Multisets.PrimeFourier.rates_of_middle
+#print axioms Multisets.PrimeFourier.singularSum_error
+#print axioms Multisets.PrimeFourier.shiftAverage_bound
+#print axioms Multisets.PrimeFourier.densityAverage_error
+#print axioms Multisets.PrimeFourier.ramanujan_error
+#print axioms Multisets.PrimeFourier.ramanujan_growing
+#print axioms Multisets.PrimeFourier.ramanujan_log
+#print axioms Multisets.PrimeFourier.periodic_difference
+#print axioms Multisets.PrimeFourier.ramanujan_leakage
+#print axioms Multisets.PrimeFourier.leakage_small
+#print axioms Multisets.PrimeFourier.primeTest_of_rational_arcs
+#print axioms Multisets.PrimeFourier.middleTests_of_rational_arcs
+#print axioms Multisets.PrimeFourier.smooth_off_peak
+#print axioms Multisets.PrimeFourier.primeTest_peaks
+#print axioms Multisets.PrimeFourier.rational_integral_bound
+#print axioms Multisets.PrimeFourier.product_window_bound
+#print axioms Multisets.PrimeFourier.middleTests_of_windows
 #print axioms Multisets.Tests.row_nine_distance_two
