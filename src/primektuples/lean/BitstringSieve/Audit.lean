@@ -63,6 +63,26 @@ import BitstringSieve.MixedCubicRotations
 import BitstringSieve.MixedNumeratorSums
 import BitstringSieve.MixedFourfoldRelations
 import BitstringSieve.MixedOrbitNorms
+import BitstringSieve.EvenPairs
+import BitstringSieve.ThreeOrMore
+import BitstringSieve.HybridSigns
+import BitstringSieve.CompositeTuples
+import BitstringSieve.PatternMasks
+import BitstringSieve.ProperProducts
+import BitstringSieve.CentralDivisors
+import BitstringSieve.RoughInverse
+import BitstringSieve.QuarterFactors
+import BitstringSieve.DominantDivisor
+import BitstringSieve.ThreePrimeRegion
+import BitstringSieve.OrderedCorrection
+import BitstringSieve.GroupedFactors
+import BitstringSieve.DivisorObstruction
+import BitstringSieve.RoughBlocks
+import BitstringSieve.PositivePairs
+import BitstringSieve.ProfileBias
+import BitstringSieve.TwoLargeCounts
+import BitstringSieve.LowPositive
+import BitstringSieve.RoughSigns
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -934,3 +954,198 @@ run_cmd do
 #print axioms BitstringSieve.Mixed.OrbitNorms.far_square
 #print axioms BitstringSieve.Mixed.OrbitNorms.balance
 #print axioms BitstringSieve.Mixed.OrbitNorms.exponents
+#print axioms BitstringSieve.EvenPairs.residual_support
+#print axioms BitstringSieve.EvenPairs.split_score
+#print axioms BitstringSieve.EvenPairs.prime_mass
+#print axioms BitstringSieve.EvenPairs.identity
+#print axioms BitstringSieve.EvenPairs.twin_iff
+#print axioms BitstringSieve.EvenPairs.tail
+#print axioms BitstringSieve.EvenPairs.margin
+#print axioms BitstringSieve.ThreeOrMore.one_block
+#print axioms BitstringSieve.ThreeOrMore.two_blocks
+#print axioms BitstringSieve.ThreeOrMore.three_interior
+#print axioms BitstringSieve.ThreeOrMore.too_large
+#print axioms BitstringSieve.ThreeOrMore.support
+#print axioms BitstringSieve.ThreeOrMore.transfer
+#print axioms BitstringSieve.ThreeOrMore.twin_iff
+#print axioms BitstringSieve.ThreeOrMore.margin
+#print axioms BitstringSieve.HybridSigns.zero
+#print axioms BitstringSieve.HybridSigns.formula
+#print axioms BitstringSieve.HybridSigns.coefficients
+#print axioms BitstringSieve.HybridSigns.signed_tail
+#print axioms BitstringSieve.HybridSigns.tail_limit
+#print axioms BitstringSieve.HybridSigns.unsigned
+#print axioms BitstringSieve.HybridSigns.sine_kernel
+#print axioms BitstringSieve.HybridSigns.log_kernel
+#print axioms BitstringSieve.CompositeTuples.support
+#print axioms BitstringSieve.CompositeTuples.one_prime
+#print axioms BitstringSieve.CompositeTuples.point
+#print axioms BitstringSieve.CompositeTuples.transfer
+#print axioms BitstringSieve.CompositeTuples.hardyLittlewood_iff
+#print axioms BitstringSieve.CompositeTuples.crossing
+#print axioms BitstringSieve.CompositeTuples.small_shift
+#print axioms BitstringSieve.CompositeTuples.exponents
+#print axioms BitstringSieve.PatternMasks.all_ones
+#print axioms BitstringSieve.PatternMasks.mass_nonneg
+#print axioms BitstringSieve.PatternMasks.subsets
+#print axioms BitstringSieve.PatternMasks.marginal
+#print axioms BitstringSieve.PatternMasks.normalized
+#print axioms BitstringSieve.PatternMasks.joint
+#print axioms BitstringSieve.ProperProducts.member_le
+#print axioms BitstringSieve.ProperProducts.overlap
+#print axioms BitstringSieve.ProperProducts.partition
+#print axioms BitstringSieve.ProperProducts.another
+#print axioms BitstringSieve.CentralDivisors.positive_hits
+#print axioms BitstringSieve.CentralDivisors.block
+#print axioms BitstringSieve.CentralDivisors.one_bad
+#print axioms BitstringSieve.CentralDivisors.square_exponents
+#print axioms BitstringSieve.CentralDivisors.rectangle_exponents
+#print axioms BitstringSieve.CentralDivisors.tiers
+#print axioms BitstringSieve.CentralDivisors.split
+#print axioms BitstringSieve.CentralDivisors.character_cost
+#print axioms BitstringSieve.CentralDivisors.extra_exponents
+#print axioms BitstringSieve.CentralDivisors.extra_tiers
+#print axioms BitstringSieve.RoughInverse.sift_apply
+#print axioms BitstringSieve.RoughInverse.sift_mul
+#print axioms BitstringSieve.RoughInverse.inverse
+#print axioms BitstringSieve.RoughInverse.vanishes
+#print axioms BitstringSieve.RoughInverse.group_identity
+#print axioms BitstringSieve.RoughInverse.split
+#print axioms BitstringSieve.RoughInverse.cutoff
+#print axioms BitstringSieve.RoughInverse.extra_cutoff
+#print axioms BitstringSieve.RoughInverse.tiers
+#print axioms BitstringSieve.RoughInverse.pair_term
+#print axioms BitstringSieve.RoughInverse.half_identity
+#print axioms BitstringSieve.RoughInverse.half_prime
+#print axioms BitstringSieve.RoughInverse.progression
+#print axioms BitstringSieve.QuarterFactors.first_order
+#print axioms BitstringSieve.QuarterFactors.reciprocal
+#print axioms BitstringSieve.QuarterFactors.collect_terms
+#print axioms BitstringSieve.QuarterFactors.decomposition
+#print axioms BitstringSieve.QuarterFactors.pair
+#print axioms BitstringSieve.QuarterFactors.ranges
+#print axioms BitstringSieve.QuarterFactors.moving
+#print axioms BitstringSieve.QuarterFactors.counts
+#print axioms BitstringSieve.QuarterFactors.first_crossing
+#print axioms BitstringSieve.QuarterFactors.collapse
+#print axioms BitstringSieve.QuarterFactors.weights
+#print axioms BitstringSieve.DominantDivisor.choices_eq
+#print axioms BitstringSieve.DominantDivisor.corrected_zero
+#print axioms BitstringSieve.DominantDivisor.active
+#print axioms BitstringSieve.DominantDivisor.small_modulus
+#print axioms BitstringSieve.DominantDivisor.comparable
+#print axioms BitstringSieve.DominantDivisor.pair_coverage
+#print axioms BitstringSieve.DominantDivisor.order_switch
+#print axioms BitstringSieve.DominantDivisor.transition
+#print axioms BitstringSieve.DominantDivisor.two_errors
+#print axioms BitstringSieve.DominantDivisor.prime_zero
+#print axioms BitstringSieve.DominantDivisor.two_positions
+#print axioms BitstringSieve.DominantDivisor.remove_long
+#print axioms BitstringSieve.DominantDivisor.short_expansion
+#print axioms BitstringSieve.DominantDivisor.integer_weight
+#print axioms BitstringSieve.DominantDivisor.two_failures
+#print axioms BitstringSieve.DominantDivisor.integer_transfer
+#print axioms BitstringSieve.ThreePrimeRegion.box
+#print axioms BitstringSieve.ThreePrimeRegion.shape
+#print axioms BitstringSieve.ThreePrimeRegion.slack
+#print axioms BitstringSieve.ThreePrimeRegion.completion
+#print axioms BitstringSieve.ThreePrimeRegion.cofactor_prime
+#print axioms BitstringSieve.ThreePrimeRegion.untouched
+#print axioms BitstringSieve.ThreePrimeRegion.sieve_box
+#print axioms BitstringSieve.ThreePrimeRegion.longer_completion
+#print axioms BitstringSieve.ThreePrimeRegion.vector_lower
+#print axioms BitstringSieve.ThreePrimeRegion.penalty_aux
+#print axioms BitstringSieve.ThreePrimeRegion.penalty
+#print axioms BitstringSieve.ThreePrimeRegion.chord
+#print axioms BitstringSieve.ThreePrimeRegion.positive_margin
+#print axioms BitstringSieve.ThreePrimeRegion.two_changes
+#print axioms BitstringSieve.ThreePrimeRegion.convolution
+#print axioms BitstringSieve.ThreePrimeRegion.small_part
+#print axioms BitstringSieve.ThreePrimeRegion.seven_penalty
+#print axioms BitstringSieve.ThreePrimeRegion.single_margin
+
+#print axioms BitstringSieve.OrderedCorrection.smaller
+#print axioms BitstringSieve.OrderedCorrection.sizes
+#print axioms BitstringSieve.OrderedCorrection.inputs
+#print axioms BitstringSieve.OrderedCorrection.remove_prime
+#print axioms BitstringSieve.OrderedCorrection.support_pow
+#print axioms BitstringSieve.OrderedCorrection.restore
+
+#print axioms BitstringSieve.GroupedFactors.inactive
+#print axioms BitstringSieve.GroupedFactors.stable
+#print axioms BitstringSieve.GroupedFactors.restore
+#print axioms BitstringSieve.GroupedFactors.short_unit
+#print axioms BitstringSieve.GroupedFactors.cancel
+#print axioms BitstringSieve.GroupedFactors.rounded
+#print axioms BitstringSieve.GroupedFactors.previous
+#print axioms BitstringSieve.GroupedFactors.sizes
+#print axioms BitstringSieve.GroupedFactors.inputs
+#print axioms BitstringSieve.GroupedFactors.ceiling
+#print axioms BitstringSieve.GroupedFactors.roundedP
+#print axioms BitstringSieve.GroupedFactors.sizesP
+#print axioms BitstringSieve.GroupedFactors.inputsP
+#print axioms BitstringSieve.GroupedFactors.ceilingP
+#print axioms BitstringSieve.GroupedFactors.stopped
+#print axioms BitstringSieve.GroupedFactors.cancel_both
+
+#print axioms BitstringSieve.DivisorObstruction.hidden_labels
+#print axioms BitstringSieve.DivisorObstruction.triple
+#print axioms BitstringSieve.DivisorObstruction.exposure
+#print axioms BitstringSieve.DivisorObstruction.separated
+#print axioms BitstringSieve.DivisorObstruction.invisible
+#print axioms BitstringSieve.DivisorObstruction.positive
+#print axioms BitstringSieve.DivisorObstruction.detectable
+#print axioms BitstringSieve.DivisorObstruction.absolute_bound
+
+#print axioms BitstringSieve.RoughBlocks.empty
+#print axioms BitstringSieve.RoughBlocks.complete
+#print axioms BitstringSieve.RoughBlocks.size
+#print axioms BitstringSieve.RoughBlocks.product_size
+#print axioms BitstringSieve.RoughBlocks.last_failure
+#print axioms BitstringSieve.RoughBlocks.transfer
+#print axioms BitstringSieve.RoughBlocks.mixed_margins
+
+#print axioms BitstringSieve.PositivePairs.orbit
+#print axioms BitstringSieve.PositivePairs.positive
+#print axioms BitstringSieve.PositivePairs.cutoff
+#print axioms BitstringSieve.PositivePairs.dispersion
+#print axioms BitstringSieve.PositivePairs.penalty
+#print axioms BitstringSieve.PositivePairs.margin
+#print axioms BitstringSieve.PositivePairs.comparison
+#print axioms BitstringSieve.PositivePairs.nonnegative
+#print axioms BitstringSieve.PositivePairs.small_flip
+#print axioms BitstringSieve.PositivePairs.one_small
+#print axioms BitstringSieve.PositivePairs.central
+#print axioms BitstringSieve.PositivePairs.short_pair
+#print axioms BitstringSieve.PositivePairs.square
+
+#print axioms BitstringSieve.ProfileBias.local_sign
+#print axioms BitstringSieve.ProfileBias.separate
+#print axioms BitstringSieve.ProfileBias.pair
+#print axioms BitstringSieve.ProfileBias.normalization
+#print axioms BitstringSieve.ProfileBias.diagonal
+#print axioms BitstringSieve.ProfileBias.large
+#print axioms BitstringSieve.ProfileBias.bias
+#print axioms BitstringSieve.ProfileBias.affine_zero
+#print axioms BitstringSieve.ProfileBias.two_primes
+
+#print axioms BitstringSieve.TwoLargeCounts.roles
+#print axioms BitstringSieve.TwoLargeCounts.local_bound
+#print axioms BitstringSieve.TwoLargeCounts.difference
+#print axioms BitstringSieve.TwoLargeCounts.high_pair
+#print axioms BitstringSieve.TwoLargeCounts.exponents
+
+#print axioms BitstringSieve.LowPositive.positive
+#print axioms BitstringSieve.LowPositive.unchanged
+#print axioms BitstringSieve.LowPositive.error
+#print axioms BitstringSieve.LowPositive.large_prime
+#print axioms BitstringSieve.LowPositive.room
+#print axioms BitstringSieve.LowPositive.forced
+
+#print axioms BitstringSieve.RoughSigns.energy
+#print axioms BitstringSieve.RoughSigns.signs
+#print axioms BitstringSieve.RoughSigns.kernel
+#print axioms BitstringSieve.RoughSigns.phase
+#print axioms BitstringSieve.RoughSigns.edge
+#print axioms BitstringSieve.RoughSigns.wrong_sign
+#print axioms BitstringSieve.RoughSigns.scales

@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1258 |
-| Proved completely (no `sorry`) | 1258 |
+| Theorems in the project | 1486 |
+| Proved completely (no `sorry`) | 1486 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -600,6 +600,224 @@ Pairs with nearby labels or small determinant can be removed
 from the signed square. The remaining comparison of equal
 and different types is open.
 
+The [even-factor comparison](EVEN_PAIRS.md) returns directly to
+the twin-prime asymptotic. It gives an analytic argument that
+a signed sum over pairs of squarefree composites, each with
+an even number of prime factors, differs from the twin count
+by $O(X/(\log X)^{2+1/500})$. A uniform absolute bound allows
+truncation to bounded factor counts. The signed asymptotic
+is open. Lean checks the finite transfer and the equivalence
+with `HardyLittlewood {0,2}` given three moment estimates.
+The estimates and truncation argument are outside Lean.
+
+The [three-or-more comparison](THREE_OR_MORE.md) uses two
+nearby cutoffs to remove all semiprime entries from a second
+signed test. Each side now has at least three prime factors.
+For exactly three factors on both sides the limiting test
+counts products of three primes at gap two with each largest
+prime smaller than the product of the other two. Uniform
+truncation to fixed factor counts remains open for this weight.
+Lean verifies the finite formulas and conditional equivalence.
+The analytic estimates are outside Lean.
+
+The [signed and absolute tail study](HYBRID_SIGNS.md) pairs
+the two weights at gap two. The signed limit is 2 in units
+of the predicted twin count. The absolute tail above every
+fixed factor count diverges in those units. The same
+divergence holds when the second weight is multiplied by
+the Möbius function, in which case signed cancellation would
+give the twin asymptotic. Lean verifies the sine series,
+kernel signs and limit transfers given the input estimates.
+The prime distribution and integral bounds are outside Lean.
+
+The [comparison for arbitrary patterns](COMPOSITE_TUPLES.md)
+replaces the prime count on a dyadic interval by a signed sum
+supported on starts with at least two composites. For every
+fixed pattern, one may retain only starts with all prime factors
+above $X^{1/s}$ at a cost that decays faster than any fixed
+exponential in $s$ on the conjectured scale, up to arbitrary
+log savings. Lean checks the finite identities, product bounds
+and conditional transfer to `HardyLittlewood`. The analytic
+estimates are outside Lean. The signed asymptotic remains open.
+
+An [integer version of the comparison](BAND_COUNTS.md)
+uses just the number of distinct prime factors in one
+interval per composite. A [test with random binary words](PATTERN_MASKS.md)
+shows that all lower order pattern predictions in compatible
+progressions can coexist with complete absence of a chosen
+pattern in a set sieved through a growing cutoff. It also
+gives [two tests on genuine primes](PATTERN_MASKS.md#7-a-second-test-supported-on-the-actual-primes)
+using bounded weights or a partition. Lean verifies the
+finite probability formulas. The construction of the
+infinite sets and the analytic estimates are outside Lean.
+
+The [proper divisor product study](PROPER_PRODUCTS.md)
+gives an equivalent cancellation problem with no prime
+indicator for any fixed admissible pattern. The computable
+regions yield the singular series via a Dickman integral.
+At gap two the remaining sum runs over four large factors
+with $ce-ad=2$ and has signs $\mu(d)\mu(e)$. Lean verifies
+the finite partition and support. The analytic estimates
+are outside Lean and the remaining cancellation is open.
+
+At gap two the [central divisor calculation](CENTRAL_DIVISORS.md)
+gives cancellation when both Möbius arguments are at
+most $X^{0.532}$, even after taking absolute values of
+individual row sums. It also removes some unequal ranges
+using a small prime on one side. This calculation uses
+two estimates from a November 2026 preprint by Pascadi.
+Lean checks finite sieve bounds and exponents. The
+analytic results are outside Lean. Cancellation for
+the remaining large divisors is open.
+For [any fixed admissible pattern](CENTRAL_DIVISORS.md#8-extension-to-every-fixed-admissible-pattern),
+one can also remove the region where the two largest
+divisors are at most $X^{0.52}$ and the product of the
+others is at most $X^{0.0077}$.
+
+The [rough Möbius factorization](ROUGH_INVERSE.md) extends
+the gap-two rectangle to every fixed exponent below $4/7$,
+using the classical Deshouillers–Iwaniec estimate.
+[Entire rows](ROUGH_INVERSE.md#8-removing-whole-rows-regardless-of-the-other-divisor)
+can be removed if the smaller argument has a suitable
+factor, with the larger argument unrestricted.
+[Selected factors in the remaining region](SPLIT_DIVISORS.md)
+give further cancellation up to exponent $0.59$ on
+both arguments or $0.655$ on the larger one when
+the other is at most $X^{0.50}$. In the first range
+a [three-prime restriction](SPLIT_DIVISORS.md#6-the-three-prime-exception-gives-a-nonzero-main-term)
+on both arguments has a nonzero signed main term.
+[The same constant occurs for every admissible pattern](SPLIT_DIVISORS.md#7-a-main-term-inside-every-fixed-admissible-pattern)
+when the product of the other divisors is sufficiently small.
+[For general patterns](ROUGH_INVERSE.md#6-application-to-the-determinant-and-to-larger-tuples)
+the caps can be $X^{0.55}$ on the largest two divisors
+and $X^{0.009}$ on the product of the rest.
+The [centered logarithm calculation](CENTERED_DIVISORS.md)
+also estimates individual rough divisor errors in
+intervals near the square root. Lean checks the finite
+convolution, complementary identity and exponent bounds.
+The analytic estimates are outside Lean. The joint
+sign correlation needed at gap two is open.
+
+The [quarter factor calculation](QUARTER_FACTORS.md)
+reduces the square of exponents $(0.571,0.580]$ to
+three prime configurations with an explicit main term,
+or six convolutions with short arithmetic coefficients.
+The [largest divisor argument](DOMINANT_DIVISOR.md)
+changes one coefficient on the proper-divisor remainder
+for any fixed pattern. At gap two it permits restricting
+the larger Möbius argument to an even number of primes
+on the entire sum.
+
+The [simultaneous replacement](TWO_COMPOSITE_DIVISORS.md)
+at gap two makes **both** arguments composite and
+keeps all prime factors of both members below
+$X^{1/2+o(1)}$. In a [second version](TWO_COMPOSITE_DIVISORS.md#7-removing-the-two-largest-primes-from-each-member)
+each member must still exceed $X^{0.099}$ after
+dividing out its largest two primes. The target there
+is a signed asymptotic with the full singular series.
+An [integer weight](TWO_COMPOSITE_DIVISORS.md#8-an-integer-weight-without-logarithms)
+gives the transfer for any fixed even gap, and a
+[sum of absolute discrepancies](TWO_COMPOSITE_DIVISORS.md#84-fixed-even-gaps-and-an-absolute-estimate-across-the-short-factors)
+is estimated over the short factors on one side.
+The [small-prime calculation](INTEGER_MARKS.md) also
+bounds the sum of absolute discrepancies across the
+two exact lists of prime factors through $\exp(\sqrt{\log X})$.
+A [variant with different parameters](INTEGER_MARKS.md#7-prescribing-additional-divisors-of-fixed-power-size)
+adds a prescribed divisor through $X^{0.033}$ on
+each member and excludes members with just one prime
+factor through that cutoff by Möbius inversion.
+The [sieve by prime intervals](ROUGH_BLOCKS.md) gives
+a quantitative transfer to the true restriction through
+$X^{1/s}$. At any fixed desired precision the contributing
+members each have between three and a fixed number of
+prime factors. The main term remains to be evaluated.
+
+A [wider cutoff](POSITIVE_PAIRS.md) gives a positive
+contribution of order at least $X/\log^2 X$ from actual
+starts with a balanced triple on one side and three to
+five primes on the other. The signed count can also have
+large negative terms. As the short exponent $t$ decreases,
+each sign occurs on at least a constant times $X/(t\log^2 X)$
+starts for sufficiently large $X$, even with a fixed gap.
+The net count still requires a sharper cancellation estimate.
+
+The [smooth cutoff calculation](PROFILE_BIAS.md) evaluates
+the extra main term when two Möbius cutoffs overlap. Two
+profiles can approach each other uniformly while producing
+very different sums against a prime at the neighboring position.
+For one [explicit choice](PROFILE_BIAS.md#71-a-single-limit-with-growing-factor-count)
+the difference has order $X/(\log X)^{15/8}$ and comes from
+members with more than $\lfloor(\log\log X)/100\rfloor$
+prime factors. The prime-pair count cancels from this difference.
+An [estimate on both members](TWO_LARGE_COUNTS.md) gives
+an asymptotic for the product of the differences when both
+factor counts exceed this bound. For cutoff exponents below
+$1/210$, the [resulting comparison](TWO_LARGE_COUNTS.md#6-a-comparison-using-the-square-on-the-low-members)
+uses equal profiles below the factor-count threshold and
+separate profiles above it. The signed remainder at prime-pair
+precision is still open.
+
+With [moving sharp cutoffs](LOW_POSITIVE.md) there is an
+integer comparison nonnegative on every member with at most
+$\lfloor(\log\log X)/100\rfloor$ factors. Where **both**
+factor counts exceed this bound, the positive and negative
+masses are each $\gg_h X/(\log X)^{8/5}$ but their difference
+is $O_h(X/(\log X)^{1.85})$. This is cancellation on the
+arithmetic sample. It does not evaluate the main term at
+scale $X/(\log X)^2$.
+
+At [two roughness cutoffs](ROUGH_SIGNS.md), the same weight
+has positive and negative signed means of opposite sign
+depending on which cutoff is used. On high members with no
+prime through $\sqrt{T/B}$ the positive and negative pair
+masses are each of order $X$. At this scale an absolute
+estimate attributes the large negative contribution to
+opposite signs of the two short Möbius sums on one member.
+Against a balanced triple or a prime, each mass is of
+order $X/\log X$. The remaining error still exceeds
+prime-pair precision.
+
+The [three-prime region](THREE_PRIME_REGION.md) removes a
+positive-area set of three-prime members from both sides of
+the integer comparison by changing weights on products of
+at least four primes. The [five-prime calculation](FIVE_PRIMES.md)
+counts $n=pqr,\ n+h=abc$ in specified ranges with $p,q,a,b,c$
+prime. It gives a lower bound of order $X/\log^2 X$ with
+$r$ a product of at most six primes and isolates a signed
+remainder for the case $r$ prime. The estimates also apply
+to [almost every product $bc$](FIVE_PRIMES.md#5-fixing-the-product-of-two-of-the-primes)
+in the interior of its range.
+
+An [ordered correction](ORDERED_CORRECTION.md) uses a prime
+factor of $n+h$ to remove selected factorizations $n=tqr$
+with $q,r$ prime and $t$ arbitrary from the signed comparison.
+A finite Dirichlet inverse accounts for all overlaps when
+$t$ is composite.
+
+The [extension to composite factors](GROUPED_FACTORS.md)
+works in both orientations simultaneously. It groups the
+complement of a prime into three factors, tests a divisor
+of the other member, and resolves overlaps by successive
+mergers. The signed asymptotic remains open. The
+distribution input here requires a selected prime larger
+than $X^{3/8}$ and leaves triples near equal exponents.
+
+The [divisor tests in short intervals](DIVISOR_OBSTRUCTION.md)
+give two nonnegative models on actual integers with identical
+divisor data through any fixed exponent below one. These models
+allow gaps to vary. A [separate result at the exact shifts](SHIFTED_OBSTRUCTION.md)
+gives signed cancellation for every fixed pattern. With a
+divisor $d$ at one designated position, it allows the other
+divisors to have least common multiple through
+$\sqrt{X/d}\,X^{-\epsilon}$. At $d\le X^{5/8}$ the signed test
+uses only primes, semiprimes and balanced triples.
+For its [correlation with a neighboring prime](ROUGH_BLOCKS.md#4-application-to-the-neighboring-prime)
+one can replace that prime by a signed count on composites
+with at least three factors, again with a quantitative error.
+Lean checks finite identities and inequalities. The
+analytic arguments are outside Lean, and the required
+correlation is open.
+
 **"No `sorry`" does not mean that the conjecture is proved.** Sections 2 to 8 of the paper
 are proved, some of them in a corrected form (see [Corrections](#corrections-to-the-paper)).
 The last step of the paper is not proved, and nobody knows a proof. Until 4 December 2026
@@ -718,6 +936,26 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MixedNumeratorSums.lean` | extension | frequency multiplicities, numerator pairs and connected graph identities | 0 |
 | `BitstringSieve/MixedFourfoldRelations.lean` | extension | rooted moments, bounded incidences and fourfold matching algebra | 0 |
 | `BitstringSieve/MixedOrbitNorms.lean` | extension | cubic lattice, norm and scale identities, ranks and pair separation | 0 |
+| `BitstringSieve/EvenPairs.lean` | extension | squarefree support, exact gap-two transfer and conditional twin equivalence | 0 |
+| `BitstringSieve/ThreeOrMore.lean` | extension | neighboring divisor cutoffs, large blocks and the gap-two transfer | 0 |
+| `BitstringSieve/HybridSigns.lean` | extension | signed coefficients, kernel signs and absolute tail obstruction | 0 |
+| `BitstringSieve/CompositeTuples.lean` | extension | two or more composites, divisor products and the transfer for any pattern | 0 |
+| `BitstringSieve/PatternMasks.lean` | extension | binary word probabilities, proper marginals and products | 0 |
+| `BitstringSieve/ProperProducts.lean` | extension | overlap, partition and support for the proper divisor sum | 0 |
+| `BitstringSieve/CentralDivisors.lean` | extension | block sieve bounds and exponents for the large proper divisors | 0 |
+| `BitstringSieve/RoughInverse.lean` | extension | sifted Möbius convolution, centered divisor identity and exponent bounds | 0 |
+| `BitstringSieve/QuarterFactors.lean` | extension | inverse expansion, prime configurations and exponent bounds | 0 |
+| `BitstringSieve/DominantDivisor.lean` | extension | divisor selection, cofactor order and the two-sided correction | 0 |
+| `BitstringSieve/ThreePrimeRegion.lean` | extension | marked prime ranges, cofactor support and sieve inequalities | 0 |
+| `BitstringSieve/OrderedCorrection.lean` | extension | ordered factors and finite Dirichlet inversion for overlapping corrections | 0 |
+| `BitstringSieve/GroupedFactors.lean` | extension | restricted divisor inversion, size ceilings and cancellation in both orientations | 0 |
+| `BitstringSieve/DivisorObstruction.lean` | extension | transposition cancellation, nonnegative tensor weights and the approximation bound | 0 |
+| `BitstringSieve/RoughBlocks.lean` | extension | truncation by products, the last occupied band and the error bound | 0 |
+| `BitstringSieve/PositivePairs.lean` | extension | divisor signs, central interval, sieve penalties and exponent checks | 0 |
+| `BitstringSieve/ProfileBias.lean` | extension | smooth comparison, normalization, diagonal lower bound and affine cancellation | 0 |
+| `BitstringSieve/TwoLargeCounts.lean` | extension | summation over local prime assignments and removal of the two low-count slices | 0 |
+| `BitstringSieve/LowPositive.lean` | extension | nonnegative replacement on low counts, support margins and forced cancellation | 0 |
+| `BitstringSieve/RoughSigns.lean` | extension | integral sign inequality, local Fourier and divisor factors and absolute sign error | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
