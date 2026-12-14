@@ -2,6 +2,9 @@ import Multisets.Tests
 import Multisets.FixedInterval
 import Multisets.Obstruction
 import Multisets.AnalyticResults
+import Multisets.FixedInterpolation
+import Multisets.FixedSparse
+import Multisets.MiddleTests
 import Multisets.MovingTransfer
 import Multisets.PrimeIntervals
 
@@ -110,4 +113,28 @@ run_cmd do
 #print axioms Multisets.rates_of_circle
 #print axioms Multisets.obstruction_of_circle
 #print axioms Multisets.near_noCenters_limit
+#print axioms Multisets.PrimeFourier.fixedCutoff_error
+#print axioms Multisets.PrimeFourier.fixedCutoff_energy
+#print axioms Multisets.PrimeFourier.fixedArcBounds_iff
+#print axioms Multisets.PrimeFourier.primeTest_of_fixedArcBounds
+#print axioms Multisets.PrimeFourier.fixedArcBounds_of_primeTest
+#print axioms Multisets.PrimeFourier.fixedCutoff_interpolate
+#print axioms Multisets.PrimeFourier.best_fixedCutoff
+#print axioms Multisets.PrimeFourier.fixedArcBounds_separated
+#print axioms Multisets.PrimeFourier.primeTest_concentrated
+#print axioms Multisets.PrimeFourier.fixedArcBounds_of_remaining
+#print axioms Multisets.PrimeFourier.rates_of_remaining
+#print axioms Multisets.PrimeFourier.smoothModel_estimates
+#print axioms Multisets.PrimeFourier.primeTest_mixed
+#print axioms Multisets.PrimeFourier.primeTest_low_energy
+#print axioms Multisets.PrimeFourier.sieved_uniform
+#print axioms Multisets.PrimeFourier.rough_discrepancy_small
+#print axioms Multisets.PrimeFourier.primeTest_sieved
+#print axioms Multisets.PrimeFourier.primeTest_of_real
+#print axioms Multisets.PrimeFourier.local_model
+#print axioms Multisets.PrimeFourier.primeTest_local
+#print axioms Multisets.PrimeFourier.primeTest_small_support
+#print axioms Multisets.PrimeFourier.primeTest_interval
+#print axioms Multisets.PrimeFourier.remainingTests_iff_middle
+#print axioms Multisets.PrimeFourier.rates_of_middle
 #print axioms Multisets.Tests.row_nine_distance_two

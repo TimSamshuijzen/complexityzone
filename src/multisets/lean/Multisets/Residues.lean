@@ -101,14 +101,9 @@ private theorem avoidance_bound (hs : OddModuli S) :
       _ = a * (1+1/(p:ℝ)) * (avoidance S * (1+y)) := by ring
       _ ≤ 1 := mul_le_one₀ ht (by positivity) hb
 
-theorem sparseTwins_of_residues (h : FixedResidues) : SparseTwins := by
-  unfold SparseTwins
-  rw [tendsto_order]
-  constructor
-  · intro b hb
-    filter_upwards with r
-    exact hb.trans_le (by positivity)
-  intro b hb
+/-- Finitely many odd primes suffice for any prescribed avoidance density. -/
+theorem exists_small_avoidance {b : ℝ} (hb : 0 < b) :
+    ∃ S : Finset ℕ, OddModuli S ∧ avoidance S < b := by
   obtain ⟨n,hn⟩ := exists_nat_gt (2/b)
   obtain ⟨S,hs,hS⟩ := large_sum n
   obtain ⟨hnn,hb'⟩ := avoidance_bound hs
@@ -118,6 +113,17 @@ theorem sparseTwins_of_residues (h : FixedResidues) : SparseTwins := by
     have := mul_le_mul hle (show (n:ℝ)/2 ≤ 1 + ∑ p ∈ S, (1:ℝ)/p by linarith)
       (by positivity) hnn
     nlinarith
+  exact ⟨S,hs,ha⟩
+
+theorem sparseTwins_of_residues (h : FixedResidues) : SparseTwins := by
+  unfold SparseTwins
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    filter_upwards with r
+    exact hb.trans_le (by positivity)
+  intro b hb
+  obtain ⟨S,hs,ha⟩ := exists_small_avoidance hb
   have hl := (h S hs).add ((tendsto_natCast_atTop_atTop (R := ℝ)).const_div_atTop (S.card:ℝ))
   rw [add_zero] at hl
   filter_upwards [hl.eventually_lt_const ha] with r hr

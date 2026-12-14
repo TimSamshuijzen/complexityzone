@@ -416,7 +416,9 @@ $$
 \sup_{m\in S}\left|\widehat{AV}(m)-xM(m/x^2)\right|\le x/L^3.
 $$
 
-These bounds constitute `PrimeFourier.FixedArcBounds` and **remain unproved in Lean**. [FixedArcs.lean](Multisets/FixedArcs.lean) decomposes $AB=(1-\chi)AB+A(\chi B-V)+AV$. For the three unnormalized errors, the sums of squares are bounded by $8,4,2$ times $x^4/L^6$, respectively. Here $\|A\|_\infty\le2x$ eventually and $|S|\le2x^2$. Thus `fixed_transfer` bounds the combined squared error by $42x^4/L^6$. After dividing each coefficient by $x$ this is at most $x^2/L^4$ eventually. This is precisely the bound in `FixedIntervalEstimate`. [FixedInterval.lean](Multisets/FixedInterval.lean) checks restriction to products of two interior primes, multiplicity at most two and conversion to graph density.
+These bounds constitute `PrimeFourier.FixedArcBounds`. The [fixed-arc analysis](Fixed-arcs.md) proves the first and third inequalities together on the whole rough set, with exact coefficient interpolation. It characterizes the minimum possible middle error and proves all three bounds on sufficiently small sets of rough indices, including densely occupied short intervals. The scalar test now reduces to normalized signed real coefficients satisfying the [remaining inequalities](Fixed-arcs.md#exact-remaining-condition). **Controlling the middle error while fitting the full set remains open in Lean.**
+
+[FixedArcs.lean](Multisets/FixedArcs.lean) decomposes $AB=(1-\chi)AB+A(\chi B-V)+AV$. For the three unnormalized errors, the sums of squares are bounded by $8,4,2$ times $x^4/L^6$, respectively. Here $\|A\|_\infty\le2x$ eventually and $|S|\le2x^2$. Thus `fixed_transfer` bounds the combined squared error by $42x^4/L^6$. After dividing each coefficient by $x$ this is at most $x^2/L^4$ eventually. This is precisely the bound in `FixedIntervalEstimate`. [FixedInterval.lean](Multisets/FixedInterval.lean) checks restriction to products of two interior primes, multiplicity at most two and conversion to graph density.
 
 ### Moving intervals
 
