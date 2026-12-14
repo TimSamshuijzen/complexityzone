@@ -239,10 +239,17 @@ const View = {
 View.init();
 
 /*
-Properties
+Theorem (sum of the first two entries)
 
-In any column, in any row with at least three numbers, the sum of the first two numbers is either the third number, or the fourth numnber, or at least in the same row, or just below it.
+Consider a cell in row r and column k with at least three entries.
+Let p be the r-th prime. In the full grid, before the slider cutoff,
+the sum of the first two entries is 5 × p × 2^(k - 2) and stays in column k.
 
+  - If r = 2, the sum is the second entry in row 3.
+  - If r ≥ 3 and k = 2, the sum is the third entry in the same cell.
+  - If r ≥ 3 and k ≥ 3, the sum is the fourth entry in the same cell.
+
+See the Lean proof of Multisets.first_two_sum in lean/Multisets/Main.lean.
 */
 
   </script>
