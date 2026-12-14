@@ -1,0 +1,14 @@
+name = "tuple_transfer"
+version = "0.1.0"
+defaultTargets = ["TupleTransfer"]
+
+[[require]]
+name = "bitstring_sieve"
+path = ".."
+
+[[require]]
+name = "multisets"
+path = "../../../multisets/lean"
+
+[[lean_lib]]
+name = "TupleTransfer"

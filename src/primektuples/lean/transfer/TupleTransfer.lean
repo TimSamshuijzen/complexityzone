@@ -1,0 +1,37 @@
+import TupleTransfer.Grid
+
+/-!
+# Transfer from Multisets to BitstringSieve
+
+Check every public and private declaration in the new namespace together
+with its transitive dependencies, including the imported analytic work.
+-/
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let names : Array Name := env.constants.fold (fun acc n _ =>
+    let userName := privateToUserName n
+    if (`TupleTransfer).isPrefixOf userName && !userName.isInternal then acc.push n else acc) #[]
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : CollectAxioms.State := {}
+  let mut count := 0
+  for n in names do
+    if let some (.thmInfo _) := env.find? n then
+      count := count + 1
+    let (_, next) := ((CollectAxioms.collect n).run env).run checked
+    checked := next
+    let bad := checked.axioms.filter fun a => !allowed.contains a
+    unless bad.isEmpty do
+      throwError "Unexpected axioms in {n}: {bad}"
+  logInfo m!"AUDIT: {count} theorem declarations checked, including equation lemmas. Only standard axioms used."
+
+#print axioms TupleTransfer.averaged_hardyLittlewood
+#print axioms TupleTransfer.hardyLittlewood_singleton
+#print axioms TupleTransfer.hardyLittlewood_iff_correction
+#print axioms TupleTransfer.windowSupply_of_correction
+#print axioms TupleTransfer.shifted_twins
+
+#print axioms TupleTransfer.grid_log_per_twin
+#print axioms TupleTransfer.twins_iff_grid

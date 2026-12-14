@@ -25,6 +25,14 @@ Lean 4.19.0 and Mathlib v4.19.0.
 `BitstringSieve/Audit.lean` reports the theorem count during the build. It checks for
 unfinished proofs, unexpected axioms and changes to the status of the seven definitions.
 
+The separate [transfer from the multiset grid](transfer/README.md) proves
+`HardyLittlewood {a}` for every singleton and an averaged asymptotic for every
+fixed nonempty pattern. One offset stays fixed. The others vary by small
+multiples of a growing primorial. The proof also gives a criterion for the
+fixed pattern in terms of centered prime correlations and a criterion for
+twins in terms of the grid's diagonal zero fraction. The transfer has its
+own build and audit, outside the counts above.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
@@ -835,7 +843,7 @@ The open statements, from strong to weak:
 | `WindowLowerBound H` | infinitely many windows contain at least `c · A_{k,p_n}` candidate tuples, for some `c > 0` | open for `k ≥ 2` |
 | `WindowSupply H` | infinitely many windows contain a candidate tuple | **equivalent to the next line** (`windowSupply_iff`) |
 | `InfinitelyManyPrimeTuples H` | infinitely many prime tuples with pattern `H` | for `{0, 2}` the twin prime conjecture |
-| `HardyLittlewood H` | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | open for `k ≥ 2`; for `k = 1` the prime number theorem. The constant `𝔖(H)` is proved to exist. |
+| `HardyLittlewood H` | `π_k(x) ~ 𝔖(H) · x / (ln x)^k` | proved for `k = 1` in the [transfer](transfer/README.md). Open for fixed admissible patterns with `k ≥ 2`. |
 
 So the honest summary is: the formalization verifies the sieve, the counting, the constants
 and the limits of the paper; it proves that long windows are statistically representative
@@ -1182,10 +1190,9 @@ def HardyLittlewood (H : Finset ℕ) : Prop :=
   (`singularPartial_tendsto`, `singularSeries_pos`). So the open statement is only about the
   count of prime tuples.
 * **It gives infinitely many prime tuples** (`infinitelyMany_of_hardyLittlewood`).
-* **`k = 1`**: the constant is 1 (`singularSeries_single`) and the statement is the prime
-  number theorem. It is not in Mathlib v4.19, but it has been formalized in Lean (the
-  PrimeNumberTheoremAnd project). With that project as a dependency `HardyLittlewood {0}`
-  can be proved.
+* **For `k = 1`**, the constant is 1 (`singularSeries_single` for `{0}`).
+  [`TupleTransfer.hardyLittlewood_singleton`](transfer/TupleTransfer/Reduction.lean)
+  proves the asymptotic at every offset using `Multisets.progression_count`.
 * **`k ≥ 2`** is open.
 * **It is the Hypothesis of the paper with `c = (e^γ/2)^k`** (not formalized). By Mertens'
   theorem `ρ_H(p_n) ~ 𝔖(H) · (e^{−γ} / ln p_n)^k`. Added up over the windows up to

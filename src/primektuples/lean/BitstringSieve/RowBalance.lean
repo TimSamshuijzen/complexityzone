@@ -1,3 +1,5 @@
+import Mathlib.Data.Int.CardIntervalMod
+import Mathlib.Topology.Algebra.Order.Floor
 import BitstringSieve.Bitmatrix
 
 /-!

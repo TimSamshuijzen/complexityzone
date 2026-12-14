@@ -1,0 +1,163 @@
+# From the multiset grid to the prime k-tuple sieve
+
+The [main sieve](../README.md) defines $\pi_H(x)$ as the number of starts
+$0\le n\le x$ for which every $n+h$, $h\in H$, is prime. Write
+$k=|H|$, $S_H=$ `singularSeries H` and $N_H(x)=\pi_H(x)(\log x)^k/x$.
+
+**Proved in Lean.** The Hardy–Littlewood prediction holds for every
+singleton. For general $H$ it holds after averaging independent shifts of
+all but one offset, while preserving the original residues at every small
+prime. The cutoff is common to all fixed patterns.
+
+**Open.** For a fixed admissible pattern with $k\ge2$ the desired limit is
+$N_H(x)\to S_H$. The mean below does not control its all-zero term. The
+pair result makes that limitation particularly clear.
+
+## What the average counts
+
+Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.
+Take $z=D(x)$, or any integer function tending to infinity and eventually
+bounded above by $D(x)$. Put
+
+$$
+ b=z+1,\qquad W=\prod_{p\le z}p,\qquad L=\left\lfloor\frac{x}{bW}\right\rfloor.
+$$
+
+The product runs over primes. For each $h\ne a$ choose $t_h$ independently
+from $\{0,\ldots,L\}$, and set $H_t=\{a\}\cup\{h+Wt_h:h\in H,\ h\ne a\}$.
+Then [`averaged_hardyLittlewood`](TupleTransfer/Diagonal.lean) gives
+
+$$
+ \frac{1}{(L+1)^{k-1}}\sum_t N_{H_t}(x)\ \longrightarrow\ S_H.
+$$
+
+The sum uses the original `BitstringSieve.tupleCount` for each pattern.
+The shifts are at most $x/b=o(x)$ and $L\to\infty$. Eventually $W$ exceeds
+every offset, so distinct offsets remain distinct. All residues modulo
+every prime $p\le z$ are unchanged. For $p>z\ge k$, there are too few
+offsets to cover every residue. Thus every pattern in the average is
+eventually admissible whenever $H$ is admissible. See
+[`residues` and `pattern_admissible`](TupleTransfer/Patterns.lean).
+
+For $H=\{0,2\}$, [`shifted_twins`](TupleTransfer/Pairs.lean) proves even
+
+$$
+ \frac1L\sum_{j=1}^L N_{\{0,2+Wj\}}(x)\ \longrightarrow\ 2C_2.
+$$
+
+Here $C_2$ is `BitstringSieve.twinConstant`. **Every gap in this last
+average is strictly greater than two.** Removing $j=0$ costs $o(1)$ by
+the trivial count bound $\pi_H(x)\le x+1$ and the slow choice of $z$.
+For a singleton there are no free offsets.
+[`hardyLittlewood_singleton`](TupleTransfer/Reduction.lean) proves the
+original conjecture for $\{a\}$ directly.
+
+## Why the singular series appears
+
+1. [Progressions](TupleTransfer/Progressions.lean) uses
+   [`Multisets.progression_count`](../../../multisets/lean/Multisets/PrimeProgressions.lean).
+   At a fixed modulus $W$ the normalized frequency of $n+h$ being prime
+   among $n\equiv r\bmod W$ tends to $W/\varphi(W)$ if $r+h$ is a unit
+   and to zero otherwise. The normalization multiplies frequency by $\log x$.
+   The proof includes the endpoint errors from translating by $h$.
+2. [Windows](TupleTransfer/Windows.lean) and [Box](TupleTransfer/Box.lean)
+   keep the prime condition at $a$ and average the others independently.
+   At start $n$, each moved start lies in $[n,n+x/b]$ in the same residue
+   class as $n$. Divide the starts into $bm$ intervals. Fixed inner and
+   outer intervals bound each sliding interval. For fixed $z,b,m$, the
+   limiting lower and upper bounds are
+   $(1-1/m)^{k-1}S_H(z)$ and $(1+1/m)^{k-1}S_H(z)$.
+   Here $S_H(z)$ is the existing `singularPartial H z`. The surviving
+   residue classes are counted exactly by `candidateCount W H`.
+   Letting $m\to\infty$ proves the fixed-cutoff limit.
+3. [Patterns](TupleTransfer/Patterns.lean) expands the product of sums into
+   the arithmetic mean over all $t$. [Diagonal](TupleTransfer/Diagonal.lean)
+   selects $D$ using eventual bounds for the finitely many patterns
+   $H\subseteq\{0,\ldots,z-1\}$ and all their anchors at each cutoff.
+   The error relative to the partial series is bounded in absolute value
+   by $1/(z+1)$. The sieve's `singularPartial_tendsto` finishes the proof.
+   This construction gives no explicit growth rate for $D$.
+
+## The remaining fixed-pattern estimate
+
+[Cells](TupleTransfer/Cells.lean) divides $[0,x]$ into $b$ intervals and
+splits each interval by residue modulo $W$. Write $s$ for one such cell,
+$P_h(n)$ for the prime indicator of $n+h$, and $f_{s,h}$ for its average
+on $s$ (zero on an empty cell). The comparison count is
+
+$$
+ B_H(x)=\frac{(\log x)^k}{x}\sum_s |s|\prod_{h\in H} f_{s,h}.
+$$
+
+[Baseline](TupleTransfer/Baseline.lean) and [Diagonal](TupleTransfer/Diagonal.lean)
+prove $B_H(x)\to S_H$. Expanding the product of
+$f_{s,h}+(P_h(n)-f_{s,h})$ yields the exact identity
+$N_H(x)=B_H(x)+R_H(x)$. Every term with just one centered indicator sums
+to zero on its cell. [Interaction](TupleTransfer/Interaction.lean)
+retains all terms of order at least two with their signs. For two offsets
+the entire correction is
+
+$$
+ R_{\{a,c\}}(x)=\frac{(\log x)^2}{x}
+ \sum_s\sum_{n\in s}(P_a(n)-f_{s,a})(P_c(n)-f_{s,c}).
+$$
+
+[Reduction](TupleTransfer/Reduction.lean) proves the following statements.
+
+* `hardyLittlewood_iff_correction` gives the equivalence with $R_H(x)\to0$
+  for admissible $H$. This requires cancellation only in the signed total.
+* `hardyLittlewood_iff_average` gives the equivalence with the difference
+  between $N_H(x)$ and the shifted mean tending to zero.
+* `windowSupply_of_correction` gives a weaker sufficient condition for
+  infinitely many fixed tuples. It suffices that $R_H(x)\ge -S_H+\varepsilon$
+  for some $\varepsilon>0$ at arbitrarily large $x$. If the tuples run out,
+  the correction must tend to $-S_H$.
+
+## A sharper measurement on the multiset diagonal
+
+Let $r=\pi(x+2)$ and let $Z_r$ be the fraction of entries in grid cell
+$(r,r)$ with zero qualifying pairs, as in
+[`Multisets.zeroFraction`](../../../multisets/lean/Multisets/Diagonal.lean).
+There are exactly $t=\pi_{\{0,2\}}(x)$ twin ends through the prime of row $r$.
+[Grid](TupleTransfer/Grid.lean) combines the grid product formula with
+[`Multisets.sparseTwins`](../../../multisets/lean/Multisets/FixedResidues.lean).
+
+$$
+ Z_r=\prod_{i=0}^{t-1}\frac{r-1-i}{2(r-1)-i},
+ \qquad
+ \frac{-\log Z_r}{t}\ \longrightarrow\ \log 2.
+$$
+
+Indeed $t/r\to0$, so the factors lie uniformly between
+$(1-1/r-t/r)/2$ and $1/2$ for all large $r$. This conclusion also holds
+if there are only finitely many twins. The stronger fixed-gap asymptotic
+is equivalent, by `twins_iff_grid`, to
+
+$$
+ \frac{-\log Z_{\pi(x+2)}\,(\log x)^2}{x}\ \longrightarrow\ 2C_2\log 2.
+$$
+
+The constant agrees exactly with `Multisets.singularConstant` by
+`twin_constant_eq`. Proving this last limit independently remains open.
+
+## Build and verification
+
+Use Lean 4.19.0. In an unsynchronized build folder preserve the relative
+paths `primektuples/lean` and `multisets/lean`, including this `transfer`
+subdirectory. From `primektuples/lean/transfer` run
+
+```sh
+lake exe cache get
+lake build
+```
+
+The transfer is a separate Lake package. The main sieve keeps its original
+dependencies. Its shared modules import the required Mathlib files
+individually because the full Mathlib import overlaps a declaration in
+the pinned PrimeNumberTheoremAnd dependency. The later sieve modules
+still have the full import.
+
+The build can replay three `sorry` warnings from unrelated declarations
+in `PrimeNumberTheoremAnd.Wiener`. [The audit](TupleTransfer.lean) checks
+transitive dependencies for the transfer, including private proofs,
+and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
