@@ -70,6 +70,13 @@ give a sufficient test for positive normalized prime counts. A separate
 integer scan verifies the local comparison for twins at every integer
 from 100,000 through one billion.
 
+The [residue and intersection estimates](transfer/CONCENTRATION.md)
+bound every residue by 1.995 times the current mean through
+`x^0.1617` for admissible pairs. A second approach counts overlaps
+of up to three primes on the fifth-root survivor set. It gives a
+positive lower bound at the square root if a single signed error is
+small enough. The estimate for arbitrarily large cutoffs remains open.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth

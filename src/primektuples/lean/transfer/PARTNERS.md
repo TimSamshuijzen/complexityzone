@@ -59,6 +59,11 @@ This would give a positive upper limit on the normalized prime count.
 **That hypothesis remains open.** The unconditional upper bound
 at $T=2$ still allows $3.6 M$ before subtracting the other terms.
 
+The [follow-up estimates](CONCENTRATION.md) charge only the excess
+above twice the current mean, with a weight for the remaining primes.
+They also give a separate test using intersections on a fixed set
+of starts.
+
 ## The local comparison
 
 For $u<p\le y$ prime and $h\in H$, the row $F_{p,h}$ consists of

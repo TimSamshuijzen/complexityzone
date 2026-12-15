@@ -52,6 +52,14 @@ one thousandth of the initial prediction suffices for a positive
 normalized prime count. Proving this at arbitrarily large cutoffs
 remains open.
 
+The [residue and intersection estimates](CONCENTRATION.md) rule
+out crowding above twice the current mean through $x^{0.1617}$ for
+every admissible pair. They also give a cubic lower bound from
+single, double and triple intersections on one fixed sifted set.
+For the local frequency products this cubic is optimal and every
+quadratic gives a nonpositive bound. A signed discrepancy of at
+most 4% of the starting count would suffice for prime pairs.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

@@ -2,6 +2,9 @@ import TupleTransfer.Grid
 import TupleTransfer.DyadicTails
 import TupleTransfer.SquareTest
 import TupleTransfer.TwoPartners
+import TupleTransfer.ExcessTest
+import TupleTransfer.DegreeBarrier
+import TupleTransfer.ForcedGap
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -114,3 +117,16 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.two_partner_mass
 #print axioms TupleTransfer.Lower.Collision.two_partner_test
 #print axioms TupleTransfer.Lower.Collision.twins_of_two
+#print axioms TupleTransfer.Lower.Collision.pair_concentration
+#print axioms TupleTransfer.Lower.Collision.early_excess
+#print axioms TupleTransfer.Lower.Collision.excess_bound
+#print axioms TupleTransfer.Lower.Collision.pair_excess_supply
+#print axioms TupleTransfer.Lower.Collision.twins_of_excess
+#print axioms TupleTransfer.Lower.Collision.cubic_sieve
+#print axioms TupleTransfer.Lower.Collision.intersection_bound
+#print axioms TupleTransfer.Lower.Collision.pair_degree_barrier
+#print axioms TupleTransfer.Lower.Collision.pair_cubic_test
+#print axioms TupleTransfer.Lower.Collision.twins_of_cubic
+#print axioms TupleTransfer.Lower.Collision.reference_moment_limit
+#print axioms TupleTransfer.Lower.Collision.forced_gap
+#print axioms TupleTransfer.Lower.Collision.tuples_of_gap
