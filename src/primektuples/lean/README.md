@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1588 |
-| Proved completely (no `sorry`) | 1588 |
+| Theorems in the project | 1634 |
+| Proved completely (no `sorry`) | 1634 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -146,6 +146,15 @@ the sharper divisor test near the square root reduces the signed
 constant from 2.887 to 2.409 and the raw constant from 2.934 to
 2.453. Lean checks the finite sieve and counting arguments. The
 distribution and asymptotic estimates are on paper.
+
+The [ordered comparison of trial primes](ORDERED_TRIALS.md)
+combines the trial counts with unordered binary factorizations on the
+same fifth-root sample. Each member uses its own square root. Lean
+proves a lower bound for prime pairs in which all additional divisor
+products are at most the endpoint. At $10^9$ the full sum is negative,
+but its restriction to the lower half certifies 755,267 eligible pairs.
+The estimates for the long part of this mixed third moment are on
+paper. Positivity at unbounded cutoffs remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1083,6 +1092,8 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/AbsentDivisors.lean` | extension | empty divisor intervals, orthogonal local functions and a finite sieve bound | 0 |
 | `BitstringSieve/WideDivisors.lean` | extension | exact reverse double hits, simultaneous charge removal for balanced triples and exceptional sets | 0 |
 | `BitstringSieve/HitSplits.lean` | extension | Rosser sieve prefixes, two prime ranges, and the signed bound for nonempty divisor sets | 0 |
+| `BitstringSieve/JointSieve.lean` | extension | local trial cutoffs, semiprime cancellation, and the binary weight | 0 |
+| `BitstringSieve/OrderedTrials.lean` | extension | ordered complements, a short upper bound for mixed triples, and reflection | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
