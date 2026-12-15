@@ -91,6 +91,7 @@ import BitstringSieve.HitSplits
 import BitstringSieve.JointSieve
 import BitstringSieve.OrderedTrials
 import BitstringSieve.CompanionCounts
+import BitstringSieve.EmptyGroups
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1304,3 +1305,22 @@ run_cmd do
 #print axioms BitstringSieve.CompanionCounts.lower_bound
 #print axioms BitstringSieve.CompanionCounts.supply
 #print axioms BitstringSieve.CompanionCounts.interval_gap
+
+#print axioms BitstringSieve.EmptyGroups.mark_cube
+#print axioms BitstringSieve.EmptyGroups.two_marks
+#print axioms BitstringSieve.EmptyGroups.group_bounds
+#print axioms BitstringSieve.EmptyGroups.no_prime
+#print axioms BitstringSieve.EmptyGroups.exact_triangle
+#print axioms BitstringSieve.EmptyGroups.exact_cost
+#print axioms BitstringSieve.EmptyGroups.charge
+#print axioms BitstringSieve.EmptyGroups.one_side
+#print axioms BitstringSieve.EmptyGroups.joint
+#print axioms BitstringSieve.EmptyGroups.mark_lower
+#print axioms BitstringSieve.EmptyGroups.old_score
+#print axioms BitstringSieve.EmptyGroups.short_certificate
+#print axioms BitstringSieve.EmptyGroups.five
+#print axioms BitstringSieve.EmptyGroups.credit_table
+#print axioms BitstringSieve.EmptyGroups.credit_identity
+#print axioms BitstringSieve.EmptyGroups.restored
+#print axioms BitstringSieve.EmptyGroups.prime_formula
+#print axioms BitstringSieve.EmptyGroups.margins
