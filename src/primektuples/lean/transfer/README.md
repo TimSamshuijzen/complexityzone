@@ -26,6 +26,12 @@ At the cutoff near the square root, there is a lower bound with an
 explicit error from primes removing unusually many survivors. Proving
 that this error is small enough remains open.
 
+The [exceptional-prime estimates](THRESHOLDS.md) bound the starts lost
+at unusually heavy deletion steps and the sum weighted by the surviving
+starts. They also characterize a positive lower bound of order
+$x/(\log x)^k$ using only fixed thresholds and fixed cutoff exponents.
+The required unweighted estimate remains open.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

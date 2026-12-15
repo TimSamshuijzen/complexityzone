@@ -1,5 +1,5 @@
 import TupleTransfer.Grid
-import TupleTransfer.FixedSurvival
+import TupleTransfer.InteriorTest
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -59,3 +59,13 @@ run_cmd do
 #print axioms TupleTransfer.Lower.pairs_of_rare
 #print axioms TupleTransfer.Lower.persistent_loss
 #print axioms TupleTransfer.Lower.tuples_of_rare
+
+#print axioms TupleTransfer.Lower.Start.loss_bounds
+#print axioms TupleTransfer.Lower.Segment.high_level
+#print axioms TupleTransfer.Lower.Start.of_middle
+#print axioms TupleTransfer.Lower.Start.persistent_if_finite
+#print axioms TupleTransfer.Lower.Start.positive_iff_critical
+#print axioms TupleTransfer.Lower.pair_initial_empty
+#print axioms TupleTransfer.Lower.pair_interior_iff
+#print axioms TupleTransfer.Lower.tuples_interior_iff
+#print axioms TupleTransfer.Lower.twins_of_interior

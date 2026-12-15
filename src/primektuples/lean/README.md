@@ -48,6 +48,11 @@ every dimension. At the cutoff near the square root, the remaining
 question is how often a prime removes an unusually large share of the
 surviving starts.
 
+The [exceptional-prime analysis](transfer/THRESHOLDS.md) bounds the
+combined deletions from those primes and gives an equivalent condition
+for a positive lower bound of order `x/(log x)^k`. It includes a finite
+check of the twin deletion ratios for all `10000 ≤ x < 10^10`.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth

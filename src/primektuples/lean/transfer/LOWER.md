@@ -127,6 +127,10 @@ residue classes of an integer sieve. Controlling how often a forbidden
 class is unusually crowded among the remaining starts would use that
 additional arithmetic structure.
 
+The [follow-up analysis](THRESHOLDS.md) gives unconditional estimates
+on the weighted exceptional-prime sums, a criterion on finitely many
+thresholds and a fixed-power test for a positive normalized lower limit.
+
 ## Proof of the positive fractions
 
 The Lean namespace is `TupleTransfer.Lower`.

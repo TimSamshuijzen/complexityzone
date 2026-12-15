@@ -61,13 +61,11 @@ theorem persistent_loss (ha : Admissible H) (hk : H.card = 2)
 def initialPower (H : Finset ℕ) := 1/(2*edge H)
 def early (H : Finset ℕ) := powerCut (fun _ => initialPower H)
 
-/-- The same reciprocal-mass target suffices in every positive dimension. -/
-theorem tuples_of_rare (ha : Admissible H) (hd : 0 < H.card)
-    (hr : ∃ᶠ x in atTop, rareLosses H (early H) (7 * lateFactor H * H.card) x) :
-    InfinitelyManyPrimeTuples H := by
+theorem early_estimates (ha : Admissible H) (hd : 0 < H.card) :
+    0 < initialPower H ∧ initialPower H < 1/2 ∧ LogDepth (early H) (initialPower H) ∧
+    ∀ᶠ x : ℕ in atTop, (1/2) * ((x+1:ℝ) * rho H (early H x)) ≤ roughCount H (early H x) x := by
   have hp := edge_gt hd
   have hp' := zero_lt_one.trans hp
-  have hK : 0 < lateFactor H := by unfold lateFactor; positivity
   have hα : 0 < initialPower H := by unfold initialPower; positivity
   have hα' : initialPower H < 1/2 :=
     one_div_lt_one_div_of_lt (by norm_num) (by linarith : 2 < 2*edge H)
@@ -78,8 +76,17 @@ theorem tuples_of_rare (ha : Admissible H) (hd : 0 < H.card)
     have h := pow_le_of_le_one (by norm_num : (0:ℝ) ≤ 1/2)
       (by norm_num : (1:ℝ)/2 ≤ 1) hd.ne'
     linarith [pow_le_pow_left₀ (by positivity) h 4]
+  exact ⟨hα,hα',hz,fixed_pattern_lower ha hd hz hα (by rw [he]; norm_num) hb⟩
+
+/-- The same reciprocal-mass target suffices in every positive dimension. -/
+theorem tuples_of_rare (ha : Admissible H) (hd : 0 < H.card)
+    (hr : ∃ᶠ x in atTop, rareLosses H (early H) (7 * lateFactor H * H.card) x) :
+    InfinitelyManyPrimeTuples H := by
+  have hp' := zero_lt_one.trans (edge_gt hd)
+  have hK : 0 < lateFactor H := by unfold lateFactor; positivity
+  obtain ⟨hα,hα',hz,hs⟩ := early_estimates ha hd
   refine infinitelyMany_of_rare ha hz hα hα' (by positivity) hK.le (by norm_num)
-    (general_late_classes ha hd) (fixed_pattern_lower ha hd hz hα (by rw [he]; norm_num) hb) ?_ hr
+    (general_late_classes ha hd) hs ?_ hr
   have hm : prediction H ≤ mainTerm H (initialPower H) := by
     rw [← half_main,mainTerm,mainTerm]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
