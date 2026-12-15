@@ -9,14 +9,7 @@
 #include <string>
 #include <vector>
 
-using I = std::int64_t;
-
-struct Member {
-    I n, p[4]{};
-    int r=0, i=0;
-    int binary() const { return (1<<(r-1))-1; }
-};
-
+#include "eligible_pairs.hpp"
 
 // Products on the left always include the key b. Right-hand gates
 // use the trial list of t alone. Joined values are for assertions.
@@ -246,25 +239,8 @@ void orientation(const Member& m,const Member& t,I X,int side,
 }
 
 void scan(I x) {
-    I X=x+2, u=1;
-    while ((u+1)*(u+1)*(u+1)*(u+1)*(u+1)<=X) ++u;
-    std::vector<std::uint16_t> least(X/2+1);
-    for (I p=3; p*p<=X; p+=2)
-        if (!least[p/2])
-            for (I n=p*p; n<=X; n+=2*p)
-                if (!least[n/2]) least[n/2]=p;
-    auto factor = [&](I n) {
-        Member z{n};
-        for (I w=n; w>1;) {
-            I p=least[w/2] ? least[w/2] : w;
-            if (p<=u || (z.r && z.p[z.r-1]==p)) return Member{0};
-            assert(z.r<4);
-            z.p[z.r++]=p;
-            z.i+=p*p<=n;
-            w/=p;
-        }
-        return z;
-    };
+    I X=x+2;
+    Eligible sieve(X);
     Totals z;
     I width=I(std::ceil(std::pow(std::log(double(X)),1.5)));
     std::vector<Table> tabs;
@@ -277,9 +253,9 @@ void scan(I x) {
             for (auto tab:tabs) tab.print(x,x/2,z);
             half=true;
         }
-        if ((least[n/2] && least[n/2]<=u) || (least[n/2+1] && least[n/2+1]<=u))
+        if (sieve.excluded(n) || sieve.excluded(n+2))
             continue;
-        Member m=factor(n), t=factor(n+2);
+        Member m=sieve.factor(n), t=sieve.factor(n+2);
         if (!m.r || !t.r) continue;
         I i=m.i, j=t.i, A=m.binary(), B=t.binary();
         z.base+=3-2*(i+j)+i*(i-1)+j*(j-1)-A-B-A*B+2*(A*j+B*i);

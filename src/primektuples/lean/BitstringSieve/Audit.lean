@@ -92,6 +92,7 @@ import BitstringSieve.JointSieve
 import BitstringSieve.OrderedTrials
 import BitstringSieve.CompanionCounts
 import BitstringSieve.EmptyGroups
+import BitstringSieve.AdjacentRecovery
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1324,3 +1325,23 @@ run_cmd do
 #print axioms BitstringSieve.EmptyGroups.restored
 #print axioms BitstringSieve.EmptyGroups.prime_formula
 #print axioms BitstringSieve.EmptyGroups.margins
+
+#print axioms BitstringSieve.AdjacentRecovery.row_cap
+#print axioms BitstringSieve.AdjacentRecovery.force_two
+#print axioms BitstringSieve.AdjacentRecovery.four_primes
+#print axioms BitstringSieve.AdjacentRecovery.hit
+#print axioms BitstringSieve.AdjacentRecovery.four_composite
+#print axioms BitstringSieve.AdjacentRecovery.full_recovery
+#print axioms BitstringSieve.AdjacentRecovery.squeeze
+#print axioms BitstringSieve.AdjacentRecovery.grouped_recovery
+#print axioms BitstringSieve.AdjacentRecovery.cofactor_unique
+#print axioms BitstringSieve.AdjacentRecovery.spaced_unique
+#print axioms BitstringSieve.AdjacentRecovery.twin_coprime
+#print axioms BitstringSieve.AdjacentRecovery.match_sums
+#print axioms BitstringSieve.AdjacentRecovery.degree_table
+#print axioms BitstringSieve.AdjacentRecovery.split_product
+#print axioms BitstringSieve.AdjacentRecovery.distribution_window
+#print axioms BitstringSieve.AdjacentRecovery.numerical_constant
+#print axioms BitstringSieve.AdjacentRecovery.split_lower
+#print axioms BitstringSieve.AdjacentRecovery.protected_marks
+#print axioms BitstringSieve.AdjacentRecovery.corrected_score

@@ -489,11 +489,10 @@ python3 -B test_empty_groups.py
 ```
 
 The Python checks cover all 64 records and independently enumerate
-through $10^6$. One useful next target is a **lower estimate for
-the two separate column totals after averaging over groups**, with
-a quantitative bound on the loss from taking their minimum. For
-example, in the $B$ term of (7) the certified contribution is
-$6\sum_C[s_C-3(N_C-B_C)]_+$, where $B_C$ counts right gates
-and $s_C$ counts the left splits on the allowed keys. Even accurate
-global estimates of $\sum s_C$ and $\sum B_C$ would leave the
-distribution of this positive part unresolved.
+through $10^6$.
+
+The [adjacent-member calculation](ADJACENT_RECOVERY.md) subsequently
+gives a positive lower bound on the twin-prime scale for $R_F^-$.
+It uses shared trial primes to evaluate all three credits and gives
+a lower estimate for the original grouped split count. The resulting
+full-window bound at $10^9$ is 3,246,338 eligible prime pairs.
