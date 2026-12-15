@@ -55,9 +55,26 @@ theorem sifted_anti (H : Finset ℕ) (x : ℕ) (h : z ≤ y) :
   exact mem_filter.mpr ⟨ha,fun i hi => coprime_primorial_iff.mpr fun p hp hl =>
     coprime_primorial_iff.mp (hc i hi) p hp (hl.trans h)⟩
 
-theorem rough_step (hadm : Admissible H) (i : ℕ) (hi : prm (i+1) ≤ x.sqrt) :
+/-- Only the forbidden classes at the primes in the sieved range need an upper bound. -/
+def ClassUpperAt (H : Finset ℕ) (K : ℝ) (i : ℕ) : Prop :=
+  ∀ x : ℕ, prm (i+1) ≤ x.sqrt → ∀ s : ZMod (prm (i+1)),
+    (classCount H i (prm (i+1)) s (x+1):ℝ) ≤
+      K * (↑(x+1:ℕ)/prm (i+1) * rho H (prm i))
+
+theorem default_upper (hadm : Admissible H) (i : ℕ) :
+    ClassUpperAt H (Depth.upperFactor H) i := by
+  intro x hi s
+  let q := prm (i+1)
+  have hq : q.Prime := prm_succ_prime _
+  have ht : (prm i:ℝ) ≤ (↑(x+1:ℕ):ℝ)/q := by
+    rw [le_div_iff₀ (Nat.cast_pos.mpr hq.pos)]
+    exact_mod_cast (Nat.mul_le_mul_right q (prm_lt_succ i).le).trans
+      ((Nat.le_sqrt.mp hi).trans (Nat.le_succ x))
+  exact Depth.class_upper hadm hq.pos i (coprime_prm_succ_primorial i) s (x+1) ht
+
+theorem rough_step_with {K : ℝ} (i : ℕ) (hc : ClassUpperAt H K i) (hi : prm (i+1) ≤ x.sqrt) :
     roughCount H (prm i) x - roughCount H (prm (i+1)) x ≤
-      Depth.upperFactor H * (x+1:ℝ) * (rho H (prm i) - rho H (prm (i+1))) := by
+      K * (x+1:ℝ) * (rho H (prm i) - rho H (prm (i+1))) := by
   let q := prm (i+1)
   have hq : q.Prime := prm_succ_prime _
   let F := H.image (fun h : ℕ => -(h : ZMod q))
@@ -73,13 +90,9 @@ theorem rough_step (hadm : Admissible H) (i : ℕ) (hi : prm (i+1) ≤ x.sqrt) :
     apply hn
     rw [sifted,mem_filter,primorial_prm_succ,candidate_step hq,forall_not_dvd_iff]
     exact ⟨hb,hc,ha'⟩
-  have ht : (prm i:ℝ) ≤ (↑(x+1:ℕ):ℝ)/q := by
-    rw [le_div_iff₀ (Nat.cast_pos.mpr hq.pos)]
-    exact_mod_cast (Nat.mul_le_mul_right q (prm_lt_succ i).le).trans
-      ((Nat.le_sqrt.mp hi).trans (Nat.le_succ x))
   have hb (s : ZMod q) (_ : s ∈ F) : ((T s).card:ℝ) ≤
-      Depth.upperFactor H * (↑(x+1:ℕ)/q * rho H (prm i)) :=
-    Depth.class_upper hadm hq.pos i (coprime_prm_succ_primorial i) s (x+1) ht
+      K * (↑(x+1:ℕ)/q * rho H (prm i)) :=
+    hc x hi s
   have he := card_sdiff_add_card_eq_card (sifted_anti H x (prm_lt_succ i).le)
   have he' := congrArg (Nat.cast : ℕ → ℝ) he
   rw [Nat.cast_add] at he'
@@ -93,12 +106,18 @@ theorem rough_step (hadm : Admissible H) (i : ℕ) (hi : prm (i+1) ≤ x.sqrt) :
   push_cast
   ring
 
-theorem rough_loss (hadm : Admissible H) (hzy : z ≤ y) (hy : y ≤ x.sqrt) :
+theorem rough_step (hadm : Admissible H) (i : ℕ) (hi : prm (i+1) ≤ x.sqrt) :
+    roughCount H (prm i) x - roughCount H (prm (i+1)) x ≤
+      Depth.upperFactor H * (x+1:ℝ) * (rho H (prm i) - rho H (prm (i+1))) :=
+  rough_step_with i (default_upper hadm i) hi
+
+theorem rough_loss_with {K : ℝ} (hc : ∀ i ≥ Depth.cutoff z, ClassUpperAt H K i)
+    (hzy : z ≤ y) (hy : y ≤ x.sqrt) :
     roughCount H z x - roughCount H y x ≤
-      Depth.upperFactor H * (x+1:ℝ) * (rho H z - rho H y) := by
+      K * (x+1:ℝ) * (rho H z - rho H y) := by
   have hb (j : ℕ) (hl : Depth.cutoff z ≤ j) (hu : j ≤ Depth.cutoff y) :
       roughCount H (prm (Depth.cutoff z)) x - roughCount H (prm j) x ≤
-        Depth.upperFactor H * (x+1:ℝ) * (rho H (prm (Depth.cutoff z)) - rho H (prm j)) := by
+        K * (x+1:ℝ) * (rho H (prm (Depth.cutoff z)) - rho H (prm j)) := by
     induction j, hl using Nat.le_induction with
     | base => simp
     | succ i hi ih =>
@@ -106,9 +125,14 @@ theorem rough_loss (hadm : Admissible H) (hzy : z ≤ y) (hy : y ≤ x.sqrt) :
         rcases Depth.cutoff_le y with h|h
         · exact (prm_strictMono.monotone hu).trans (h.trans hy)
         omega
-      linarith only [ih (by omega),rough_step hadm i he]
+      linarith only [ih (by omega),rough_step_with i (hc i hi) he]
   simpa only [roughCount,sifted,rho,cutoff_primorial] using
     hb (Depth.cutoff y) (cutoff_mono hzy) le_rfl
+
+theorem rough_loss (hadm : Admissible H) (hzy : z ≤ y) (hy : y ≤ x.sqrt) :
+    roughCount H z x - roughCount H y x ≤
+      Depth.upperFactor H * (x+1:ℝ) * (rho H z - rho H y) :=
+  rough_loss_with (fun i _ => default_upper hadm i) hzy hy
 
 theorem small_starts (H : Finset ℕ) (z x : ℕ) :
     (tupleCount H x:ℝ) ≤ roughCount H z x + (z+1:ℝ) := by

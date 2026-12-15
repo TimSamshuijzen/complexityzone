@@ -19,6 +19,13 @@ survivors of an incomplete sieve. They yield a sufficient lower bound for
 infinitude at scale $x/(\log x)^{k+1/2}$ when sieving through
 $\sqrt{x}\exp(-\sqrt{\log x})$. That lower bound remains to be proved.
 
+The [lower bounds for fixed patterns](LOWER.md) give an unconditional
+positive fraction for every sufficiently small fixed power of $x$.
+For any admissible pair at the fifth root the fraction is at least 12%.
+At the cutoff near the square root, there is a lower bound with an
+explicit error from primes removing unusually many survivors. Proving
+that this error is small enough remains open.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

@@ -40,6 +40,14 @@ bound on how many composite tuples survive when the sieve stops early.
 A lower bound for survivors of order `x/(log x)^(k+1/2)` at the specified
 cutoff, with a sufficient constant, would imply infinitely many prime tuples.
 
+The [fixed-pattern lower bounds](transfer/LOWER.md) prove that at the
+fifth root of `x` every admissible pair retains at least 12% of the
+complete-period prediction for all sufficiently large `x`. They also
+give a smaller positive fraction through `x^(10/49)` and a bound in
+every dimension. At the cutoff near the square root, the remaining
+question is how often a prime removes an unusually large share of the
+surviving starts.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth

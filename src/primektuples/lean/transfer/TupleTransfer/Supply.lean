@@ -20,19 +20,21 @@ def threshold (H : Finset ℕ) (α : ℝ) :=
 
 variable {α c : ℝ} {z : ℕ → ℕ} {H : Finset ℕ}
 
-theorem infinitelyMany_of_gain (hadm : Admissible H) (hz : LogDepth z α) (hα : 0 < α)
-    (hu : ∀ᶠ x in atTop, z x ≤ x.sqrt) (hc : threshold H α < c)
+theorem infinitelyMany_of_gain_with {K : ℝ} (hk : 0 ≤ K)
+    (hK : ∀ᶠ i in atTop, ClassUpperAt H K i)
+    (hz : LogDepth z α) (hα : 0 < α)
+    (hu : ∀ᶠ x in atTop, z x ≤ x.sqrt) (hc : K * H.card * mainTerm H α < c)
     (hr : ∃ᶠ x in atTop, c ≤ scaledRough H z x * gain (z x) x) :
     InfinitelyManyPrimeTuples H := by
   by_contra hf
   obtain ⟨B,hB⟩ := finite_count_bound hf
   let C := (B:ℝ) + (width H + 2:ℕ)
-  have ht := ((plus_one_density H hz hα).const_mul (Depth.upperFactor H * H.card)).add
+  have ht := ((plus_one_density H hz hα).const_mul (K * H.card)).add
     ((scale_zero (H.card+1)).const_mul C)
   rw [mul_zero,add_zero] at ht
   have hg := hz.grows hα
   obtain ⟨x,hx,he,hq,hz',hl⟩ := (hr.and_eventually (hu.and
-    ((hg.eventually (quantitative_loss hadm)).and
+    ((hg.eventually (quantitative_loss_with hk hK)).and
     ((hg.eventually (eventually_gt_atTop 1)).and (ht.eventually_lt_const hc))))).exists
   have hm := mul_le_mul_of_nonneg_right (hq x he) (scale_nonneg H.card x)
   obtain ⟨hp,hg'⟩ := gain_bounds hz' he
@@ -44,6 +46,13 @@ theorem infinitelyMany_of_gain (hadm : Admissible H) (hz : LogDepth z α) (hα :
   rw [show scale (H.card+1) x = log x * scale H.card x by
     rw [scale,scale,pow_succ]; ring] at hl
   linarith only [hm,hb,hx,hl]
+
+theorem infinitelyMany_of_gain (hadm : Admissible H) (hz : LogDepth z α) (hα : 0 < α)
+    (hu : ∀ᶠ x in atTop, z x ≤ x.sqrt) (hc : threshold H α < c)
+    (hr : ∃ᶠ x in atTop, c ≤ scaledRough H z x * gain (z x) x) :
+    InfinitelyManyPrimeTuples H :=
+  infinitelyMany_of_gain_with (zero_le_one.trans (Depth.upperFactor_ge H))
+    (Eventually.of_forall (default_upper hadm)) hz hα hu hc hr
 
 def rootLog (x : ℕ) := √(log x)
 def nearExponent (x : ℕ) := 1/2 - 1/rootLog x
@@ -113,18 +122,26 @@ theorem gain_limit :
 
 /-- A lower bound of order x/(log x)^(k+1/2) for the indicated
 incomplete sieve suffices, with a specified constant, along a subsequence. -/
-theorem infinitelyMany_of_nearRoot (hadm : Admissible H)
-    (hc : 2 * threshold H (1/2) < c)
+theorem infinitelyMany_of_nearRoot_with {K : ℝ} (hk : 0 ≤ K)
+    (hK : ∀ᶠ i in atTop, ClassUpperAt H K i)
+    (hc : 2 * (K * H.card * mainTerm H (1/2)) < c)
     (hr : ∃ᶠ x in atTop, c ≤ scaledRough H nearRoot x * rootLog x) :
     InfinitelyManyPrimeTuples H := by
-  obtain ⟨b,hb,hb'⟩ := exists_between (show threshold H (1/2) < c*(1/2) by linarith)
-  apply infinitelyMany_of_gain hadm nearRoot_depth (by norm_num) nearRoot_le hb
+  obtain ⟨b,hb,hb'⟩ := exists_between (show (K * H.card * mainTerm H (1/2)) < c*(1/2) by linarith)
+  apply infinitelyMany_of_gain_with hk hK nearRoot_depth (by norm_num) nearRoot_le hb
   have ht := (gain_limit.const_mul c).eventually_const_lt hb'
   refine ((hr.and_eventually (ht.and (gain_limit.eventually_const_lt
     (by norm_num : (0:ℝ) < 1/2)))).and_eventually (rootLog_grows.eventually_gt_atTop 0)).mono ?_
   rintro x ⟨⟨hx,hl,hp⟩,hm⟩
   have h := hl.le.trans (mul_le_mul_of_nonneg_right hx hp.le)
   rwa [mul_assoc,mul_div_cancel₀ _ hm.ne'] at h
+
+theorem infinitelyMany_of_nearRoot (hadm : Admissible H)
+    (hc : 2 * threshold H (1/2) < c)
+    (hr : ∃ᶠ x in atTop, c ≤ scaledRough H nearRoot x * rootLog x) :
+    InfinitelyManyPrimeTuples H :=
+  infinitelyMany_of_nearRoot_with (zero_le_one.trans (Depth.upperFactor_ge H))
+    (Eventually.of_forall (default_upper hadm)) hc hr
 
 end
 end TupleTransfer

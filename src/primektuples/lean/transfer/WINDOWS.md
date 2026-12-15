@@ -10,6 +10,11 @@ hypothesis and $N_H(x)\to S_H$. It also gives an unconditional error bound
 for an incomplete sieve. The lower bound in the following test for
 infinitude remains open for twins and for general admissible $k\ge2$.
 
+The [follow-up lower bounds](LOWER.md) give a positive fraction at
+smaller powers, improve the sufficient constant below to $180 P_H$ for
+pairs and isolate the remaining error at the requested cutoff as a sum
+over exceptional primes.
+
 ## A sufficient lower bound for infinitely many tuples
 
 Let $R_H(x,z)$ count $0\le n\le x$ such that no prime $p\le z$ divides

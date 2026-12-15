@@ -1,5 +1,5 @@
 import TupleTransfer.Grid
-import TupleTransfer.FixedPower
+import TupleTransfer.FixedSurvival
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -44,3 +44,18 @@ run_cmd do
 #print axioms TupleTransfer.hardyLittlewood_iff_fixed_powers
 #print axioms TupleTransfer.rough_error_zero
 #print axioms TupleTransfer.infinitelyMany_of_nearRoot
+
+#print axioms TupleTransfer.Lower.fixed_pattern_lower
+#print axioms TupleTransfer.Lower.PairTable.certificate
+#print axioms TupleTransfer.Lower.pair_lower
+#print axioms TupleTransfer.Lower.pair_fifth
+#print axioms TupleTransfer.Lower.twins_lower
+#print axioms TupleTransfer.Lower.pair_loss
+#print axioms TupleTransfer.Lower.pairs_of_nearRoot
+#print axioms TupleTransfer.Lower.tuples_of_nearRoot
+
+#print axioms TupleTransfer.Lower.survivor_lower
+#print axioms TupleTransfer.Lower.pair_survival
+#print axioms TupleTransfer.Lower.pairs_of_rare
+#print axioms TupleTransfer.Lower.persistent_loss
+#print axioms TupleTransfer.Lower.tuples_of_rare

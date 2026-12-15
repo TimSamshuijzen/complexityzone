@@ -93,21 +93,37 @@ theorem gain_bounds {z x : ℕ} (hz : 1 < z) (hu : z ≤ x.sqrt) :
   exact (div_le_self hl.le hm).trans (log_le_log (by positivity)
     (Nat.cast_le.mpr (hu.trans (Nat.sqrt_le_self x))))
 
-theorem quantitative_loss (hadm : Admissible H) :
+theorem cutoff_grows : Tendsto Depth.cutoff atTop atTop := by
+  apply tendsto_atTop.2
+  intro i
+  filter_upwards [eventually_ge_atTop (prm i)] with z hz
+  by_contra! h
+  exact not_lt_of_ge ((prm_strictMono.monotone (show Depth.cutoff z+1 ≤ i from h)).trans hz)
+    (Depth.cutoff_spec _)
+
+theorem quantitative_loss_with {K : ℝ} (hc : 0 ≤ K) (hK : ∀ᶠ i in atTop, ClassUpperAt H K i) :
     ∀ᶠ z in atTop, ∀ x : ℕ, z ≤ x.sqrt →
       (roughCount H z x - (tupleCount H x + (width H + 2:ℕ):ℝ)) * gain z x ≤
-        Depth.upperFactor H * H.card * ((x+1:ℝ) * rho H z) := by
-  filter_upwards [density_loss H,eventually_gt_atTop 1] with z hz h
+        K * H.card * ((x+1:ℝ) * rho H z) := by
+  obtain ⟨N,hN⟩ := eventually_atTop.1 hK
+  filter_upwards [density_loss H,eventually_gt_atTop 1,cutoff_grows.eventually
+    (eventually_ge_atTop N)] with z hz h hn
   intro x hx
-  have he := rough_loss hadm hx (le_refl x.sqrt)
+  have he := rough_loss_with (fun i hi => hN i (hn.trans hi)) hx (le_refl x.sqrt)
   have hu := large_ends H x
-  have hc := zero_le_one.trans (Depth.upperFactor_ge H)
   have hb : roughCount H z x - (tupleCount H x + (width H + 2:ℕ):ℝ) ≤
-      Depth.upperFactor H * (x+1:ℝ) * (rho H z - rho H x.sqrt) := by linarith only [he,hu]
+      K * (x+1:ℝ) * (rho H z - rho H x.sqrt) := by linarith only [he,hu]
   refine (mul_le_mul_of_nonneg_right hb (gain_bounds h hx).1.le).trans ?_
   rw [gain,← mul_div_assoc,div_le_iff₀ (lt_of_lt_of_le zero_lt_one (margin_ge h hx))]
   linarith only [mul_le_mul_of_nonneg_left (hz x.sqrt hx)
-    (show 0 ≤ Depth.upperFactor H * (x+1:ℝ) by positivity)]
+    (show 0 ≤ K * (x+1:ℝ) by positivity)]
+
+theorem quantitative_loss (hadm : Admissible H) :
+    ∀ᶠ z in atTop, ∀ x : ℕ, z ≤ x.sqrt →
+      (roughCount H z x - (tupleCount H x + (width H + 2:ℕ):ℝ)) * gain z x ≤
+        Depth.upperFactor H * H.card * ((x+1:ℝ) * rho H z) :=
+  quantitative_loss_with (zero_le_one.trans (Depth.upperFactor_ge H))
+    (Eventually.of_forall (default_upper hadm))
 
 end
 end TupleTransfer
