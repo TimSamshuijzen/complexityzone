@@ -33,15 +33,50 @@
       background-color: inherit;
       color: inherit;
     }
+
+    /* view selector, as on /riemannzetasieve/ */
+    #title {
+      position: absolute;
+      left: 240px;
+      right: 0px;
+      top: 0px;
+      height: 40px;
+      white-space: nowrap;
+    }
+    #views {
+      margin-left: 24px;
+    }
+    #views a {
+      display: inline-block;
+      box-sizing: border-box;
+      height: 40px;
+      line-height: 38px;
+      margin-right: 16px;
+      border-bottom: 2px solid transparent;
+      vertical-align: top;
+      color: #999999;
+    }
+    #views a:hover {
+      color: #cccccc;
+    }
+    #views a.on {
+      color: #80cccc;
+      border-bottom-color: #80cccc;
+    }
+    @media (max-width: 760px) {
+      #title { left: 180px; }
+      #title .name { display: none; }
+      #views { margin-left: 0px; }
+    }
   </style>
 </head>
 <body>
-  <div style="position: relative; height: 40px; background-color: #333333;">
+  <div id="header" style="position: relative; height: 40px; background-color: #333333;">
     <div style="position: absolute; left: 20px; top: 0px; width: 220px; height: 40px;">
       <a href="https://complexity.zone/"><span style="font-size: 18px; line-height: 40px; color: #80cccc;">complexity.zone</span></a>
     </div>
-    <div style="position: absolute; left: 240px; top: 0px; width: 850px; height: 40px;">
-      <span style="font-size: 18px; line-height: 40px; color: #cccccc;">Hardy-Littlewood k-Tuple Conjecture</span>
+    <div id="title">
+      <span class="name" style="font-size: 18px; line-height: 40px; color: #cccccc;">Hardy-Littlewood k-Tuple Conjecture</span><span id="views"><a class="on" href="/primektuples/">paper</a><a href="/primektuples/lean.html">lean</a></span>
     </div>
   </div>
   <iframe src="/primektuples/TheHardyLittlewoodKTupleConjectureInTheDistributionOfNumbersCoprimeWithThePrimorial.pdf" width="100%" height="95%" style="position: absolute; top: 40px; left: 0px; right: 0px; bottom: 0px; border: 0;"></iframe>

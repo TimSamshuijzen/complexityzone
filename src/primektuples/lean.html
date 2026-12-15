@@ -50,6 +50,7 @@
       display: flex;
       align-items: center;
       gap: 0;
+      font-family: Calibri, Arial, helvetica, sans-serif;
       font-size: 18px;
       white-space: nowrap;
       z-index: 5;
@@ -60,23 +61,39 @@
       color: #80cccc;
       flex: none;
     }
-    #header .crumbs {
+    #header .title {
       color: #cccccc;
       overflow: hidden;
       text-overflow: ellipsis;
-      flex: 1 1 auto;
+      flex: 0 1 auto;
+      min-width: 0;
     }
-    #header .crumbs a {
+    /* view selector, as on index.html and /riemannzetasieve/ */
+    #views {
+      flex: none;
+      display: flex;
+      height: 40px;
+      margin-left: 24px;
+    }
+    #views a {
+      box-sizing: border-box;
+      height: 40px;
+      line-height: 38px;
+      margin-right: 16px;
+      border-bottom: 2px solid transparent;
+      color: #999999;
+    }
+    #views a:hover {
       color: #cccccc;
     }
-    #header .crumbs .sep {
-      color: #777;
-      margin: 0 8px;
+    #views a.on {
+      color: #80cccc;
+      border-bottom-color: #80cccc;
     }
     #search-wrap {
       position: relative;
       flex: none;
-      margin: 0 12px;
+      margin: 0 12px 0 auto;
     }
     #search {
       width: 300px;
@@ -873,20 +890,23 @@
       #results {
         width: 300px;
       }
-      #header .home {
-        width: auto;
-        margin-right: 14px;
-      }
       #timeline {
         height: 58px;
       }
     }
-    @media (max-width: 560px) {
-      #header .crumbs {
+    @media (max-width: 760px) {
+      #header .home {
+        width: 160px;
+      }
+      #header .title {
         display: none;
       }
-      #search-wrap {
-        margin-left: auto;
+      #views {
+        margin-left: 0;
+      }
+      #search {
+        width: min(160px, calc(100vw - 300px));
+        min-width: 80px;
       }
     }
   </style>
@@ -894,7 +914,8 @@
 <body>
   <div id="header">
     <a class="home" href="https://complexity.zone/">complexity.zone</a>
-    <span class="crumbs"><a href="./">Hardy-Littlewood k-Tuple Conjecture</a></span>
+    <span class="title">Hardy-Littlewood k-Tuple Conjecture</span>
+    <span id="views"><a href="/primektuples/">paper</a><a class="on" href="/primektuples/lean.html">lean</a></span>
     <div id="search-wrap">
       <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search modules, studies, theorems ( / )">
       <div id="results"></div>
