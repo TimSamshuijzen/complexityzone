@@ -226,18 +226,19 @@ each prime pair, "by offset" splits each pair into four, and
   the optimization gain. Substantial cancellation **between**
   cells still matters.
 
-The full adaptive test looks more promising empirically. A concrete
-next estimate is to bound the signed excess after subtracting just
+The full adaptive test looks more promising empirically. One way to
+approach it is to bound the signed excess after subtracting just
 
 $$
  \sum_{p\ne q}\max\left(0,\frac{3A-M}{12},\frac{M-4A}{30}\right)
 $$
 
-from $G$, with $v=y$. This uses only the lines at 2, 3 and 4 and
-gives a lower bound for the gain. Grouping by which prime products
-can divide a common member may help control the contribution of
-cells with $M$ outside $[3A,4A]$. No uniform estimate or infinitude
-claim follows from the samples.
+from $G$, with $v=y$. This uses only the lines at 2, 3 and 4.
+The [adaptive gain bounds](GAINS.md) prove that the displayed sum
+is a lower bound for the gain. They also give a bound from partial
+factorization at the fifth root and prove a positive proportion at
+a smaller starting exponent.
+The signed estimate at the fifth root remains open.
 
 ### Reproducing the checks
 

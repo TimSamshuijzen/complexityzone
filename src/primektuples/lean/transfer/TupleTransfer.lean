@@ -6,6 +6,7 @@ import TupleTransfer.ExcessTest
 import TupleTransfer.DegreeBarrier
 import TupleTransfer.ForcedGap
 import TupleTransfer.ConditionedTest
+import TupleTransfer.ProductGain
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -142,3 +143,6 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.retained_slack
 #print axioms TupleTransfer.Lower.Collision.split_test
 #print axioms TupleTransfer.Lower.Collision.twins_of_split
+#print axioms TupleTransfer.Lower.Collision.power_gain
+#print axioms TupleTransfer.Lower.Collision.product_gain_bounds
+#print axioms TupleTransfer.Lower.Collision.twins_of_products

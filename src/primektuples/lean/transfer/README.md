@@ -66,6 +66,12 @@ cubic with a nonnegative correction. A second bound uses only double
 and triple intersections with at most one prime above $x^{2/5}$.
 Its remaining signed estimate is open.
 
+The [adaptive gain bounds](GAINS.md) give an unconditional interval
+for the gain at the fifth root by partially factoring each member.
+At the earlier cutoff $\lfloor x^{2/25}\rfloor$, short products of
+two and three primes give a gain of at least $R/1400$ eventually
+for every admissible pair, where $R$ counts starts at that cutoff.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

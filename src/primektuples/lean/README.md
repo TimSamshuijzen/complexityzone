@@ -83,6 +83,13 @@ primes. An optimized bound always improves or matches the cubic.
 A restricted test omits all intersections involving two primes above
 `x^(2/5)`. It gives a sufficient estimate for prime pairs.
 
+The [adaptive gain bounds](transfer/GAINS.md) use the prime products
+on each tuple member to bound the improvement over the cubic at any
+initial cutoff of at least two. For every fixed admissible pair at
+`floor(x^(2/25))`, Lean proves that the gain eventually reaches at
+least 1/1400 of the starting count. A positive proportion at the
+fifth-root cutoff remains open.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
