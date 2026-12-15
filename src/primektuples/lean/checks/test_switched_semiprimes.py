@@ -1,5 +1,6 @@
 """Independent check of the switch. Run python3 -B test_switched_semiprimes.py."""
 import csv
+from fractions import Fraction as Q
 from math import gcd, isqrt
 from pathlib import Path
 
@@ -91,19 +92,20 @@ def check_small(x, u):
     return out
 
 
-def certify(steps=2000):
-    """Upper Riemann sum for the two-dimensional integral, with outward rounding."""
-    from fractions import Fraction as Q
+def up(t):
     scale = 10**12
+    return Q(-((-t.numerator * scale) // t.denominator), scale)
 
-    def up(t):
-        return Q(-((-t.numerator * scale) // t.denominator), scale)
 
-    def log_bound(x):
-        r = (x-1)/(x+1)
-        assert 0 <= r <= Q(1, 3)
-        return (2*sum(r**(2*j+1)/(2*j+1) for j in range(6))
-                + 2*r**13/(13*(1-r*r)))
+def log_bound(x, *, lower=False):
+    r = (x-1)/(x+1)
+    assert 0 <= r <= Q(1, 3)
+    partial = 2*sum(r**(2*j+1)/(2*j+1) for j in range(6))
+    return partial if lower else partial + 2*r**13/(13*(1-r*r))
+
+
+def integral_bounds(steps):
+    """Upper Riemann sums for the three integrals, with outward rounding."""
 
     dz = Q(1, 15*steps)
     inner = outer = 0
@@ -127,10 +129,15 @@ def certify(steps=2000):
         inner += dz*up((1+extra)*base)
     assert inner < Q(364, 1000)
     assert four/3 < Q(15, 1000)
+    return outer, inner, four/3
+
+
+def certify(steps=2000):
+    outer, inner, four_cost = integral_bounds(steps)
     sieve = 1/(Q(3, 10)-Q(1, 4)*log_bound(Q(5, 4)))
     richert = 2*log_bound(Q(3, 2))
     assert 0 < sieve < Q(4096, 1000) and richert < Q(811, 1000)
-    all_rows = 2*(outer + inner*sieve + 2*(four/3)*(sieve+2*richert))
+    all_rows = 2*(outer + inner*sieve + 2*four_cost*(sieve+2*richert))
     assert all_rows < Q(3504, 1000)
     return up(outer), up(all_rows)
 

@@ -101,4 +101,5 @@ import BitstringSieve.LowPositive
 import BitstringSieve.RoughSigns
 import BitstringSieve.OvertoneLedger
 import BitstringSieve.SwitchedSemiprimes
+import BitstringSieve.AbsentDivisors
 import BitstringSieve.Audit

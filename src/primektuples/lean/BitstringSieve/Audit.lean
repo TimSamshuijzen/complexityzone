@@ -85,6 +85,7 @@ import BitstringSieve.LowPositive
 import BitstringSieve.RoughSigns
 import BitstringSieve.OvertoneLedger
 import BitstringSieve.SwitchedSemiprimes
+import BitstringSieve.AbsentDivisors
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1178,3 +1179,21 @@ run_cmd do
 #print axioms BitstringSieve.SwitchedSemiprimes.upper_with_error
 #print axioms BitstringSieve.SwitchedSemiprimes.progression_bound
 #print axioms BitstringSieve.SwitchedSemiprimes.local_density
+
+#print axioms BitstringSieve.AbsentDivisors.mem_choices
+#print axioms BitstringSieve.AbsentDivisors.empty_below_root
+#print axioms BitstringSieve.AbsentDivisors.automatic_cut
+#print axioms BitstringSieve.AbsentDivisors.band_iff
+#print axioms BitstringSieve.AbsentDivisors.rectangle
+#print axioms BitstringSieve.AbsentDivisors.lifted
+#print axioms BitstringSieve.AbsentDivisors.rough_tests
+#print axioms BitstringSieve.AbsentDivisors.accounting
+#print axioms BitstringSieve.AbsentDivisors.lower
+#print axioms BitstringSieve.AbsentDivisors.band_replacement
+#print axioms BitstringSieve.AbsentDivisors.fraction
+#print axioms BitstringSieve.AbsentDivisors.local_orthogonal
+#print axioms BitstringSieve.AbsentDivisors.density
+#print axioms BitstringSieve.AbsentDivisors.total_weight
+#print axioms BitstringSieve.AbsentDivisors.tensor_orthogonal
+#print axioms BitstringSieve.AbsentDivisors.square_bound
+#print axioms BitstringSieve.AbsentDivisors.absence_bound
