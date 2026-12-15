@@ -692,10 +692,10 @@ Equation (7) lets us discard the shortest progression ranges at the
 scale of a fixed positive margin. Equation (16) gives a finite constant
 but spends most of it by replacing the actual large-divisor test by
 one on every eligible neighbor of a balanced ternary split. That loss
-is visible already in (13). A more precise next target is the count of
-these neighbors having **no** divisor in
-$(\max(X^{2/5},X/k),\sqrt m)$. Every such absence saves the entire
-first charge for that split, with no change to the four-prime correction.
+is visible already in (13). The [next study](ABSENT_DIVISORS.md) gives a
+positive lower bound for the number of these neighbors having
+**no** divisor in $(\max(X^{2/5},X/k),\sqrt m)$. It also pairs the
+two orientations and lowers the constant in (16) to 2.934.
 The signed sum $C_{\le X}$ also needs a lower estimate. Neither the
 individual bounds nor the finite counts prove that the difference in
 (2) is positive for arbitrarily large cutoffs.

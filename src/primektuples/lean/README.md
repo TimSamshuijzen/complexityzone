@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1519 |
-| Proved completely (no `sorry`) | 1519 |
+| Theorems in the project | 1542 |
+| Proved completely (no `sorry`) | 1542 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -118,6 +118,15 @@ least-factor test, the determinant progression and a finite upper sieve.
 The analytic arguments on paper bound the full long term and show
 that each dyadic range of the progression length parameter costs
 `O(X/log³ X)`. The sign needed for infinitely many twins remains open.
+
+The [absent divisor estimate](ABSENT_DIVISORS.md) proves that a
+positive proportion of eligible ternary splits have no neighboring
+divisor in the required interval at gap two. For products of the two
+smaller factors just above the square root, this proportion tends to
+one on dyadic intervals. Pairing the two orientations reduces the
+upper constant for the entire long term from 3.504 to 2.934, with
+2.887 sufficient in the signed test. These are analytic arguments
+on paper. Lean checks the finite interval and sieve inequalities.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1052,6 +1061,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/RoughSigns.lean` | extension | integral sign inequality, local Fourier and divisor factors and absolute sign error | 0 |
 | `BitstringSieve/OvertoneLedger.lean` | extension | divisor counts and a sufficient weighted criterion for prime pairs | 0 |
 | `BitstringSieve/SwitchedSemiprimes.lean` | extension | restricted semiprimes, determinant progression and finite sieve bound | 0 |
+| `BitstringSieve/AbsentDivisors.lean` | extension | empty divisor intervals, orthogonal local functions and a finite sieve bound | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
