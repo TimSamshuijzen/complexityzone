@@ -87,6 +87,7 @@ import BitstringSieve.OvertoneLedger
 import BitstringSieve.SwitchedSemiprimes
 import BitstringSieve.AbsentDivisors
 import BitstringSieve.WideDivisors
+import BitstringSieve.HitSplits
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1213,3 +1214,24 @@ run_cmd do
 #print axioms BitstringSieve.WideDivisors.scale_credit
 #print axioms BitstringSieve.WideDivisors.exceptional
 #print axioms BitstringSieve.WideDivisors.retained
+
+#print axioms BitstringSieve.HitSplits.prefix_completions
+#print axioms BitstringSieve.HitSplits.comparable
+#print axioms BitstringSieve.HitSplits.prefix_trans
+#print axioms BitstringSieve.HitSplits.kept_rosser
+#print axioms BitstringSieve.HitSplits.full
+#print axioms BitstringSieve.HitSplits.stopped
+#print axioms BitstringSieve.HitSplits.prefix_identity
+#print axioms BitstringSieve.HitSplits.majorant
+#print axioms BitstringSieve.HitSplits.restrict_main
+#print axioms BitstringSieve.HitSplits.once
+#print axioms BitstringSieve.HitSplits.multiplicity
+#print axioms BitstringSieve.HitSplits.live_le
+#print axioms BitstringSieve.HitSplits.transfer
+#print axioms BitstringSieve.HitSplits.test_range
+#print axioms BitstringSieve.HitSplits.test_zero
+#print axioms BitstringSieve.HitSplits.hit_bound
+#print axioms BitstringSieve.HitSplits.signed_cost
+#print axioms BitstringSieve.HitSplits.wide_target
+#print axioms BitstringSieve.HitSplits.modulus_slack
+#print axioms BitstringSieve.HitSplits.short_factor

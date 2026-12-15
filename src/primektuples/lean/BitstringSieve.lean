@@ -103,4 +103,5 @@ import BitstringSieve.OvertoneLedger
 import BitstringSieve.SwitchedSemiprimes
 import BitstringSieve.AbsentDivisors
 import BitstringSieve.WideDivisors
+import BitstringSieve.HitSplits
 import BitstringSieve.Audit
