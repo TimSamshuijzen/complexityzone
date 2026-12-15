@@ -173,7 +173,8 @@ for (const base of ["", "transfer"]) {
 }
 
 // ------------------------------------------------------------------ README summaries
-// Every paragraph of the two READMEs that links to a note, keyed by the first note it links.
+// Every paragraph of the two READMEs that links to a note, keyed by the first note it links,
+// with the folder its links are relative to.
 const summaries = {};
 for (const [file, base] of [
   ["README.md", ""],
@@ -188,7 +189,7 @@ for (const [file, base] of [
     if (target.startsWith("..")) continue;
     const id = target.slice(0, -3);
     if (id === "README" || id === "transfer/README") continue;
-    (summaries[id] ||= []).push(t);
+    (summaries[id] ||= []).push([t, base]);
   }
 }
 

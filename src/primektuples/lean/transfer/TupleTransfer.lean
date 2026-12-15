@@ -10,6 +10,9 @@ import TupleTransfer.ProductGain
 import TupleTransfer.MixedEstimate
 import TupleTransfer.TwinAdmissible
 import TupleTransfer.ReflectedTail
+import TupleTransfer.SixProducts
+import TupleTransfer.SixPenalty
+import TupleTransfer.SharedTest
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -162,3 +165,11 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.tail_six
 #print axioms TupleTransfer.Lower.Collision.reflected_tail
 #print axioms TupleTransfer.Lower.Collision.twins_of_reflected
+#print axioms TupleTransfer.Lower.Collision.six_products
+#print axioms TupleTransfer.Lower.Collision.six_pattern
+#print axioms TupleTransfer.Lower.Collision.second_twelfth
+#print axioms TupleTransfer.Lower.Collision.sharing_sieve
+#print axioms TupleTransfer.Lower.Collision.shared_tail_bound
+#print axioms TupleTransfer.Lower.Collision.short_survival
+#print axioms TupleTransfer.Lower.Collision.twins_of_quarter
+#print axioms TupleTransfer.Lower.Collision.twins_of_shared_mixed
