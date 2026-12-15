@@ -90,6 +90,7 @@ import BitstringSieve.WideDivisors
 import BitstringSieve.HitSplits
 import BitstringSieve.JointSieve
 import BitstringSieve.OrderedTrials
+import BitstringSieve.CompanionCounts
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1272,3 +1273,34 @@ run_cmd do
 #print axioms BitstringSieve.OrderedTrials.reflected
 #print axioms BitstringSieve.OrderedTrials.directed
 #print axioms BitstringSieve.OrderedTrials.both_orders
+
+#print axioms BitstringSieve.CompanionCounts.cell_bounds
+#print axioms BitstringSieve.CompanionCounts.width
+#print axioms BitstringSieve.CompanionCounts.regroup
+#print axioms BitstringSieve.CompanionCounts.gap
+#print axioms BitstringSieve.CompanionCounts.same_interval
+#print axioms BitstringSieve.CompanionCounts.trial_count
+#print axioms BitstringSieve.CompanionCounts.left_bound
+#print axioms BitstringSieve.CompanionCounts.right_bound
+#print axioms BitstringSieve.CompanionCounts.left_product
+#print axioms BitstringSieve.CompanionCounts.right_product
+#print axioms BitstringSieve.CompanionCounts.switch_count
+#print axioms BitstringSieve.CompanionCounts.direct_identity
+#print axioms BitstringSieve.CompanionCounts.marked_bound
+#print axioms BitstringSieve.CompanionCounts.companion_bound
+#print axioms BitstringSieve.CompanionCounts.isolated
+#print axioms BitstringSieve.CompanionCounts.semiprime_zero
+#print axioms BitstringSieve.CompanionCounts.trial_divisor
+#print axioms BitstringSieve.CompanionCounts.all_marks
+#print axioms BitstringSieve.CompanionCounts.top_two
+#print axioms BitstringSieve.CompanionCounts.filtered_bound
+#print axioms BitstringSieve.CompanionCounts.filtered_identity
+#print axioms BitstringSieve.CompanionCounts.cost_identity
+#print axioms BitstringSieve.CompanionCounts.interval
+#print axioms BitstringSieve.CompanionCounts.filtered_interval
+#print axioms BitstringSieve.CompanionCounts.upper_identity
+#print axioms BitstringSieve.CompanionCounts.row_identity
+#print axioms BitstringSieve.CompanionCounts.score_bounds
+#print axioms BitstringSieve.CompanionCounts.lower_bound
+#print axioms BitstringSieve.CompanionCounts.supply
+#print axioms BitstringSieve.CompanionCounts.interval_gap

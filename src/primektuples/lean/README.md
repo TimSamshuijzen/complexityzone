@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1634 |
-| Proved completely (no `sorry`) | 1634 |
+| Theorems in the project | 1674 |
+| Proved completely (no `sorry`) | 1674 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -155,6 +155,14 @@ products are at most the endpoint. At $10^9$ the full sum is negative,
 but its restriction to the lower half certifies 755,267 eligible pairs.
 The estimates for the long part of this mixed third moment are on
 paper. Positivity at unbounded cutoffs remains open.
+
+The [companion counts](COMPANION_COUNTS.md) reduce the false cost
+of marks on semiprimes. They combine separate short divisor sums on
+cofactor intervals. At $10^9$ and width 21 the full-window bound
+gives 1,856,820 eligible pairs. Lean proves the finite lower bound
+and the error estimate in terms of collisions. For logarithmic width
+the paper argument bounds this error by $O(X/\log^3 X)$ at gap two.
+The sign at unbounded cutoffs remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1094,6 +1102,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/HitSplits.lean` | extension | Rosser sieve prefixes, two prime ranges, and the signed bound for nonempty divisor sets | 0 |
 | `BitstringSieve/JointSieve.lean` | extension | local trial cutoffs, semiprime cancellation, and the binary weight | 0 |
 | `BitstringSieve/OrderedTrials.lean` | extension | ordered complements, a short upper bound for mixed triples, and reflection | 0 |
+| `BitstringSieve/CompanionCounts.lean` | extension | separating marks on cofactor intervals, two-sided bounds and the collision error | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

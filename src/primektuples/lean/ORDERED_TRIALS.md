@@ -281,6 +281,11 @@ pairs of marks without testing $af_1f_2>X$ directly. Simply removing
 all semiprime marks by asking if $t/f$ is prime would add another
 primality condition to the short sum.
 
+[The companion-count estimate](COMPANION_COUNTS.md) subsequently
+separates the two short counts on cofactor intervals. At $10^9$ and
+width 21 it removes at least 91% of the semiprime mark weight and
+gives a positive full-window score.
+
 ### Reproducing the checks
 
 From the Lean directory run `lake build` for the project audit.

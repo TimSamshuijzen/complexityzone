@@ -71,6 +71,37 @@ theorem regroup (hw : ∀ i ∈ S, w i ≤ 4) (hg : ∀ i ∈ S, g i ≤ 1) :
   exact ⟨sum_le_sum fun j _ => (h j).1, sum_le_sum fun j _ => (h j).2,
          sum_le_sum fun _ _ => min_le_left _ _⟩
 
+/-- Count ordered pairs of different rows with the same label. -/
+def collisions := grouped S (fun _ => 0) (fun _ => 0) key (fun _ _ N => N*(N-1))
+
+theorem gap (hg : ∀ i ∈ S, g i ≤ 1) :
+    ceilSum S w g key ≤ floorSum S w g key + 2 * collisions S key := by
+  unfold ceilSum floorSum collisions grouped
+  rw [mul_sum,← sum_add_distrib]
+  refine sum_le_sum fun j _ => ?_
+  let T := S.filter fun i => key i = j
+  let G := ∑ i ∈ T, g i
+  have hG : G ≤ T.card := by
+    calc
+      _ ≤ ∑ _i ∈ T, 1 := sum_le_sum fun i hi => hg i (mem_filter.mp hi).1
+      _ = T.card := by simp
+  have h : 4*G*(T.card-G) ≤ 2*(T.card*(T.card-1)) := by
+    rcases lt_or_ge T.card 2 with hh|hh
+    · interval_cases T.card <;> interval_cases G <;> decide
+    have hm : 4*G*(T.card-G) ≤ T.card*T.card := by
+      have he := Nat.sub_add_cancel hG
+      have hsq := congrArg (fun x : ℕ => x*x) he
+      dsimp only at hsq
+      have aux (x y : ℕ) : 4*x*y ≤ (y+x)*(y+x) := by
+        rcases le_total x y with h|h
+        · obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le h; nlinarith
+        · obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le h; nlinarith
+      exact (aux _ _).trans_eq hsq
+    refine hm.trans ?_
+    have he : T.card ≤ 2*(T.card-1) := by omega
+    nlinarith [Nat.mul_le_mul_left T.card he]
+  exact (width hG).trans (Nat.add_le_add_left h _)
+
 theorem same_interval {D k l : ℕ} (hD : 0 < D) (h : k / D = l / D) :
     k < l + D ∧ l < k + D := by
   have hk := Nat.lt_div_mul_add (a := k) hD
@@ -377,7 +408,7 @@ theorem row_identity (m t : ℕ) :
 
 def base (g : ℕ) :=
   shortTotal S g X +
-    ((∑ n ∈ S, original X n (n+g)) : ℤ) + ((∑ n ∈ S, original X (n+g) n) : ℤ)
+    ((∑ n ∈ S, original X n (n+g) : ℕ) : ℤ) + ((∑ n ∈ S, original X (n+g) n : ℕ) : ℤ)
 
 def score (g : ℕ) : ℤ :=
   let T := fun n => n+g
@@ -406,12 +437,15 @@ theorem score_bounds {g : ℕ}
   have h₄ := (interval S D X T id (u := u) fun n hn =>
     ⟨(hr n hn).1,(hr n hn).2.1,(hr n hn).2.2.1⟩).2
   have he : base S X g = localTotal S g +
-      ((∑ n ∈ S, longCost X n (n+g)) : ℤ) + ((∑ n ∈ S, longCost X (n+g) n) : ℤ) := by
+      ((∑ n ∈ S, longCost X n (n+g) : ℕ) : ℤ) + ((∑ n ∈ S, longCost X (n+g) n : ℕ) : ℤ) := by
     unfold base shortTotal localTotal
     simp only [Nat.cast_sum, ← sum_add_distrib]
     exact sum_congr rfl fun n _ => row_identity X n (n+g)
+  have hup := (min_le_left _ (upperCost S D X id T + upperCost S D X T id)).trans
+    (Nat.add_le_add h₁.2 h₂.2)
+  have hlo := le_min (Nat.add_le_add h₁.1 h₂.1) (Nat.add_le_add h₃ h₄)
   unfold score
-  dsimp only [T,id,original] at *
+  dsimp only [T,id] at *
   constructor
   · unfold base original
     omega
@@ -431,5 +465,13 @@ theorem supply {g : ℕ} (A : ℕ → Finset ℕ) (W endpt : ℕ → ℕ)
   intro b
   obtain ⟨u,hu,ht⟩ := hpos b
   exact ⟨u,hu,ht.trans_le (score_bounds (A u) (W u) (endpt u) (h u)).2⟩
+
+theorem interval_gap :
+    upperCost S D X M T ≤ lowerCost S D X M T +
+      4 * collisions (rows S T) (label D T) := by
+  have h := gap (rows S T) (fun z => left X (M z.1) (T z.1) z.2)
+    (fun z => right (T z.1) z.2) (label D T) (fun _ _ => right_bound _ _)
+  unfold upperCost lowerCost
+  omega
 
 end BitstringSieve.CompanionCounts

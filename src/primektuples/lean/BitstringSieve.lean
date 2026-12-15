@@ -106,4 +106,5 @@ import BitstringSieve.WideDivisors
 import BitstringSieve.HitSplits
 import BitstringSieve.JointSieve
 import BitstringSieve.OrderedTrials
+import BitstringSieve.CompanionCounts
 import BitstringSieve.Audit
