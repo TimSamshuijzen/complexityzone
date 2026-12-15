@@ -273,11 +273,11 @@ $$
 $$
 
 Indeed each occurrence with $t$ hits appears in $7-t$ of these
-counts. The formal tail estimate retains only $M_6=M$. A lower
+counts. The first tail estimate retains only $M_6=M$. A lower
 bound for the smaller hit counts would recover some of the lost
 credit. This requires information about the actual phases.
 
-There is a useful two-term corollary on paper. Keep $M_5$ as well
+There is a useful two-term corollary. Keep $M_5$ as well
 as $M_6$ in the preceding sum. Since all the omitted counts are
 nonnegative, the same proof gives
 
@@ -290,10 +290,12 @@ eventually. The [hit-count scan](../checks/reflected_hits.csv) finds
 $M_5=969,894$. Using $(M_6+M_5)/12$ raises the threshold to 2.08611%.
 The original short sum lies below this threshold at all six endpoints,
 with a margin of only 0.02083 percentage points at $10^9$.
-The filtered sum exceeds it at all six. This refinement is a hand
-deduction from the cubic payment. The Lean theorem above uses $M_6$
-alone. Neither finite comparison establishes the short estimate
-at arbitrarily large cutoffs.
+The filtered sum exceeds it at all six.
+[`second_twelfth`](TupleTransfer/SixPenalty.lean) proves this
+refinement in Lean. The [six-hit analysis](SHARING.md) also
+shares credit across different pairs at a start and extends the
+checks through $10^{10}$. Neither finite comparison establishes
+the short estimate at arbitrarily large cutoffs.
 
 ### Reproduction
 

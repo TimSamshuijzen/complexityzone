@@ -84,6 +84,12 @@ and a uniform $O(L/\log^2 L)$ bound in windows of length $L$ through
 depth at least $L$. If $M$ counts ordered mixed occurrences above
 $x^{9/10}$, the signed tail is eventually at most $0.0264R-M/12$.
 
+The [six-hit analysis](SHARING.md) sharpens that ceiling to
+$0.0264R-(2M-N_6)/12$, where $N_6$ counts ordered mixed occurrences
+with exactly six hits. A separate recovery inequality retains
+the same short sum and increases its allowance to
+$0.0136R+M/4+11N_6/12$. The unbounded short-sum estimate remains open.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

@@ -169,6 +169,9 @@ give a stronger version. With $M$ the ordered mixed count above
 $x^{9/10}$, [`reflected_tail`](TupleTransfer/ReflectedTail.lean)
 proves $T_{0.9}\le 0.0264R-M/12$ eventually. Thus $M/12$ can be
 added to the right side of the sufficient short-product estimate.
+The [six-hit analysis](SHARING.md) improves the original tail
+bound further and derives a stronger test by sharing credit across
+pairs while keeping the short sum fixed.
 
 ## Why the sample signs need care
 

@@ -101,6 +101,11 @@ The maximum occupancy of that progression bounds the intersection.
 Every ordered mixed occurrence above `x^(9/10)` also improves the
 signed upper bound by at least 1/12.
 
+The [six-hit analysis](transfer/SHARING.md) shows that the large
+pairs at such a start share a prime. Keeping the original short
+sum and sharing unused credit across pairs guarantees at least
+1/4 per ordered mixed tail occurrence and 7/6 at six hits.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
