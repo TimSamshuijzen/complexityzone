@@ -391,20 +391,12 @@ no witness. The following comparison keeps the full sample fixed.
 | 760 | 5,807,310 | 466 | 22,549,322 | 15,076,754 | −150,965 |
 | 6,080 | 5,834,415 | 8 | 23,113,358 | 15,125,675 | −199,886 |
 
-The next estimate should account for localization. For instance, with
-$W_C=\sum_{i\in C}W_i$ and $T_C=\sum_{i\in C}T_i$, the gain over
-the old score from the mark filter alone is exactly
-
-$$
- 3\sum_C [W_C-4T_C]_+ .
-$$
-
-Even restricting this sum to groups with $T_C=0$ gives a valid
-gain. At width 21 these empty groups already suffice at $10^9$.
-An estimate from below for their total mark mass together with
-control of the old score at unbounded cutoffs would be useful.
-The collision bound controls the error of the comparison. It
-does not by itself estimate either of those main terms.
+The [empty-group estimate](EMPTY_GROUPS.md) takes up the question
+of controlling $3\sum_{T_C=0}W_C$ together with the old score.
+At width 21 these groups alone supply 5,770,578 units at $10^9$.
+The new argument describes the two remaining costs exactly, then
+bounds them and the losses in the local binary table using further
+separate counts.
 
 ## 7. Verification
 
@@ -425,10 +417,12 @@ does not by itself estimate either of those main terms.
 
 In the CSV, `base` is $C_{\rm loc}$, `semi` and `exposed` are the
 original and exposed semiprime weights, `kept` is $M_*$, `filtered` is
-$H_*$, and `lower` and `upper` bound $U$. The last three columns count
+$H_*$, and `lower` and `upper` bound $U$. The columns `collisions`, `active` and `mixed` count
 unordered collisions, groups with $G_C>0$, and groups with
 $0<G_C<N_C$, respectively. Exposed weight is a diagnostic upper
-bound. It is not the exact charge allocated to semiprimes.
+bound. It is not the exact charge allocated to semiprimes. See
+[the follow-up](EMPTY_GROUPS.md#7-verification-and-open-question)
+for the appended columns.
 
 To regenerate from `checks`, allow about 1 GB of memory at the
 largest endpoint. A single endpoint may also be supplied as an

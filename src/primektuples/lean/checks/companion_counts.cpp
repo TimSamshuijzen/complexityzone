@@ -82,6 +82,7 @@ struct Cell {
 
 struct Table {
     I width, lo=0, hi=0, kept=0, exposed=0, collisions=0, active=0, mixed=0;
+    I recovery_lo=0, blocked_lo=0, prime_lo=0;
     I empty=0, mixed_pairs=0, blocked_cap=0, prime_hi=0, recovery_hi=0;
     I credit_lo=0, credit_hi=0, credit=0;
     std::vector<std::array<Cell,2>> cells;
@@ -99,10 +100,15 @@ struct Table {
         kept+=3*cost;
         if (c.top) {
             exposed+=3*c.semi;
+            blocked_lo+=3*std::max(I(0), c.w-2*c.top);
             blocked_cap+=3*std::min(c.w,2*(c.n-c.top));
         } else empty+=3*c.w;
         mixed_pairs+=c.top*(c.n-c.top);
-        if (c.prime) prime_hi+=2*upper;
+        if (c.prime) {
+            prime_hi+=2*upper;
+            prime_lo+=2*lower;
+        }
+        recovery_lo+=c.recovery.low(c.n,48);
         recovery_hi+=c.recovery.high(48);
         credit_lo+=2*c.D.low(c.n,3)+6*c.B.low(c.n,3)+18*c.F.low(c.n,1);
         credit_hi+=2*c.D.high(3)+6*c.B.high(3)+18*c.F.high(1);
@@ -145,6 +151,11 @@ struct Table {
         assert(z.actual<=improved && improved<=z.old);
         I residual=z.unmatched+z.false_recovery;
         I gain_floor=z.old-z.composite-prime_hi-recovery_hi-blocked_cap;
+        I unmatched_lo=z.composite-(hi-prime_hi);
+        I restored=z.base-z.old+empty+blocked_lo+unmatched_lo+recovery_lo+credit_lo;
+        assert(0<=unmatched_lo && unmatched_lo<=z.unmatched);
+        assert(recovery_lo<=z.false_recovery && empty+blocked_lo<=z.unnecessary);
+        assert(z.base-z.old+empty<=restored && restored<=3*z.pairs);
         assert(credit==3*z.pairs-z.base+z.actual);
         assert(credit_lo<=credit && credit<=credit_hi);
         assert(z.old==z.actual+z.unnecessary+residual);
@@ -159,7 +170,9 @@ struct Table {
                   << active << ',' << mixed << ',' << empty << ',' << z.unnecessary
                   << ',' << z.unmatched << ',' << z.false_recovery << ',' << mixed_pairs
                   << ',' << blocked_cap << ',' << prime_hi << ',' << recovery_hi << ','
-                  << gain_floor << ',' << credit_lo << ',' << credit_hi << '\n';
+                  << gain_floor << ',' << credit_lo << ',' << credit_hi << ','
+                  << prime_lo << ',' << recovery_lo << ',' << blocked_lo << ','
+                  << unmatched_lo << ',' << restored << '\n';
     }
 };
 
@@ -278,7 +291,10 @@ void scan(I x) {
 }
 
 int main(int argc, char **argv) {
-    std::cout << "x,end,width,N,base,U,H,semi,exposed,kept,filtered,lower,upper,score,collisions,active,mixed,empty,unnecessary,unmatched,false_recovery,mixed_pairs,blocked_cap,prime_hi,recovery_hi,gain_floor,credit_lo,credit_hi\n";
+    std::cout << "x,end,width,N,base,U,H,semi,exposed,kept,filtered,lower,upper,score,"
+                 "collisions,active,mixed,empty,unnecessary,unmatched,false_recovery,"
+                 "mixed_pairs,blocked_cap,prime_hi,recovery_hi,gain_floor,credit_lo,"
+                 "credit_hi,prime_lo,recovery_lo,blocked_lo,unmatched_lo,restored\n";
     if (argc==2) {
         I x=std::stoll(argv[1]);
         if (x<100 || x>1000000000) return 1;

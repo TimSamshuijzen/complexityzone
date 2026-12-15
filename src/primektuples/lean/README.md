@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1674 |
-| Proved completely (no `sorry`) | 1674 |
+| Theorems in the project | 1694 |
+| Proved completely (no `sorry`) | 1694 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -163,6 +163,15 @@ gives 1,856,820 eligible pairs. Lean proves the finite lower bound
 and the error estimate in terms of collisions. For logarithmic width
 the paper argument bounds this error by $O(X/\log^3 X)$ at gap two.
 The sign at unbounded cutoffs remains open.
+
+The [empty-group estimate](EMPTY_GROUPS.md) couples the gain to the old
+score and isolates two residual costs. At $10^9$ the empty groups
+alone add 5,770,578 units. With further corrections from separate
+counts, the new bound gives **3,002,194 eligible pairs**. For gap two
+and logarithmic width the corrected score differs from three times the
+eligible pair count by $O(X/\log^3 X)$ on paper. This leaves the
+main lower estimate open. Lean proves the finite cost identity, group
+bounds and the decomposition of the negative cells.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1103,6 +1112,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/JointSieve.lean` | extension | local trial cutoffs, semiprime cancellation, and the binary weight | 0 |
 | `BitstringSieve/OrderedTrials.lean` | extension | ordered complements, a short upper bound for mixed triples, and reflection | 0 |
 | `BitstringSieve/CompanionCounts.lean` | extension | separating marks on cofactor intervals, two-sided bounds and the collision error | 0 |
+| `BitstringSieve/EmptyGroups.lean` | extension | empty-group gain, exact costs, control of the old score and five-type credits | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
