@@ -70,7 +70,9 @@ $$
 The preceding bound was $3.504$. The signed prime-pair test needs
 only a cost allowance of $2.887$ on the same scale. Section 7
 separates the savings from the linear sieve, the missing divisors
-and the pairing argument. The sign required for infinitely many
+and the pairing argument. The [subsequent estimate](HIT_SPLITS.md#6-the-signed-constant)
+reduces these two constants to $2.453$ and $2.409$, respectively.
+The sign required for infinitely many
 twins remains open.
 
 [Lean](BitstringSieve/AbsentDivisors.lean) checks the finite interval

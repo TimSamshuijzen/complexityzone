@@ -623,10 +623,8 @@ $$
  \limsup (S-E)/\mathcal N<2.879 ,
 $$
 
-where the right side combines signs. This would save more than
-$2(0.752-0.710-0.038)=0.008$ in the
-[earlier upper constant](ABSENT_DIVISORS.md#final-constants).
-The premise remains to be proved. A possible next step is to
-retain the condition that $(ab+\epsilon)/e$ is a product of two
-primes in (10). The proof there drops this condition after
-identifying the point.
+where the right side combines signs. The [full-size upper sieve](HIT_SPLITS.md)
+now proves the premise with $0.627$ in place of $0.710$. In fact
+$Q_W+B\le T_W$ pointwise, so the stronger estimate for all eligible
+splits already includes the reverse compensation. The same sieve
+on the complementary region gives the signed constant $2.409$.

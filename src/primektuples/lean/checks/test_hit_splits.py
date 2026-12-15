@@ -130,7 +130,7 @@ def check_splits():
                     if 2 <= t-eps <= X:
                         neighbors[eps].append((t-eps, k))
 
-    count = live = excess = 0
+    count = live = 0
     for eps, rows in neighbors.items():
         total = covered = 0
         for m, k in rows:
@@ -138,7 +138,6 @@ def check_splits():
             hits = sum(t*k > X and t*t < m for t in map(prod, subsets(fp))) if fp else 0
             count += int(bool(fp))
             live += int(hits > 0)
-            excess += max(0, hits-1)
             covered += int(hits > 0)
             val = prod(sum(sign for q, sign in part.items() if m % q == 0) for part in (a, b))
             assert val >= int(bool(fp)) >= int(hits > 0)
@@ -153,10 +152,29 @@ def check_splits():
         print('Gap', eps, 'before sieve', len(rows), 'majorant', total, 'with hits', covered)
     assert count == int(row['eligible'])
     assert count-live == int(row['absent'])
-    print('Multiple hits above the first', excess)
+    assert factors(101**2*17) == []
+    assert live == 191
+
+
+def check_three_hits():
+    # A single eligible split, three distinct witnesses, no slack from
+    # rounding the endpoint or accidentally including a large divisor.
+    X = 10**7+2
+    c, d, e = 31, 241, 1171
+    k = c*d
+    ps = (37, 41, 73, 79)
+    m = prod(ps)
+    assert m+2 == k*e and 1 < c < d < e < k and k*e <= X
+    assert X**2 < e**5 and e**15 <= X**7
+    for p in (c, d, e, *ps):
+        assert p**5 > X and all(p % a for a in range(2, isqrt(p)+1))
+    hits = [a for a in range(1, isqrt(m-1)+1) if m % a == 0 and a*k > X and a**5 > X**2]
+    assert hits == [1517, 2701, 2923]
+    print('One split at x = 10^7, witnesses', hits)
 
 
 if __name__ == '__main__':
     check_weights()
     check_splits()
+    check_three_hits()
     certify()

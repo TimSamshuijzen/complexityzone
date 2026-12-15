@@ -137,6 +137,16 @@ in a specified size range are removable. The combined lower bound
 has scale $X^{0.9781}/\log^2 X$, below the scale needed to improve
 the signed constant. The analytic estimates are on paper.
 
+The [bound for splits with at least one hit](HIT_SPLITS.md)
+uses the smallest prime of a balanced split and Pascadi's distribution
+estimate. On the full range of member sizes the upper constant for
+the wider band is below 0.627 per sign, even counting every eligible
+split. Applying this sieve across all balanced splits and keeping
+the sharper divisor test near the square root reduces the signed
+constant from 2.887 to 2.409 and the raw constant from 2.934 to
+2.453. Lean checks the finite sieve and counting arguments. The
+distribution and asymptotic estimates are on paper.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
@@ -1072,6 +1082,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/SwitchedSemiprimes.lean` | extension | restricted semiprimes, determinant progression and finite sieve bound | 0 |
 | `BitstringSieve/AbsentDivisors.lean` | extension | empty divisor intervals, orthogonal local functions and a finite sieve bound | 0 |
 | `BitstringSieve/WideDivisors.lean` | extension | exact reverse double hits, simultaneous charge removal for balanced triples and exceptional sets | 0 |
+| `BitstringSieve/HitSplits.lean` | extension | Rosser sieve prefixes, two prime ranges, and the signed bound for nonempty divisor sets | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

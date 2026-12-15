@@ -403,6 +403,40 @@ Each such double has no forward hit. Thus $Q_W+B_{\rm rev}\le T_W$
 pointwise. Adding a separate upper estimate for $B_{\rm rev}$ to
 the new bound for $T_W$ would pay for the same split twice.
 
+### Almost every individual largest part
+
+There is also a local version retaining the full range of member
+sizes. Fix a sign and let $T_e^*,Q_e^*,B_e^*$ be the corresponding
+counts for one rough squarefree $e\in W$. For any fixed $\tau,A>0$,
+outside $O_{\tau,A}(R/L^A)$ exceptions in each $(R,2R]\cap W$,
+
+$$
+ Q_e^*+B_e^*\le T_e^*\le
+ \left(\frac{10}{3}P(1-\log e/L)+\tau\right)
+ \frac{\mathfrak S X}{eL^2} .
+$$
+
+Indeed restrict $e$ to any subset of the block. This only changes
+$\beta_j$ in Section 2, whose bound is unchanged. For an individual
+$e$ put $s=1-\log e/L$. Counting prime pairs $c<d$ with $cd\le X/e$
+before testing the neighbor gives the upper estimate
+$(P(s)+o(1))X/(eL)$, uniformly for $8/15\le s<3/5$, by the same
+reciprocal sum over $c$ as above. The part with $t<X/L^{20}$
+costs $O(X/(eL^{20}))$ per $e$. In the outer boxes the top product
+endpoint grows by at most $(1+\eta)^3$, and the extra pairs near
+the diagonal have both primes $O(\sqrt{X/e})$, hence contribute
+$O(X/(eL^2))$ before sieving. These estimates are uniform even
+when the chosen subset is sparse.
+
+Choose the fixed parameters so the main upper coefficient is
+at most $(10/3)P(s)+\tau/2$. By (9)
+the total additional error is $O_{\tau,J'}(X/L^{J'})$ for any
+fixed $J'$. Apply the estimate to the subset of failures. Each
+failure consumes at least a constant times $\tau X/(RL^2)$
+of this error, so $J'>A+2$ suffices. This argument uses a
+distribution theorem for an average over the chosen subset.
+It does not assert uniform distribution for one fixed $e$.
+
 ## 6. The signed constant
 
 For the full ordered region the unsieved coefficient in (3) is
@@ -516,6 +550,21 @@ The certified bounds, rounded outwards, are
 | $2KJ$ | 2.423884 |
 | Signed expression in (10) | 2.408750 |
 | Raw expression including $r_{44}$ | 2.452369 |
+
+For a finite check, the script tests all 128 subsets of seven
+primes at ten sieve levels, including equality cases in the prefix
+condition. It independently enumerates the splits at $x=10^6$.
+There are 6,564 splits per sign before testing the neighbor. The
+two product majorants with test levels 125 and 2,197 total 1,691
+and 1,715 for signs $-2$ and $2$ respectively. The signed expansion
+reproduces both totals exactly. The corresponding counts of splits
+with hits are 99 and 92, agreeing in sum with the difference of the
+[earlier eligible and absent columns](checks/wide_divisors.csv).
+These finite tests make no assumption on the size of the discrepancy.
+
+At $x=10^7$ the split $t=31\cdot241\cdot1171=8748541$ has
+$m=37\cdot41\cdot73\cdot79=8748539$. The three witnesses are
+$1517,2701,2923$. The split contributes one to $Q_W$.
 
 From `checks` run
 
