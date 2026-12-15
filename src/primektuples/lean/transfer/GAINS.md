@@ -260,6 +260,11 @@ This would suffice since $D_{\rm large}\le D_0$. Mixed assignments still have
 to be counted in these cells, including the ones that also contain
 a start with $m=pq$.
 
+The [signed product estimates](SIGNED.md) now bound the contribution
+from $pq>x^{9/10}$ unconditionally. They also show that forced
+products on a single member have a large effect at the sampled
+cutoffs even though their contribution is asymptotically negligible.
+
 From [the checks directory](../checks), run
 
 ```sh

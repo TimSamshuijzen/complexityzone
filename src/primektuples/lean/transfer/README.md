@@ -72,6 +72,18 @@ At the earlier cutoff $\lfloor x^{2/25}\rfloor$, short products of
 two and three primes give a gain of at least $R/1400$ eventually
 for every admissible pair, where $R$ counts starts at that cutoff.
 
+The [signed product estimates](SIGNED.md) prove that the part from
+$pq>x^{9/10}$ is eventually at most $0.0264R$ at the fifth root.
+The signed estimate for the other terms remains open. Deleting the
+credits from forced products on a single member costs $o(R)$, even
+when the second prime ranges all the way up to the square root.
+
+For twins, [reflection of mixed intersections](REFLECTION.md) gives
+an exact count, a maximum over phases with a finite stopping rule,
+and a uniform $O(L/\log^2 L)$ bound in windows of length $L$ through
+depth at least $L$. If $M$ counts ordered mixed occurrences above
+$x^{9/10}$, the signed tail is eventually at most $0.0264R-M/12$.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

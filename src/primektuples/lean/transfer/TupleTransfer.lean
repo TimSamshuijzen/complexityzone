@@ -7,6 +7,9 @@ import TupleTransfer.DegreeBarrier
 import TupleTransfer.ForcedGap
 import TupleTransfer.ConditionedTest
 import TupleTransfer.ProductGain
+import TupleTransfer.MixedEstimate
+import TupleTransfer.TwinAdmissible
+import TupleTransfer.ReflectedTail
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -146,3 +149,16 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.power_gain
 #print axioms TupleTransfer.Lower.Collision.product_gain_bounds
 #print axioms TupleTransfer.Lower.Collision.twins_of_products
+#print axioms TupleTransfer.Lower.Collision.tail_88
+#print axioms TupleTransfer.Lower.Collision.tail_90
+#print axioms TupleTransfer.Lower.Collision.mixed_uniform
+#print axioms TupleTransfer.Lower.Collision.twins_of_mixed
+#print axioms TupleTransfer.Lower.Collision.rhoTwo_iff
+#print axioms TupleTransfer.Lower.Collision.rhoTwo_stable
+#print axioms TupleTransfer.Lower.Collision.folded_count
+#print axioms TupleTransfer.Lower.Collision.three_slots
+#print axioms TupleTransfer.Lower.Collision.mixed_log
+#print axioms TupleTransfer.Lower.Collision.mixed_sandwich
+#print axioms TupleTransfer.Lower.Collision.tail_six
+#print axioms TupleTransfer.Lower.Collision.reflected_tail
+#print axioms TupleTransfer.Lower.Collision.twins_of_reflected

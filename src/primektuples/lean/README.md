@@ -90,6 +90,17 @@ initial cutoff of at least two. For every fixed admissible pair at
 least 1/1400 of the starting count. A positive proportion at the
 fifth-root cutoff remains open.
 
+The [signed product estimates](transfer/SIGNED.md) bound the contribution
+from products above `x^(9/10)` by 2.64% of the starting count for every
+sufficiently large cutoff. The remaining estimate includes single hits
+and products at most `x^(9/10)`.
+
+For twins, [reflection of mixed intersections](transfer/REFLECTION.md)
+counts both assignments of a pair of trial primes in a single progression.
+The maximum occupancy of that progression bounds the intersection.
+Every ordered mixed occurrence above `x^(9/10)` also improves the
+signed upper bound by at least 1/12.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
