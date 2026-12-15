@@ -253,3 +253,8 @@ lose essential information. It discards the requirement that all
 deletions arise from those same translated integers. A useful next
 estimate would constrain the joint counts of starts deleted at $p$
 and starts still alive after $p$.
+
+The [partner counts](COLLISIONS.md) implement this comparison using
+coprimality of the translated tuples. They give a two-sided estimate
+for the logarithmic loss of survivors and a separate test that needs
+only one favorable comparison in each class outside an exceptional set.

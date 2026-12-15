@@ -1,6 +1,7 @@
 import TupleTransfer.Grid
 import TupleTransfer.DyadicTails
 import TupleTransfer.SquareTest
+import TupleTransfer.PartnerTest
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -83,3 +84,21 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Segment.square_survival
 #print axioms TupleTransfer.Lower.pair_square_test
 #print axioms TupleTransfer.Lower.twins_of_square
+#print axioms TupleTransfer.Lower.Collision.separated
+#print axioms TupleTransfer.Lower.Collision.shared_bound
+#print axioms TupleTransfer.Lower.Collision.log_bound
+#print axioms TupleTransfer.Lower.Collision.twins_of_collisions
+#print axioms TupleTransfer.Lower.Collision.pair_full_count
+#print axioms TupleTransfer.Lower.Collision.replacement_survives
+#print axioms TupleTransfer.Lower.Collision.replacement_lower
+#print axioms TupleTransfer.Lower.Collision.exchange_bound
+#print axioms TupleTransfer.Lower.Collision.exchange_upper
+#print axioms TupleTransfer.Lower.Collision.finite_near_limit
+#print axioms TupleTransfer.Lower.Collision.tuples_of_exchange
+#print axioms TupleTransfer.Lower.Collision.pair_exchange_survival
+#print axioms TupleTransfer.Lower.Collision.twins_of_saving
+#print axioms TupleTransfer.Lower.Collision.pair_finite_window
+#print axioms TupleTransfer.Lower.Collision.one_witness
+#print axioms TupleTransfer.Lower.Collision.partner_bound
+#print axioms TupleTransfer.Lower.Collision.twins_of_partners
+#print axioms TupleTransfer.Lower.Collision.forced_exceptions

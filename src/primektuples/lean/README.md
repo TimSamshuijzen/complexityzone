@@ -58,6 +58,12 @@ threshold-two estimate for pairs. It also identifies which rates of
 decay of the weighted sums preclude extinction in a real-valued model
 on the same sequence of primes.
 
+The [arithmetic comparison at each prime](transfer/COLLISIONS.md)
+counts partners of a deleted start that share exactly the prime of
+deletion and partners that survive it. Lean bounds the remaining
+population using these counts. The notes give explicit sufficient
+estimates for any fixed admissible pair, including twins.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth

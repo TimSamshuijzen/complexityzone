@@ -38,6 +38,13 @@ threshold now has an explicit sufficient tolerance. A separate series
 test identifies the exact limit of a model using real-valued counts
 with the same prime frequencies.
 
+The [comparison of deleted and surviving starts](COLLISIONS.md) counts
+two kinds of partners of a start first deleted at a prime. It bounds
+the loss of survivors in terms of these counts. One favorable comparison
+can control a whole residue class. For each admissible pair, finiteness
+would force a quantitative lower bound on the number of starts in classes
+where every comparison fails.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.
