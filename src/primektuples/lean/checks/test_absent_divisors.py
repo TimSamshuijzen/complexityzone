@@ -69,8 +69,72 @@ def certify():
     assert signed < Q(2887, 1000)
 
 
+def check_pairs(x):
+    """Check both pointwise inequalities even after removing every permitted zero."""
+    from math import isqrt
+    X = x+2
+    u = int(X**0.2)
+    assert u**5 <= X < (u+1)**5
+    least = list(range(X+1))
+    for p in range(2, isqrt(X)+1):
+        if least[p] == p:
+            for j in range(p*p, X+1, p):
+                least[j] = min(least[j], p)
+
+    def desc(m):
+        ds = [1]
+        factors = []
+        n = m
+        while n > 1:
+            p = least[n]
+            if p <= u or (factors and factors[-1] == p):
+                return None
+            factors.append(p)
+            ds += [p*d for d in ds]
+            n //= p
+        small = [d for d in ds if 1 < d and d*d < m]
+        triples = [(c*d, m//(c*d)) for c in factors for d in factors
+                   if c < d < m//(c*d)]
+        assert (len(small), len(triples)) == [(0, 0), (1, 0), (3, 1), (7, 6)][len(factors)-1]
+        return len(factors), small, triples
+
+    count = raw = signed = long = 0
+    for m in range(3, x+1, 2):
+        if min(least[m], least[m+2]) <= u:
+            continue
+        left, right = desc(m), desc(m+2)
+        if not left or not right:
+            continue
+        count += 1
+        i, j = sorted((left[0], right[0]))
+        cost = basic = restored = 0
+        for (_, small, _), (kind, _, triples) in [(left, right), (right, left)]:
+            for k, e in triples:
+                hits = sum(a*k > X for a in small)
+                cost += hits
+                if e >= k:
+                    assert hits == 0
+                    continue
+                remove = (e**15 > X**7 and hits == 0)
+                basic += int(not (remove and kind == 3))
+                restored += int(not remove)
+        slack = {(1, 3): 1, (3, 4): 6, (4, 4): 36}.get((i, j), 0)
+        A, B = len(left[1]), len(left[2])
+        C, D = len(right[1]), len(right[2])
+        assert int(i == j == 1) == 1-A-C+B+D+A*C-A*D-B*C+slack
+        assert cost <= basic+3*(i == j == 4)
+        assert cost-slack <= restored
+        raw += basic+3*(i == j == 4)
+        signed += restored
+        long += cost
+    print('Paired test', x, 'starts', count, 'long', long, 'raw cap', raw, 'signed cap', signed)
+    return long
+
+
 if __name__ == '__main__':
     for p in range(2, 60):
         if all(gcd(p, j) == 1 for j in range(2, p)):
             local(p)
+    for x, expected in ((10**4, 8), (10**5, 78), (10**6, 662)):
+        assert check_pairs(x) == expected
     certify()
