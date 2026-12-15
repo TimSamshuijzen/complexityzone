@@ -237,7 +237,7 @@ $\pi_H(x)(\log x)^2/x\ge P_H/100$.
 The two tests use different starting cutoffs and denominators.
 The finite scan measures only the fixed-set cubic test.
 
-## Next arithmetic estimate to investigate
+## Conditioning on two obstructing primes
 
 One way to group the signed error is to condition on two hits.
 Write $d_{pq}=|A_p\cap A_q|-Rf_pf_q$ and consider
@@ -261,5 +261,6 @@ This suggests estimating the bracket jointly on ranges of $pq$.
 An unusually large double intersection reduces the error through
 the second term. The question is whether the conditional count at
 the third prime offsets that reduction. The sum still requires a
-new arithmetic bound. This last regrouping is a research suggestion
-outside the Lean development.
+new arithmetic bound. The [follow-up proof](CONDITIONING.md)
+formalizes this regrouping, optimizes the coefficients locally
+and gives a second test with fewer intersections.

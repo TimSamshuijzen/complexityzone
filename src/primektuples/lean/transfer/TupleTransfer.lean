@@ -5,6 +5,7 @@ import TupleTransfer.TwoPartners
 import TupleTransfer.ExcessTest
 import TupleTransfer.DegreeBarrier
 import TupleTransfer.ForcedGap
+import TupleTransfer.ConditionedTest
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -130,3 +131,14 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.reference_moment_limit
 #print axioms TupleTransfer.Lower.Collision.forced_gap
 #print axioms TupleTransfer.Lower.Collision.tuples_of_gap
+#print axioms TupleTransfer.Lower.Collision.bestLine_optimal
+#print axioms TupleTransfer.Lower.Collision.conditional_thirds
+#print axioms TupleTransfer.Lower.Collision.pair_balance
+#print axioms TupleTransfer.Lower.Collision.full_gap
+#print axioms TupleTransfer.Lower.Collision.pairs_of_adaptive
+#print axioms TupleTransfer.Lower.Collision.split_pair_reference
+#print axioms TupleTransfer.Lower.Collision.retained_sieve
+#print axioms TupleTransfer.Lower.Collision.pair_modulus
+#print axioms TupleTransfer.Lower.Collision.retained_slack
+#print axioms TupleTransfer.Lower.Collision.split_test
+#print axioms TupleTransfer.Lower.Collision.twins_of_split

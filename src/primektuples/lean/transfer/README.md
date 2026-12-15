@@ -60,6 +60,12 @@ For the local frequency products this cubic is optimal and every
 quadratic gives a nonpositive bound. A signed discrepancy of at
 most 4% of the starting count would suffice for prime pairs.
 
+The [conditional intersection bounds](CONDITIONING.md) choose the
+coefficients separately for each pair of primes. This recovers the
+cubic with a nonnegative correction. A second bound uses only double
+and triple intersections with at most one prime above $x^{2/5}$.
+Its remaining signed estimate is open.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

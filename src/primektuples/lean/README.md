@@ -77,6 +77,12 @@ of up to three primes on the fifth-root survivor set. It gives a
 positive lower bound at the square root if a single signed error is
 small enough. The estimate for arbitrarily large cutoffs remains open.
 
+The [conditional intersection bounds](transfer/CONDITIONING.md)
+combine the double and triple errors for each pair of obstructing
+primes. An optimized bound always improves or matches the cubic.
+A restricted test omits all intersections involving two primes above
+`x^(2/5)`. It gives a sufficient estimate for prime pairs.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
