@@ -83,6 +83,8 @@ import BitstringSieve.ProfileBias
 import BitstringSieve.TwoLargeCounts
 import BitstringSieve.LowPositive
 import BitstringSieve.RoughSigns
+import BitstringSieve.OvertoneLedger
+import BitstringSieve.SwitchedSemiprimes
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1149,3 +1151,30 @@ run_cmd do
 #print axioms BitstringSieve.RoughSigns.edge
 #print axioms BitstringSieve.RoughSigns.wrong_sign
 #print axioms BitstringSieve.RoughSigns.scales
+
+#print axioms BitstringSieve.OvertoneLedger.powerset_sum
+#print axioms BitstringSieve.OvertoneLedger.tau_eq
+#print axioms BitstringSieve.OvertoneLedger.tau3_eq
+#print axioms BitstringSieve.OvertoneLedger.few
+#print axioms BitstringSieve.OvertoneLedger.prime_iff_single
+#print axioms BitstringSieve.OvertoneLedger.ledger
+#print axioms BitstringSieve.OvertoneLedger.pointwise
+#print axioms BitstringSieve.OvertoneLedger.divisor_test
+#print axioms BitstringSieve.OvertoneLedger.positive
+#print axioms BitstringSieve.OvertoneLedger.supply
+
+#print axioms BitstringSieve.SwitchedSemiprimes.first_two
+#print axioms BitstringSieve.SwitchedSemiprimes.least_factor
+#print axioms BitstringSieve.SwitchedSemiprimes.semiprime_iff
+#print axioms BitstringSieve.SwitchedSemiprimes.switch
+#print axioms BitstringSieve.SwitchedSemiprimes.coprime
+#print axioms BitstringSieve.SwitchedSemiprimes.progression
+#print axioms BitstringSieve.SwitchedSemiprimes.lift_test
+#print axioms BitstringSieve.SwitchedSemiprimes.short_prime
+#print axioms BitstringSieve.SwitchedSemiprimes.interior_primes
+#print axioms BitstringSieve.SwitchedSemiprimes.short_progression
+#print axioms BitstringSieve.SwitchedSemiprimes.square_identity
+#print axioms BitstringSieve.SwitchedSemiprimes.upper_sieve
+#print axioms BitstringSieve.SwitchedSemiprimes.upper_with_error
+#print axioms BitstringSieve.SwitchedSemiprimes.progression_bound
+#print axioms BitstringSieve.SwitchedSemiprimes.local_density

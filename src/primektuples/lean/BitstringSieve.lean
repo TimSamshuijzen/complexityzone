@@ -99,4 +99,6 @@ import BitstringSieve.ProfileBias
 import BitstringSieve.TwoLargeCounts
 import BitstringSieve.LowPositive
 import BitstringSieve.RoughSigns
+import BitstringSieve.OvertoneLedger
+import BitstringSieve.SwitchedSemiprimes
 import BitstringSieve.Audit

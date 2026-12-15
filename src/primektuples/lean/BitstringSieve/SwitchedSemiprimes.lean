@@ -105,6 +105,35 @@ theorem lift_test {h : ℕ} (ha : 0 < a) (heq : k*e+i = a*b+j) :
   rw [heq, Nat.ModEq.comm, Nat.modEq_iff_dvd' (Nat.le_add_left _ _),
     Nat.add_sub_cancel, Nat.mul_dvd_mul_iff_left ha]
 
+theorem short_prime {t : ℕ} (hm : eligible u m) (ht : 1 < t) (hd : t ∣ m)
+    (hs : t < (u+1)^2) : t.Prime := by
+  by_contra hn
+  have hp := hm.2.2.2 _ (Nat.mem_primeFactors.mpr
+    ⟨Nat.minFac_prime (by omega : t ≠ 1),dvd_trans (Nat.minFac_dvd t) hd,hm.2.1.ne_zero⟩)
+  exact (not_le.mpr hs) ((Nat.pow_le_pow_left (show u+1 ≤ t.minFac from hp) 2).trans
+    (Nat.minFac_sq_le_self (by omega) hn))
+
+/-- The subrange through X^(2/5) has four forced prime variables c,d,e,a. -/
+theorem interior_primes (h₁ : eligible u (a*b)) (h₂ : eligible u (k*e))
+    (he : 1 < e) (hea : e < a) (hX : X < (u+1)^5) (ha : a^5 ≤ X^2) :
+    a.Prime ∧ e.Prime := by
+  have h : a < (u+1)^2 := by
+    by_contra! hge
+    have hh := Nat.pow_le_pow_left hge 5
+    rw [← pow_mul, mul_comm 2 5, pow_mul] at hh
+    exact (not_le.mpr (Nat.pow_lt_pow_left hX (by decide : 2 ≠ 0))) (hh.trans ha)
+  exact ⟨short_prime h₁ (by omega) (dvd_mul_right a b) h,
+    short_prime h₂ he (dvd_mul_left e k) (hea.trans h)⟩
+
+theorem short_progression {H : ℕ} (h₁ : a*b ≤ X) (h₂ : k*e ≤ X)
+    (hx : 0 < X) (h : X ≤ H*(b*e)) : a*k ≤ H*X := by
+  apply le_of_mul_le_mul_right _ hx
+  calc
+    _ ≤ a*k*(H*(b*e)) := Nat.mul_le_mul_left _ h
+    _ = H*(a*b*(k*e)) := by ring
+    _ ≤ H*(X*X) := Nat.mul_le_mul_left _ (Nat.mul_le_mul h₁ h₂)
+    _ = _ := by ring
+
 noncomputable section
 
 variable {ι : Type*} (T : Finset ι) (value : ι → ℕ) (D : Finset ℕ) (w : ℕ → ℝ)
@@ -158,7 +187,35 @@ theorem upper_with_error (hd : 1 ∈ D) (hw : w 1 = 1) (M : ℕ → ℝ) :
   rw [← abs_mul, ← abs_mul, ← sub_le_iff_le_add', ← mul_sub]
   exact le_abs_self _
 
-/-- The excluded fraction for the four remaining variables at each odd prime. -/
+
+/-- Concrete progression count for a specified family of factorizations.
+The set T may contain a separate row for each choice of a, k, e. -/
+theorem progression_bound (A K E : ι → ℕ)
+    (ha : ∀ t ∈ T, 0 < A t) (heq : ∀ t ∈ T, K t*E t+i = A t*value t+j)
+    (hd : 1 ∈ D) (hw : w 1 = 1) (hD : ∀ d ∈ D, 1 ≤ d ∧ d ≤ u) :
+    ((T.filter fun t => u < (value t).minFac).card : ℝ) ≤
+      quadratic D w (fun h => ((T.filter fun t =>
+        K t*E t+i ≡ j [MOD A t*h]).card : ℝ)) := by
+  classical
+  have hh : tests T value = (fun h => ((T.filter fun t =>
+      K t*E t+i ≡ j [MOD A t*h]).card : ℝ)) := by
+    funext h
+    unfold tests
+    rw [filter_congr (fun t ht => lift_test (h := h) (ha t ht) (heq t ht))]
+  rw [← hh]
+  refine le_trans ?_ (upper_sieve T value D w hd hw)
+  exact_mod_cast card_le_card (show (T.filter fun t => u < (value t).minFac) ⊆
+      T.filter (fun t => passes D (value t)) from by
+    intro t ht
+    obtain ⟨hmem,hp⟩ := mem_filter.mp ht
+    refine mem_filter.mpr ⟨hmem,?_⟩
+    intro d hd' hdv
+    obtain ⟨hd₁,hd₂⟩ := hD d hd'
+    by_contra hn
+    have := Nat.minFac_le_of_dvd (by omega : 2 ≤ d) hdv
+    omega)
+
+/-- The surviving fraction for the four remaining variables at each odd prime. -/
 theorem local_density {p : ℝ} (hp : 0 < p) :
     1 - ((1 - (1-1/p)^3) + (1-1/p)^2/p) = (1-1/p)^2 * (1-2/p) := by
   field_simp

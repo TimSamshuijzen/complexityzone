@@ -62,6 +62,30 @@ def check_small(x, u):
     return out
 
 
+def certify(steps=2000):
+    """Upper Riemann sum for the two-dimensional integral, with outward rounding."""
+    from fractions import Fraction as Q
+    scale = 10**12
+
+    def up(t):
+        return Q(-((-t.numerator * scale) // t.denominator), scale)
+
+    dz = Q(1, 15*steps)
+    inner = outer = 0
+    for i in range(1, steps+1):
+        a = Q(1, 3) + i*dz
+        # Upper bound for log(a/(1-2a)) = 2 atanh(r).
+        r = (3*a-1)/(1-a)
+        assert 0 < r <= Q(1, 3)
+        log_upper = 2*sum(r**(2*j+1)/(2*j+1) for j in range(6))
+        log_upper += 2*r**13/(13*(1-r*r))
+        z0 = a-dz
+        inner += dz*up(log_upper/(z0*(1-z0)))
+        outer += dz*up(2*inner/(a*(Q(1, 2)-a)))
+    assert outer < Q(93, 1000)
+    return up(outer)
+
+
 if __name__ == '__main__':
     with Path(__file__).with_name('switched_semiprimes.csv').open() as f:
         rows = list(csv.DictReader(f))
@@ -80,3 +104,4 @@ if __name__ == '__main__':
                 assert value == int(row[key]), (x, key, value, row[key])
             checked += 1
     print(f'{len(rows)} rows checked, {checked} independent progression counts through 10^6.')
+    print('Upper bound per sign in units of S X/(log X)^2:', certify())
