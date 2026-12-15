@@ -104,4 +104,6 @@ import BitstringSieve.SwitchedSemiprimes
 import BitstringSieve.AbsentDivisors
 import BitstringSieve.WideDivisors
 import BitstringSieve.HitSplits
+import BitstringSieve.JointSieve
+import BitstringSieve.OrderedTrials
 import BitstringSieve.Audit

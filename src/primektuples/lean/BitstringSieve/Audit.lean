@@ -88,6 +88,8 @@ import BitstringSieve.SwitchedSemiprimes
 import BitstringSieve.AbsentDivisors
 import BitstringSieve.WideDivisors
 import BitstringSieve.HitSplits
+import BitstringSieve.JointSieve
+import BitstringSieve.OrderedTrials
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1235,3 +1237,38 @@ run_cmd do
 #print axioms BitstringSieve.HitSplits.wide_target
 #print axioms BitstringSieve.HitSplits.modulus_slack
 #print axioms BitstringSieve.HitSplits.short_factor
+
+#print axioms BitstringSieve.JointSieve.hits_bounds
+#print axioms BitstringSieve.JointSieve.four_hits
+#print axioms BitstringSieve.JointSieve.local_classify
+#print axioms BitstringSieve.JointSieve.binary_table
+#print axioms BitstringSieve.JointSieve.cancels
+#print axioms BitstringSieve.JointSieve.semiprime_row
+#print axioms BitstringSieve.JointSieve.semiprime_zero
+#print axioms BitstringSieve.JointSieve.switch_test
+#print axioms BitstringSieve.JointSieve.local_bound
+#print axioms BitstringSieve.JointSieve.local_supply
+
+#print axioms BitstringSieve.OrderedTrials.mem_edges
+#print axioms BitstringSieve.OrderedTrials.test_product
+#print axioms BitstringSieve.OrderedTrials.edge_divisor
+#print axioms BitstringSieve.OrderedTrials.leftover
+#print axioms BitstringSieve.OrderedTrials.pair_unique
+#print axioms BitstringSieve.OrderedTrials.inject_leftover
+#print axioms BitstringSieve.OrderedTrials.in_union
+#print axioms BitstringSieve.OrderedTrials.composite_bound
+#print axioms BitstringSieve.OrderedTrials.prime_shape
+#print axioms BitstringSieve.OrderedTrials.triangle
+#print axioms BitstringSieve.OrderedTrials.triangle_bound
+#print axioms BitstringSieve.OrderedTrials.long_bound
+#print axioms BitstringSieve.OrderedTrials.edge_count
+#print axioms BitstringSieve.OrderedTrials.partition
+#print axioms BitstringSieve.OrderedTrials.ordered_bound
+#print axioms BitstringSieve.OrderedTrials.mixed_bound
+#print axioms BitstringSieve.OrderedTrials.short_le
+#print axioms BitstringSieve.OrderedTrials.lower_bound
+#print axioms BitstringSieve.OrderedTrials.supply
+#print axioms BitstringSieve.OrderedTrials.exclusion
+#print axioms BitstringSieve.OrderedTrials.reflected
+#print axioms BitstringSieve.OrderedTrials.directed
+#print axioms BitstringSieve.OrderedTrials.both_orders
