@@ -82,6 +82,10 @@ the defining strict inequality. Thus the reciprocal sum **weighted by
 the actual survivors** has quadratic decay when $Am$ stays bounded.
 Dividing by an assumed lower bound on $R(p)$ would beg the question.
 
+The [weighted transfer](WEIGHTED.md) derives a lower bound before
+removing the weights. It also shows how much decay would suffice
+and constructs real-valued examples explaining the gap.
+
 ### Two portions of the prime range
 
 For every admissible pair at all sufficiently large $x$, there are no

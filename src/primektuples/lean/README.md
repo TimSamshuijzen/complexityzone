@@ -53,6 +53,11 @@ combined deletions from those primes and gives an equivalent condition
 for a positive lower bound of order `x/(log x)^k`. It includes a finite
 check of the twin deletion ratios for all `10000 ≤ x < 10^10`.
 
+The [weighted transfer](transfer/WEIGHTED.md) gives a sufficient
+threshold-two estimate for pairs. It also identifies which rates of
+decay of the weighted sums preclude extinction in a real-valued model
+on the same sequence of primes.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth

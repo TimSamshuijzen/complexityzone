@@ -32,6 +32,12 @@ starts. They also characterize a positive lower bound of order
 $x/(\log x)^k$ using only fixed thresholds and fixed cutoff exponents.
 The required unweighted estimate remains open.
 
+The [weighted estimates](WEIGHTED.md) give a direct lower bound from
+the sum weighted by the surviving population. For pairs a single
+threshold now has an explicit sufficient tolerance. A separate series
+test identifies the exact limit of a model using real-valued counts
+with the same prime frequencies.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

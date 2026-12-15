@@ -1,5 +1,6 @@
 import TupleTransfer.Grid
-import TupleTransfer.InteriorTest
+import TupleTransfer.DyadicTails
+import TupleTransfer.SquareTest
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -69,3 +70,16 @@ run_cmd do
 #print axioms TupleTransfer.Lower.pair_interior_iff
 #print axioms TupleTransfer.Lower.tuples_interior_iff
 #print axioms TupleTransfer.Lower.twins_of_interior
+
+#print axioms TupleTransfer.Lower.Segment.weighted_envelope
+#print axioms TupleTransfer.Lower.Segment.weighted_transfer
+#print axioms TupleTransfer.Lower.Start.positive_iff_sparse
+#print axioms TupleTransfer.Lower.Start.positive_iff_series
+#print axioms TupleTransfer.Lower.Model.extinction_iff
+#print axioms TupleTransfer.Lower.tuples_model_iff
+#print axioms TupleTransfer.Lower.pairs_model_iff
+#print axioms TupleTransfer.Lower.tuples_weighted_iff
+#print axioms TupleTransfer.Lower.twins_of_weighted
+#print axioms TupleTransfer.Lower.Segment.square_survival
+#print axioms TupleTransfer.Lower.pair_square_test
+#print axioms TupleTransfer.Lower.twins_of_square
