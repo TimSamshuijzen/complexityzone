@@ -21,16 +21,44 @@ def check_small(x, u):
     def good(n):
         return least[n] > u and squarefree[n]
 
-    mixed = 0
+    mixed = splits = extra = absent = allowance = 0
+
+    def divisors(m):
+        ds = [1]
+        while m > 1:
+            p = least[m]
+            ds += [d*p for d in ds]
+            m //= p
+        return ds
     A, B = (0, 0, 1, 3, 7), (0, 0, 0, 1, 6)
     for n in range(2, x+1):
         if good(n) and good(n+2):
             l, r = count[n], count[n+2]
             mixed += A[l]*B[r] + B[l]*A[r]
+            for t, m in ((n, n+2), (n+2, n)):
+                if count[m] == 4:
+                    allowance += 2*(1+2*(count[t] == 4))
+                if count[t] < 3:
+                    continue
+                # e is the largest prime at type 3, or the smaller pair at type 4.
+                ds = divisors(t)
+                if count[t] == 3:
+                    choices = [max(p for p in ds if p > 1 and p == least[p])]
+                else:
+                    choices = [d for d in ds if count[d] == 2]
+                for e in choices:
+                    if e*e >= t:
+                        continue
+                    splits += 1
+                    size = sum(a*a < m and a**5 > X**2 and a*(t//e) > X
+                               for a in divisors(m))
+                    absent += int(size == 0)
+                    extra += max(0, size-1)
 
     out = dict.fromkeys(('unfiltered', 'level', 'full', 'plus', 'edge',
                          'near', 'balanced', 'corner'), 0)
-    out['mixed'] = mixed
+    out.update(mixed=mixed, splits=splits, absent=absent, extra=extra,
+               allowance=allowance, small=0)
     # Walk the *switched* variables. The two signs are distinct.
     for e in range(isqrt(isqrt(X))+1, isqrt(X)+1):
         if not good(e):
@@ -54,6 +82,7 @@ def check_small(x, u):
                     out['level'] += int(a*least[b] > isqrt(X))
                     if good(a*b):
                         out['full'] += 1
+                        out['small'] += int(a**5 <= X**2)
                         out['plus'] += int(gap == 2)
                         out['edge'] += int(2*b*e >= X)
                         out['near'] += int(a*k <= 2*X)
@@ -70,20 +99,40 @@ def certify(steps=2000):
     def up(t):
         return Q(-((-t.numerator * scale) // t.denominator), scale)
 
+    def log_bound(x):
+        r = (x-1)/(x+1)
+        assert 0 <= r <= Q(1, 3)
+        return (2*sum(r**(2*j+1)/(2*j+1) for j in range(6))
+                + 2*r**13/(13*(1-r*r)))
+
     dz = Q(1, 15*steps)
     inner = outer = 0
     for i in range(1, steps+1):
         a = Q(1, 3) + i*dz
         # Upper bound for log(a/(1-2a)) = 2 atanh(r).
-        r = (3*a-1)/(1-a)
-        assert 0 < r <= Q(1, 3)
-        log_upper = 2*sum(r**(2*j+1)/(2*j+1) for j in range(6))
-        log_upper += 2*r**13/(13*(1-r*r))
+        log_upper = log_bound(a/(1-2*a))
         z0 = a-dz
         inner += dz*up(log_upper/(z0*(1-z0)))
         outer += dz*up(2*inner/(a*(Q(1, 2)-a)))
     assert outer < Q(93, 1000)
-    return up(outer)
+    # Integral from 2/5 to 1/2, in total and with composite e only.
+    dz = Q(1, 10*steps)
+    four = 0
+    for i in range(1, steps+1):
+        z = Q(2, 5) + i*dz
+        z0 = z-dz
+        base = log_bound(4-5*z0)/(z0*(1-z0))
+        extra = log_bound(5*z-1)
+        four += dz*up(extra*base)
+        inner += dz*up((1+extra)*base)
+    assert inner < Q(364, 1000)
+    assert four/3 < Q(15, 1000)
+    sieve = 1/(Q(3, 10)-Q(1, 4)*log_bound(Q(5, 4)))
+    richert = 2*log_bound(Q(3, 2))
+    assert 0 < sieve < Q(4096, 1000) and richert < Q(811, 1000)
+    all_rows = 2*(outer + inner*sieve + 2*(four/3)*(sieve+2*richert))
+    assert all_rows < Q(3504, 1000)
+    return up(outer), up(all_rows)
 
 
 if __name__ == '__main__':
@@ -98,10 +147,14 @@ if __name__ == '__main__':
         full = int(row['full'])
         assert full <= int(row['level']) <= int(row['unfiltered'])
         assert full <= int(row['mixed'])
+        assert int(row['extra']) <= int(row['allowance'])
+        assert full == sum(int(row[k]) for k in ('small', 'splits', 'extra')) - int(row['absent'])
         assert 0 <= int(row['edge']) <= int(row['near']) <= full
         if x <= 10**6:
             for key, value in check_small(x, u).items():
                 assert value == int(row[key]), (x, key, value, row[key])
             checked += 1
     print(f'{len(rows)} rows checked, {checked} independent progression counts through 10^6.')
-    print('Upper bound per sign in units of S X/(log X)^2:', certify())
+    small, total = certify()
+    print('Upper constant through X^(2/5) per sign:', small)
+    print('Upper constant over all long rows for both signs:', total)

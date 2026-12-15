@@ -58,6 +58,10 @@ void scan(const Factors& f, int x) {
         prefix.push_back(prefix.back()+w);
     }
     I mixed=0,unfiltered=0,level=0,full=0,plus=0,edge=0,near=0,balanced=0,corner=0;
+    I small=0,splits=0,absent=0,extra=0,allowance=0;
+    int threshold=0;
+    while (I(threshold+1)*(threshold+1)*(threshold+1)*(threshold+1)*(threshold+1)<=I(X)*X)
+        ++threshold;
     double comparison=0;
     for (int t=3;t<=X;t+=2) {
         if (!f.eligible(t,u,ps) || ps.size()<3) continue;
@@ -65,6 +69,8 @@ void scan(const Factors& f, int x) {
             int m=t-gap;
             if (m<2 || m>X) continue;
             bool good=f.eligible(m,u,qs);
+            // Reverse the members in the second sum of (13), across the two signs.
+            if (good && ps.size()==4) allowance+=2*(1+2*(qs.size()==4));
             f.divisors(m,u,as);
             for (int c:ps) for (int d:ps) if (c<d) {
                 int k=c*d, e=t/k;
@@ -72,6 +78,15 @@ void scan(const Factors& f, int x) {
                 if (good) mixed+=(I(1)<<(qs.size()-1))-1;
                 // This comparison omits (a,t)=1, as in the averaged main term.
                 int low=X/k, high=int(std::sqrt(m-1));
+                if (good && e<k) {
+                    ++splits;
+                    int count=0;
+                    for (int a:as)
+                        count+=(a>threshold && a>low && a<=high);
+                    if (count==0) ++absent;
+                    else extra+=count-1;
+                    if (count>1+2*(qs.size()==4)) throw std::logic_error("large divisor bound");
+                }
                 if (low>=high) continue;
                 comparison+=prefix[high]-prefix[low];
                 for (int a:as) if (low<a && a<=high) {
@@ -83,6 +98,7 @@ void scan(const Factors& f, int x) {
                     if (!sifted || b<=a || I(b)*e>=X || e>=a || f.least(k)!=c)
                         throw std::logic_error("switch failure");
                     ++full;
+                    small+=a<=threshold;
                     plus+=gap==2;
                     edge+=2*I(b)*e>=X;
                     near+=I(a)*k<=2*X;
@@ -92,13 +108,15 @@ void scan(const Factors& f, int x) {
             }
         }
     }
+    if (full!=small+splits-absent+extra || extra>allowance)
+        throw std::logic_error("large divisor accounting");
     std::cout<<x<<','<<u<<','<<mixed<<','<<unfiltered<<','<<std::fixed<<std::setprecision(4)
              <<comparison<<','<<level<<','<<full<<','<<plus<<','<<edge<<','<<near
-             <<','<<balanced<<','<<corner<<'\n';
+             <<','<<balanced<<','<<corner<<','<<small<<','<<splits<<','<<absent<<','<<extra<<','<<allowance<<'\n';
 }
 int main() {
     Factors f(100000002);
-    std::cout<<"x,u,mixed,unfiltered,comparison,level,full,plus,edge,near,balanced,corner\n";
+    std::cout<<"x,u,mixed,unfiltered,comparison,level,full,plus,edge,near,balanced,corner,small,splits,absent,extra,allowance\n";
     for (int x=10000; x<=100000000; x*=10)
         for (int i:{1,2,5}) if (i*x<=100000000) scan(f,i*x);
 }

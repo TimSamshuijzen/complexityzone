@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1486 |
-| Proved completely (no `sorry`) | 1486 |
+| Theorems in the project | 1519 |
+| Proved completely (no `sorry`) | 1519 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -110,6 +110,14 @@ The [weighted least-factor recurrence](transfer/MARGINALS.md) bounds
 the full shared credit from separate counts on the two members.
 Keeping the six-hit count gives an additional nonnegative payment
 over the preceding bound. The signed short-product estimate remains open.
+
+The [switched semiprime estimates](SWITCHED_SEMIPRIMES.md) isolate
+the long part of a mixed divisor count on squarefree fifth-root
+survivors. Lean checks the divisor inequality for prime pairs, the
+least-factor test, the determinant progression and a finite upper sieve.
+The analytic arguments on paper bound the full long term and show
+that each dyadic range of the progression length parameter costs
+`O(X/log³ X)`. The sign needed for infinitely many twins remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1042,6 +1050,8 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/TwoLargeCounts.lean` | extension | summation over local prime assignments and removal of the two low-count slices | 0 |
 | `BitstringSieve/LowPositive.lean` | extension | nonnegative replacement on low counts, support margins and forced cancellation | 0 |
 | `BitstringSieve/RoughSigns.lean` | extension | integral sign inequality, local Fourier and divisor factors and absolute sign error | 0 |
+| `BitstringSieve/OvertoneLedger.lean` | extension | divisor counts and a sufficient weighted criterion for prime pairs | 0 |
+| `BitstringSieve/SwitchedSemiprimes.lean` | extension | restricted semiprimes, determinant progression and finite sieve bound | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
