@@ -34,6 +34,12 @@ Away from finitely many starts with a member below 2, each member then has
 at most four prime factors counted with multiplicity. Indeed five factors
 larger than $z$ would give a product larger than $x^{50/49}$.
 
+For the specific cutoff $z=\lfloor x^{41/200}\rfloor$, the subsequent
+[progression estimate](PARTNERS.md#extending-the-positive-fraction)
+gives $R(z)/(Xr_z)\ge 3/1000$ for every admissible pair at all
+sufficiently large $x$. This extends the range of the second row
+by estimating deletions just beyond the grid cutoff.
+
 For context, [Ford's sieve notes, §3.1 and Table 1](https://ford126.web.illinois.edu/sieve2023.pdf#page=38)
 give the stronger classical dimension-two sifting limit bound $4.2665$.
 Even its reciprocal is below $0.235$. Here the contribution is a

@@ -45,6 +45,13 @@ can control a whole residue class. For each admissible pair, finiteness
 would force a quantitative lower bound on the number of starts in classes
 where every comparison fails.
 
+The [bounds for these exceptional classes](PARTNERS.md) extend the
+positive survivor fraction for pairs through $x^{41/200}$. At the
+incomplete cutoff they show that a threshold-two charge of at most
+one thousandth of the initial prediction suffices for a positive
+normalized prime count. Proving this at arbitrarily large cutoffs
+remains open.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

@@ -14,6 +14,11 @@ even if some classes have no useful comparison. A second result
 All the finite inequalities below are unconditional. **The estimates
 needed for infinitely many prime tuples remain open.**
 
+The [follow-up estimates](PARTNERS.md) bound the number of charged
+starts, improve the required saving in (6) from 8 to 6 and show that
+the error in the logarithmic comparison tends to zero. They also
+give a fixed test at $T=2$ and an integer scan for twins.
+
 ## The two counts
 
 Fix a nonempty admissible $H\subset\mathbb N$, put $k=|H|$, $X=x+1$ and

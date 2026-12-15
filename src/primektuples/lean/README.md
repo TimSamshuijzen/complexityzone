@@ -64,6 +64,12 @@ deletion and partners that survive it. Lean bounds the remaining
 population using these counts. The notes give explicit sufficient
 estimates for any fixed admissible pair, including twins.
 
+The [bounds on exceptional classes](transfer/PARTNERS.md) extend the
+unconditional lower bound for pairs through `x^(41/200)`. They also
+give a sufficient test for positive normalized prime counts. A separate
+integer scan verifies the local comparison for twins at every integer
+from 100,000 through one billion.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
