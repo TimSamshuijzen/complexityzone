@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Landscape of the k-Tuple Conjecture in Lean</title>
+  <title>k-Tuple Conjecture in Lean</title>
   <link rel="shortcut icon" type="image/x-png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAgCAYAAAB+ZAqzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVFhHxZS9SgNREIXzBlZa+QCKrZWgnYWFWImFWGgjCNoIIlamNKVYCVaCnWBnYSf4AD7RumdhhsnNOXejxMmBj+xuvjs77P0ZVNLMGRkmZyLD5ExkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIjMhb5+cNZfPb83d53cHrvevhxNeye7FlY8pGb5/0TEtMmPi6f0TLQzQcOlHao0BNqZFxiV8FSuCr7S8stY9X9/Z6+43D47cnYbD25HXwzVzWmRcunn98EKrG1tx8K/BeKuFuguLS9RrkXHJCoH4/C+cP754rZ4vLePSrBrDWrQ6aJA5ARmXZtEYpgw7EDXwa+u0goxLVhDU1hj+M7c8RuKCn+aIaZFx6Xj04EXjrkQjmBIcB7iPuxfY+HLB2/MeZFzCNMSDtaSvsdoZCHDsmBuQGRPRHF4cjw40a00BvIBN5b82NgdkmJyJDJMzkWFyJjJMzkSGyZnIMDkTGSZnIsPkTGSYnIkMk5MYND+NvPUVWz/3JAAAAABJRU5ErkJggg==">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <style>
@@ -894,7 +894,7 @@
 <body>
   <div id="header">
     <a class="home" href="https://complexity.zone/">complexity.zone</a>
-    <span class="crumbs"><a href="./">Prime k-Tuples</a><span class="sep">/</span>The Lean landscape</span>
+    <span class="crumbs"><a href="./">Prime k-Tuples</a></span>
     <div id="search-wrap">
       <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search modules, studies, theorems ( / )">
       <div id="results"></div>
@@ -2206,7 +2206,7 @@
     const nNew = all.filter((n) => n.m.state === "new").length;
     const studies = (D.notes || []).filter((n) => n.id !== "README" && n.id !== "transfer/README").length;
     const latest = all.filter((n) => n.kind === "module").sort((a, b) => time(b.m.added) - time(a.m.added)).slice(0, 6);
-    let h = `<h1>The landscape of the k-tuple conjecture</h1>
+    let h = `<h1>k-tuple conjecture in Lean</h1>
       <p class="lede">A map of the Lean 4 formalization in <code>src/primektuples/lean</code>, which an AI keeps extending.
       Every dot is a Lean module, every line an <code>import</code>. In the middle is the conjecture;
       around it, the paper; the arms are lines of attack, growing outward one study at a time.</p>
