@@ -13,6 +13,8 @@ import TupleTransfer.ReflectedTail
 import TupleTransfer.SixProducts
 import TupleTransfer.SixPenalty
 import TupleTransfer.SharedTest
+import TupleTransfer.QuotientSweep
+import TupleTransfer.MarginBonus
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -173,3 +175,13 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Collision.short_survival
 #print axioms TupleTransfer.Lower.Collision.twins_of_quarter
 #print axioms TupleTransfer.Lower.Collision.twins_of_shared_mixed
+#print axioms TupleTransfer.Lower.Collision.quotient_step
+#print axioms TupleTransfer.Lower.Collision.quotient_counts
+#print axioms TupleTransfer.Lower.Collision.MarkedMember.one_iff
+#print axioms TupleTransfer.Lower.Collision.MarkedMember.three_iff
+#print axioms TupleTransfer.Lower.Collision.marginal_bounds
+#print axioms TupleTransfer.Lower.Collision.marginal_survival
+#print axioms TupleTransfer.Lower.Collision.sweep_bonus
+#print axioms TupleTransfer.Lower.Collision.bonus_survival
+#print axioms TupleTransfer.Lower.Collision.pairs_of_margins
+#print axioms TupleTransfer.Lower.Collision.twins_of_marginal_mixed

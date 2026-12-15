@@ -51,7 +51,7 @@ const status = git("-c", "status.relativePaths=true", "-c", "core.quotePath=fals
   .map((l) => [l.slice(0, 2), l.slice(3).replace(/^"|"$/g, "")]);
 const untracked = new Set(status.filter(([s]) => s === "??").map(([, p]) => p));
 const dirty = new Set(status.filter(([s]) => s !== "??").map(([, p]) => p));
-const head = git("log", "-1", "--format=%h %aI").trim().split(" ");
+const head = git("log", "-1", "--format=%h %aI", "--", ".").trim().split(" ");
 
 // ------------------------------------------------------------------ Lean modules
 const HYPOTHESES = [

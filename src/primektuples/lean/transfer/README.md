@@ -90,6 +90,12 @@ with exactly six hits. A separate recovery inequality retains
 the same short sum and increases its allowance to
 $0.0136R+M/4+11N_6/12$. The unbounded short-sum estimate remains open.
 
+The [weighted least-factor recurrence](MARGINALS.md) gives upper and
+lower bounds for both $N_6$ and the full shared credit for every
+$x\ge243$. It counts one and three trial divisors separately on
+each member. With $N_6$ known, the same counts give a nonnegative
+addition to the preceding allowance.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

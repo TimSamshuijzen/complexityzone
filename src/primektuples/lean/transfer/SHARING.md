@@ -15,6 +15,10 @@ count those with exactly $t$ distinct trial primes dividing $n(n+2)$.
 Thus $M=\sum_{t=2}^6 N_t$. In the cumulative notation of the reflection
 notes, $M_6=M$ and $M_5=M-N_6$.
 
+The [least-factor calculation](MARGINALS.md) bounds $N_6$ and the
+full payment from separate counts on each member. It also improves
+the survival inequality below when $N_6$ is retained.
+
 ## Two unconditional inequalities
 
 For all sufficiently large $x$ the **original tail** satisfies

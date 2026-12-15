@@ -106,6 +106,11 @@ pairs at such a start share a prime. Keeping the original short
 sum and sharing unused credit across pairs guarantees at least
 1/4 per ordered mixed tail occurrence and 7/6 at six hits.
 
+The [weighted least-factor recurrence](transfer/MARGINALS.md) bounds
+the full shared credit from separate counts on the two members.
+Keeping the six-hit count gives an additional nonnegative payment
+over the preceding bound. The signed short-product estimate remains open.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
