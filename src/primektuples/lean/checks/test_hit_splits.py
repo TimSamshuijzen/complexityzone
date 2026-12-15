@@ -61,14 +61,14 @@ def weight(ps, level):
 
 
 def check_weights():
+    def v(ps):
+        return prod((Q(p-2, p-1) for p in ps), start=Q(1))
+
     primes = (19, 17, 13, 11, 7, 5, 3)
     phi = {prod(ps): prod(p-1 for p in ps) for ps in subsets(primes)}
     for level in (1, 26, 27, 28, 125, 2189, 2197, 43000, 950000, 10**12):
         kept, blocked = weight(primes, level)
         expected = sum(Q(sign, phi[q]) for q, sign in kept.items())
-        def v(ps):
-            return prod((Q(p-2, p-1) for p in ps), start=Q(1))
-
         assert expected == v(primes) + sum(
             v(p for p in primes if p < b[-1])/phi[prod(b)] for b in blocked)
         for ps in subsets(primes):

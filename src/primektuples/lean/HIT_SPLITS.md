@@ -168,8 +168,8 @@ $$
 $$
 
 We need a sum of products of three independent coefficients, so
-pointwise factorization alone is insufficient. Sections 3–4 give
-the passage to such coefficients, including the small primes.
+pointwise factorization alone is insufficient. Sections 3–4 show
+how to separate the coefficients, including those for small primes.
 
 ## 3. Two upper sieve weights
 
@@ -505,7 +505,7 @@ $$
  \tag{10}
 $$
 
-This is a replacement on a disjoint region. The upper bound for hits in this band already accounts for the
+The upper bound for hits in this band already accounts for the
 missing divisors there.
 
 For the raw cost the other half of the same pairing argument gives
