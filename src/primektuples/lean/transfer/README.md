@@ -13,6 +13,12 @@ prime. The cutoff is common to all fixed patterns.
 $N_H(x)\to S_H$. The mean below does not control its all-zero term. The
 pair result makes that limitation particularly clear.
 
+The follow-up [fixed-pattern results](WINDOWS.md) prove the exact equivalence
+with the cumulative window hypothesis and give a quantitative bound on
+survivors of an incomplete sieve. They yield a sufficient lower bound for
+infinitude at scale $x/(\log x)^{k+1/2}$ when sieving through
+$\sqrt{x}\exp(-\sqrt{\log x})$. That lower bound remains to be proved.
+
 ## What the average counts
 
 Fix any $a\in H$. There is a nondecreasing function $D(x)\to\infty$.

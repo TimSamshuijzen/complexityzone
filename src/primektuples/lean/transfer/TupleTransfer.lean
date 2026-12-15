@@ -1,4 +1,5 @@
 import TupleTransfer.Grid
+import TupleTransfer.FixedPower
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -35,3 +36,11 @@ run_cmd do
 
 #print axioms TupleTransfer.grid_log_per_twin
 #print axioms TupleTransfer.twins_iff_grid
+
+#print axioms TupleTransfer.Mertens.product_limit
+#print axioms TupleTransfer.hardyLittlewood_iff_averageWindowRatio
+#print axioms TupleTransfer.singleton_average
+#print axioms TupleTransfer.singleton_not_representative
+#print axioms TupleTransfer.hardyLittlewood_iff_fixed_powers
+#print axioms TupleTransfer.rough_error_zero
+#print axioms TupleTransfer.infinitelyMany_of_nearRoot

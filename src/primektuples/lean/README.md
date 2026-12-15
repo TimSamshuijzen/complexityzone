@@ -33,6 +33,13 @@ fixed pattern in terms of centered prime correlations and a criterion for
 twins in terms of the grid's diagonal zero fraction. The transfer has its
 own build and audit, outside the counts above.
 
+The [fixed-pattern results](transfer/WINDOWS.md) prove Mertens' product
+theorem and the equivalence between equation (16) with `c = (e^γ/2)^k`
+and Hardy–Littlewood for every admissible pattern. They give a quantitative
+bound on how many composite tuples survive when the sieve stops early.
+A lower bound for survivors of order `x/(log x)^(k+1/2)` at the specified
+cutoff, with a sufficient constant, would imply infinitely many prime tuples.
+
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
 lost between the cutoffs `p_n/d` and `p_n`, divided by the cumulative full-depth
@@ -839,7 +846,7 @@ The open statements, from strong to weak:
 | --- | --- | --- |
 | `StatisticallyRepresentative H` | in the single windows `[p_n², p_{n+1}²)`: actual / expected → 1 | **false on average** for `k = 1` (the limit is `e^γ/2`); what the paper said until December 2026 |
 | `WindowRatio H c` | in the single windows: actual / expected → `c` | for `k = 1` it implies Brocard's conjecture for all large `n`, an open problem (`brocard_of_windowRatio`) |
-| `AverageWindowRatio H c` | summed over the first `N` windows: actual / expected → `c` | **the Hypothesis of the paper** (eq. (16)); true for `k = 1` with `c = e^γ/2`; with `c = (e^γ/2)^k` it is the Hardy–Littlewood conjecture |
+| `AverageWindowRatio H c` | summed over the first `N` windows: actual / expected → `c` | **the Hypothesis of the paper** (eq. (16)). [Proved for singletons](transfer/WINDOWS.md) at `e^γ/2` and equivalent to Hardy–Littlewood at `(e^γ/2)^k` for admissible patterns |
 | `WindowLowerBound H` | infinitely many windows contain at least `c · A_{k,p_n}` candidate tuples, for some `c > 0` | open for `k ≥ 2` |
 | `WindowSupply H` | infinitely many windows contain a candidate tuple | **equivalent to the next line** (`windowSupply_iff`) |
 | `InfinitelyManyPrimeTuples H` | infinitely many prime tuples with pattern `H` | for `{0, 2}` the twin prime conjecture |
@@ -1137,10 +1144,9 @@ are carried out as follows.
   gives a prime only in intervals of length about `√x · ln x`. The paper says
   "on average", and that is the right form: `AverageWindowRatio H c`, the ratio of the
   *sums* over the first `N` windows. It follows from the form for single windows
-  (`averageWindowRatio_of_windowRatio`), for `k = 1` it is true with `c = e^γ/2` (prime
-  number theorem and Mertens' theorem; not formalized, they are not in Mathlib v4.19), and
-  with `c = (e^γ/2)^k` it is the Hardy–Littlewood conjecture (see
-  [below](#the-asymptotic-frequency)).
+  (`averageWindowRatio_of_windowRatio`). The [transfer](transfer/WINDOWS.md)
+  proves it for `k = 1` with `c = e^γ/2`, and proves equivalence to Hardy–Littlewood
+  for admissible patterns at `c = (e^γ/2)^k` (see [below](#the-asymptotic-frequency)).
 * **Prove what is within reach.**
   * *Longer windows:* done at the level of Legendre's sieve. For a window that is
     `(k+2)^n` times as long as the window of the paper, the ratio tends to 1 at every
@@ -1194,8 +1200,9 @@ def HardyLittlewood (H : Finset ℕ) : Prop :=
   [`TupleTransfer.hardyLittlewood_singleton`](transfer/TupleTransfer/Reduction.lean)
   proves the asymptotic at every offset using `Multisets.progression_count`.
 * **`k ≥ 2`** is open.
-* **It is the Hypothesis of the paper with `c = (e^γ/2)^k`** (not formalized). By Mertens'
-  theorem `ρ_H(p_n) ~ 𝔖(H) · (e^{−γ} / ln p_n)^k`. Added up over the windows up to
+* **It is the Hypothesis of the paper with `c = (e^γ/2)^k`** for admissible patterns.
+  [`hardyLittlewood_iff_averageWindowRatio`](transfer/TupleTransfer/WindowLaw.lean)
+  proves both directions. By [Mertens' theorem](transfer/TupleTransfer/Product.lean) `ρ_H(p_n) ~ 𝔖(H) · (e^{−γ} / ln p_n)^k`. Added up over the windows up to
   `x = p_{n+1}²`, the expected numbers give `Σ A_{k,p_i} ~ (2e^{−γ})^k · 𝔖(H) · x / (ln x)^k`.
   So `π_k(x) / Σ A_{k,p_i} → c` says `π_k(x) ~ c · (2e^{−γ})^k · 𝔖(H) · x / (ln x)^k`,
   which is the conjecture exactly when `c = (e^γ/2)^k`.

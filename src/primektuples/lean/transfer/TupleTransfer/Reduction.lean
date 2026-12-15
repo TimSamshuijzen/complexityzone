@@ -79,19 +79,23 @@ theorem twins_iff_covariance (hd : Slow d) :
   rw [hardyLittlewood_iff_correction hd twins_admissible]
   simp_rw [pair_correction (by decide : (0:ℕ) ≠ 2)]
 
-theorem normalized_of_finite (hf : ¬ InfinitelyManyPrimeTuples H) :
-    Tendsto (normalized H) atTop (𝓝 0) := by
+theorem finite_count_bound (hf : ¬ InfinitelyManyPrimeTuples H) :
+    ∃ B, ∀ x, tupleCount H x ≤ B := by
   unfold InfinitelyManyPrimeTuples at hf
   push_neg at hf
   obtain ⟨B,hB⟩ := hf
-  have hb (x : ℕ) : tupleCount H x ≤ B := by
-    have hs : ((range (x+1)).filter fun n => ∀ h ∈ H, (n+h).Prime) ⊆ range B := by
-      intro n hn
-      rw [mem_range]
-      by_contra! h
-      obtain ⟨a,ha,hp⟩ := hB n h
-      exact hp ((mem_filter.mp hn).2 a ha)
-    simpa only [tupleCount,card_range] using card_le_card hs
+  refine ⟨B,fun x => ?_⟩
+  have hs : ((range (x+1)).filter fun n => ∀ h ∈ H, (n+h).Prime) ⊆ range B := by
+    intro n hn
+    rw [mem_range]
+    by_contra! h
+    obtain ⟨a,ha,hp⟩ := hB n h
+    exact hp ((mem_filter.mp hn).2 a ha)
+  simpa only [tupleCount,card_range] using card_le_card hs
+
+theorem normalized_of_finite (hf : ¬ InfinitelyManyPrimeTuples H) :
+    Tendsto (normalized H) atTop (𝓝 0) := by
+  obtain ⟨B,hb⟩ := finite_count_bound hf
   have ht : Tendsto (fun x : ℕ => Real.log x ^ H.card / x) atTop (𝓝 0) := by
     simpa using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 H.card one_ne_zero).comp
       tendsto_natCast_atTop_atTop
