@@ -91,26 +91,46 @@ theorem least (hp : 0 < p) (hpq : p < q) (hqr : q < r)
 def load (X k c d e : ℕ) : ℕ :=
   (if X < c*k then 1 else 0) + (if X < d*k then 1 else 0) + (if X < e*k then 1 else 0)
 
+/-- The compensating charge is needed exactly when the middle prime hits. -/
+theorem double_iff (hp : 0 < p) (hpq : p < q) (hqr : q < r)
+    (ht : p*q*r ≤ X) (hcd : c < d) (hde : d < e) (hm : c*d*e ≤ X) :
+    load X (p*q) c d e = 2 ↔ X < d*(p*q) := by
+  have hc := least hp hpq hqr ht hcd hde hm
+  have hd := Nat.mul_le_mul_right (p*q) hde.le
+  unfold load
+  split_ifs <;> omega
+
+/-- All three primes marked in the estimate of reverse doubles lie between
+X/d² and d. The endpoints below suffice by the ordering. -/
+theorem reverse_interval (hqr : q < r)
+    (ht : p*q*r ≤ X) (hh : X < d*(p*q)) : X < p*d^2 ∧ r < d := by
+  have hr : r < d := by
+    rw [mul_comm d] at hh
+    exact Nat.lt_of_mul_lt_mul_left (ht.trans_lt hh)
+  refine ⟨hh.trans_le ?_,hr⟩
+  calc
+    d*(p*q) = p*(d*q) := by ring
+    _ ≤ p*d^2 := by rw [sq]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (hqr.trans hr).le)
+
 /-- Only remove the unit when the middle prime also passes the reverse test. -/
-def charge (X p q r m : ℕ) : ℕ :=
-  if X^2 < r^5 ∧ choices X (p*q) m = ∅ ∧ q^3*m^2 ≤ X^3 then 0 else 1
+def charge (X p q r m K : ℕ) : ℕ :=
+  if X^2 < r^5 ∧ choices X (p*q) m = ∅ ∧ q*K ≤ X then 0 else 1
 
 theorem ordered (hpq : p < q) (hqr : q < r) (hr : r < p*q)
     (ht : p*q*r ≤ X) (hc : 0 < c) (hcd : c < d) (hde : d < e)
     (hm : c*d*e ≤ X) (her : e ≤ r) :
     load X (p*q) c d e + load X (c*d) p q r ≤
-      charge X p q r (c*d*e) + charge X c d e (p*q*r) := by
+      charge X p q r (c*d*e) (c*d) + charge X c d e (p*q*r) (p*q) := by
   have he : e*(p*q) ≤ X := by
     rw [mul_comm]
     exact (Nat.mul_le_mul_left _ her).trans ht
   have hd := (Nat.mul_le_mul_right (p*q) hde.le).trans he
   have hc' := (Nat.mul_le_mul_right (p*q) hcd.le).trans hd
   have hp' := least hc hcd hde hm hpq hqr ht
-  have hq : (if X < q*(c*d) then 1 else 0) ≤ charge X p q r (c*d*e) := by
+  have hq : (if X < q*(c*d) then 1 else 0) ≤ charge X p q r (c*d*e) (c*d) := by
     unfold charge
-    split_ifs with h h' <;> try omega
-    exact (not_le.mpr h (middle hc hcd hde h'.2.2)).elim
-  have hr' : (if X < r*(c*d) then 1 else 0) ≤ charge X c d e (p*q*r) := by
+    split_ifs <;> omega
+  have hr' : (if X < r*(c*d) then 1 else 0) ≤ charge X c d e (p*q*r) (p*q) := by
     unfold charge
     split_ifs with h h' <;> try omega
     rw [mul_comm (p*q) r] at h' ht
@@ -124,17 +144,19 @@ theorem reflected (hp : 0 < p) (hpq : p < q) (hqr : q < r) (hr : r < p*q)
     (ht : p*q*r ≤ X) (hc : 0 < c) (hcd : c < d) (hde : d < e) (he : e < c*d)
     (hm : c*d*e ≤ X) :
     load X (p*q) c d e + load X (c*d) p q r ≤
-      charge X p q r (c*d*e) + charge X c d e (p*q*r) := by
+      charge X p q r (c*d*e) (c*d) + charge X c d e (p*q*r) (p*q) := by
   rcases le_total e r with h|h
   · exact ordered hpq hqr hr ht hc hcd hde hm h
-  · rw [add_comm,add_comm (charge _ _ _ _ _)]
+  · rw [add_comm,add_comm (charge _ _ _ _ _ _)]
     exact ordered hcd hde he hm hp hpq hqr ht h
 
+/-- Sufficient test requiring only the size of the neighbor, given its ordering. -/
 theorem scale_credit (hp : u+1 ≤ p) (hr : 0 < r)
-    (ht : p*q*r ≤ Y) (hm : m ≤ Y) (hy : Y^5 ≤ ((u+1)*r)^3*X^3)
-    (hcut : X^2 < r^5) (hz : choices X (p*q) m = ∅) :
-    charge X p q r m = 0 := by
-  exact if_pos ⟨hcut,hz,safe_from_scale hp hr ht hm hy⟩
+    (ht : p*q*r ≤ Y) (hm : c*d*e ≤ Y) (hy : Y^5 ≤ ((u+1)*r)^3*X^3)
+    (hc : 0 < c) (hcd : c < d) (hde : d < e)
+    (hcut : X^2 < r^5) (hz : choices X (p*q) (c*d*e) = ∅) :
+    charge X p q r (c*d*e) (c*d) = 0 := by
+  exact if_pos ⟨hcut,hz,middle hc hcd hde (safe_from_scale hp hr ht hm hy)⟩
 
 /-- Uniform estimates for an arbitrary selection of largest factors control
 the number of individual factors with too few missing divisors. -/

@@ -579,11 +579,11 @@ $$
 
 The second constant is for the signed cost only. Neither estimate
 proves that $C_{\le X}$ exceeds the corresponding cost.
-A natural next target is $T-D^+$ directly for splits with
-$X^{2/5}<e\le X^{7/15}$. On three-prime members the larger two
-primes of the opposite balanced triple cannot both exceed such an
-$e$. The exact interval test may therefore remove further charges
-without needing to pay for a second hit in that direction.
+The [next estimate](WIDE_DIVISORS.md) treats $X^{2/5}<e\le X^{7/15}$.
+Here two primes of a balanced triple still cannot both beat $e$.
+The opposite direction needs care. A missing split can have its
+own two larger primes hit in reverse. The new estimate identifies
+these exceptions and gives a lower bound for the remaining misses.
 
 ## 8. Reproducible checks and scope
 

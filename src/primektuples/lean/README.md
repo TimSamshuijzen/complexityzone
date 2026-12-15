@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1542 |
-| Proved completely (no `sorry`) | 1542 |
+| Theorems in the project | 1557 |
+| Proved completely (no `sorry`) | 1557 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -127,6 +127,15 @@ one on dyadic intervals. Pairing the two orientations reduces the
 upper constant for the entire long term from 3.504 to 2.934, with
 2.887 sufficient in the signed test. These are analytic arguments
 on paper. Lean checks the finite interval and sieve inequalities.
+
+The [wider divisor estimate](WIDE_DIVISORS.md) treats
+$X^{2/5}<e\le X^{7/15}$. A missing split can still be needed to
+pay for two hits in the opposite direction. These exceptions account
+for less than one eighth of all eligible splits in the band for
+large $X$. For almost every largest part, more than 14% of the splits
+in a specified size range are removable. The combined lower bound
+has scale $X^{0.9781}/\log^2 X$, below the scale needed to improve
+the signed constant. The analytic estimates are on paper.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1062,6 +1071,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/OvertoneLedger.lean` | extension | divisor counts and a sufficient weighted criterion for prime pairs | 0 |
 | `BitstringSieve/SwitchedSemiprimes.lean` | extension | restricted semiprimes, determinant progression and finite sieve bound | 0 |
 | `BitstringSieve/AbsentDivisors.lean` | extension | empty divisor intervals, orthogonal local functions and a finite sieve bound | 0 |
+| `BitstringSieve/WideDivisors.lean` | extension | exact reverse double hits, simultaneous charge removal for balanced triples and exceptional sets | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -1206,6 +1206,8 @@ run_cmd do
 #print axioms BitstringSieve.WideDivisors.middle
 #print axioms BitstringSieve.WideDivisors.safe_from_scale
 #print axioms BitstringSieve.WideDivisors.least
+#print axioms BitstringSieve.WideDivisors.double_iff
+#print axioms BitstringSieve.WideDivisors.reverse_interval
 #print axioms BitstringSieve.WideDivisors.ordered
 #print axioms BitstringSieve.WideDivisors.reflected
 #print axioms BitstringSieve.WideDivisors.scale_credit
