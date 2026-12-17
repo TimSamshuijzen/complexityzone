@@ -972,6 +972,8 @@
       '<p style="margin:40px;color:#c4cad6;font:15px/1.5 system-ui,sans-serif">The map needs d3 from cdn.jsdelivr.net, which did not load. Check the connection and reload the page.</p>';
     return;
   }
+  // [fronts:begin] tools/build-theorem-map.mjs runs the code from here to [fronts:end],
+  // so that theorems.html shows the same fronts.
   // ======================================================================
   // Curation: how the studies group into fronts, and what each front does.
   // Facts (modules, imports, theorems, notes, dates) come from the snapshot.
@@ -1245,6 +1247,7 @@
       n.guessed = false;
     }
   });
+  // [fronts:end]
 
   // Studies whose Lean steps live in modules of other studies.
   const primaryNotes = new Set(nodes.filter((n) => n.note).map((n) => n.note.id));

@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1838 |
-| Proved completely (no `sorry`) | 1838 |
+| Theorems in the project | 1860 |
+| Proved completely (no `sorry`) | 1860 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -206,6 +206,13 @@ below $91$. A majorant retaining two prescribed primes improves
 the full normalized upper bound from $2{,}410{,}000$ to $660$.
 The sufficient estimate $0.40$ remains open. The asymptotic
 arguments are on paper.
+
+The [signed comparison with the exact quotient](FACTOR_CONTRAST.md)
+retains $p,q$ and subtracts a short sieve test whose normalized
+mean is unchanged when the prescribed $jf$ factorization is imposed.
+It lowers the bound for the sum of absolute contributions from $91$
+to $27$ and the full upper bound from $660$ to $570$. The analytic
+estimates are on paper. Lean verifies the finite comparisons.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1151,6 +1158,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/CofactorSieve.lean` | extension | six-factor binary bound, two prescribed trials and fifth-root transfer | 0 |
 | `BitstringSieve/ParitySieve.lean` | extension | signed divisor correlations, complementary bounds and main-term comparison | 0 |
 | `BitstringSieve/BandCorrelation.lean` | extension | large-prime separation, negative contributions and reverse distribution bounds | 0 |
+| `BitstringSieve/FactorContrast.lean` | extension | signed factorization test, negative slopes and recovered cofactor counts | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

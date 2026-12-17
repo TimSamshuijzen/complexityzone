@@ -96,6 +96,7 @@ import BitstringSieve.AdjacentRecovery
 import BitstringSieve.CofactorSieve
 import BitstringSieve.ParitySieve
 import BitstringSieve.BandCorrelation
+import BitstringSieve.FactorContrast
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1445,3 +1446,26 @@ run_cmd do
 #print axioms BitstringSieve.BandCorrelation.count_loss
 #print axioms BitstringSieve.BandCorrelation.subset_floor
 #print axioms BitstringSieve.BandCorrelation.force_positive
+
+#print axioms BitstringSieve.FactorContrast.three_primes
+#print axioms BitstringSieve.FactorContrast.affine_range
+#print axioms BitstringSieve.FactorContrast.calibrate
+#print axioms BitstringSieve.FactorContrast.isolated
+#print axioms BitstringSieve.FactorContrast.bad_columns
+#print axioms BitstringSieve.FactorContrast.common_subset
+#print axioms BitstringSieve.FactorContrast.sparse_rows
+#print axioms BitstringSieve.FactorContrast.rough_floor
+#print axioms BitstringSieve.FactorContrast.extra_pairs
+#print axioms BitstringSieve.FactorContrast.center
+#print axioms BitstringSieve.FactorContrast.subtract
+#print axioms BitstringSieve.FactorContrast.short_test
+#print axioms BitstringSieve.FactorContrast.transfer
+#print axioms BitstringSieve.FactorContrast.thresholds
+#print axioms BitstringSieve.FactorContrast.triple_region
+#print axioms BitstringSieve.FactorContrast.quadruple_region
+#print axioms BitstringSieve.FactorContrast.triple_product
+#print axioms BitstringSieve.FactorContrast.quadruple_product
+#print axioms BitstringSieve.FactorContrast.volumes
+#print axioms BitstringSieve.FactorContrast.pair_cost
+#print axioms BitstringSieve.FactorContrast.band_bound
+#print axioms BitstringSieve.FactorContrast.full_bound

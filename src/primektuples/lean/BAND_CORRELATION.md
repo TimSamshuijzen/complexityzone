@@ -33,6 +33,10 @@ $2\,410\,000$. The sufficient upper constant $0.40$ remains open.
 The contribution in (1) can have either sign, and terms without
 a tested prime in $\mathcal B$ also occur in (2).
 
+The [follow-up with the exact quotient condition](FACTOR_CONTRAST.md)
+uses signed cancellation to reduce the upper bounds in (1) and (2)
+to $27$ and $570$, respectively.
+
 These are paper proofs. [BandCorrelation.lean](BitstringSieve/BandCorrelation.lean)
 verifies the finite inequalities and the constant comparisons
 specified in Section 8.
