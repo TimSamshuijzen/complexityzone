@@ -95,6 +95,7 @@ import BitstringSieve.EmptyGroups
 import BitstringSieve.AdjacentRecovery
 import BitstringSieve.CofactorSieve
 import BitstringSieve.ParitySieve
+import BitstringSieve.BandCorrelation
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1420,3 +1421,27 @@ run_cmd do
 #print axioms BitstringSieve.ParitySieve.diagonalize
 #print axioms BitstringSieve.ParitySieve.disjoint_sign
 #print axioms BitstringSieve.ParitySieve.model_ratio
+
+#print axioms BitstringSieve.BandCorrelation.two_primes
+#print axioms BitstringSieve.BandCorrelation.separation
+#print axioms BitstringSieve.BandCorrelation.local_correction
+#print axioms BitstringSieve.BandCorrelation.parity_range
+#print axioms BitstringSieve.BandCorrelation.negative_budget
+#print axioms BitstringSieve.BandCorrelation.fiber_card
+#print axioms BitstringSieve.BandCorrelation.weighted_loss
+#print axioms BitstringSieve.BandCorrelation.single_test
+#print axioms BitstringSieve.BandCorrelation.affine
+#print axioms BitstringSieve.BandCorrelation.dominate
+#print axioms BitstringSieve.BandCorrelation.correlation
+#print axioms BitstringSieve.BandCorrelation.forbid
+#print axioms BitstringSieve.BandCorrelation.upper_reverse
+#print axioms BitstringSieve.BandCorrelation.reverse_room
+#print axioms BitstringSieve.BandCorrelation.reverse_density
+#print axioms BitstringSieve.BandCorrelation.log_band
+#print axioms BitstringSieve.BandCorrelation.rough_mass
+#print axioms BitstringSieve.BandCorrelation.reciprocal
+#print axioms BitstringSieve.BandCorrelation.ratio_check
+#print axioms BitstringSieve.BandCorrelation.final_bounds
+#print axioms BitstringSieve.BandCorrelation.count_loss
+#print axioms BitstringSieve.BandCorrelation.subset_floor
+#print axioms BitstringSieve.BandCorrelation.force_positive

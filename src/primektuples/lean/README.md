@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1813 |
-| Proved completely (no `sorry`) | 1813 |
+| Theorems in the project | 1838 |
+| Proved completely (no `sorry`) | 1838 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -197,6 +197,15 @@ order of magnitude, with a constant far above the required $0.40$.
 For the split $r=uv$, $u\le X^{0.048}$, the remaining correlations
 have indices $d\mid u$, $e\mid v$ with $de^2>X^{0.3858}$. The
 distribution and sieve estimates are on paper.
+
+The [large-prime correlation bound](BAND_CORRELATION.md) uses
+the separation in equation (12) of the signed sieve calculation.
+The normalized contributions from individual primes in
+$(X^{.1929},X^{.2}]$ have sum of absolute values with limsup
+below $91$. A majorant retaining two prescribed primes improves
+the full normalized upper bound from $2{,}410{,}000$ to $660$.
+The sufficient estimate $0.40$ remains open. The asymptotic
+arguments are on paper.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1141,6 +1150,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/AdjacentRecovery.lean` | extension | forced recovery, group bounds, trial matching and directed credits | 0 |
 | `BitstringSieve/CofactorSieve.lean` | extension | six-factor binary bound, two prescribed trials and fifth-root transfer | 0 |
 | `BitstringSieve/ParitySieve.lean` | extension | signed divisor correlations, complementary bounds and main-term comparison | 0 |
+| `BitstringSieve/BandCorrelation.lean` | extension | large-prime separation, negative contributions and reverse distribution bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

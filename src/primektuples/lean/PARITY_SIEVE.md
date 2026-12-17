@@ -576,6 +576,12 @@ Equation (12) leaves a concrete correlation between a large prime
 divisor and a function of much smaller divisors. Terms of (6)
 using only primes at most $X^{.1929}$ form a separate remainder.
 
+The [large-prime correlation estimate](BAND_CORRELATION.md)
+uses this separation to bound the sum of absolute values of
+the individual prime contributions to (12) by $91$ in the limit.
+It also gives a sharper comparison sequence for the full
+remainder, reducing the bound in (10) to $660$.
+
 ## 6. Verification
 
 [The Lean module](BitstringSieve/ParitySieve.lean) treats the

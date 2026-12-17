@@ -111,4 +111,5 @@ import BitstringSieve.EmptyGroups
 import BitstringSieve.AdjacentRecovery
 import BitstringSieve.CofactorSieve
 import BitstringSieve.ParitySieve
+import BitstringSieve.BandCorrelation
 import BitstringSieve.Audit
