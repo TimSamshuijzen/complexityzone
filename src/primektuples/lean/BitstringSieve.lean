@@ -109,4 +109,5 @@ import BitstringSieve.OrderedTrials
 import BitstringSieve.CompanionCounts
 import BitstringSieve.EmptyGroups
 import BitstringSieve.AdjacentRecovery
+import BitstringSieve.CofactorSieve
 import BitstringSieve.Audit

@@ -623,3 +623,9 @@ bound on the subfamily with $m$ a balanced triple would give
 positive $E_B$ credit in the **reverse** orientation, since the
 four-factor member then supplies three splits. That requires
 additional control of the factorization of $m/a$ beyond roughness.
+
+The [two-prescribed-prime argument](COFACTOR_SIEVE.md) forces a
+second trial on the neighbor. It gives a positive contribution at a
+lower cutoff and an explicit first-prime error for the full five-type
+credit at the fifth root. The balanced-triple subfamily above
+remains open.

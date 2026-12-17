@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1723 |
-| Proved completely (no `sorry`) | 1723 |
+| Theorems in the project | 1773 |
+| Proved completely (no `sorry`) | 1773 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -181,6 +181,14 @@ sieve estimate is on paper. Shared trial primes also recover the
 three five-type credits from short counts, raising the full-window
 bound at $10^9$ to **3,246,338 eligible pairs**. The combined score
 still needs a lower estimate at unbounded cutoffs.
+
+The [two-prescribed-prime estimate](COFACTOR_SIEVE.md) extends the
+binary weight to six factors. At gap two and cutoff $X^{3/20}$ a
+short count of two trials on each member gives a correction whose
+liminf exceeds $1/30000$ of the twin-prime scale. The analytic
+estimate is on paper. At the original fifth root the transfer still
+has an error from extra prime divisors in $(X^{1/10},X^{1/5}]$.
+The combined score at the lower cutoff can be negative.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1123,6 +1131,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/CompanionCounts.lean` | extension | separating marks on cofactor intervals, two-sided bounds and the collision error | 0 |
 | `BitstringSieve/EmptyGroups.lean` | extension | empty-group gain, exact costs, control of the old score and five-type credits | 0 |
 | `BitstringSieve/AdjacentRecovery.lean` | extension | forced recovery, group bounds, trial matching and directed credits | 0 |
+| `BitstringSieve/CofactorSieve.lean` | extension | six-factor binary bound, two prescribed trials and fifth-root transfer | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

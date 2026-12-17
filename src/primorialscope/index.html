@@ -892,7 +892,7 @@ scene.onpointermove = e=>{
     center = anchor-offset(arcAt(now.x));
   } else {
     center -= offset(now.x-old.x);
-    if (rolled) tilt = clamp(tilt-(now.y-old.y)/H*1.6,.035,1.05);
+    if (rolled) tilt = clamp(tilt+(now.y-old.y)/H*1.6,.035,1.05);
   }
   draw();
 };

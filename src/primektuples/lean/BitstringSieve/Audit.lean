@@ -93,6 +93,7 @@ import BitstringSieve.OrderedTrials
 import BitstringSieve.CompanionCounts
 import BitstringSieve.EmptyGroups
 import BitstringSieve.AdjacentRecovery
+import BitstringSieve.CofactorSieve
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1345,3 +1346,44 @@ run_cmd do
 #print axioms BitstringSieve.AdjacentRecovery.split_lower
 #print axioms BitstringSieve.AdjacentRecovery.protected_marks
 #print axioms BitstringSieve.AdjacentRecovery.corrected_score
+
+#print axioms BitstringSieve.CofactorSieve.include_old
+#print axioms BitstringSieve.CofactorSieve.factor_count
+#print axioms BitstringSieve.CofactorSieve.trial_range
+#print axioms BitstringSieve.CofactorSieve.semi_trial
+#print axioms BitstringSieve.CofactorSieve.classify
+#print axioms BitstringSieve.CofactorSieve.pair_test
+#print axioms BitstringSieve.CofactorSieve.all_trials
+#print axioms BitstringSieve.CofactorSieve.high_empty
+#print axioms BitstringSieve.CofactorSieve.pair_population
+#print axioms BitstringSieve.CofactorSieve.rect
+#print axioms BitstringSieve.CofactorSieve.bonus_cap
+#print axioms BitstringSieve.CofactorSieve.slots
+#print axioms BitstringSieve.CofactorSieve.wide_table
+#print axioms BitstringSieve.CofactorSieve.wide_bound
+#print axioms BitstringSieve.CofactorSieve.sub_bonus
+#print axioms BitstringSieve.CofactorSieve.balanced
+#print axioms BitstringSieve.CofactorSieve.three_cap
+#print axioms BitstringSieve.CofactorSieve.split_table
+#print axioms BitstringSieve.CofactorSieve.split_cap
+#print axioms BitstringSieve.CofactorSieve.split_bound
+#print axioms BitstringSieve.CofactorSieve.local_gain
+#print axioms BitstringSieve.CofactorSieve.original_table
+#print axioms BitstringSieve.CofactorSieve.original_gain
+#print axioms BitstringSieve.CofactorSieve.corrected_bound
+#print axioms BitstringSieve.CofactorSieve.total_bound
+#print axioms BitstringSieve.CofactorSieve.improvement
+#print axioms BitstringSieve.CofactorSieve.ordered_test
+#print axioms BitstringSieve.CofactorSieve.witness
+#print axioms BitstringSieve.CofactorSieve.linear_bound
+#print axioms BitstringSieve.CofactorSieve.supply
+#print axioms BitstringSieve.CofactorSieve.window
+#print axioms BitstringSieve.CofactorSieve.cutoff_limit
+#print axioms BitstringSieve.CofactorSieve.constant_check
+#print axioms BitstringSieve.CofactorSieve.no_pair
+#print axioms BitstringSieve.CofactorSieve.four_price
+#print axioms BitstringSieve.CofactorSieve.tag_price
+#print axioms BitstringSieve.CofactorSieve.tag_bound
+#print axioms BitstringSieve.CofactorSieve.strip_transfer
+#print axioms BitstringSieve.CofactorSieve.strip_window
+#print axioms BitstringSieve.CofactorSieve.strip_constant
