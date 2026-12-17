@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1773 |
-| Proved completely (no `sorry`) | 1773 |
+| Theorems in the project | 1813 |
+| Proved completely (no `sorry`) | 1813 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -189,6 +189,14 @@ liminf exceeds $1/30000$ of the twin-prime scale. The analytic
 estimate is on paper. At the original fifth root the transfer still
 has an error from extra prime divisors in $(X^{1/10},X^{1/5}]$.
 The combined score at the lower cutoff can be negative.
+
+The [signed correlation estimate](PARITY_SIEVE.md) treats the
+lower-sieve error on $X^{0.19}<r\le X^{0.42}$ in a prescribed
+four-prime family. A complementary upper bound gives the right
+order of magnitude, with a constant far above the required $0.40$.
+For the split $r=uv$, $u\le X^{0.048}$, the remaining correlations
+have indices $d\mid u$, $e\mid v$ with $de^2>X^{0.3858}$. The
+distribution and sieve estimates are on paper.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1132,6 +1140,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/EmptyGroups.lean` | extension | empty-group gain, exact costs, control of the old score and five-type credits | 0 |
 | `BitstringSieve/AdjacentRecovery.lean` | extension | forced recovery, group bounds, trial matching and directed credits | 0 |
 | `BitstringSieve/CofactorSieve.lean` | extension | six-factor binary bound, two prescribed trials and fifth-root transfer | 0 |
+| `BitstringSieve/ParitySieve.lean` | extension | signed divisor correlations, complementary bounds and main-term comparison | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

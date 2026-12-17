@@ -451,6 +451,12 @@ uniform coverage of the level. It leaves open a method using
 cancellation across the first excluded primes or treating selected
 parts of the sieve support differently.
 
+The [signed remainder calculation](PARITY_SIEVE.md) pursues this
+last option in a fixed subfamily of (7). It separates out the
+correlations covered by the distribution estimate and bounds the
+full signed error at the scale of the main term. Its constant
+still leaves (8) without a positive lower bound for retained positions.
+
 ## 5. Checks and limits
 
 [Lean](BitstringSieve/CofactorSieve.lean) checks the finite

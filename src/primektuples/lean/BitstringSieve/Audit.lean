@@ -94,6 +94,7 @@ import BitstringSieve.CompanionCounts
 import BitstringSieve.EmptyGroups
 import BitstringSieve.AdjacentRecovery
 import BitstringSieve.CofactorSieve
+import BitstringSieve.ParitySieve
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1387,3 +1388,35 @@ run_cmd do
 #print axioms BitstringSieve.CofactorSieve.strip_transfer
 #print axioms BitstringSieve.CofactorSieve.strip_window
 #print axioms BitstringSieve.CofactorSieve.strip_constant
+
+#print axioms BitstringSieve.ParitySieve.raw_hit
+#print axioms BitstringSieve.ParitySieve.signed_misses
+#print axioms BitstringSieve.ParitySieve.recombine
+#print axioms BitstringSieve.ParitySieve.expand
+#print axioms BitstringSieve.ParitySieve.unit_sum
+#print axioms BitstringSieve.ParitySieve.unit_expand
+#print axioms BitstringSieve.ParitySieve.cell_sum
+#print axioms BitstringSieve.ParitySieve.cell_expand
+#print axioms BitstringSieve.ParitySieve.forward
+#print axioms BitstringSieve.ParitySieve.inverse
+#print axioms BitstringSieve.ParitySieve.decompose
+#print axioms BitstringSieve.ParitySieve.mod_mono
+#print axioms BitstringSieve.ParitySieve.high_zero
+#print axioms BitstringSieve.ParitySieve.high_range
+#print axioms BitstringSieve.ParitySieve.blend_split
+#print axioms BitstringSieve.ParitySieve.transfer
+#print axioms BitstringSieve.ParitySieve.distribution
+#print axioms BitstringSieve.ParitySieve.sector
+#print axioms BitstringSieve.ParitySieve.split_cut
+#print axioms BitstringSieve.ParitySieve.sieve_margin
+#print axioms BitstringSieve.ParitySieve.upper_transfer
+#print axioms BitstringSieve.ParitySieve.positive_supply
+#print axioms BitstringSieve.ParitySieve.complement_bound
+#print axioms BitstringSieve.ParitySieve.complement_constant
+#print axioms BitstringSieve.ParitySieve.level_room
+#print axioms BitstringSieve.ParitySieve.residual_sub
+#print axioms BitstringSieve.ParitySieve.alternating
+#print axioms BitstringSieve.ParitySieve.even_cover
+#print axioms BitstringSieve.ParitySieve.diagonalize
+#print axioms BitstringSieve.ParitySieve.disjoint_sign
+#print axioms BitstringSieve.ParitySieve.model_ratio
