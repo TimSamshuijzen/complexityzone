@@ -138,4 +138,5 @@ import BitstringSieve.MobiusTail
 import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
 import BitstringSieve.OverlappingProducts
+import BitstringSieve.SameParity
 import BitstringSieve.Audit

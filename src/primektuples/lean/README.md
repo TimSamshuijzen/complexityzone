@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2389 |
-| Proved completely (no `sorry`) | 2389 |
+| Theorems in the project | 2418 |
+| Proved completely (no `sorry`) | 2418 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -421,6 +421,14 @@ gives $B_6<3.51162+o(1)$ and lowers the upper bound on the
 signed sum to 1.21851. The target 0.5705 remains open. A
 [criterion for that bound](OVERLAPPING_PRODUCTS.md#7-a-test-on-two-short-factorizations-with-unit-weights)
 uses counts with exactly two or three prime factors on each side.
+
+The [same-parity estimates](SAME_PARITY.md) raise the lower bound
+for the four product counts combined to 4.1375 and reduce the upper
+bound for different lengths to 5.6512. An unconditional character
+estimate at shift two gives separate tests for pairs of semiprimes
+and pairs of three-prime products. On scales associated with real
+zeros of unbounded quality, both counts have positive lower bounds.
+The unconditional same-parity lower bound remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1392,6 +1400,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ActivePairs.lean` | extension | pair charges, additional primes, subset induction and sieve levels | 0 |
 | `BitstringSieve/AdaptiveBudget.lean` | extension | four active factors, terminal sets, aggregate costs and tail bounds | 0 |
 | `BitstringSieve/OverlappingProducts.lean` | extension | second differences, five replacements, overlaps and the third sieve level | 0 |
+| `BitstringSieve/SameParity.lean` | extension | sign restrictions, character energy, local factors and conditional bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

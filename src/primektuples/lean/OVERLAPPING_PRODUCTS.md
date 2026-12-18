@@ -816,6 +816,12 @@ counts. A first step toward (18) would be a positive lower
 bound at gap two for pairs of semiprimes together with pairs
 of three-prime products, retaining the two specified cutoffs.
 
+The [same-parity calculation](SAME_PARITY.md) improves (18)'s
+unconditional lower bound to $4.1375$ and the mixed upper bound
+to $5.6512$. It also gives a positive count with one unique
+prime marked and a criterion for the three-prime pairs involving
+only the signs of individual primes in a specified interval.
+
 ## 8. Verification
 
 [OverlappingProducts.lean](BitstringSieve/OverlappingProducts.lean)

@@ -122,6 +122,7 @@ import BitstringSieve.MobiusTail
 import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
 import BitstringSieve.OverlappingProducts
+import BitstringSieve.SameParity
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2017,3 +2018,33 @@ run_cmd do
 #print axioms BitstringSieve.OverlappingProducts.third_placement
 #print axioms BitstringSieve.OverlappingProducts.lower_argument
 #print axioms BitstringSieve.OverlappingProducts.third_upper
+
+#print axioms BitstringSieve.SameParity.wrong_sign
+#print axioms BitstringSieve.SameParity.complement_bound
+#print axioms BitstringSieve.SameParity.lengths
+#print axioms BitstringSieve.SameParity.no_all_marked
+#print axioms BitstringSieve.SameParity.odd_length
+#print axioms BitstringSieve.SameParity.even_length
+#print axioms BitstringSieve.SameParity.negative_mark
+#print axioms BitstringSieve.SameParity.positive_start
+#print axioms BitstringSieve.SameParity.two_signs
+#print axioms BitstringSieve.SameParity.orbit_bound
+#print axioms BitstringSieve.SameParity.jacobi_bound
+#print axioms BitstringSieve.SameParity.common_energy
+#print axioms BitstringSieve.SameParity.common_scale
+#print axioms BitstringSieve.SameParity.conductor_expansion
+#print axioms BitstringSieve.SameParity.mark_range
+#print axioms BitstringSieve.SameParity.residual_even
+#print axioms BitstringSieve.SameParity.residual_odd
+#print axioms BitstringSieve.SameParity.prime_majorant
+#print axioms BitstringSieve.SameParity.prime_power_sum
+#print axioms BitstringSieve.SameParity.local_survival
+#print axioms BitstringSieve.SameParity.local_density
+#print axioms BitstringSieve.SameParity.triples_bound
+#print axioms BitstringSieve.SameParity.semiprimes_bound
+#print axioms BitstringSieve.SameParity.small_split_mass
+#print axioms BitstringSieve.SameParity.conditional_sum
+#print axioms BitstringSieve.SameParity.mixed_upper
+#print axioms BitstringSieve.SameParity.necessary
+#print axioms BitstringSieve.SameParity.oriented
+#print axioms BitstringSieve.SameParity.shifted_pressure
