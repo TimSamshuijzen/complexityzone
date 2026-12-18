@@ -120,6 +120,7 @@ import BitstringSieve.RoughChanges
 import BitstringSieve.JointCounts
 import BitstringSieve.MobiusTail
 import BitstringSieve.ActivePairs
+import BitstringSieve.AdaptiveBudget
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1960,3 +1961,29 @@ run_cmd do
 #print axioms BitstringSieve.ActivePairs.update_same
 #print axioms BitstringSieve.ActivePairs.no_positive
 #print axioms BitstringSieve.ActivePairs.new_upper
+
+#print axioms BitstringSieve.AdaptiveBudget.fee_bounds
+#print axioms BitstringSieve.AdaptiveBudget.fee_support
+#print axioms BitstringSieve.AdaptiveBudget.ramp_antitone
+#print axioms BitstringSieve.AdaptiveBudget.ramp_last
+#print axioms BitstringSieve.AdaptiveBudget.second_pays
+#print axioms BitstringSieve.AdaptiveBudget.inside_knot
+#print axioms BitstringSieve.AdaptiveBudget.loss_cap
+#print axioms BitstringSieve.AdaptiveBudget.two_below
+#print axioms BitstringSieve.AdaptiveBudget.one_below
+#print axioms BitstringSieve.AdaptiveBudget.four_covered
+#print axioms BitstringSieve.AdaptiveBudget.capacities
+#print axioms BitstringSieve.AdaptiveBudget.placement_limit
+#print axioms BitstringSieve.AdaptiveBudget.group_count
+#print axioms BitstringSieve.AdaptiveBudget.terminal_inherited
+#print axioms BitstringSieve.AdaptiveBudget.no_recharge
+#print axioms BitstringSieve.AdaptiveBudget.direct_charge
+#print axioms BitstringSieve.AdaptiveBudget.payment_size
+#print axioms BitstringSieve.AdaptiveBudget.payment_error
+#print axioms BitstringSieve.AdaptiveBudget.total_error
+#print axioms BitstringSieve.AdaptiveBudget.adaptive_difference
+#print axioms BitstringSieve.AdaptiveBudget.high_count_change
+#print axioms BitstringSieve.AdaptiveBudget.bounded_window
+#print axioms BitstringSieve.AdaptiveBudget.sufficient
+#print axioms BitstringSieve.AdaptiveBudget.wider_parameters
+#print axioms BitstringSieve.AdaptiveBudget.upper_bound

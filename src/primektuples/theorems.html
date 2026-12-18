@@ -1372,6 +1372,12 @@
     gmods.forEach(visit);
   }
   const maxDepth = d3.max(gmods, (m) => m.depth) || 0;
+  // The modules at the bottom of a module's longest lines of imports. A bottom module is a
+  // foundation unless it builds on the Multisets project, as TupleTransfer.Progressions does.
+  gmods
+    .slice()
+    .sort((a, b) => a.depth - b.depth)
+    .forEach((m) => (m.bases = m.depth ? [...new Set(m.imports.filter((p) => p.depth === m.depth - 1).flatMap((p) => p.bases))] : [m]));
   // The module a module builds on most directly: its deepest import.
   gmods.forEach((m) => (m.pred = m.imports.slice().sort((a, b) => b.depth - a.depth || b.thms.length - a.thms.length)[0] || null));
   const modAnc = (m) => {
@@ -2985,7 +2991,13 @@
         <span class="chip"><b>${ts.length}</b> ${ts.length === 1 ? "theorem" : "theorems"}</span>
         ${others.length ? `<span class="chip"><b>${others.length}</b> ${others.length === 1 ? "definition" : "definitions"}</span>` : ""}
         ${m.lines ? `<span class="chip"><b>${m.lines.toLocaleString("en-US")}</b> lines</span>` : ""}
-        <span class="chip">${m.depth ? `<b>${m.depth}</b> ${m.depth === 1 ? "step" : "steps"} above the foundations` : "a foundation"}</span>
+        <span class="chip">${
+          !m.depth
+            ? m.builds.length
+              ? `builds only on the ${esc(XN.title)} project`
+              : "a foundation"
+            : `<b>${m.depth}</b> ${m.depth === 1 ? "step" : "steps"} above ${m.bases.some((b) => !b.builds.length) ? "the foundations" : m.bases.map((b) => esc(b.short)).join(", ")}`
+        }</span>
         ${m.state === "new" ? '<span class="chip new">not yet committed</span>' : m.state === "changed" ? '<span class="chip new">changed, not yet committed</span>' : ""}
       </div>
       ${headerHtml(m)}

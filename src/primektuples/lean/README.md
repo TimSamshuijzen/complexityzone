@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2330 |
-| Proved completely (no `sorry`) | 2330 |
+| Theorems in the project | 2355 |
+| Proved completely (no `sorry`) | 2355 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -402,6 +402,14 @@ primes from an upper bound. Repeating the correction imposes a
 product threshold and exclusions depending on the neighbor.
 Separately, a second Buchstab subtraction improves the upper
 bounds on $B_6$ and the signed tail to 3.53933 and 1.24622.
+
+The [adaptive divisor budget](ADAPTIVE_BUDGET.md) uses the
+neighboring prime factors to prevent repeated charges. Positive
+terms require at least five active primes. The absolute tail
+from 49 factors on is below $10^{-6}$ in the limit.
+A wider sieve integral improves the unconditional upper
+bounds on $B_6$ and the signed sum to 3.52686 and 1.23375.
+The target $0.5705$ remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1371,6 +1379,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/JointCounts.lean` | extension | least-factor partition, joint sieve constraints and parity comparison | 0 |
 | `BitstringSieve/MobiusTail.lean` | extension | divisor marks, changes between cutoffs, signs and smoothing | 0 |
 | `BitstringSieve/ActivePairs.lean` | extension | pair charges, additional primes, subset induction and sieve levels | 0 |
+| `BitstringSieve/AdaptiveBudget.lean` | extension | four active factors, terminal sets, aggregate costs and tail bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

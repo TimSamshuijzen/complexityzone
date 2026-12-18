@@ -30,6 +30,12 @@ $4.2\cdot10^{-7}$ in the limit. The [four-factor region](#four-active-primes-out
 above product $X^{0.5825}$ contributes less than $0.000053$
 even counting only positive weights.
 
+The [adaptive budget calculation](ADAPTIVE_BUDGET.md) removes
+the remaining positive four-factor terms from the upper test.
+It bounds the signed cost of changing budgets and the absolute
+tail from 49 factors on. An extension of the integral below
+improves (1) to $1.23375$.
+
 ## 1. The starting sum
 
 Use $n=de$, $m=n+2$, $L=\log X$, $S=2C_2$, $\lambda(v)=\log(v)/L$,

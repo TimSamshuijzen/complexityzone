@@ -638,7 +638,8 @@ It also gives two different restrictions on the remaining
 sum and refines the numerical enclosure to $1.24799$.
 A [second Buchstab subtraction](ACTIVE_PAIRS.md#6-a-numerical-improvement)
 then improves (7) to $3.53933+o(1)$ and the bound on the signed
-sum to $1.24622$.
+sum to $1.24622$. The [wider integration ranges](ADAPTIVE_BUDGET.md#7-widening-the-second-buchstab-integral)
+then give $3.52686$ and $1.23375$ respectively.
 
 ## 7. Verification
 
