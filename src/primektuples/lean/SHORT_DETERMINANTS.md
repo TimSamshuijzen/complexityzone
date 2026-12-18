@@ -27,6 +27,11 @@ differences. An upper limit of $.00829$ for $Q$ suffices for the
 target. Section 8 explains why this smaller number does not by
 itself close the gap.
 
+The [follow-up on congruence errors](CONGRUENCE_ERRORS.md)
+extends the comparison to $d\le X^{.3255}$ and the bound for
+separate label selections to $d,e\le X^{.3255}$, by summing
+the rounding errors over the step and prime endpoints.
+
 ## 1. The rows and the comparison
 
 Use the [original intervals, multiplicities and normalization](FORCED_PRIME.md#1-the-count-and-its-comparison-mean).
@@ -794,7 +799,9 @@ above $M/b$. In addition the remaining cofactors must be a
 prime or the required product $sr$. The estimate needed in
 (14) concerns their joint signed contribution. Neither
 discarding the prime tests nor treating the two sides as
-independent is justified by (11)–(13) or (18).
+independent is justified by (11)–(13) or (18). The
+[subsequent frequency estimate](CONGRUENCE_ERRORS.md#7-what-remains-at-the-full-labels)
+controls part of these errors for the full labels.
 
 ## 9. Verification
 

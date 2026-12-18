@@ -124,4 +124,5 @@ import BitstringSieve.PrincipalMultiples
 import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
 import BitstringSieve.ShortDeterminants
+import BitstringSieve.CongruenceErrors
 import BitstringSieve.Audit

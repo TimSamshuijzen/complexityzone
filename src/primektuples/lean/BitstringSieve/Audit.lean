@@ -108,6 +108,7 @@ import BitstringSieve.PrincipalMultiples
 import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
 import BitstringSieve.ShortDeterminants
+import BitstringSieve.CongruenceErrors
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1709,3 +1710,22 @@ run_cmd do
 #print axioms BitstringSieve.ShortDeterminants.swap_pairs
 #print axioms BitstringSieve.ShortDeterminants.subtract_comparison
 #print axioms BitstringSieve.ShortDeterminants.centered_threshold
+
+#print axioms BitstringSieve.CongruenceErrors.labelled_determinant
+#print axioms BitstringSieve.CongruenceErrors.recover_quotient
+#print axioms BitstringSieve.CongruenceErrors.inverse_condition
+#print axioms BitstringSieve.CongruenceErrors.coprime_indices
+#print axioms BitstringSieve.CongruenceErrors.inverse_class
+#print axioms BitstringSieve.CongruenceErrors.separate_phase
+#print axioms BitstringSieve.CongruenceErrors.phase_converse
+#print axioms BitstringSieve.CongruenceErrors.phase_frequency
+#print axioms BitstringSieve.CongruenceErrors.uniform_residues
+#print axioms BitstringSieve.CongruenceErrors.error_exponent
+#print axioms BitstringSieve.CongruenceErrors.residue_loss
+#print axioms BitstringSieve.CongruenceErrors.product_range
+#print axioms BitstringSieve.CongruenceErrors.sieve_budget
+#print axioms BitstringSieve.CongruenceErrors.examples
+#print axioms BitstringSieve.CongruenceErrors.full_range_cost
+#print axioms BitstringSieve.CongruenceErrors.center_at_one
+#print axioms BitstringSieve.CongruenceErrors.excluded_mass
+#print axioms BitstringSieve.CongruenceErrors.restore_mean

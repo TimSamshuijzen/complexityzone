@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2084 |
-| Proved completely (no `sorry`) | 2084 |
+| Theorems in the project | 2103 |
+| Proved completely (no `sorry`) | 2103 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -305,6 +305,15 @@ residual factors. For $p$ varying, equation (14)
 defines the remaining signed pair sum $Q$. An upper limit
 of $.00829$ for $Q$ would give $J_p<.098$ in the limit.
 The upper bound for $Q$ remains open.
+
+The [congruence error estimate](CONGRUENCE_ERRORS.md)
+uses the determinant to sum the rounding errors over the step
+and the two prime endpoints. For separate coefficients it extends
+the label range to $d,e\le X^{.3255}$, so $de$ can reach
+$X^{.651}$. The comparison applies on the original $qjf$ rows.
+For the full labels $a\ell,a'\ell'$ the estimate covers low
+Fourier frequencies through $X^{.063}$. The remaining frequencies
+and the full signed estimate are open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1262,6 +1271,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ThreePairings.lean` | extension | overlapping prime pairs, common congruences, projection bounds and permutation weights | 0 |
 | `BitstringSieve/AnchoredCompletions.lean` | extension | common factors in nearby products, overlapping deletion tests and short determinant counts | 0 |
 | `BitstringSieve/ShortDeterminants.lean` | extension | local gap factors, mixed windows, signed pair expansion and sufficient threshold | 0 |
+| `BitstringSieve/CongruenceErrors.lean` | extension | inverse class, quotient recovery, phase separation and trilinear exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
