@@ -249,7 +249,7 @@ for (const m of modules.values()) {
       let name = null;
       if (short && kind !== "example" && !(kind === "instance" && !/^[A-Za-z_]/.test(short))) name = short.startsWith("_root_.") ? short.slice(7) : ns ? ns + "." + short : short;
       const start = offsets[li];
-      const doc = docs.find(([, e]) => /^\s*((set_option|open)[^\n]*\bin\s*)*$/.test(m.src.slice(e, start)));
+      const doc = docs.find(([, e]) => e <= start && /^\s*((set_option|open)[^\n]*\bin\s*)*$/.test(m.src.slice(e, start)));
       cur = {
         name,
         kind,

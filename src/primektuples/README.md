@@ -71,3 +71,15 @@ npm run build:lean-map:primektuples
 The script needs Node and git. It rewrites only the JSON between `<script id="lean-data" type="application/json">` and
 `</script>`. The grouping into fronts and the landmarks are curated in `lean.html` itself; new studies that link to none
 of the grouped ones show up under "New studies".
+
+## The theorem map
+
+`theorems.html` draws every theorem of the Lean project as a dot. The columns are the fronts of the Lean map, and the
+height of a dot is the longest chain of cited theorems below it. Theorems that cite no theorem and are cited by no
+declaration sit below the ground line. Select a theorem to see what its proof rests on, its longest chain and its
+proof.
+
+The same npm script regenerates it (`tools/build-theorem-map.mjs`, Node only). The script rewrites only the JSON between
+`<script id="theorem-data" type="application/json">` and `</script>`. The citations are read from the source text, not
+from Lean, so a few can be missing or extra. The fronts come from the code between `[fronts:begin]` and `[fronts:end]`
+in `lean.html`: keep those two markers when you edit the curation there.

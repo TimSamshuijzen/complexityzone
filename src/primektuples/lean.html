@@ -909,13 +909,41 @@
         min-width: 80px;
       }
     }
+    @media (max-width: 520px) {
+      #header {
+        font-size: 15px;
+      }
+      #header .home {
+        width: auto;
+        margin: 0 14px 0 12px;
+      }
+      #views a {
+        margin-right: 10px;
+      }
+      #search-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin-left: 2px;
+      }
+      #search {
+        width: 100%;
+        min-width: 0;
+      }
+      #results {
+        position: fixed;
+        top: 38px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="header">
     <a class="home" href="https://complexity.zone/">complexity.zone</a>
     <span class="title">Hardy-Littlewood k-Tuple Conjecture</span>
-    <span id="views"><a href="/primektuples/">paper</a><a class="on" href="/primektuples/lean.html">lean</a></span>
+    <span id="views"><a href="/primektuples/">paper</a><a class="on" href="/primektuples/lean.html">lean</a><a href="/primektuples/theorems.html">theorems</a></span>
     <div id="search-wrap">
       <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search modules, studies, theorems ( / )">
       <div id="results"></div>

@@ -113,4 +113,5 @@ import BitstringSieve.CofactorSieve
 import BitstringSieve.ParitySieve
 import BitstringSieve.BandCorrelation
 import BitstringSieve.FactorContrast
+import BitstringSieve.NoBandHit
 import BitstringSieve.Audit

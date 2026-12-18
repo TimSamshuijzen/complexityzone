@@ -97,6 +97,7 @@ import BitstringSieve.CofactorSieve
 import BitstringSieve.ParitySieve
 import BitstringSieve.BandCorrelation
 import BitstringSieve.FactorContrast
+import BitstringSieve.NoBandHit
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1469,3 +1470,26 @@ run_cmd do
 #print axioms BitstringSieve.FactorContrast.pair_cost
 #print axioms BitstringSieve.FactorContrast.band_bound
 #print axioms BitstringSieve.FactorContrast.full_bound
+
+#print axioms BitstringSieve.NoBandHit.none_iff
+#print axioms BitstringSieve.NoBandHit.union_bound
+#print axioms BitstringSieve.NoBandHit.split
+#print axioms BitstringSieve.NoBandHit.sieve_point
+#print axioms BitstringSieve.NoBandHit.sieve_sum
+#print axioms BitstringSieve.NoBandHit.single_reduction
+#print axioms BitstringSieve.NoBandHit.release
+#print axioms BitstringSieve.NoBandHit.lower_room
+#print axioms BitstringSieve.NoBandHit.upper_room
+#print axioms BitstringSieve.NoBandHit.original_room
+#print axioms BitstringSieve.NoBandHit.top_obstruction
+#print axioms BitstringSieve.NoBandHit.exchanged_room
+#print axioms BitstringSieve.NoBandHit.proposed_level
+#print axioms BitstringSieve.NoBandHit.integral_kernel
+#print axioms BitstringSieve.NoBandHit.log_minor
+#print axioms BitstringSieve.NoBandHit.rough_lower
+#print axioms BitstringSieve.NoBandHit.first_cell
+#print axioms BitstringSieve.NoBandHit.first_gain
+#print axioms BitstringSieve.NoBandHit.full_cost
+#print axioms BitstringSieve.NoBandHit.single_bounds
+#print axioms BitstringSieve.NoBandHit.signed_target
+#print axioms BitstringSieve.NoBandHit.single_target

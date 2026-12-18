@@ -8,7 +8,7 @@
     "build:pdf:implicit-information-hypothesis": "node src/implicit-information-hypothesis/tools/build-pdf.mjs",
     "build:pdf:primektuples": "node src/primektuples/tools/build-pdf.mjs",
     "build:pdf:riemannzetasieve": "node src/riemannzetasieve/tools/build-pdf.mjs",
-    "build:lean-map:primektuples": "node src/primektuples/tools/build-lean-map.mjs",
+    "build:lean-map:primektuples": "node src/primektuples/tools/build-lean-map.mjs && node src/primektuples/tools/build-theorem-map.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Tim Samshuijzen",
