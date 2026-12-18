@@ -541,6 +541,12 @@ residues through the inverse Gauss phases in (11). The
 weighted estimate (20), the uniform bound in (19) of the
 joint factor note and the $.098$ bound on $J_p$ remain open.
 
+The [paired phase calculation](PHASE_PAIRING.md#2-undoing-the-phases-inside-the-correlation)
+uses the inverse phases to reduce (20) to a positive mean
+square. It reduces the missing exponent at the upper corner
+to $.0132$ for general separated frequency coefficients and
+$.0062$ at the natural length for additive frequency weights.
+
 ## 8. Verification
 
 [ConductorBands.lean](BitstringSieve/ConductorBands.lean)

@@ -113,6 +113,7 @@ import BitstringSieve.ThreePrimeIndices
 import BitstringSieve.JointFactors
 import BitstringSieve.DualWindows
 import BitstringSieve.ConductorBands
+import BitstringSieve.PhasePairing
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1817,3 +1818,23 @@ run_cmd do
 #print axioms BitstringSieve.ConductorBands.sparse_budget
 #print axioms BitstringSieve.ConductorBands.per_modulus
 #print axioms BitstringSieve.ConductorBands.corner
+
+#print axioms BitstringSieve.PhasePairing.cancel_phases
+#print axioms BitstringSieve.PhasePairing.all_shifts
+#print axioms BitstringSieve.PhasePairing.center
+#print axioms BitstringSieve.PhasePairing.shift_energy
+#print axioms BitstringSieve.PhasePairing.outer_square
+#print axioms BitstringSieve.PhasePairing.two_lifts
+#print axioms BitstringSieve.PhasePairing.shared_inverse
+#print axioms BitstringSieve.PhasePairing.harmonic_norm
+#print axioms BitstringSieve.PhasePairing.restored_scale
+#print axioms BitstringSieve.PhasePairing.repeated_scale
+#print axioms BitstringSieve.PhasePairing.repeated_target
+#print axioms BitstringSieve.PhasePairing.zero_target
+#print axioms BitstringSieve.PhasePairing.spectral_scale
+#print axioms BitstringSieve.PhasePairing.spectral_budget
+#print axioms BitstringSieve.PhasePairing.long_index
+#print axioms BitstringSieve.PhasePairing.inverse_interval
+#print axioms BitstringSieve.PhasePairing.smooth_budget
+#print axioms BitstringSieve.PhasePairing.harmonic_budget
+#print axioms BitstringSieve.PhasePairing.high_corner
