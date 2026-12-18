@@ -526,6 +526,12 @@ individual bands at the scale of (9) cannot supply this.
 The unrestricted error at label product $X^{.804}$ and the
 bound $.098$ on $J_p$ remain open.
 
+The [conductor calculation](CONDUCTOR_BANDS.md) combines the
+bands at fixed twists. It removes small conductors and proves
+a square sum over product residues. The
+[centered weighted correlation](CONDUCTOR_BANDS.md#7-a-centered-correlation-for-the-unresolved-sum)
+describes the remaining obstruction.
+
 ## 8. Verification
 
 [DualWindows.lean](BitstringSieve/DualWindows.lean) contains

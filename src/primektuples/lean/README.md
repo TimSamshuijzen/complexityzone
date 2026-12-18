@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2175 |
-| Proved completely (no `sorry`) | 2175 |
+| Theorems in the project | 2196 |
+| Proved completely (no `sorry`) | 2196 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -337,6 +337,12 @@ and in mean square over two varying Mellin twists. In the
 integrated problem the product of the six remaining interval
 frequency scales is $\ll X^{.01996}$. The uniform bound for
 the broad dual range at small fixed twists remains open.
+
+The [sum across frequency bands](CONDUCTOR_BANDS.md) gives
+the saving at fixed twists for conductors $d\le qX^{-.0133}$
+and for sparse sets of product residues at larger conductors.
+At the upper corner it allows $X^{.3887}$ selected residues
+per modulus. The dense weighted correlation remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1298,6 +1304,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ThreePrimeIndices.lean` | extension | shared modulus, ratio collisions, grouped coefficient norms and spectral exponent bounds | 0 |
 | `BitstringSieve/JointFactors.lean` | extension | two-sided inverse phases, ratio collisions, subproduct selection and local exponent bounds | 0 |
 | `BitstringSieve/DualWindows.lean` | extension | Fourier energy, weighted repeated products, spectral costs and exceptional twists | 0 |
+| `BitstringSieve/ConductorBands.lean` | extension | conductor lifts, two Gauss transforms, character norms and exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

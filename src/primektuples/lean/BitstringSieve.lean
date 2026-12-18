@@ -128,4 +128,5 @@ import BitstringSieve.CongruenceErrors
 import BitstringSieve.ThreePrimeIndices
 import BitstringSieve.JointFactors
 import BitstringSieve.DualWindows
+import BitstringSieve.ConductorBands
 import BitstringSieve.Audit

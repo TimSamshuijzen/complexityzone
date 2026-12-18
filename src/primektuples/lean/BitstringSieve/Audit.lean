@@ -112,6 +112,7 @@ import BitstringSieve.CongruenceErrors
 import BitstringSieve.ThreePrimeIndices
 import BitstringSieve.JointFactors
 import BitstringSieve.DualWindows
+import BitstringSieve.ConductorBands
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1794,3 +1795,25 @@ run_cmd do
 #print axioms BitstringSieve.DualWindows.exceptional_area
 #print axioms BitstringSieve.DualWindows.mean_gain
 #print axioms BitstringSieve.DualWindows.twist_ranges
+
+#print axioms BitstringSieve.ConductorBands.lift_sum
+#print axioms BitstringSieve.ConductorBands.two_gauss
+#print axioms BitstringSieve.ConductorBands.unit_phase
+#print axioms BitstringSieve.ConductorBands.recombine
+#print axioms BitstringSieve.ConductorBands.mask_energy
+#print axioms BitstringSieve.ConductorBands.quotient_product
+#print axioms BitstringSieve.ConductorBands.convolution_norm
+#print axioms BitstringSieve.ConductorBands.sparse_energy
+#print axioms BitstringSieve.ConductorBands.critical_point
+#print axioms BitstringSieve.ConductorBands.inverse_taylor
+#print axioms BitstringSieve.ConductorBands.hessian
+#print axioms BitstringSieve.ConductorBands.lift_repetition
+#print axioms BitstringSieve.ConductorBands.lift_target
+#print axioms BitstringSieve.ConductorBands.lift_zero
+#print axioms BitstringSieve.ConductorBands.lift_spectral
+#print axioms BitstringSieve.ConductorBands.large_gap
+#print axioms BitstringSieve.ConductorBands.sieve_length
+#print axioms BitstringSieve.ConductorBands.sieve_normalization
+#print axioms BitstringSieve.ConductorBands.sparse_budget
+#print axioms BitstringSieve.ConductorBands.per_modulus
+#print axioms BitstringSieve.ConductorBands.corner
