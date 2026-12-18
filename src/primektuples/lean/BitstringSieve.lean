@@ -117,4 +117,5 @@ import BitstringSieve.NoBandHit
 import BitstringSieve.SingleHit
 import BitstringSieve.ForcedPrime
 import BitstringSieve.GaussPair
+import BitstringSieve.JointSpectrum
 import BitstringSieve.Audit

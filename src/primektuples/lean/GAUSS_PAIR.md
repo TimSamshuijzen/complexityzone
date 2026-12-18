@@ -17,6 +17,10 @@ effective.
 The new complementary integral still requires a pointwise upper
 bound. **The $.094$ target for the full count remains open.**
 
+The [subsequent common-denominator argument](JOINT_SPECTRUM.md)
+extends the cutoff to $X^{39/80}$ for all boxes and treats
+two ranges of primitive conductors at $d\asymp\sqrt X$.
+
 ## 1. Statement
 
 Use the [boxes, transforms and normalization](FORCED_PRIME.md#1-the-count-and-its-comparison-mean)

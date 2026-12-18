@@ -101,6 +101,7 @@ import BitstringSieve.NoBandHit
 import BitstringSieve.SingleHit
 import BitstringSieve.ForcedPrime
 import BitstringSieve.GaussPair
+import BitstringSieve.JointSpectrum
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1553,3 +1554,28 @@ run_cmd do
 #print axioms BitstringSieve.GaussPair.savings
 #print axioms BitstringSieve.GaussPair.large_gain
 #print axioms BitstringSieve.GaussPair.complement_exponent
+
+#print axioms BitstringSieve.JointSpectrum.length_exchange
+#print axioms BitstringSieve.JointSpectrum.swap
+#print axioms BitstringSieve.JointSpectrum.left_shape
+#print axioms BitstringSieve.JointSpectrum.center_left
+#print axioms BitstringSieve.JointSpectrum.left_count
+#print axioms BitstringSieve.JointSpectrum.lower_j_combination
+#print axioms BitstringSieve.JointSpectrum.upper_j_combination
+#print axioms BitstringSieve.JointSpectrum.lower_j_endpoint
+#print axioms BitstringSieve.JointSpectrum.upper_j_endpoint
+#print axioms BitstringSieve.JointSpectrum.chord
+#print axioms BitstringSieve.JointSpectrum.one_marked
+#print axioms BitstringSieve.JointSpectrum.two_marked
+#print axioms BitstringSieve.JointSpectrum.common
+#print axioms BitstringSieve.JointSpectrum.full_range
+#print axioms BitstringSieve.JointSpectrum.center_range
+#print axioms BitstringSieve.JointSpectrum.center_small_right
+#print axioms BitstringSieve.JointSpectrum.center_right_average
+#print axioms BitstringSieve.JointSpectrum.center_right_squares
+#print axioms BitstringSieve.JointSpectrum.center_left_unmarked
+#print axioms BitstringSieve.JointSpectrum.center_left_marked
+#print axioms BitstringSieve.JointSpectrum.center_left_range
+#print axioms BitstringSieve.JointSpectrum.center_small_left
+#print axioms BitstringSieve.JointSpectrum.phase_cost
+#print axioms BitstringSieve.JointSpectrum.complement

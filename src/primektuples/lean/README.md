@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1940 |
-| Proved completely (no `sorry`) | 1940 |
+| Theorems in the project | 1964 |
+| Proved completely (no `sorry`) | 1964 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -239,6 +239,15 @@ The [shifted Gauss sum calculation](GAUSS_PAIR.md) extends
 the rational arcs to $X^{.445}$ for the whole sample and up to
 $X^{.455}$ in boxes with a larger final prime. The fixed-shift
 estimate on the remaining frequencies is open.
+
+The [common-denominator calculation](JOINT_SPECTRUM.md)
+extends the cutoff to $X^{39/80}$ for every box. At
+$d\asymp\sqrt X$ it saves a power on complete sets of reduced
+numerators if the right primitive conductor lies between
+$X^\epsilon$ and $X^{.48}$ or the left one lies between
+$X^\epsilon$ and $X^{.443}$. The case of two full conductors
+and the $.094$ bound remain open. Lean checks the finite
+inequalities. The analytic estimates are proved in the note.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1189,6 +1198,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/SingleHit.lean` | extension | second-hit subtraction, factor counts, sieve levels and single-hit estimates | 0 |
 | `BitstringSieve/ForcedPrime.lean` | extension | forced prime size, character sums, conductor losses and signed comparison | 0 |
 | `BitstringSieve/GaussPair.lean` | extension | paired character energy, fixed shift, moment split and denominator range | 0 |
+| `BitstringSieve/JointSpectrum.lean` | extension | common denominators, moment inequalities and conductor ranges at the square-root scale | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
