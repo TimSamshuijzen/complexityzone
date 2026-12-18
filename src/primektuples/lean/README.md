@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2228 |
-| Proved completely (no `sorry`) | 2228 |
+| Theorems in the project | 2242 |
+| Proved completely (no `sorry`) | 2242 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -360,6 +360,15 @@ holds for any $X^{.4984}$ primitive characters per index for
 the original separated prime weights. The full fixed-shift
 estimate remains open. The external analytic proofs of RH and
 Dirichlet GRH are not imported into this Lean project.
+
+The [centered neighboring correlations](NEIGHBOR_CORRELATIONS.md)
+give a mean-square Hardy–Littlewood estimate under Dirichlet GRH
+with $(\log X)^\beta$ choices per moving offset, $\beta>2k+2$.
+For pairs with $\beta=8$ at most $O_\delta((\log X)^7)$ shifts
+have error above a fixed $\delta>0$. The analysis bounds sparse
+frequency selections at the original gap. A comparison set
+shows how every neighboring count and every proper subpattern
+can agree with the prediction while the fixed pattern is absent.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1324,6 +1333,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ConductorBands.lean` | extension | conductor lifts, two Gauss transforms, character norms and exponent bounds | 0 |
 | `BitstringSieve/PhasePairing.lean` | extension | inverse phase cancellation, centered square, lifted levels and additive mode bounds | 0 |
 | `BitstringSieve/DirichletBounds.lean` | extension | residue variance, translated anchors, sparse selections and the phase obstruction | 0 |
+| `BitstringSieve/NeighborCorrelations.lean` | extension | signed lags, Fourier energy, symmetric differences and odd parity | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

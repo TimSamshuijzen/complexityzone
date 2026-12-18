@@ -245,6 +245,12 @@ This proves (4). In particular the all-zero displacement
 has weight only $T^{1-k}$. Even a correct average on this
 short range is compatible with its absence.
 
+The [centered correlation calculation](NEIGHBOR_CORRELATIONS.md#1-statements)
+strengthens this to a mean-square error bound with
+$T=\lceil L^\beta\rceil$ for fixed $\beta>2k+2$ and
+$z=\lfloor\log L\rfloor$. It also bounds signed changes on
+moving just one position and isolates a fixed-gap obstruction.
+
 ## 4. Two uniform consequences for nonprincipal characters
 
 Here are the individual estimates we need for the fixed-shift

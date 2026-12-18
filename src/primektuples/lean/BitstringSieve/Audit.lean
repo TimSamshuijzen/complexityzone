@@ -115,6 +115,7 @@ import BitstringSieve.DualWindows
 import BitstringSieve.ConductorBands
 import BitstringSieve.PhasePairing
 import BitstringSieve.DirichletBounds
+import BitstringSieve.NeighborCorrelations
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1853,3 +1854,18 @@ run_cmd do
 #print axioms BitstringSieve.DirichletBounds.uniform_selection
 #print axioms BitstringSieve.DirichletBounds.upper_corner
 #print axioms BitstringSieve.DirichletBounds.per_modulus
+
+#print axioms BitstringSieve.NeighborCorrelations.short_product
+#print axioms BitstringSieve.NeighborCorrelations.lag_inversion
+#print axioms BitstringSieve.NeighborCorrelations.spectrum_energy
+#print axioms BitstringSieve.NeighborCorrelations.middle_lags
+#print axioms BitstringSieve.NeighborCorrelations.sparse_coupling
+#print axioms BitstringSieve.NeighborCorrelations.isolated_lag
+#print axioms BitstringSieve.NeighborCorrelations.symmetric_change
+#print axioms BitstringSieve.NeighborCorrelations.changes
+#print axioms BitstringSieve.NeighborCorrelations.exceptional_lags
+#print axioms BitstringSieve.NeighborCorrelations.odd_completion
+#print axioms BitstringSieve.NeighborCorrelations.odd_excludes
+#print axioms BitstringSieve.NeighborCorrelations.mean_square_budget
+#print axioms BitstringSieve.NeighborCorrelations.mean_square_saving
+#print axioms BitstringSieve.NeighborCorrelations.pair_budget

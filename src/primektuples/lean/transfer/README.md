@@ -166,6 +166,14 @@ gives explicit choices on paper, including $z=\lfloor c\log x\rfloor$
 for any fixed $0<c<1$. It also allows shorter lists with just
 $\lceil(\log x)^{2+\epsilon}\rceil$ choices per moving offset.
 
+The [mean-square refinement](../NEIGHBOR_CORRELATIONS.md#1-statements)
+under Dirichlet GRH controls individual errors outside a
+vanishing fraction of shifts for a longer polylogarithmic
+average. The [comparison set](../NEIGHBOR_CORRELATIONS.md#7-a-test-of-what-the-neighboring-data-can-force)
+has all the correct neighboring and proper subpattern counts
+to arbitrary logarithmic accuracy while avoiding the original
+pattern.
+
 ## The remaining fixed-pattern estimate
 
 [Cells](TupleTransfer/Cells.lean) divides $[0,x]$ into $b$ intervals and
