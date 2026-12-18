@@ -121,6 +121,7 @@ import BitstringSieve.JointCounts
 import BitstringSieve.MobiusTail
 import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
+import BitstringSieve.OverlappingProducts
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1987,3 +1988,32 @@ run_cmd do
 #print axioms BitstringSieve.AdaptiveBudget.sufficient
 #print axioms BitstringSieve.AdaptiveBudget.wider_parameters
 #print axioms BitstringSieve.AdaptiveBudget.upper_bound
+
+#print axioms BitstringSieve.OverlappingProducts.pair_bounds
+#print axioms BitstringSieve.OverlappingProducts.pair_support
+#print axioms BitstringSieve.OverlappingProducts.diff_size
+#print axioms BitstringSieve.OverlappingProducts.cost_bounds
+#print axioms BitstringSieve.OverlappingProducts.linear_zero
+#print axioms BitstringSieve.OverlappingProducts.convex_end
+#print axioms BitstringSieve.OverlappingProducts.short_mark
+#print axioms BitstringSieve.OverlappingProducts.single_slot
+#print axioms BitstringSieve.OverlappingProducts.expand_two
+#print axioms BitstringSieve.OverlappingProducts.anchored_bound
+#print axioms BitstringSieve.OverlappingProducts.five_one_small
+#print axioms BitstringSieve.OverlappingProducts.collision
+#print axioms BitstringSieve.OverlappingProducts.five_fit
+#print axioms BitstringSieve.OverlappingProducts.repeated_bounds
+#print axioms BitstringSieve.OverlappingProducts.repeated_share
+#print axioms BitstringSieve.OverlappingProducts.residual_space
+#print axioms BitstringSieve.OverlappingProducts.overlap_cost
+#print axioms BitstringSieve.OverlappingProducts.nonpositive_without_payment
+#print axioms BitstringSieve.OverlappingProducts.collision_absolute
+#print axioms BitstringSieve.OverlappingProducts.cost_error
+#print axioms BitstringSieve.OverlappingProducts.enough_slack
+#print axioms BitstringSieve.OverlappingProducts.slack_lower
+#print axioms BitstringSieve.OverlappingProducts.parity_bracket
+#print axioms BitstringSieve.OverlappingProducts.parity_gap
+#print axioms BitstringSieve.OverlappingProducts.third_parameters
+#print axioms BitstringSieve.OverlappingProducts.third_placement
+#print axioms BitstringSieve.OverlappingProducts.lower_argument
+#print axioms BitstringSieve.OverlappingProducts.third_upper

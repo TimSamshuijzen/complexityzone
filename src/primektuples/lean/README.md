@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2355 |
-| Proved completely (no `sorry`) | 2355 |
+| Theorems in the project | 2389 |
+| Proved completely (no `sorry`) | 2389 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -410,6 +410,17 @@ from 49 factors on is below $10^{-6}$ in the limit.
 A wider sieve integral improves the unconditional upper
 bounds on $B_6$ and the signed sum to 3.52686 and 1.23375.
 The target $0.5705$ remains open.
+
+The [overlapping product estimates](OVERLAPPING_PRODUCTS.md)
+use the neighboring primes to count up to five replacements on
+one integer. A new charge covers every active set, and the
+absolute contribution from multiple repayments can be made
+arbitrarily small. A parity example shows why the marked sieve
+bounds alone still leave a gap. A third Buchstab subtraction
+gives $B_6<3.51162+o(1)$ and lowers the upper bound on the
+signed sum to 1.21851. The target 0.5705 remains open. A
+[criterion for that bound](OVERLAPPING_PRODUCTS.md#7-a-test-on-two-short-factorizations-with-unit-weights)
+uses counts with exactly two or three prime factors on each side.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1380,6 +1391,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/MobiusTail.lean` | extension | divisor marks, changes between cutoffs, signs and smoothing | 0 |
 | `BitstringSieve/ActivePairs.lean` | extension | pair charges, additional primes, subset induction and sieve levels | 0 |
 | `BitstringSieve/AdaptiveBudget.lean` | extension | four active factors, terminal sets, aggregate costs and tail bounds | 0 |
+| `BitstringSieve/OverlappingProducts.lean` | extension | second differences, five replacements, overlaps and the third sieve level | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

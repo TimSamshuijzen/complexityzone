@@ -640,6 +640,11 @@ A [second Buchstab subtraction](ACTIVE_PAIRS.md#6-a-numerical-improvement)
 then improves (7) to $3.53933+o(1)$ and the bound on the signed
 sum to $1.24622$. The [wider integration ranges](ADAPTIVE_BUDGET.md#7-widening-the-second-buchstab-integral)
 then give $3.52686$ and $1.23375$ respectively.
+A [third subtraction](OVERLAPPING_PRODUCTS.md#6-a-third-buchstab-subtraction)
+improves these to $3.51162$ and $1.21851$. The
+[comparison of the two complete lists](OVERLAPPING_PRODUCTS.md#5-a-limitation-of-estimates-for-unions-of-marked-products)
+explains a limitation of applying the linear sieve to overlapping
+divisor products on the composite neighbors.
 
 ## 7. Verification
 

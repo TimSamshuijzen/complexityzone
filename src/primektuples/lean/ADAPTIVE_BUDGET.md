@@ -32,6 +32,12 @@ It does not bound the signed sum on all sets with five or
 more active primes by $0.000045$. Section 5 gives the precise
 accounting of what was transferred to them.
 
+The [follow-up on overlapping products](OVERLAPPING_PRODUCTS.md)
+counts up to five replacements for a common set of prime factors.
+It also gives an alternative rule with arbitrarily small
+multiple-payment cost and lowers the numerical upper bound to
+$1.21851$ by a third Buchstab subtraction.
+
 ## 1. Sample and weights
 
 Use $n=de$, $m=n+2$, $L=\log X$, $S=2C_2$, $\lambda(p)=\log(p)/L$,

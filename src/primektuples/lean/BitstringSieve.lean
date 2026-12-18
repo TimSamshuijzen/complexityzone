@@ -137,4 +137,5 @@ import BitstringSieve.JointCounts
 import BitstringSieve.MobiusTail
 import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
+import BitstringSieve.OverlappingProducts
 import BitstringSieve.Audit
