@@ -107,6 +107,7 @@ import BitstringSieve.CrossModuli
 import BitstringSieve.PrincipalMultiples
 import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
+import BitstringSieve.ShortDeterminants
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1691,3 +1692,20 @@ run_cmd do
 #print axioms BitstringSieve.AnchoredCompletions.window_bound
 #print axioms BitstringSieve.AnchoredCompletions.short_threshold
 #print axioms BitstringSieve.AnchoredCompletions.long_threshold
+
+#print axioms BitstringSieve.ShortDeterminants.admissible_three
+#print axioms BitstringSieve.ShortDeterminants.gap_at_three
+#print axioms BitstringSieve.ShortDeterminants.disjoint_tests
+#print axioms BitstringSieve.ShortDeterminants.coincident_roots
+#print axioms BitstringSieve.ShortDeterminants.local_same
+#print axioms BitstringSieve.ShortDeterminants.local_different
+#print axioms BitstringSieve.ShortDeterminants.local_average
+#print axioms BitstringSieve.ShortDeterminants.local_loss
+#print axioms BitstringSieve.ShortDeterminants.triangular_multiples
+#print axioms BitstringSieve.ShortDeterminants.transfer_variance
+#print axioms BitstringSieve.ShortDeterminants.variance_expansion
+#print axioms BitstringSieve.ShortDeterminants.mixed_windows
+#print axioms BitstringSieve.ShortDeterminants.mixed_diagonal
+#print axioms BitstringSieve.ShortDeterminants.swap_pairs
+#print axioms BitstringSieve.ShortDeterminants.subtract_comparison
+#print axioms BitstringSieve.ShortDeterminants.centered_threshold

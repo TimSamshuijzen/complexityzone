@@ -30,6 +30,10 @@ We obtain three results.
   arbitrary sparse sets of gaps from it. **The numerical bound
   and the exclusion of the remaining configurations are open.**
 
+The [short determinant calculation](SHORT_DETERMINANTS.md) evaluates
+the mixed terms in the $p$ direction and gives a restriction on
+windows weighted by the two genuine hits.
+
 ## 1. Completions in a progression
 
 Keep the [original intervals, cells and normalization](FORCED_PRIME.md#1-the-count-and-its-comparison-mean).
@@ -450,7 +454,10 @@ window in the table. The sets of gaps can differ by direction.
 The proof of (12) deliberately uses only roughness after
 fixing $b$. It loses the density of the two narrow prime
 intervals for $a,\ell$ on **both** sides of (2). Its implied
-constant does not suffice in the table.
+constant does not suffice in the table. The
+[follow-up estimate](SHORT_DETERMINANTS.md#6-windows-weighted-by-both-exact-factorizations)
+controls exceptional windows and joint selections of residual
+divisors of product at most $X^{.588}$.
 
 ## 6. Controlling the choice of the common factor
 

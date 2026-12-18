@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2068 |
-| Proved completely (no `sorry`) | 2068 |
+| Theorems in the project | 2084 |
+| Proved completely (no `sorry`) | 2084 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -294,6 +294,17 @@ two residual products $U,V$ satisfy $pV-p'U=4h$ with
 $p'=p+2bh$. The normalized short pair count in (10) is bounded.
 An upper limit of $.098$ at the shorter window in any one
 direction would suffice and remains open.
+
+The [short determinant argument](SHORT_DETERMINANTS.md)
+evaluates the mixed correlations after subtracting a comparison
+on each side. It keeps $qjf$ and the prescribed prime $a$.
+The fourth moment controls exceptional windows even under the
+weight of both exact factorizations. Equation (18) permits
+comparison tests chosen using both endpoint primes and selected
+residual factors. For $p$ varying, equation (14)
+defines the remaining signed pair sum $Q$. An upper limit
+of $.00829$ for $Q$ would give $J_p<.098$ in the limit.
+The upper bound for $Q$ remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1250,6 +1261,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/PrincipalMultiples.lean` | extension | Ramanujan sums on multiples, centered progression sums and triple-convolution exponent bounds | 0 |
 | `BitstringSieve/ThreePairings.lean` | extension | overlapping prime pairs, common congruences, projection bounds and permutation weights | 0 |
 | `BitstringSieve/AnchoredCompletions.lean` | extension | common factors in nearby products, overlapping deletion tests and short determinant counts | 0 |
+| `BitstringSieve/ShortDeterminants.lean` | extension | local gap factors, mixed windows, signed pair expansion and sufficient threshold | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

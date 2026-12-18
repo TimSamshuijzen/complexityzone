@@ -123,4 +123,5 @@ import BitstringSieve.CrossModuli
 import BitstringSieve.PrincipalMultiples
 import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
+import BitstringSieve.ShortDeterminants
 import BitstringSieve.Audit
