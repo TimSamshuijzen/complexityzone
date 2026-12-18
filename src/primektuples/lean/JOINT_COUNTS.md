@@ -632,6 +632,11 @@ used to derive the main term. In particular (12) is a
 warning against replacing this signed sum by another
 estimate for the divisors of $m$ alone.
 
+The [signed Möbius tail calculation](MOBIUS_TAIL.md#2-cancellation-with-a-specified-divisor)
+proves cancellation with an extra divisor mark on $de$.
+It also gives two different restrictions on the remaining
+sum and refines the numerical enclosure to $1.24799$.
+
 ## 7. Verification
 
 [JointCounts.lean](BitstringSieve/JointCounts.lean) checks

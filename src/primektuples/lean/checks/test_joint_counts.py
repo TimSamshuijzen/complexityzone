@@ -51,10 +51,9 @@ def placement():
                         (v <= b+c <= u and 2*a+b+c <= l))
 
 
-def joint_upper():
+def joint_upper(count=32000):
     # U(15/2) is bounded above by a right sum on [0,3/2].
     # (2+x)/(1+x) > log(1+x) throughout this interval.
-    count = 32000
     total = 0
     for i in range(1, count+1):
         a = Q(3*i, 2*count)
@@ -80,6 +79,7 @@ def joint_upper():
         plain += (3*hi+d-1)//d
     assert Q(10, 3)*(1+Q(plain, SCALE)) < Q("3.546")
     print("Joint upper certificate", float(upper-Q(lower, SCALE)))
+    return upper-Q(lower, SCALE)
 
 
 def densities():

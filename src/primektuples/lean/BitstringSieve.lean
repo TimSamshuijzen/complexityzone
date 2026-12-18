@@ -134,4 +134,5 @@ import BitstringSieve.DirichletBounds
 import BitstringSieve.NeighborCorrelations
 import BitstringSieve.RoughChanges
 import BitstringSieve.JointCounts
+import BitstringSieve.MobiusTail
 import BitstringSieve.Audit

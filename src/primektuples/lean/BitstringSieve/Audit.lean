@@ -118,6 +118,7 @@ import BitstringSieve.DirichletBounds
 import BitstringSieve.NeighborCorrelations
 import BitstringSieve.RoughChanges
 import BitstringSieve.JointCounts
+import BitstringSieve.MobiusTail
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1912,3 +1913,25 @@ run_cmd do
 #print axioms BitstringSieve.JointCounts.parity_contrast
 #print axioms BitstringSieve.JointCounts.mixed_obstruction
 #print axioms BitstringSieve.JointCounts.even_obstruction
+
+#print axioms BitstringSieve.MobiusTail.marked_zero
+#print axioms BitstringSieve.MobiusTail.double_zero
+#print axioms BitstringSieve.MobiusTail.add_marks
+#print axioms BitstringSieve.MobiusTail.remove_primes
+#print axioms BitstringSieve.MobiusTail.band_change
+#print axioms BitstringSieve.MobiusTail.band_bound
+#print axioms BitstringSieve.MobiusTail.crossing_cost
+#print axioms BitstringSieve.MobiusTail.integer_crossing
+#print axioms BitstringSieve.MobiusTail.two_jumps
+#print axioms BitstringSieve.MobiusTail.close_pair
+#print axioms BitstringSieve.MobiusTail.band_square
+#print axioms BitstringSieve.MobiusTail.sparse_exponents
+#print axioms BitstringSieve.MobiusTail.retain_signed
+#print axioms BitstringSieve.MobiusTail.ramp_start
+#print axioms BitstringSieve.MobiusTail.ramp_stop
+#print axioms BitstringSieve.MobiusTail.ramp_slope_cost
+#print axioms BitstringSieve.MobiusTail.ramp_energy
+#print axioms BitstringSieve.MobiusTail.ramp_nonneg
+#print axioms BitstringSieve.MobiusTail.two_small
+#print axioms BitstringSieve.MobiusTail.band_error
+#print axioms BitstringSieve.MobiusTail.rough_transfer
