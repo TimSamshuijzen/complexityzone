@@ -1,0 +1,1155 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{ragged2e}
+\usepackage{blindtext}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue
+}
+\urlstyle{same}
+
+\title{On the Spectra of Primes in the Sequence of Least Prime Factors}
+\author{Tim Samshuijzen}
+\date{September 2024}
+
+\begin{document}
+\setlength{\unitlength}{1cm}
+\setlength{\fboxsep}{0pt}
+% \maketitle
+\begin{center}
+{\LARGE On the Spectra of Primes in the Sequence of Least Prime Factors} \\
+\vspace{0.5cm}
+{\large Tim Samshuijzen} \\
+\vspace{0.15cm}
+{\normalsize\tt TimSamshuijzen@gmail.com} \\
+\vspace{0.25cm}
+{\large Wageningen, Netherlands} \\
+\vspace{0.15cm}
+{\large September 2024} \\
+\end{center}
+
+\begin{flushleft}
+
+
+\section*{Abstract}
+
+\begin{flushleft}
+In the sequence of least prime factors (\href{https://oeis.org/A020639}{OEIS A020639}), denoted here as \textbf{LPF}, for each prime there is a periodic sequence of occurrences, or \textbf{spectrum} as we call it in this paper. In this paper, we explore the symmetries in the spectra of LPF and how this relates to the distribution of primes. There is nothing new in this paper. This is just an exploratory study, setting the scene for further study of primorial patterns.
+\end{flushleft}
+
+\section*{Introduction}
+
+\begin{flushleft}
+The sequence of least prime factors (\href{https://oeis.org/A020639}{OEIS A020639}), denoted here as \textbf{LPF}, is a mapping from the natural numbers to its least prime factor, or $1$ in the case of $1$. For each prime there is a sequence of occurrences in LPF. A prime's sequence of occurrences, or \textbf{spectrum} as we call it, is known to be periodic and symmetric. The period of the spectrum of the $n$-th prime is equal to the $n$-th primorial, i.e. $p_{n}\#$, the product of all primes up to and including the $n$-th prime.
+\newline
+\newline
+In this paper we explore the symmetries in the spectra of LPF, and how these symmetries relate to the distribution of primes.
+\end{flushleft}
+
+\section*{The Sequence of Least Prime Factors}
+
+\begin{flushleft}
+The sequence of least prime factors, sequence \href{https://oeis.org/A020639}{OEIS A020639}, denoted here as \textbf{LPF}, maps each natural number to the smallest prime that divides that number without leaving a remainder, or $1$ when $n = 1$. LPF is the sequence that starts as follows:
+\end{flushleft}
+
+\begin{flushleft}
+1, 2, 3, 2, 5, 2, 7, 2, 3, 2, 11, 2, 13, 2, 3, 2, 17, 2, 19, 2, 3, 2, 23, 2, 5, 2, 3, 2, 29, 2, 31, 2, 3, 2, 5, 2, 37, 2, 3, 2, 41, 2, 43, 2, 3, 2, 47, 2, 7, 2, 3, 2, 53, 2, 5, 2, 3, 2, 59, 2, 61, 2, 3, 2, 5, 2, 67, 2, 3, ...
+\end{flushleft}
+
+\begin{flushleft}
+For each prime there is a set of occurrences in LPF. Such a set of occurrences, or \textbf{spectrum}, is periodic. For each prime there is a unique repeating pattern of occurrences. Figure 1 shows conceptually how LPF consists of a repeating pattern of occurrences per prime. Only a small section of LPF is shown, where only the $2$s and $3$s are visibly repeating. A larger section would show how the following primes also has its own repeating pattern of occurrences.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(12,6.7)
+\thicklines
+\put(1.8,0.2){\line(0,1){6.5}} % left line
+\put(1.8,0.2){\line(1,0){10.0}} % bottom line
+\thinlines
+% left texts
+\put(1.6,6.2){\makebox(0,0)[r]{\small 19}} % primes - 19
+\put(1.6,5.7){\makebox(0,0)[r]{\small 17}} % primes - 17
+\put(1.6,5.2){\makebox(0,0)[r]{\small 13}} % primes - 13
+\put(1.6,4.7){\makebox(0,0)[r]{\small 11}} % primes - 11
+\put(1.6,4.2){\makebox(0,0)[r]{\small 7}} % primes - 7
+\put(1.6,3.7){\makebox(0,0)[r]{\small 5}} % primes - 5
+\put(1.6,3.2){\makebox(0,0)[r]{\small 3}} % primes - 3
+\put(1.6,2.7){\makebox(0,0)[r]{\small 2}} % primes - 2
+\put(1.1,2.7){\makebox(0,0)[r]{\small primes}} % primes
+\put(1.6,1.7){\makebox(0,0)[r]{\small LPF}} % LPF
+\put(1.6,0.85){\makebox(0,0)[r]{\small natural}} % natural
+\put(1.6,0.55){\makebox(0,0)[r]{\small numbers}} % numbers
+% natural numbers
+\put(2.0,0.5){\framebox(0.4,0.4){}} % box 1
+\put(2.20,0.7){\makebox(0,0)[]{\small 1}} % text 1
+\put(2.5,0.5){\framebox(0.4,0.4){}} % box 2
+\put(2.70,0.7){\makebox(0,0)[]{\small 2}} % text 2
+\put(3.0,0.5){\framebox(0.4,0.4){}} % box 3
+\put(3.20,0.7){\makebox(0,0)[]{\small 3}} % text 3
+\put(3.5,0.5){\framebox(0.4,0.4){}} % box 4
+\put(3.70,0.7){\makebox(0,0)[]{\small 4}} % text 4
+\put(4.0,0.5){\framebox(0.4,0.4){}} % box 5
+\put(4.20,0.7){\makebox(0,0)[]{\small 5}} % text 5
+\put(4.5,0.5){\framebox(0.4,0.4){}} % box 6
+\put(4.70,0.7){\makebox(0,0)[]{\small 6}} % text 6
+\put(5.0,0.5){\framebox(0.4,0.4){}} % box 7
+\put(5.20,0.7){\makebox(0,0)[]{\small 7}} % text 7
+\put(5.5,0.5){\framebox(0.4,0.4){}} % box 8
+\put(5.70,0.7){\makebox(0,0)[]{\small 8}} % text 8
+\put(6.0,0.5){\framebox(0.4,0.4){}} % box 9
+\put(6.20,0.7){\makebox(0,0)[]{\small 9}} % text 9
+\put(6.5,0.5){\framebox(0.4,0.4){}} % box 10
+\put(6.70,0.7){\makebox(0,0)[]{\small 10}} % text 10
+\put(7.0,0.5){\framebox(0.4,0.4){}} % box 11
+\put(7.20,0.7){\makebox(0,0)[]{\small 11}} % text 11
+\put(7.5,0.5){\framebox(0.4,0.4){}} % box 12
+\put(7.70,0.7){\makebox(0,0)[]{\small 12}} % text 12
+\put(8.0,0.5){\framebox(0.4,0.4){}} % box 13
+\put(8.20,0.7){\makebox(0,0)[]{\small 13}} % text 13
+\put(8.5,0.5){\framebox(0.4,0.4){}} % box 14
+\put(8.70,0.7){\makebox(0,0)[]{\small 14}} % text 14
+\put(9.0,0.5){\framebox(0.4,0.4){}} % box 15
+\put(9.20,0.7){\makebox(0,0)[]{\small 15}} % text 15
+\put(9.5,0.5){\framebox(0.4,0.4){}} % box 16
+\put(9.70,0.7){\makebox(0,0)[]{\small 16}} % text 16
+\put(10.0,0.5){\framebox(0.4,0.4){}} % box 17
+\put(10.20,0.7){\makebox(0,0)[]{\small 17}} % text 17
+\put(10.5,0.5){\framebox(0.4,0.4){}} % box 18
+\put(10.70,0.7){\makebox(0,0)[]{\small 18}} % text 18
+\put(11.0,0.5){\framebox(0.4,0.4){}} % box 19
+\put(11.20,0.7){\makebox(0,0)[]{\small 19}} % text 19
+% LPF
+\put(2.0,1.5){\color{black}\framebox(0.4,0.4){}} % box 1
+\put(2.20,1.7){\makebox(0,0)[]{\small 1}} % text 1
+\put(2.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 2
+\put(2.70,1.7){\makebox(0,0)[]{\small 2}} % text 2
+\put(3.0,1.5){\color{blue}\framebox(0.4,0.4){}} % box 3
+\put(3.20,1.7){\makebox(0,0)[]{\small 3}} % text 3
+\put(3.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 4
+\put(3.70,1.7){\makebox(0,0)[]{\small 2}} % text 4
+\put(4.0,1.5){\color{green}\framebox(0.4,0.4){}} % box 5
+\put(4.20,1.7){\makebox(0,0)[]{\small 5}} % text 5
+\put(4.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 6
+\put(4.70,1.7){\makebox(0,0)[]{\small 2}} % text 6
+\put(5.0,1.5){\color{cyan}\framebox(0.4,0.4){}} % box 7
+\put(5.20,1.7){\makebox(0,0)[]{\small 7}} % text 7
+\put(5.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 8
+\put(5.70,1.7){\makebox(0,0)[]{\small 2}} % text 8
+\put(6.0,1.5){\color{blue}\framebox(0.4,0.4){}} % box 9
+\put(6.20,1.7){\makebox(0,0)[]{\small 3}} % text 9
+\put(6.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 10
+\put(6.70,1.7){\makebox(0,0)[]{\small 2}} % text 10
+\put(7.0,1.5){\color{lime}\framebox(0.4,0.4){}} % box 11
+\put(7.20,1.7){\makebox(0,0)[]{\small 11}} % text 11
+\put(7.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 12
+\put(7.70,1.7){\makebox(0,0)[]{\small 2}} % text 12
+\put(8.0,1.5){\color{orange}\framebox(0.4,0.4){}} % box 13
+\put(8.20,1.7){\makebox(0,0)[]{\small 13}} % text 13
+\put(8.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 14
+\put(8.70,1.7){\makebox(0,0)[]{\small 2}} % text 14
+\put(9.0,1.5){\color{blue}\framebox(0.4,0.4){}} % box 15
+\put(9.20,1.7){\makebox(0,0)[]{\small 3}} % text 15
+\put(9.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 16
+\put(9.70,1.7){\makebox(0,0)[]{\small 2}} % text 16
+\put(10.0,1.5){\color{purple}\framebox(0.4,0.4){}} % box 17
+\put(10.20,1.7){\makebox(0,0)[]{\small 17}} % text 17
+\put(10.5,1.5){\color{red}\framebox(0.4,0.4){}} % box 18
+\put(10.70,1.7){\makebox(0,0)[]{\small 2}} % text 18
+\put(11.0,1.5){\color{brown}\framebox(0.4,0.4){}} % box 19
+\put(11.20,1.7){\makebox(0,0)[]{\small 19}} % text 19
+% Prime 2
+\put(2.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 2
+\put(2.70,2.7){\makebox(0,0)[]{\small 2}} % text 2
+\put(3.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 4
+\put(3.70,2.7){\makebox(0,0)[]{\small 2}} % text 4
+\put(4.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 6
+\put(4.70,2.7){\makebox(0,0)[]{\small 2}} % text 6
+\put(5.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 8
+\put(5.70,2.7){\makebox(0,0)[]{\small 2}} % text 8
+\put(6.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 10
+\put(6.70,2.7){\makebox(0,0)[]{\small 2}} % text 10
+\put(7.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 12
+\put(7.70,2.7){\makebox(0,0)[]{\small 2}} % text 12
+\put(8.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 14
+\put(8.70,2.7){\makebox(0,0)[]{\small 2}} % text 14
+\put(9.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 16
+\put(9.70,2.7){\makebox(0,0)[]{\small 2}} % text 16
+\put(10.5,2.5){\color{red}\framebox(0.4,0.4){}} % box 18
+\put(10.70,2.7){\makebox(0,0)[]{\small 2}} % text 18
+% Prime 3
+\put(3.0,3.0){\color{blue}\framebox(0.4,0.4){}} % box 3
+\put(3.20,3.2){\makebox(0,0)[]{\small 3}} % text 3
+\put(6.0,3.0){\color{blue}\framebox(0.4,0.4){}} % box 9
+\put(6.20,3.2){\makebox(0,0)[]{\small 3}} % text 9
+\put(9.0,3.0){\color{blue}\framebox(0.4,0.4){}} % box 15
+\put(9.20,3.2){\makebox(0,0)[]{\small 3}} % text 15
+% Prime 5
+\put(4.0,3.5){\color{green}\framebox(0.4,0.4){}} % box 5
+\put(4.20,3.7){\makebox(0,0)[]{\small 5}} % text 5
+% Prime 7
+\put(5.0,4.0){\color{cyan}\framebox(0.4,0.4){}} % box 7
+\put(5.20,4.2){\makebox(0,0)[]{\small 7}} % text 7
+% Prime 11
+\put(7.0,4.5){\color{lime}\framebox(0.4,0.4){}} % box 11
+\put(7.20,4.7){\makebox(0,0)[]{\small 11}} % text 11
+% Prime 13
+\put(8.0,5.0){\color{orange}\framebox(0.4,0.4){}} % box 13
+\put(8.20,5.2){\makebox(0,0)[]{\small 13}} % text 13
+% Prime 17
+\put(10.0,5.5){\color{purple}\framebox(0.4,0.4){}} % box 17
+\put(10.20,5.7){\makebox(0,0)[]{\small 17}} % text 17
+% Prime 19
+\put(11.0,6.0){\color{brown}\framebox(0.4,0.4){}} % box 19
+\put(11.20,6.2){\makebox(0,0)[]{\small 19}} % text 19
+\end{picture}
+\caption{LPF and its spectrum per prime}
+\end{figure}
+\end{flushleft}
+
+\begin{flushleft}
+The period of the $n$-th prime's spectrum, its \textbf{spectral period}, is the product of the prime and the spectral period of the previous prime, which is equivalent to the primorial function $p_{n}\#$. This primorial rate of growth makes it impossible to study the complete spectra of larger primes. For example, the spectrum of prime $53$, the 16th prime, already has a spectral period of 32589158477190046000. The spectrum of prime $211$, the 47th prime, has a period that spans in the order of $10^{84}$. That number is a thousand times more than the number of electrons in the observable universe. Nevertheless, we can study the spectra of lower primes, and generalize the results to the higher primes. 
+\end{flushleft}
+
+\begin{flushleft}
+A way to compactly visualize a prime's spectrum is to show its pattern of "jumps", i.e. the distance between consecutive occurrences. Figure 2 shows the jump pattern for the first spectral period of prime $11$. Prime $11$ has a spectral period that spans $(2 \cdot 3\cdot 5\cdot 7\cdot 11) = 2310$ integers, and contains 48 occurrences. Each blue vertical bar corresponds with one of its 48 occurrences, and its height corresponds with the distance to its next occurrence. The first bar on the left indicates that, after prime 11's first occurrence, it took $110$ integers until its second occurrence, at $11^{2} = 121$.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(12,4.3)
+\thinlines
+% \put(0.0,0.0){\framebox(12.0,4.3){}} % outer box
+\put(0.7,4.0){\makebox(0,0)[l]{\small distance to next occurrence of 11}}
+\put(1.3,0.8){\line(0,1){2.9}} % left line
+\put(1.3,0.8){\line(1,0){10.0}} % bottom line
+\put(1.1,3.3){\line(1,0){0.2}} \put(1.0,3.3){\makebox(0,0)[r]{\small 110}} % tick
+\put(1.1,2.8){\line(1,0){0.2}} \put(1.0,2.8){\makebox(0,0)[r]{\small 88}} % tick
+\put(1.1,2.3){\line(1,0){0.2}} \put(1.0,2.3){\makebox(0,0)[r]{\small 66}} % tick
+\put(1.1,1.8){\line(1,0){0.2}} \put(1.0,1.8){\makebox(0,0)[r]{\small 44}} % tick
+\put(1.1,1.3){\line(1,0){0.2}} \put(1.0,1.3){\makebox(0,0)[r]{\small 22}} % tick
+\put(1.1,0.8){\line(1,0){0.2}} % tick
+\put(1.25,0.5){\makebox(0,0)[l]{\tiny 11}}
+\put(1.4,3.45){\makebox(0,0)[l]{\tiny 121}}
+\put(10.65,0.5){\makebox(0,0)[l]{\tiny 2299}}
+\put(10.8,1.45){\makebox(0,0)[l]{\tiny 2321}}
+\put(2.7,0.5){\makebox(0,0)[l]{\small occurrences of 11 in LPF}}
+ % columns
+\put(1.3,0.8){\colorbox{cyan}{\framebox(0.2,2.5)[l]{}}} % 
+\put(1.5,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(1.7,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(1.9,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(2.1,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(2.3,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(2.5,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(2.7,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(2.9,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(3.1,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(3.3,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(3.5,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(3.7,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(3.9,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(4.1,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(4.3,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(4.5,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(4.7,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(4.9,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(5.1,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(5.3,0.8){\colorbox{cyan}{\framebox(0.2,2)[l]{}}} % 
+\put(5.5,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(5.7,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(5.9,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(6.1,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(6.3,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(6.5,0.8){\colorbox{cyan}{\framebox(0.2,2)[l]{}}} % 
+\put(6.7,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(6.9,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(7.1,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(7.3,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(7.5,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(7.7,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(7.9,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(8.1,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(8.3,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(8.5,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(8.7,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(8.9,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(9.1,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(9.3,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(9.5,0.8){\colorbox{cyan}{\framebox(0.2,1.5)[l]{}}} % 
+\put(9.7,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(9.9,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(10.1,0.8){\colorbox{cyan}{\framebox(0.2,1)[l]{}}} % 
+\put(10.3,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\put(10.5,0.8){\colorbox{cyan}{\framebox(0.2,2.5)[l]{}}} % 
+\put(10.7,0.8){\colorbox{cyan}{\framebox(0.2,0.5)[l]{}}} % 
+\end{picture}
+\caption{Jump pattern of prime 11}
+\end{figure}
+\end{flushleft}
+
+\begin{flushleft}
+Notice that the pattern in Figure 2 is  mirror symmetric, with the axis of symmetry halfway along the spectral period. This symmetry is present in the spectra of all primes. In the next chapter we construct a sieve that generates LPF.
+\end{flushleft}
+
+\section*{A Sieve for Constructing the Spectra in LPF}
+
+\begin{flushleft}
+Let us construct LPF using a sieving method, where we add the prime spectra one-by-one as rows to a table. Whenever a prime spectrum is added, the fundamental period of the combined spectra, i.e. the width of the table, increases by a factor equal to the added prime. This primorial rate of growth ensures that, after each addition of a prime, LPF remains periodic and symmetric as a whole.
+\end{flushleft}
+
+\begin{flushleft}
+The initial condition is the 2x2 table shown in Figure 3. The top row represents the natural numbers, which in the initial condition is just $1$ and $2$. The second row represents prime 2 and its occurrences. The occurrences are colored according to their prime, for easy recognition. A letter $g$ is placed above each column that has no occurrences. The letter $g$ stands for "gap", indicating a gap in the combined spectra. The column of natural number $1$ always has a gap because $1$ divided by a prime is never a natural number.
+\end{flushleft}
+
+\break
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(1.1,1.0)
+\thinlines
+% \put(0.0,0.0){\framebox(1.1,1.0){}} % outer box
+% gaps and symmetries
+\put(0.5,0.6){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+% natural numbers
+\put(0.23,0.33){\makebox(0.25,0.3)[]{\tiny $\mathbb{N}$}} % natural numbers
+\put(0.5,0.3){\framebox(0.3,0.3){\scriptsize 1}} % box 1
+\put(0.8,0.3){\framebox(0.3,0.3){\scriptsize 2}} % box 2
+% primes
+\put(0.0,0.25){\makebox(0.25,0.3)[]{\tiny $P$}} % natural numbers
+% prime 2
+\put(0.0,0.0){\colorbox{green}{\makebox(0.5,0.3)[]{\scriptsize 2}}} % text prime 2
+\put(0.5,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.0){\colorbox{green}{\framebox(0.3,0.3){}}} % box 2
+\end{picture}
+\caption{LPF up to prime 2}
+\end{figure}
+\end{flushleft}
+
+\begin{flushleft}
+From here we construct LPF using a recurrence relation, whereby we add the spectrum of each prime one-by-one at each iteration. The recurrence relation for adding the next prime is as follows:
+\begin{enumerate}
+    \item Find the first natural number greater than $1$ that has a gap, i.e. no occurrence in that column. If there is no gap to be found within the table (which only happens when iterating from the initial condition), look at the progression beyond the table. Let this number $p$ be the next prime.
+    \item Extend the table such that it has $p$ times more columns, revealing that many more natural numbers.
+    \item make $p - 1$ copies of the pattern and append them to the right, all the way up to the end of the table. 
+    \item Add a new row to the table. This new row represents prime $p$. Choose some random available color to represent $p$.
+    \item In this row, from left to right, if the cell is a gap and divisible by $p$, mark this cell with the chosen color for $p$. These markings represent the occurrences of $p$ in LPF.
+    \begin{itemize}
+      \item This procedure is equivalent to: Assign occurrences to all gaps of the previous period, including the gap at $1$, and then stretch the positions to the right by a factor $p$.
+    \end{itemize}
+    \item Add symbols $g$ and $S$ above the columns to indicate gaps and axis of symmetry, respectively.
+\end{enumerate}
+\end{flushleft}
+
+\begin{flushleft}
+Let us apply this recurrence relation to the initial condition. As shown in Figure 3, the first gap after $1$ is at $3$. $3$ is just outside the table, which only happens when iterating from prime $2$. For all subsequent iterations the first gap is always inside the table. Next, the number of columns is increased by a factor of $3$, and the block of all prior occurrences is copied $2$ times and appended to the right. Executing the remaining steps of the procedure results in the table shown in Figure 4.
+\end{flushleft}
+
+\break
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(2.3,1.3)
+\thinlines
+% \put(0.0,0.0){\framebox(2.3,1.3){}} % outer box
+% gaps and symmetries
+\put(0.5,0.9){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(1.1,0.9){\makebox(0.3,0.3)[]{\scriptsize $S$}} % gap
+\put(1.7,0.9){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+% natural numbers
+\put(0.23,0.63){\makebox(0.25,0.3)[]{\tiny $\mathbb{N}$}} % natural numbers
+\put(0.5,0.6){\framebox(0.3,0.3){\scriptsize 1}} % box 1
+\put(0.8,0.6){\framebox(0.3,0.3){\scriptsize 2}} % box 2
+\put(1.1,0.6){\framebox(0.3,0.3){\scriptsize 3}} % box 3
+\put(1.4,0.6){\framebox(0.3,0.3){\scriptsize 4}} % box 4
+\put(1.7,0.6){\framebox(0.3,0.3){\scriptsize 5}} % box 5
+\put(2.0,0.6){\framebox(0.3,0.3){\scriptsize 6}} % box 6
+% primes
+\put(0.0,0.55){\makebox(0.25,0.3)[]{\tiny $P$}} % natural numbers
+% prime 2
+\put(0.0,0.3){\colorbox{green}{\makebox(0.5,0.3)[]{\scriptsize 2}}} % text prime 2
+\put(0.5,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.3){\colorbox{green}{\framebox(0.3,0.3){}}} % box 2
+\put(1.1,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 3
+\put(1.4,0.3){\colorbox{green}{\framebox(0.3,0.3){}}} % box 4
+\put(1.7,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 5
+\put(2.0,0.3){\colorbox{green}{\framebox(0.3,0.3){}}} % box 6
+% prime 3
+\put(0.0,0.0){\colorbox{red}{\makebox(0.5,0.3)[]{\scriptsize 3}}} % text prime 3
+\put(0.5,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 2
+\put(1.1,0.0){\colorbox{red}{\framebox(0.3,0.3){}}} % box 3
+\put(1.4,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 4
+\put(1.7,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 5
+\put(2.0,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 6
+\end{picture}
+\caption{LPF up to prime 3}
+\end{figure}
+\end{flushleft}
+
+\begin{flushleft}
+Figure 4 shows the combined spectra of primes $2$ and $3$. In this state the total spectral period is 6 integers in length. There are now 2 gaps, one at column $1$ and the other at column $5$. The symbol $S$, placed halfway the table, marks the axis of reflection symmetry, where the pattern of occurrences is the same on either side of this column (in the modular sense, such that the pattern is copied indefinitely on either side of the table). The least prime factor beneath $S$ is always $3$. This is because $S$ is halfway the spectral period. The spectral period of prime $p$ is the product of all the primes up to and including $p$, such that when dividing away the $2$ the next lowest prime is $3$. At any iteration, all occurrences in LPF, besides the occurrence of $3$ at $S$, come in pairs, mirror symmetric on either side of $S$. The same reflective symmetry also holds for the gaps. The middle column is an axis of symmetry for occurrences and gaps.
+\end{flushleft}
+
+\begin{flushleft}
+The next iteration is shown in Figure 5. 
+\end{flushleft}
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(9.5,1.6)
+\thinlines
+% \put(0.0,0.0){\framebox(9.5,1.6){}} % outer box
+% gaps and symmetries
+\put(0.5,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(2.3,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(3.5,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(4.1,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(4.7,1.2){\makebox(0.3,0.3)[]{\scriptsize $S$}} % symmetry
+\put(5.3,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(5.9,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(7.1,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+\put(8.9,1.2){\makebox(0.3,0.3)[]{\scriptsize $g$}} % gap
+% natural numbers
+\put(0.23,0.93){\makebox(0.25,0.3)[]{\tiny $\mathbb{N}$}} % natural numbers
+\put(0.5,0.9){\framebox(0.3,0.3){\scriptsize 1}} % box 1
+\put(0.8,0.9){\framebox(0.3,0.3){\scriptsize 2}} % box 2
+\put(1.1,0.9){\framebox(0.3,0.3){\scriptsize 3}} % box 3
+\put(1.4,0.9){\framebox(0.3,0.3){\scriptsize 4}} % box 4
+\put(1.7,0.9){\framebox(0.3,0.3){\scriptsize 5}} % box 5
+\put(2.0,0.9){\framebox(0.3,0.3){\scriptsize 6}} % box 6
+\put(2.3,0.9){\framebox(0.3,0.3){\scriptsize 7}} % box 7
+\put(2.6,0.9){\framebox(0.3,0.3){\scriptsize 8}} % box 8
+\put(2.9,0.9){\framebox(0.3,0.3){\scriptsize 9}} % box 9
+\put(3.2,0.9){\framebox(0.3,0.3){\tiny 10}} % box 10
+\put(3.5,0.9){\framebox(0.3,0.3){\tiny 11}} % box 11
+\put(3.8,0.9){\framebox(0.3,0.3){\tiny 12}} % box 12
+\put(4.1,0.9){\framebox(0.3,0.3){\tiny 13}} % box 13
+\put(4.4,0.9){\framebox(0.3,0.3){\tiny 14}} % box 14
+\put(4.7,0.9){\framebox(0.3,0.3){\tiny 15}} % box 15
+\put(5.0,0.9){\framebox(0.3,0.3){\tiny 16}} % box 16
+\put(5.3,0.9){\framebox(0.3,0.3){\tiny 17}} % box 17
+\put(5.6,0.9){\framebox(0.3,0.3){\tiny 18}} % box 18
+\put(5.9,0.9){\framebox(0.3,0.3){\tiny 19}} % box 19
+\put(6.2,0.9){\framebox(0.3,0.3){\tiny 20}} % box 20
+\put(6.5,0.9){\framebox(0.3,0.3){\tiny 21}} % box 21
+\put(6.8,0.9){\framebox(0.3,0.3){\tiny 22}} % box 22
+\put(7.1,0.9){\framebox(0.3,0.3){\tiny 23}} % box 23
+\put(7.4,0.9){\framebox(0.3,0.3){\tiny 24}} % box 24
+\put(7.7,0.9){\framebox(0.3,0.3){\tiny 25}} % box 25
+\put(8.0,0.9){\framebox(0.3,0.3){\tiny 26}} % box 26
+\put(8.3,0.9){\framebox(0.3,0.3){\tiny 27}} % box 27
+\put(8.6,0.9){\framebox(0.3,0.3){\tiny 28}} % box 28
+\put(8.9,0.9){\framebox(0.3,0.3){\tiny 29}} % box 29
+\put(9.2,0.9){\framebox(0.3,0.3){\tiny 30}} % box 30
+% primes
+\put(0.0,0.85){\makebox(0.25,0.3)[]{\tiny $P$}} % natural numbers
+% prime 2
+\put(0.0,0.6){\colorbox{green}{\makebox(0.5,0.3)[]{\scriptsize 2}}} % text prime 2
+\put(0.5,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 2
+\put(1.1,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 3
+\put(1.4,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 4
+\put(1.7,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 5
+\put(2.0,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 6
+\put(2.3,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 7
+\put(2.6,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 8
+\put(2.9,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 9
+\put(3.2,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 10
+\put(3.5,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 11
+\put(3.8,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 12
+\put(4.1,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 13
+\put(4.4,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 14
+\put(4.7,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 15
+\put(5.0,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 16
+\put(5.3,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 17
+\put(5.6,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 18
+\put(5.9,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 19
+\put(6.2,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 20
+\put(6.5,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 21
+\put(6.8,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 22
+\put(7.1,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 23
+\put(7.4,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 24
+\put(7.7,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 25
+\put(8.0,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 26
+\put(8.3,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 27
+\put(8.6,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 28
+\put(8.9,0.6){\colorbox{white}{\framebox(0.3,0.3){}}} % box 29
+\put(9.2,0.6){\colorbox{green}{\framebox(0.3,0.3){}}} % box 30
+% prime 3
+\put(0.0,0.3){\colorbox{red}{\makebox(0.5,0.3)[]{\scriptsize 3}}} % text prime 3
+\put(0.5,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 2
+\put(1.1,0.3){\colorbox{red}{\framebox(0.3,0.3){}}} % box 3
+\put(1.4,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 4
+\put(1.7,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 5
+\put(2.0,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 6
+\put(2.3,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 7
+\put(2.6,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 8
+\put(2.9,0.3){\colorbox{red}{\framebox(0.3,0.3){}}} % box 9
+\put(3.2,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 10
+\put(3.5,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 11
+\put(3.8,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 12
+\put(4.1,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 13
+\put(4.4,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 14
+\put(4.7,0.3){\colorbox{red}{\framebox(0.3,0.3){}}} % box 15
+\put(5.0,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 16
+\put(5.3,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 17
+\put(5.6,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 18
+\put(5.9,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 19
+\put(6.2,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 20
+\put(6.5,0.3){\colorbox{red}{\framebox(0.3,0.3){}}} % box 21
+\put(6.8,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 22
+\put(7.1,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 23
+\put(7.4,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 24
+\put(7.7,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 25
+\put(8.0,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 26
+\put(8.3,0.3){\colorbox{red}{\framebox(0.3,0.3){}}} % box 27
+\put(8.6,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 28
+\put(8.9,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 29
+\put(9.2,0.3){\colorbox{white}{\framebox(0.3,0.3){}}} % box 30
+% prime 5
+\put(0.0,0.0){\colorbox{orange}{\makebox(0.5,0.3)[]{\scriptsize 5}}} % text prime 5
+\put(0.5,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 1
+\put(0.8,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 2
+\put(1.1,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 3
+\put(1.4,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 4
+\put(1.7,0.0){\colorbox{orange}{\framebox(0.3,0.3){}}} % box 5
+\put(2.0,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 6
+\put(2.3,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 7
+\put(2.6,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 8
+\put(2.9,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 9
+\put(3.2,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 10
+\put(3.5,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 11
+\put(3.8,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 12
+\put(4.1,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 13
+\put(4.4,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 14
+\put(4.7,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 15
+\put(5.0,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 16
+\put(5.3,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 17
+\put(5.6,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 18
+\put(5.9,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 19
+\put(6.2,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 20
+\put(6.5,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 21
+\put(6.8,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 22
+\put(7.1,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 23
+\put(7.4,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 24
+\put(7.7,0.0){\colorbox{orange}{\framebox(0.3,0.3){}}} % box 25
+\put(8.0,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 26
+\put(8.3,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 27
+\put(8.6,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 28
+\put(8.9,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 29
+\put(9.2,0.0){\colorbox{white}{\framebox(0.3,0.3){}}} % box 30
+\end{picture}
+\caption{LPF up to prime 5}
+\end{figure}
+\end{flushleft}
+
+\begin{flushleft}
+In Figure 5, notice how all the gap symbols $g$, except at $1$, are above primes. This is not general, prime $5$ is the last iteration where each gap corresponds with a prime.
+\end{flushleft}
+
+\begin{flushleft}
+In the next iteration, adding the spectrum of prime 7, the spectral period becomes $7\#=210$, and the column of symmetry is at $105$. This table is too wide to show in this paper, but the situation is well known. For example , see \href{https://math.dartmouth.edu/~carlp/PDF/paper91.pdf}{\textit{An upper bound in Goldbach's conjecture}}, J.M. Deshouillers, A. Granville, W. Narkiewicz, and C. Pomerance, Math. Comp. 61 (1993), 209–213, a paper that was discussed by YouTube channel \textit{Numberphile} in the episode \href{https://www.youtube.com/watch?v=PEMIxDjSRTQ}{\textit{210 is VERY Goldbachy}}. In the table for prime $7$, in the right half of the table there are gaps at composites $121, 143, 169, 187, 209$. If we ignore the outer $121$ and $209$, the corresponding gap pairs are at $89, 67, 41, 23$. These are the primes that do not pair with other primes to sum to $210$, just as in the video of \textit{Numberphile}.
+\end{flushleft}
+
+\begin{flushleft}
+In general, at any iteration, when adding the spectrum of prime $p_{n}$, the number of occurrences of $p_{n}$ is equal to the number of gaps in the spectra of the previous primes. Furthermore, the new number of gaps is equal to the previous number of gaps, multiplied by $p_{n} - 1$.
+\end{flushleft}
+
+\section*{Properties of the Spectra in LPF}
+
+\begin{flushleft}
+The spectral period of prime $p_{n}$ is the product of $p_{n}$ and the spectral period of its previous prime. The spectral period of the $n$-th prime $p_{n}$ is equal to the primorial function $p_{n}\#$.
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+The spectral period of prime $13$ is:
+\begin{displaymath}
+\begin{aligned}
+13\# &= 2\cdot 3\cdot 5 \cdot 7 \cdot 11 \cdot 13 \\
+&= 30030
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+The spectral periods for the primes from $2$ to $31$ are listed in Table 1. For the rest of the sequence, see the primorial numbers \href{https://oeis.org/A002110}{OEIS A002110}.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{rr}
+         \textbf{Prime $p_{n}$} & \textbf{$p_{n}\#$ = Spectral period} \\
+         $2$ & $2$ \\
+         $3$ & $6$ \\
+         $5$ & $30$ \\
+         $7$ & $210$ \\
+         $11$ & $2310$ \\
+         $13$ & $30030$ \\
+         $17$ & $510510$ \\
+         $19$ & $9699690$ \\
+         $23$ & $223092870$ \\
+         $29$ & $6469693230$ \\
+         $31$ & $200560490130$ \\
+    \end{tabular}
+    \caption{The spectral periods of the first $11$ primes}
+\end{table}
+\end{flushleft}
+
+\begin{flushleft}
+The number of occurrences of prime $p_{n}$ in its spectral period, denoted here as $N_{occ}(p_{n})$, is equal to the number of gaps in the combined spectra of its previous primes, denoted here as $N_{gaps}(p_{n-1})$.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{occ}(p_{n}) &= N_{gaps}(p_{n-1})
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+$N_{gaps}(p)$ is a function that takes as input prime $p$, and outputs the number of gaps in the combined spectra of primes up to and including prime $p$. $N_{gaps}(p_{n})$ is equal to the number of gaps in the combined spectra of the primes less than $p_{n}$, multiplied by $p_{n}$, minus the number of occurrences of $p_{n}$.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{gaps}(p_{n}) &= \biggl( N_{gaps}(p_{n-1}) \cdot p_{n} \biggr)  - N_{occ}(p_{n}) \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Substituting (4) into (5) yields:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{gaps}(p_{n}) &= \biggl( N_{gaps}(p_{n-1}) \cdot p_{n} \biggr) - N_{gaps}(p_{n-1}) \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+And:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{gaps}(p_{n}) &= N_{gaps}(p_{n-1}) \cdot (p_{n} - 1) \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Which can be written as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{gaps}(p_{n}) &= \prod_{q = 1}^{q \le n} (p_{q} - 1) \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+The ratio between the number of gaps in the combined spectra of primes up to and including prime $p_{n}$, and the number of occurrences of prime $p_{n}$, is:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\frac{N_{gaps}(p_{n})}{N_{occ}(p_{n})} &= p_{n} - 1
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Therefore:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{gaps}(p_{n}) &= N_{occ}(p_{n}) \cdot (p_{n} - 1)
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Substituting (10) into (4) yields:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{occ}(p_{n}) &= N_{occ}(p_{n-1}) \cdot (p_{n-1} - 1)
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+The number of occurrences per its spectral period for the primes from $2$ to $31$ are listed in Table 2. The sequence in the $N_{occ}(p_{n})$ column corresponds with \href{https://oeis.org/A005867}{OEIS A005867}.
+\end{flushleft}
+
+\break
+
+\begin{flushleft}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{rr}
+         \textbf{Prime $p_{n}$} & \textbf{$N_{occ}(p_{n})$ = Occurrences / period} \\
+         $2$ & $1$ \\
+         $3$ & $1$ \\
+         $5$ & $2$ \\
+         $7$ & $8$ \\
+         $11$ & $48$ \\
+         $13$ & $480$ \\
+         $17$ & $5760$ \\
+         $19$ & $92160$ \\
+         $23$ & $1658880$ \\
+         $29$ & $36495360$ \\
+         $31$ & $1021870080$ \\
+    \end{tabular}
+    \caption{The number of occurrences per spectral period for the first $11$ primes}
+\end{table}
+\end{flushleft}
+
+\begin{flushleft}
+Alternatively, somewhat redundant, when $n > 1$, $N_{occ}(p_{n})$ can be written as follows.
+\end{flushleft}
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+N_{occ}(p) &= p_{n-1}\# \cdot \biggl(1 - \sum_{q=prime}^{q < p} \frac{N_{occ}(q)}{P_{!}(q)}\biggr) \\ 
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Having functions for spectral period and number of occurrences per spectral period, we can calculate the average number of occurrences of prime $p_{n}$ in LPF, which we call the \textbf{spectral density} of prime $p_{n}$.
+\end{flushleft}
+
+\begin{flushleft}
+Let $D_{o}(p_{n})$ be a function that takes as input a prime $p_{n}$, and outputs the spectral density of prime $p_{n}$ in LPF, defined as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+D_{o}(p_{n}) &= \frac{N_{occ}(p_{n})}{p_{n-1}}
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Examples}
+\begin{displaymath}
+\begin{aligned}
+D_{o}(2) &= \frac{1}{2} = 0.5 \\
+D_{o}(3) &= \frac{1}{6} = 0.166666. \\
+D_{o}(5) &= \frac{2}{30} = 0.066666. \\
+D_{o}(7) &= \frac{8}{210} =  0.038095. \\
+D_{o}(11) &= \frac{48}{2310} = 0.020779. \\
+D_{o}(13) &= \frac{480}{30030} = 0.015984. \\
+D_{o}(17) &= \frac{5760}{510510} = 0.011282. \\
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+$N_{gaps}(p_{n})$ corresponds with sequence \href{https://oeis.org/A005867}{OEIS A005867}, but shifted by 1 when compared with $N_{occ}(p_{n})$. Table 3 shows how $N_{occ}(p_{n})$ and $N_{gaps}(p_{n})$ are related.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{rrr}
+         \textbf{Prime $p_{n}$} & \textbf{$N_{occ}(p_{n}) = N_{gaps}(p_{n-1})$} & \textbf{$N_{gaps}(p_{n}) = N_{occ}(p_{n}) \cdot (p_{n} - 1)$} \\
+         $2$ & $1$ & $1$ \\
+         $3$ & $1$ & $2$ \\
+         $5$ & $2$ & $8$ \\
+         $7$ & $8$ & $48$ \\
+         $11$ & $48$ & $480$ \\
+         $13$ & $480$ & $5760$ \\
+         $17$ & $5760$ & $92160$ \\
+         $19$ & $92160$ & $1658880$ \\
+         $23$ & $1658880$ & $36495360$ \\
+         $29$ & $36495360$ & $1021870080$ \\
+         $31$ & $1021870080$ & $30656102400$ \\
+    \end{tabular}
+    \caption{The values for $N_{occ}$ and $N_{gaps}$ for the first 11 primes}
+\end{table}
+\end{flushleft}
+
+\begin{flushleft}
+Let $D_{g}(p_{n})$ be a function that accepts a prime $p_{n}$, and outputs the number of gaps in the combined spectra up to prime $p_{n}$, per spectral period of $p_{n}$, defined as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+D_{g}(p_{n}) &= \frac{N_{gaps}(p_{n})}{P_{!}(p_{n})}
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Table 4 shows the density of gaps when constructing LPF by adding the spectra of primes one-by-one.
+\end{flushleft}
+
+\break
+
+\begin{flushleft}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{rrrr}
+         \textbf{Prime $p_{n}$} & \textbf{$p_{n}\#$} & \textbf{$N_{gaps}(p_{n})$} & $D_{g}(p_{n}) = \frac{N_{gaps}(p_{n})}{p_{n-1}}$\\
+         $2$ & 2 & $1$ & $0.5$\\
+         $3$ & 6 & $2$ & $0.333.$\\
+         $5$ & 30 & $8$ & $0.266.$\\
+         $7$ & 210 & $48$ & $0.228.$\\
+         $11$ & 2310 & $480$ & $0.207.$\\
+         $13$ & 30030 & $5760$ & $0.191.$\\
+         $17$ & 510510 & $92160$ & $0.180.$\\
+         $19$ & 9699690 & $1658880$ & $0.171.$\\
+         $23$ & 223092870 & $36495360$ & $0.163.$\\
+         $29$ & 6469693230 & $1021870080$ & $0.157.$\\
+         $31$ & 200560490130 & $30656102400$ & $0.152.$\\
+    \end{tabular}
+    \caption{Values for $D_{g}$ for the first $11$ primes}
+\end{table}
+\end{flushleft}
+
+\begin{flushleft}
+A gap corresponds with either a prime, a composite, or number $1$. Table 5 shows the number of gaps per prime, how many of those gaps correspond with primes, and how many of those gaps correspond with non-primes (composites and $1$). The sequence in the Prime gaps column corresponds with  \href{https://oeis.org/A048862}{OEIS A048862}. The sequence in the Non-prime gaps column corresponds with \href{https://oeis.org/A048863}{OEIS A048863}.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{rrrr}
+         \textbf{Prime $p_{n}$} & \textbf{$N_{gaps}(p_{n})$} & \textbf{\small Prime gaps} & \textbf{\small Non-prime gaps} \\
+         $2$ & $1$ & $0$ & $1$ \\
+         $3$ & $2$ & $1$ & $1$ \\
+         $5$ & $8$ & $7$ & $1$ \\
+         $7$ & $48$ & $42$ & $6$ \\
+         $11$ & $480$ & $338$ & $142$ \\
+         $13$ & $5760$ & $3242$ & $2518$ \\
+         $17$ & $92160$ & $42324$ & $49836$ \\
+         $19$ & $1658880$ & $646021$ & $1012859$ \\
+         $23$ & $36495360$ & $12283522$ & $24211838$ \\
+         $29$ & $1021870080$ & $300369786$ & $721500294$ \\
+         $31$ & $30656102400$ & $8028642999$ & $22627459401$ \\
+    \end{tabular}
+    \caption{The number of gaps, prime gaps, and non-prime gaps, per spectral period, per prime.}
+\end{table}
+\end{flushleft}
+
+\section*{Estimating the Number of Primes Between Prime $p_{n}$ and $p_{n}^{2}$}
+
+\begin{flushleft}
+In the combined spectra of primes up to prime $p_{n}$, in the region between $p_{n}$ and $p_{n}^2$, where the spectral density of $p_{n}$ is zero, the gaps correspond exactly with all the primes greater than $p_{n}$ and less than $p_{n}^2$. We do not have an exact formula for the number of gaps in this region, but we know the overall gap density. We can expect the gap density in this region to be near greater or equal to the gap density over the period whole $p_{n}\#$, and near less than or equal to the gap density in the combined spectra of the previous primes over the period $p_{n-1}\#$. We take the average these densities for our estimate.
+\end{flushleft}
+
+\begin{flushleft}
+Let $\pi_{pp^{2}}^{low}(p_{n})$ be a function, which takes as input prime $p_{n}$, and outputs the expected number of primes in a region that spans from $p_{n}$ and less than $p_{n}^{2}$, based on the gap density of the current prime, defined as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi_{pp^{2}}^{low}(p_{n}) &= p_{n}^{2} \cdot \frac{N_{gaps}(p_{n})}{p_{n}\#} \\
+&= p_{n} \cdot \frac{N_{gaps}(p_{n})}{p_{n-1}\#} \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Let $\pi_{pp^{2}}^{up}(p_{n})$ be a function, which takes as input prime $p_{n}$, and outputs the expected number of primes in a region that spans from $p_{n}$ and less than $p_{n}^{2}$, based on the gap density of the previous prime, defined as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi_{pp^{2}}^{up}(p_{n}) &= p_{n}^{2} \cdot \frac{N_{gaps}(p_{n-1})}{p_{n-1}\#} \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Our estimation is then the average of $\pi_{pp^{2}}^{low}(p_{n})$ and $\pi_{pp^{2}}^{up}(p_{n})$. Let $\pi_{pp^{2}}(p_{n})$ be a function, which takes as input prime $p_{n}$, and outputs an estimation for the number of primes greater than $p_{n}$ and less than $p_{n}^{2}$, defined as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi_{pp^{2}}(p_{n}) &= \frac{\pi_{pp^{2}}^{low}(p_{n}) + \pi_{pp^{2}}^{up}(p_{n})}{2} \\
+&= \frac{p_{n} \cdot \frac{N_{gaps}(p_{n})}{p_{n-1}\#} + p_{n}^{2} \cdot \frac{N_{gaps}(p_{n-1})}{p_{n-1}\#}}{2} \\
+&= \frac{p_{n} \cdot N_{gaps}(p_{n}) + p_{n}^{2} \cdot N_{gaps}(p_{n-1}) }{2 \cdot p_{n-1}\# } \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Which, when expanded, can be written as:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi_{pp^{2}}(p_{n}) &= \frac{ p_{n} \cdot \biggl( \prod_{q=1}^{q \le n} (p_{q} - 1) \biggr) + p_{n}^{2} \cdot \biggl( \prod_{q=1}^{q < n} (p_{q} - 1) \biggr) }{2 \cdot \prod_{q=1}^{q < n} p_{q} } \\
+&= \frac{ (2p_{n}^{2} - p_{n}) \cdot  \prod_{q=1}^{q < n} (p_{q} - 1) }{2 \cdot \prod_{q=1}^{q < n} p_{q}  } \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Expanding this estimation to the whole region starting from $1$, as opposed to starting from $p_{n}$, we simply use the actual prime counting function $\pi(p_{n})$, for calculating the number of primes up to $p_{n}$. Let $\pi_{p^{2}}(p_{n})$ be a function that takes as input a prime $p_{n}$, and outputs an estimate for the number of primes less than $p_{n}^{2}$, given in:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi_{p^{2}}(p_{n}) &= \pi(p_{n}) + \pi_{pp^{2}}(p_{n}) \\
+&= \pi(p_{n}) + \frac{p_{n}\cdot N_{gaps}(p_{n}) + p_{n}^{2} \cdot N_{gaps}(p_{n-1}) }{2 \cdot p_{n-1}\# } \\
+&= \pi(p_{n}) + \frac{ (2p_{n}^{2} - p_{n}) \cdot \prod_{q=1}^{q < n} (p_{q} - 1) }{2 \cdot \prod_{q=1}^{q < n} p_{q}  } \\
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Where $\pi$ is the actual prime-counting function. In order to use $\pi_{p^{2}}(p_{n})$, one is required to know all the primes up to $p_{n}$. Furthermore, $\pi_{p^{2}}(p_{n})$ is only defined for $p_{n}$ being prime. $\pi_{p^{2}}$ relates to the prime counting function $\pi$ as follows:
+\end{flushleft}
+
+\begin{flushleft}
+\begin{equation}
+\begin{aligned}
+\pi(p_{n}^{2}) &= \pi_{p^{2}}(p_{n}) + \epsilon
+\end{aligned}
+\end{equation}
+\end{flushleft}
+
+\begin{flushleft}
+Where $p_{n}$ is any prime, and $\epsilon$ is the error in estimation. The distribution of gaps is smooth at the macro scale, such that we can expect $\epsilon$ to be proportionally low for all $p_{n}$.
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+How many primes approximately exist less than $7^{2}$?
+\begin{displaymath}
+\begin{aligned}
+\pi_{p^{2}}(7) &= \pi(7) + \frac{7 \cdot N_{gaps}(7) + 7^{2} \cdot N_{gaps}(5) }{2 \cdot 5\#} \\
+&= 4 + \frac{7 \cdot 48 + 7^{2} \cdot 8 }{2 \cdot 30} \\
+&\approx \textbf{16.13} \\
+\end{aligned}
+\end{displaymath}
+Actual value:
+\begin{displaymath}
+\begin{aligned}
+\pi(49) &= \textbf{15} \\
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+How many primes approximately exist less than $11^{2}$?
+\begin{displaymath}
+\begin{aligned}
+\pi_{p^{2}}(11) &= \pi(11) +\frac{11 \cdot N_{gaps}(11) + 11^{2} \cdot N_{gaps}(7) }{2 \cdot 7\#} \\
+&= 5 + \frac{11 \cdot 480 + 11^{2} \cdot 48 }{2 \cdot 210} \\
+&\approx \textbf{31.4} \\
+\end{aligned}
+\end{displaymath}
+Actual value:
+\begin{displaymath}
+\begin{aligned}
+\pi(121) &= \textbf{30} \\
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+How many primes approximately exist less than $13^{2}$?
+\newline
+\begin{displaymath}
+\begin{aligned}
+\pi_{p^{2}}(13) &= \pi(13) + \frac{13 \cdot N_{gaps}(13) + 13^{2} \cdot N_{gaps}(11) }{2 \cdot 11\#} \\
+&= 6 + \frac{13 \cdot 5760 + 13^{2} \cdot 480 }{2 \cdot 2310} \\
+&\approx \textbf{39.76} \\
+\end{aligned}
+\end{displaymath}
+Actual value:
+\begin{displaymath}
+\begin{aligned}
+\pi(169) &= \textbf{39}
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+How many primes approximately exist less than $17^2$?
+\newline
+\begin{displaymath}
+\begin{aligned}
+\pi_{p^{2}}(17) &= \pi(17) + \frac{17 \cdot N_{gaps}(17) + 17^{2} \cdot N_{gaps}(13) }{2 \cdot 13\#} \\
+&= 7 + \frac{17 \cdot 92160 + 17^{2} \cdot 5760 }{2 \cdot 30030} \\
+&\approx \textbf{60.80} \\
+\end{aligned}
+\end{displaymath}
+Actual value:
+\begin{displaymath}
+\begin{aligned}
+\pi(289) &= \textbf{61}
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+\textbf{Example}
+\newline
+How many primes approximately exist less than $19^2$?
+\newline
+\begin{displaymath}
+\begin{aligned}
+\pi_{p^{2}}(19) &= \pi(19) + \frac{19 \cdot N_{gaps}(19) + 19^{2} \cdot N_{gaps}(17) }{2 \cdot 17\#} \\
+&= 8 + \frac{19 \cdot 1658880 + 19^{2} \cdot 92160 }{2 \cdot 510510} \\
+&\approx \textbf{71.45} \\
+\end{aligned}
+\end{displaymath}
+Actual value:
+\begin{displaymath}
+\begin{aligned}
+\pi(361) &= \textbf{72}
+\end{aligned}
+\end{displaymath}
+\end{flushleft}
+
+\begin{flushleft}
+Table 6 and Figure 6 shows the estimates calculated in this study. The values for $\frac{p_{n}}{ln(p_{n})}$ (PNT) are included for comparison. With only a limited number of estimations to show for, it is too early for a thorough evaluation, but first impressions show that $\pi_{p^{2}}(p_{n})$ follows $\pi(p_{n}^{2})$ remarkable well. These results should proportionally scale with $p_{n}$, because $\pi_{p^{2}}(p_{n})$ builds upon knowledge of $p_{n}$'s previous primes.
+\end{flushleft}
+
+\begin{flushleft}
+\begin{table}[h!]
+\centering
+\begin{tabular}{cc|ccc}
+    prime $p_{n}$ & $p_{n}^{2}$ & $\pi(p_{n}^{2})$ & $\pi_{p^{2}}(p_{n})$ & ${\frac{p_{n}^{2}}{ln(p_{n}^{2})}}$ \\
+    $7$ & $49$ & $15$ & $16.1$ & $12.6$ \\
+    $11$ & $121$ & $30$ & $31.4$ & $25.2$ \\
+    $13$ & $169$ & $39$ & $39.8$ & $32.9$ \\
+    $17$ & $289$ & $61$ & $60.8$ & $51.0$ \\
+    $19$ & $361$ & $72$ & $71.4$ & $61.3$ \\
+    $23$ & $529$ & $99$ & $97.5$ & $84.6$ \\
+    $29$ & $841$ & $146$ & $145.2$ & $124.9$ \\
+    $31$ & $961$ & $162$ & $160.3$ & $139.9$ \\
+\end{tabular}
+\caption{Number of primes less than prime squared vs. estimates}
+\end{table}
+\end{flushleft}
+
+\begin{flushleft}
+\begin{figure}[h!]
+\centering
+\begin{picture}(12,5.0)
+\thicklines
+\put(0.8,0.7){\line(0,1){3.75}} % left line
+\put(0.8,0.7){\line(1,0){11.0}} % bottom line
+\put(0.4,4.7){\makebox(0,0)[r]{\small \# primes}} % y axis label
+% left ticks
+\put(0.6,4.2){\line(1,0){0.2}} \put(0.4,4.2){\makebox(0,0)[r]{\small 175}} % tick
+\put(0.6,3.7){\line(1,0){0.2}} \put(0.4,3.7){\makebox(0,0)[r]{\small 150}} % tick
+\put(0.6,3.2){\line(1,0){0.2}} \put(0.4,3.2){\makebox(0,0)[r]{\small 125}} % tick
+\put(0.6,2.7){\line(1,0){0.2}} \put(0.4,2.7){\makebox(0,0)[r]{\small 100}} % tick
+\put(0.6,2.2){\line(1,0){0.2}} \put(0.4,2.2){\makebox(0,0)[r]{\small 75}} % tick
+\put(0.6,1.7){\line(1,0){0.2}} \put(0.4,1.7){\makebox(0,0)[r]{\small 50}} % tick
+\put(0.6,1.2){\line(1,0){0.2}} \put(0.4,1.2){\makebox(0,0)[r]{\small 25}} % tick
+\put(0.6,0.7){\line(1,0){0.2}} % tick
+% bottom ticks
+\put(0.8,0.7){\line(0,-1){0.2}} % tick
+\put(1.8,0.7){\line(0,-1){0.2}} \put(1.57,0.2){\makebox(0,0)[l]{\small 100}} % tick
+\put(2.8,0.7){\line(0,-1){0.2}} \put(2.57,0.2){\makebox(0,0)[l]{\small 200}} % tick
+\put(3.8,0.7){\line(0,-1){0.2}} \put(3.57,0.2){\makebox(0,0)[l]{\small 300}} % tick
+\put(4.8,0.7){\line(0,-1){0.2}} \put(4.57,0.2){\makebox(0,0)[l]{\small 400}} % tick
+\put(5.8,0.7){\line(0,-1){0.2}} \put(5.57,0.2){\makebox(0,0)[l]{\small 500}} % tick
+\put(6.8,0.7){\line(0,-1){0.2}} \put(6.57,0.2){\makebox(0,0)[l]{\small 600}} % tick
+\put(7.8,0.7){\line(0,-1){0.2}} \put(7.57,0.2){\makebox(0,0)[l]{\small 700}} % tick
+\put(8.8,0.7){\line(0,-1){0.2}} \put(8.57,0.2){\makebox(0,0)[l]{\small 800}} % tick
+\put(9.8,0.7){\line(0,-1){0.2}} \put(9.57,0.2){\makebox(0,0)[l]{\small 900}} % tick
+\put(10.8,0.7){\line(0,-1){0.2}} \put(10.57,0.2){\makebox(0,0)[l]{\small 1000}} % tick
+\put(11.4,0.2){\makebox(0,0)[l]{\small $\mathbb{N}$}}
+\thinlines
+% left=0.8+n/100, top=0.7+val/50
+% pi(x) 
+\put(1.29,1){\color{black}\circle{0.15}} % 7:49,15
+\put(2.01,1.3){\color{black}\circle*{0.15}} % 11:121,30
+\put(2.49,1.48){\color{black}\circle{0.15}} % 13:169,39
+\put(3.69,1.92){\color{black}\circle{0.15}} % 17:289,61
+\put(4.41,2.14){\color{black}\circle{0.15}} % 19:361,72
+\put(6.09,2.68){\color{black}\circle{0.15}} % 23:529,99
+\put(9.21,3.62){\color{black}\circle{0.15}} % 29:841,146
+\put(10.41,3.94){\color{black}\circle{0.15}} % 31:961,162
+% pi_x2(x)
+\put(1.29,1.02){\color{red}\circle*{0.1}} % 7:49,16.1
+\put(2.01,1.32){\color{red}\circle*{0.1}} % 11:121,31.4
+\put(2.49,1.5){\color{red}\circle*{0.1}} % 13:169,39.8
+\put(3.69,1.91){\color{red}\circle*{0.1}} % 17:289,60.8
+\put(4.41,2.13){\color{red}\circle*{0.1}} % 19:361,71.4
+\put(6.09,2.65){\color{red}\circle*{0.1}} % 23:529,97.5
+\put(9.21,3.6){\color{red}\circle*{0.1}} % 29:841,145.2
+\put(10.41,3.9){\color{red}\circle*{0.1}} % 31:961,160.3
+% x/ln(x)
+\put(1.29,0.952){\color{blue}\circle{0.1}} % 7:49,12.6
+\put(2.01,1.204){\color{blue}\circle{0.1}} % 11:121,25.2
+\put(2.49,1.358){\color{blue}\circle{0.1}} % 13:169,32.9
+\put(3.69,1.72){\color{blue}\circle{0.1}} % 17:289,51.0
+\put(4.41,1.926){\color{blue}\circle{0.1}} % 19:361,61.3
+\put(6.09,2.392){\color{blue}\circle{0.1}} % 23:529,84.6
+\put(9.21,3.198){\color{blue}\circle{0.1}} % 29:729,124.9
+\put(10.41,3.498){\color{blue}\circle{0.1}} % 31:841,139.9
+% key
+\put(1.2,2.7){\colorbox{white}{\framebox(2.6,1.5)[l]{}}} % 
+\put(1.5,3.9){\color{black}\circle{0.15}} \put(1.7,3.9){\makebox(0,0)[l]{\small $\pi(p_{n})$ actual}}
+\put(1.5,3.5){\color{red}\circle*{0.1}} \put(1.7,3.5){\makebox(0,0)[l]{\small $\pi_{p^{2}}(\sqrt{p_{n}})$}}
+\put(1.5,3.1){\color{blue}\circle{0.1}} \put(1.7,3.1){\makebox(0,0)[l]{\small $\frac{p_{n}}{ln p_{n}}$}}
+\end{picture}
+\caption{Comparison of prime-counting functions}
+\end{figure}
+\end{flushleft}
+
+\break
+
+
+\section*{Conclusion}
+
+\begin{flushleft}
+LPF is a useful tool for studying the distribution of primes. Much has already been written about these primorial patterns before, there is nothing new in this paper. This is just an exploratory study, setting the scene for further study of primorial patterns, to more deeply understand the underlying process that defines and generates the primes.
+\end{flushleft}
+
+
+\end{flushleft}
+\end{document}

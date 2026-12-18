@@ -174,6 +174,12 @@ has all the correct neighboring and proper subpattern counts
 to arbitrary logarithmic accuracy while avoiding the original
 pattern.
 
+For twins, [factoring the two empty positions](../ROUGH_CHANGES.md#1-two-tests-excluding-every-twin-start)
+gives an additional test under Dirichlet GRH. A shortage of
+twins forces an excess on a specified class of opposite changes
+that can be counted without any twin starts. The same note gives
+an unconditional alternative using the variance at neighboring gaps.
+
 ## The remaining fixed-pattern estimate
 
 [Cells](TupleTransfer/Cells.lean) divides $[0,x]$ into $b$ intervals and

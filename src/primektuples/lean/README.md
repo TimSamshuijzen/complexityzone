@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2242 |
-| Proved completely (no `sorry`) | 2242 |
+| Theorems in the project | 2262 |
+| Proved completely (no `sorry`) | 2262 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -369,6 +369,17 @@ have error above a fixed $\delta>0$. The analysis bounds sparse
 frequency selections at the original gap. A comparison set
 shows how every neighboring count and every proper subpattern
 can agree with the prediction while the fixed pattern is absent.
+
+The [factorization tests on simultaneous changes](ROUGH_CHANGES.md)
+distinguish that comparison set from genuine primes. If the
+normalized twin count tends to zero and the marked changes match
+the model, the [weighted mean at neighboring gaps](ROUGH_CHANGES.md#a-fixed-positive-excess-by-averaging-the-marked-starts)
+must exceed its prediction by a fixed positive amount. This
+alternative is unconditional and extends to each fixed even gap.
+Under Dirichlet GRH the variance is small, so a shortage of twins
+forces at least 2.8029 marked changes on the scale of the
+sixth-root test for almost every shift, against a model value
+below 2.2932. An upper bound excluding this excess remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1334,6 +1345,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/PhasePairing.lean` | extension | inverse phase cancellation, centered square, lifted levels and additive mode bounds | 0 |
 | `BitstringSieve/DirichletBounds.lean` | extension | residue variance, translated anchors, sparse selections and the phase obstruction | 0 |
 | `BitstringSieve/NeighborCorrelations.lean` | extension | signed lags, Fourier energy, symmetric differences and odd parity | 0 |
+| `BitstringSieve/RoughChanges.lean` | extension | composite corners, residue masses, variance and sieve margins | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -77,8 +77,8 @@ of the grouped ones show up under "New studies".
 `theorems.html` draws every theorem of the Lean project as a dot, inside a circle for its module. An arrow joins a
 module to each module it builds on, that is, each module its Lean file imports. The layout is force-directed and is
 computed in the browser: the arrows pull, all modules push apart, and the modules of a front of the Lean map keep
-together. Modules can be dragged. The citations between theorems are a second layer, off by default (the Citations
-button or `C`). Select a module to see all it builds on and all that builds on it. Select a theorem to see what its
+together. Modules can be dragged. The citations between theorems are a second layer, shown at startup (hide them with
+the Citations button or `C`). Select a module to see all it builds on and all that builds on it. Select a theorem to see what its
 proof rests on, its longest chain of citations and its proof.
 
 The same npm script regenerates it (`tools/build-theorem-map.mjs`, Node only). The script rewrites only the JSON between

@@ -116,6 +116,7 @@ import BitstringSieve.ConductorBands
 import BitstringSieve.PhasePairing
 import BitstringSieve.DirichletBounds
 import BitstringSieve.NeighborCorrelations
+import BitstringSieve.RoughChanges
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1869,3 +1870,24 @@ run_cmd do
 #print axioms BitstringSieve.NeighborCorrelations.mean_square_budget
 #print axioms BitstringSieve.NeighborCorrelations.mean_square_saving
 #print axioms BitstringSieve.NeighborCorrelations.pair_budget
+
+#print axioms BitstringSieve.RoughChanges.no_shared_divisor
+#print axioms BitstringSieve.RoughChanges.opposite_divisor
+#print axioms BitstringSieve.RoughChanges.product_cutoff
+#print axioms BitstringSieve.RoughChanges.negative_crossing
+#print axioms BitstringSieve.RoughChanges.centered_crossing
+#print axioms BitstringSieve.RoughChanges.class_mass
+#print axioms BitstringSieve.RoughChanges.class_energy
+#print axioms BitstringSieve.RoughChanges.paired_error
+#print axioms BitstringSieve.RoughChanges.sieve_transfer
+#print axioms BitstringSieve.RoughChanges.sixth_root
+#print axioms BitstringSieve.RoughChanges.fifth_root
+#print axioms BitstringSieve.RoughChanges.model_sixth
+#print axioms BitstringSieve.RoughChanges.model_fifth
+#print axioms BitstringSieve.RoughChanges.marked_bound
+#print axioms BitstringSieve.RoughChanges.simultaneous_tests
+#print axioms BitstringSieve.RoughChanges.positive_of_crossing
+#print axioms BitstringSieve.RoughChanges.margins
+#print axioms BitstringSieve.RoughChanges.subset_variance
+#print axioms BitstringSieve.RoughChanges.variance_margin
+#print axioms BitstringSieve.RoughChanges.variance_pairs

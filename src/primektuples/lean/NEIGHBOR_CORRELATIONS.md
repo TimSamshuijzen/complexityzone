@@ -441,6 +441,15 @@ the original same-start product when expanded. Its one-sided
 bound must come from extra arithmetic information. We have
 not established that bound.
 
+The [factorization tests](ROUGH_CHANGES.md#1-two-tests-excluding-every-twin-start)
+give a restriction on (14) for twins. Under Dirichlet GRH a
+deficit at the original gap forces an explicit lower bound on
+the frequency of opposite changes with specified prime factors
+at the two empty positions. If twins are finite, this exceeds
+the prediction of the Section 7 construction. There is also
+an [unconditional alternative](ROUGH_CHANGES.md#6-an-unconditional-alternative-using-only-neighboring-counts)
+using the triangular mean of counts at gaps $Wd$, $1\le d<T$.
+
 ### Removing individual frequencies and their pairings
 
 The shift average in (1) at $k=2$ has a direct spectral
