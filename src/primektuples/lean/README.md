@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2215 |
-| Proved completely (no `sorry`) | 2215 |
+| Theorems in the project | 2228 |
+| Proved completely (no `sorry`) | 2228 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -350,6 +350,16 @@ and natural frequency length the remaining exponent in the
 square is $.0062$ for the additive frequency weights.
 The note gives a sufficient short-interval estimate for the
 remaining product coefficients.
+
+The [RH and Dirichlet GRH applications](DIRICHLET_BOUNDS.md)
+give an exceptional-set bound for singleton windows under RH.
+Under Dirichlet GRH, the shifted tuple average needs only
+$(\log X)^{2+\epsilon}$ choices per moving offset, with one
+offset fixed. At the largest scales the weighted estimate
+holds for any $X^{.4984}$ primitive characters per index for
+the original separated prime weights. The full fixed-shift
+estimate remains open. The external analytic proofs of RH and
+Dirichlet GRH are not imported into this Lean project.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1313,6 +1323,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/DualWindows.lean` | extension | Fourier energy, weighted repeated products, spectral costs and exceptional twists | 0 |
 | `BitstringSieve/ConductorBands.lean` | extension | conductor lifts, two Gauss transforms, character norms and exponent bounds | 0 |
 | `BitstringSieve/PhasePairing.lean` | extension | inverse phase cancellation, centered square, lifted levels and additive mode bounds | 0 |
+| `BitstringSieve/DirichletBounds.lean` | extension | residue variance, translated anchors, sparse selections and the phase obstruction | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -1,6 +1,6 @@
-// Scans the Lean sources of ../lean and writes a snapshot of every declaration, and of which
-// declarations each proof cites, into ../theorems.html, between the markers of
-// <script id="theorem-data">.
+// Scans the Lean sources of ../lean and writes a snapshot of every module and what it imports
+// (builds on), of every declaration, and of which declarations each proof cites, into
+// ../theorems.html, between the markers of <script id="theorem-data">.
 //
 //   node src/primektuples/tools/build-theorem-map.mjs
 //
@@ -401,14 +401,22 @@ const data = {
   modules: usedModules.map((id) => {
     const n = moduleNode.get(id);
     const m = modules.get(id);
-    return {
+    const o = {
       id,
       url: m.url,
       front: n ? n.front.id : null,
       note: n && n.note ? [n.note.id, n.note.title] : null,
       added: n ? n.m.added : null,
       state: n ? n.m.state : "",
+      lines: m.src.split("\n").length,
+      // What the module builds on: the project modules it imports (indices into this list),
+      // and the imported project modules that have no declaration here (by name).
+      imports: m.imports.filter((i) => moduleIndex.has(i)).map((i) => moduleIndex.get(i)),
     };
+    const other = m.imports.filter((i) => modules.has(i) && !moduleIndex.has(i));
+    if (other.length) o.importsOther = other;
+    if (n && n.m.header) o.header = n.m.header;
+    return o;
   }),
   decls: keep.map((d) => {
     const o = { n: d.name, k: KIND[d.kind] || "d", m: moduleIndex.get(d.module), l: d.line, e: d.endLine, s: d.stmt, c: d.typeAt };

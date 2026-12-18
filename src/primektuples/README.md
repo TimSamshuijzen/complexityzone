@@ -74,12 +74,14 @@ of the grouped ones show up under "New studies".
 
 ## The theorem map
 
-`theorems.html` draws every theorem of the Lean project as a dot. The columns are the fronts of the Lean map, and the
-height of a dot is the longest chain of cited theorems below it. Theorems that cite no theorem and are cited by no
-declaration sit below the ground line. Select a theorem to see what its proof rests on, its longest chain and its
-proof.
+`theorems.html` draws every theorem of the Lean project as a dot, inside a circle for its module. An arrow joins a
+module to each module it builds on, that is, each module its Lean file imports. The layout is force-directed and is
+computed in the browser: the arrows pull, all modules push apart, and the modules of a front of the Lean map keep
+together. Modules can be dragged. The citations between theorems are a second layer, off by default (the Citations
+button or `C`). Select a module to see all it builds on and all that builds on it. Select a theorem to see what its
+proof rests on, its longest chain of citations and its proof.
 
 The same npm script regenerates it (`tools/build-theorem-map.mjs`, Node only). The script rewrites only the JSON between
-`<script id="theorem-data" type="application/json">` and `</script>`. The citations are read from the source text, not
-from Lean, so a few can be missing or extra. The fronts come from the code between `[fronts:begin]` and `[fronts:end]`
+`<script id="theorem-data" type="application/json">` and `</script>`. The builds-on links are the `import` lines. The
+citations are read from the source text, not from Lean, so a few can be missing or extra. The fronts come from the code between `[fronts:begin]` and `[fronts:end]`
 in `lean.html`: keep those two markers when you edit the curation there.

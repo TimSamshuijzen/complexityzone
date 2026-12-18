@@ -467,6 +467,11 @@ modular inverses. The uniform estimate in
 [the original equation (20)](CONDUCTOR_BANDS.md#7-a-centered-correlation-for-the-unresolved-sum)
 and the bound $.098$ on $J_p$ have not been established.
 
+The [Dirichlet GRH calculation](DIRICHLET_BOUNDS.md#5-more-characters-in-the-weighted-estimate)
+uses the original prime slots and the small periodic twist. It
+bounds any $X^{.4984}$ primitive characters per index at the
+largest scales, leaving the full character sum open.
+
 ## 8. Verification
 
 [PhasePairing.lean](BitstringSieve/PhasePairing.lean) contains

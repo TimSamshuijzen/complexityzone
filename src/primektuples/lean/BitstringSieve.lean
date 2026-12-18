@@ -130,4 +130,5 @@ import BitstringSieve.JointFactors
 import BitstringSieve.DualWindows
 import BitstringSieve.ConductorBands
 import BitstringSieve.PhasePairing
+import BitstringSieve.DirichletBounds
 import BitstringSieve.Audit

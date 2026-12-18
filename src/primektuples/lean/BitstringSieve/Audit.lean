@@ -114,6 +114,7 @@ import BitstringSieve.JointFactors
 import BitstringSieve.DualWindows
 import BitstringSieve.ConductorBands
 import BitstringSieve.PhasePairing
+import BitstringSieve.DirichletBounds
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1838,3 +1839,17 @@ run_cmd do
 #print axioms BitstringSieve.PhasePairing.smooth_budget
 #print axioms BitstringSieve.PhasePairing.harmonic_budget
 #print axioms BitstringSieve.PhasePairing.high_corner
+
+#print axioms BitstringSieve.DirichletBounds.residue_variance
+#print axioms BitstringSieve.DirichletBounds.translated_box
+#print axioms BitstringSieve.DirichletBounds.average_anchor
+#print axioms BitstringSieve.DirichletBounds.replace_factor
+#print axioms BitstringSieve.DirichletBounds.exceptional_count
+#print axioms BitstringSieve.DirichletBounds.flat_input
+#print axioms BitstringSieve.DirichletBounds.selected_square
+#print axioms BitstringSieve.DirichletBounds.small_twist
+#print axioms BitstringSieve.DirichletBounds.coordinate_exponent
+#print axioms BitstringSieve.DirichletBounds.weighted_target
+#print axioms BitstringSieve.DirichletBounds.uniform_selection
+#print axioms BitstringSieve.DirichletBounds.upper_corner
+#print axioms BitstringSieve.DirichletBounds.per_modulus

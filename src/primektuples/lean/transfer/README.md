@@ -161,6 +161,11 @@ original conjecture for $\{a\}$ directly.
    by $1/(z+1)$. The sieve's `singularPartial_tendsto` finishes the proof.
    This construction gives no explicit growth rate for $D$.
 
+The [Dirichlet GRH argument](../DIRICHLET_BOUNDS.md#3-short-averages-for-every-fixed-pattern)
+gives explicit choices on paper, including $z=\lfloor c\log x\rfloor$
+for any fixed $0<c<1$. It also allows shorter lists with just
+$\lceil(\log x)^{2+\epsilon}\rceil$ choices per moving offset.
+
 ## The remaining fixed-pattern estimate
 
 [Cells](TupleTransfer/Cells.lean) divides $[0,x]$ into $b$ intervals and
