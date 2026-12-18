@@ -565,6 +565,11 @@ term with its density subtraction intact. The proof above uses
 positivity to bound both losses. Even a vanishing band sum leaves
 the terms with all sieve primes below the band.
 
+The [no-hit calculation](NO_BAND_HIT.md) gives a positive bound
+on a shorter interval with the exact factorization. It quantifies
+the gain from absence on the entire band in (10) of that note
+and isolates the remaining single-hit count.
+
 ## 8. Verification
 
 [FactorContrast.lean](BitstringSieve/FactorContrast.lean) checks
