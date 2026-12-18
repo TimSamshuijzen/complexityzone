@@ -104,6 +104,7 @@ import BitstringSieve.GaussPair
 import BitstringSieve.JointSpectrum
 import BitstringSieve.RelativePhase
 import BitstringSieve.CrossModuli
+import BitstringSieve.PrincipalMultiples
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1631,3 +1632,19 @@ run_cmd do
 #print axioms BitstringSieve.CrossModuli.switch_coprime
 #print axioms BitstringSieve.CrossModuli.boundary_saving
 #print axioms BitstringSieve.CrossModuli.final_split
+
+#print axioms BitstringSieve.PrincipalMultiples.ram_divisors
+#print axioms BitstringSieve.PrincipalMultiples.divisor_formula
+#print axioms BitstringSieve.PrincipalMultiples.rough_product
+#print axioms BitstringSieve.PrincipalMultiples.same_gcd
+#print axioms BitstringSieve.PrincipalMultiples.remaining_prime
+#print axioms BitstringSieve.PrincipalMultiples.ram_multiple
+#print axioms BitstringSieve.PrincipalMultiples.response_multiple
+#print axioms BitstringSieve.PrincipalMultiples.multiple_weight
+#print axioms BitstringSieve.PrincipalMultiples.kernel
+#print axioms BitstringSieve.PrincipalMultiples.group_lengths
+#print axioms BitstringSieve.PrincipalMultiples.triple_range
+#print axioms BitstringSieve.PrincipalMultiples.concrete_range
+#print axioms BitstringSieve.PrincipalMultiples.multiple_bound
+#print axioms BitstringSieve.PrincipalMultiples.centered_shift
+#print axioms BitstringSieve.PrincipalMultiples.principal_bound

@@ -18,6 +18,8 @@ determines the modulus up to a short multiplier. This produces
 a bilinear sum of Kloosterman fractions. The range calculation
 uses [Pascadi, Theorem 1.1](https://arxiv.org/pdf/2611.34917#page=2).
 
+The [subsequent analysis of the multiples](PRINCIPAL_MULTIPLES.md)
+removes this last principal character for the whole sample.
 The large-large contribution, including pairs of primitive
 characters at a prime modulus, is still present. **The bound
 $.094$ for the whole discrepancy remains open.**
@@ -676,8 +678,8 @@ $$
           K_l(\beta) E_l(\beta)\,d\beta+o(1).
 $$
 
-This retains signs across the short list of multiples $lv$.
-For example a sufficient bound to remove this term is
+This displays the signs across the short list of multiples $lv$.
+A sufficient bound to remove this term is
 
 $$
  \sup_{|X\beta|\le L^{B_0+2}}
@@ -686,16 +688,18 @@ $$
 $$
 
 Indeed (11) and (13) give an integrated bound
-$O((\log L)^3/L)$ for the maximum weight. This sufficient
-estimate is open here. The grouping in Section 4 need not
-exist for $F_1$. For example at $s=1$ the smaller of two
-complementary groups has exponent at most $.406$, far from
-the range proved in (7). The signed sum involving $K_l$ may
-be more accessible than a bound with absolute values.
+$O((\log L)^3/L)$ for the maximum weight. The grouping in
+Section 4 need not exist for $F_1$. For example at $s=1$
+the smaller of two complementary groups has exponent at
+most $.406$, far from the range proved in (7).
 
-Even if this term is removed, (1) still requires an upper
-bound on the large-large contribution at the individual
-shift two.
+The [calculation of the multiplier and the three-factor estimate](PRINCIPAL_MULTIPLES.md)
+now prove this sufficient bound with arbitrary logarithmic
+saving. The two Möbius signs give $\mu(v)^2$ for $(l,v)=1$.
+Grouping $sr,\ell,ab$ gives the required absolute discrepancy
+estimate. Thus (1) reduces to $\Delta(G_H)=\mathcal B+o(1)$.
+An upper bound on the large-large contribution at the
+individual shift two is still needed.
 
 ## 6. Verification
 
