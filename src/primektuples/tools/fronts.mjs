@@ -1,0 +1,369 @@
+// The fronts of the theorem map: how the studies of ../lean group into lines of attack, what
+// each front does, the landmark results and the open statements of BitstringSieve/Main.lean.
+// tools/build-theorem-map.mjs imports this file.
+//
+// To regroup the studies, edit FRONTS: a front names its studies by note (`notes`) and may name
+// modules directly (`modules`). A module that no front names joins the front of its study note;
+// a study that no front names joins the front of the first grouped study it links to, else
+// "New studies". A module without a study inherits the front of the module it builds on.
+// Captions and blurbs must say no more than the Lean statements prove.
+
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// ----------------------------------------------------------------------------------------------
+// Curation
+// ----------------------------------------------------------------------------------------------
+export const REGIONS = [
+  { id: "paper", name: "The paper" },
+  { id: "depth", name: "Sieve depth" },
+  { id: "descent", name: "The mixed-pair descent" },
+  { id: "parity", name: "Parity and Möbius" },
+  { id: "transfer", name: "The transfer" },
+  { id: "new", name: "Not yet grouped" },
+];
+export const FRONTS = [
+  {
+    id: "paper", region: "paper", name: "The paper, §2–§9", short: "The paper", color: "#f2c45a",
+    blurb: "The bitstring sieve of the paper, implemented literally: the recurrence that generates the primes, candidate counts by the Chinese remainder theorem, densities and the singular series, the bitmatrix and its row balance, Legendre's sieve for tuples. The last step of the paper is stated as a hypothesis, not proved.",
+    notes: [],
+    modules: ["Basic", "Sieve", "Counting", "Density", "SieveBound", "Border", "Bitmatrix", "RowBalance", "Legendre", "Tests", "SingularSeries", "Main"].map((s) => "BitstringSieve." + s),
+  },
+  {
+    id: "survival", region: "depth", name: "Survival through sieve depths", short: "Survival", color: "#f5a25d",
+    blurb: "Replays the sieve on each window between prime squares. Stopping at p_n/d instead of p_n loses a vanishing share of the cumulative expectation, for every admissible pattern.",
+    notes: ["SURVIVAL"],
+  },
+  {
+    id: "quadratic", region: "depth", name: "Double composites", short: "Double composites", color: "#e9774f",
+    blurb: "Sieves the two members of a twin candidate separately. The doubly composite count costs O((1−α+1/log p_N)²), given an estimate for integer points in residue classes.",
+    notes: ["QUADRATIC"],
+    modules: ["BitstringSieve.ProductSieve", "BitstringSieve.FactorBands", "BitstringSieve.Grid", "BitstringSieve.MovingPairs"],
+  },
+  {
+    id: "mixed", region: "descent", name: "Mixed pairs and divisor sums", short: "Mixed pairs", color: "#5fd6c3",
+    blurb: "Splits the loss into composite–prime and prime–composite starts. An unconditional linear bound holds; the slope at gap two becomes a signed divisor sum, and then the determinant equation rs − pq = ±h.",
+    notes: ["MIXED", "CANCELLATION", "COMPLEMENT", "TWO_BLOCK", "DETERMINANT"],
+    modules: ["BitstringSieve.Mixed", "BitstringSieve.MixedBands", "BitstringSieve.MixedLinear", "BitstringSieve.MixedDivisors", "BitstringSieve.MixedLoss", "BitstringSieve.MixedKernel"],
+  },
+  {
+    id: "characters", region: "descent", name: "Shifts, conductors and characters", short: "Characters", color: "#4fc0e8",
+    blurb: "Follows the covariance of residue classes as a primorial modulus grows: accumulated increments, equal conductors, Jacobi phases, shared primes and the 18 character twists modulo 1080.",
+    notes: ["SHORT_SHIFTS", "ACCUMULATION", "EQUAL_CONDUCTOR", "JACOBI_PHASES", "ALIGNMENT", "SHARED_PRIME", "PRIME_STEPS", "FIXED_POWER", "BINARY_TERNARY", "SINGLE_TWIST"],
+  },
+  {
+    id: "kloosterman", region: "descent", name: "Exponent ranges via Kloosterman sums", short: "Kloosterman", color: "#5c9df5",
+    blurb: "Power savings for the signed divisor sums on short determinant lines: steps up to X^(1+θ) for θ < 1/38, then wider ranges from moments of Kloosterman sums. The analytic estimates are argued in the notes; Lean checks the divisor weights, finite algebra and exponents. Longer steps still need cancellation.",
+    notes: ["SHORT_LINES", "DISTINGUISHED_PRIMES", "LIFT_VARIANCE", "LOCAL_DENSITIES", "SELECTED_FREQUENCIES", "KLOOSTERMAN_BOXES", "PRIME_SQUARES", "COLUMN_RATIOS", "DISTINCT_RECTANGLES", "RECIPROCAL_SECTIONS"],
+  },
+  {
+    id: "geometry", region: "descent", name: "Finite-field geometry at gap two", short: "Finite-field geometry", color: "#8a86f6",
+    blurb: "At the fixed gap two the signed mean is written through the cohomology of a quartic K3 surface. Monodromy, Kloosterman matrices and rectangle overlaps remove large parts of it; cancellation over all regular levels stays open. The geometric arguments are in the notes, Lean checks finite identities and inequalities.",
+    notes: ["GAP_AVERAGES", "QUARTIC_FIBRES", "LEVEL_TRANSLATES", "QUARTIC_MONODROMY", "RECTANGLE_OVERLAPS", "PRODUCT_MATRICES", "SCALAR_RATIOS", "GAP_CHARACTER_MOMENT", "FIXED_TRIANGLES", "SHARED_CELLS", "LARGE_DETERMINANTS"],
+  },
+  {
+    id: "directions", region: "descent", name: "Ratios, heights and directions", short: "Ratios and directions", color: "#b27cf0",
+    blurb: "Even character ratios, two cubic lines, rational heights, Möbius-weighted squares, prime-order cosets and direction cycles in the finite-field sample.",
+    notes: ["CONSTANT_DIRECTION", "EVEN_RATIOS", "DENOMINATOR_TWISTS", "CUBIC_LINES", "COMMON_HEIGHTS", "MOBIUS_SQUARES", "PHASE_ZERO", "PRIME_COSETS", "PARTIAL_TRIPLES", "DIRECTION_CYCLES", "DIRECTION_LAGS", "LARGE_HEIGHT"],
+  },
+  {
+    id: "anchors", region: "descent", name: "Anchors, rows and orbits", short: "Anchors and orbits", color: "#de72d6",
+    blurb: "Large anchors, private rows and high moments of Gram entries. The residual comparison lives on primitive points of the Eisenstein cubic lattice.",
+    notes: ["ANCHOR_TAILS", "CROSSING_CELLS", "PRIVATE_ROW", "ROW_ENERGY_TAIL", "TWO_ROOT_TAIL", "ALIGNED_EDGES", "ANCHOR_PIN", "SLOPE_SQUARES", "CUBIC_ROTATIONS", "NUMERATOR_SUMS", "FOURFOLD_RELATIONS", "ORBIT_NORMS"],
+  },
+  {
+    id: "parity", region: "parity", name: "Signed composite weights", short: "Signed composites", color: "#93d96b",
+    blurb: "Back to the twin-prime asymptotic directly: replace the prime count by signed sums over composites. Lean proves the equivalence with Hardy–Littlewood given moment estimates. The signed asymptotic itself stays open: numbers with an even number of prime factors are the standard examples behind Selberg's parity problem.",
+    notes: ["EVEN_PAIRS", "THREE_OR_MORE", "HYBRID_SIGNS", "COMPOSITE_TUPLES", "BAND_COUNTS", "PATTERN_MASKS", "ROUGH_BLOCKS"],
+  },
+  {
+    id: "mobius", region: "parity", name: "Möbius divisors near √X", short: "Möbius divisors", color: "#4fc98d",
+    blurb: "A cancellation problem with no prime indicator: four large factors with ce − ad = 2 and signs μ(d)μ(e). The notes give cancellation when the Möbius arguments stay below about X^0.53–X^0.655, using Deshouillers–Iwaniec and a November 2026 preprint by Pascadi; these analytic arguments are outside Lean, which checks the finite sieve bounds and exponents.",
+    notes: ["PROPER_PRODUCTS", "CENTRAL_DIVISORS", "ROUGH_INVERSE", "SPLIT_DIVISORS", "CENTERED_DIVISORS", "QUARTER_FACTORS", "DOMINANT_DIVISOR", "TWO_COMPOSITE_DIVISORS", "INTEGER_MARKS"],
+  },
+  {
+    id: "signs", region: "parity", name: "Factor counts and sign masses", short: "Sign masses", color: "#c6dc55",
+    blurb: "The positive and negative masses of an integer comparison, sorted by the number of prime factors of each member. Each mass is large; the net count still needs prime-pair precision.",
+    notes: ["THREE_PRIME_REGION", "FIVE_PRIMES", "ORDERED_CORRECTION", "GROUPED_FACTORS", "DIVISOR_OBSTRUCTION", "SHIFTED_OBSTRUCTION", "POSITIVE_PAIRS", "PROFILE_BIAS", "TWO_LARGE_COUNTS", "LOW_POSITIVE", "ROUGH_SIGNS"],
+  },
+  {
+    id: "overtones", region: "parity", name: "Divisor overtones", short: "Overtones", color: "#b5f2c9",
+    blurb: "A weight built from the divisor functions: on squarefree fifth-root survivors, 18 − 9τ + 2τ₃ is 6 on primes, 0 on products of two or three primes and 36 on four. Lean proves that if a divisor-weighted test holds at unbounded sieve depths, there are infinitely many prime pairs at the gap. On paper, with published distribution results, the studies bring the cost of the test at gap two down from 3.504 to 2.453 · 𝔖X/log²X (2.409 for the signed cost). A second route compares ordered trial primes on neighbouring members: Lean proves its finite lower bounds for prime pairs, which at 10⁹ certify up to 3,246,338 eligible pairs, and on paper two corrections get unconditional positive lower bounds at gap two, one of them only at the lower cutoff X^(3/20). On both routes the sign at unbounded cutoffs, which infinitely many twins would need, remains open.",
+    notes: ["SWITCHED_SEMIPRIMES", "ABSENT_DIVISORS", "WIDE_DIVISORS", "HIT_SPLITS", "ORDERED_TRIALS", "COMPANION_COUNTS", "EMPTY_GROUPS", "ADJACENT_RECOVERY", "COFACTOR_SIEVE", "PARITY_SIEVE"],
+  },
+  {
+    id: "shifttwo", region: "parity", name: "Band primes and the test at shift two", short: "Shift two", color: "#6ee0d0",
+    blurb: "Takes the open estimate of the signed parity sieve into the band of primes between X^0.1929 and X^0.2. Bounds for each band prime and the exact factorization of the quotient bring the full normalized bound from 2,410,000 down to 570, far above the 0.40 needed. No-hit and single-hit counts reduce the target to a signed bound of .094 at shift two. Rational arcs, shifted Gauss sums, character phases, nearby completions, short determinant sums, the two Kloosterman indices, frequency bands and paired Gauss phases each remove a part of that sum; the .094 bound, and the bound .098 in one direction that would give it, remain open. The RH and Dirichlet GRH note applies those results, proved outside this project and not imported: under Dirichlet GRH any X^0.4984 characters per index can be removed at the largest scales, but the full fixed-shift estimate remains open. Centered correlations of neighboring patterns give a mean-square Hardy–Littlewood estimate under Dirichlet GRH; a comparison set shows that correct counts for all neighboring patterns and proper subpatterns do not by themselves force the fixed pattern. Factoring the two empty positions of simultaneous changes separates that comparison set from the primes: a shortage of twins would force an excess of marked changes over the model, unconditionally on average and under Dirichlet GRH for almost every shift; the upper bound that would exclude this excess remains open. Joint bounds for two and three factors lower the upper constant to 3.5412, then 3.53933, and raise the threshold that would suffice to 2.8637. What remains is a signed Möbius tail on starts with both members composite: a second Buchstab step bounds it by 1.24622, and cancellation with a prescribed divisor and charges on active primes restrict its positive part, but the bound 0.5705 that is needed remains open. The analytic estimates are argued in the notes; Lean checks the finite comparisons, identities and exponents.",
+    notes: ["BAND_CORRELATION", "FACTOR_CONTRAST", "NO_BAND_HIT", "SINGLE_HIT", "FORCED_PRIME", "GAUSS_PAIR", "JOINT_SPECTRUM", "RELATIVE_PHASE", "CROSS_MODULI", "PRINCIPAL_MULTIPLES", "THREE_PAIRINGS", "ANCHORED_COMPLETIONS", "SHORT_DETERMINANTS", "CONGRUENCE_ERRORS", "THREE_PRIME_INDICES", "JOINT_FACTORS", "DUAL_WINDOWS", "CONDUCTOR_BANDS", "PHASE_PAIRING", "DIRICHLET_BOUNDS", "NEIGHBOR_CORRELATIONS", "ROUGH_CHANGES", "JOINT_COUNTS", "MOBIUS_TAIL", "ACTIVE_PAIRS"],
+  },
+  {
+    id: "averages", region: "transfer", name: "Averages, windows and Mertens", short: "Averages and windows", color: "#ff6f8e",
+    blurb: "From the multiset grid: Hardy–Littlewood for every singleton, the conjecture on average over primorial shifts, Mertens' product theorem, and the exact equivalence of Hardy–Littlewood with the paper's Hypothesis at c = (e^γ/2)^k.",
+    notes: ["transfer/README", "transfer/WINDOWS"],
+  },
+  {
+    id: "lower", region: "transfer", name: "Lower bounds and exceptional primes", short: "Lower bounds", color: "#ff9671",
+    blurb: "Unconditional lower bounds at small cutoffs: every admissible pair keeps at least 12% of the prediction at the fifth root of x. Near √x the obstacle is primes that remove unusually many survivors.",
+    notes: ["transfer/LOWER", "transfer/THRESHOLDS"],
+  },
+  {
+    id: "weighted", region: "transfer", name: "Weighted transfer and models", short: "Weighted transfer", color: "#f59ad0",
+    blurb: "A lower bound weighted by the surviving population, with an explicit tolerance for pairs, and a real-valued model on the same primes whose extinction is decided by a series test.",
+    notes: ["transfer/WEIGHTED"],
+  },
+  {
+    id: "partners", region: "transfer", name: "Deleted and surviving partners", short: "Partners", color: "#ff5a5f",
+    blurb: "Counts the partners of a deleted start that share the deleting prime or survive it, bounds the exceptional residue classes, and extends the positive survivor fraction for pairs through x^(41/200).",
+    notes: ["transfer/COLLISIONS", "transfer/PARTNERS"],
+  },
+  {
+    id: "intersections", region: "transfer", name: "Intersections and gains", short: "Intersections", color: "#ffc48a",
+    blurb: "Residue concentration, single, double and triple intersections, conditional bounds per pair of primes, and adaptive gains from prime products: at the cutoff x^(2/25) the gain is at least R/1400 for every admissible pair.",
+    notes: ["transfer/CONCENTRATION", "transfer/CONDITIONING", "transfer/GAINS"],
+  },
+  {
+    id: "signedtail", region: "transfer", name: "Signed tail, reflection and sharing", short: "Tail and reflection", color: "#ffe680",
+    blurb: "The signed test at the fifth root. Products pq > x^(9/10) cost at most 0.0264R; for twins, reflecting the mixed intersections lowers that ceiling to 0.0264R − M/12, and the six-hit analysis to 0.0264R − (2M − N₆)/12. A weighted least-factor recurrence bounds N₆ and the shared credit for every x ≥ 243. The signed estimate for the short sum is still open.",
+    notes: ["transfer/SIGNED", "transfer/REFLECTION", "transfer/SHARING", "transfer/MARGINALS"],
+  },
+  {
+    // A study that none of the fronts above names, and that links to none of their studies.
+    id: "new", region: "new", name: "New studies", short: "New studies", color: "#e9eef7",
+    blurb: "Studies written after the fronts of this page were grouped, which do not link to a grouped study. They are placed by their imports.",
+    notes: [],
+  },
+];
+// Results worth a name on the map. Each one is a theorem of the snapshot.
+export const LANDMARKS = [
+  ["BitstringSieve.Sieve", "sieve_correct", "The recurrence of eq. (1) generates the primes"],
+  ["BitstringSieve.Counting", "candidateCount_primorial", "∏(p − ν_p(H)) candidate tuples per period (eq. (4), corrected)"],
+  ["BitstringSieve.SingularSeries", "singularSeries_pos", "The singular series exists and is positive"],
+  ["BitstringSieve.Legendre", "longWindow_ratio_tendsto", "Long windows are statistically representative"],
+  ["BitstringSieve.Tests", "intervalCount_before_next_prime", "The stretch before p_{n+1} is always empty"],
+  ["BitstringSieve.Main", "windowSupply_iff", "Window supply ⇔ infinitely many prime tuples"],
+  ["BitstringSieve.LateLoss", "lateRatio_tendsto_zero", "The last primes of the sieve lose a vanishing share"],
+  ["BitstringSieve.EvenPairs", "twin_iff", "Twin asymptotic ⇔ a signed even-factor sum, given moments"],
+  ["TupleTransfer.Reduction", "hardyLittlewood_singleton", "Hardy–Littlewood for every singleton {a}"],
+  ["TupleTransfer.Diagonal", "averaged_hardyLittlewood", "Hardy–Littlewood on average over primorial shifts"],
+  ["TupleTransfer.Product", "product_limit", "Mertens' product theorem"],
+  ["TupleTransfer.WindowLaw", "hardyLittlewood_iff_averageWindowRatio", "Hardy–Littlewood ⇔ the Hypothesis at c = (e^γ/2)^k"],
+  ["TupleTransfer.Grid", "twins_iff_grid", "Twin asymptotic ⇔ the grid's diagonal zero fraction"],
+  ["BitstringSieve.OvertoneLedger", "supply", "A divisor-weighted test at unbounded depths ⇒ infinitely many prime pairs"],
+  ["TupleTransfer.PairLower", "pair_fifth", "≥ 12% of the prediction survives at x^(1/5)"],
+  ["TupleTransfer.PowerGain", "power_gain", "Conditioning on two primes gains ≥ R/1400 for pairs"],
+  ["TupleTransfer.SignedTail", "tail_90", "Signed tail above x^(9/10): at most 2.64% of the survivors"],
+];
+// The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").
+export const LADDER = [
+  ["StatisticallyRepresentative", "In each window [p_n², p_{n+1}²): actual / expected → 1", "false", "false on average", "For k = 1 the limit is e^γ/2. This is what the paper said until December 2026."],
+  ["WindowRatio", "In each window: actual / expected → c", "open", "⇒ Brocard", "For k = 1 it implies Brocard's conjecture for all large n, an open problem."],
+  ["AverageWindowRatio", "Summed over the first N windows: actual / expected → c", "equiv", "⇔ Hardy–Littlewood", "The Hypothesis of the paper, eq. (16). Proved for singletons at e^γ/2; equivalent to Hardy–Littlewood at (e^γ/2)^k."],
+  ["WindowLowerBound", "Infinitely many windows hold ≥ c · A_{k,p_n} candidate tuples", "open", "open", "Open for k ≥ 2."],
+  ["WindowSupply", "Infinitely many windows hold a candidate tuple", "equiv", "⇔ next line", "Equivalent to infinitely many prime tuples (windowSupply_iff)."],
+  ["InfinitelyManyPrimeTuples", "Infinitely many prime tuples with pattern H", "open", "open", "For {0, 2} this is the twin prime conjecture. Most sufficient criteria in the transfer conclude this."],
+  ["HardyLittlewood", "π_H(x) ~ 𝔖(H) · x / (log x)^k", "proved", "k = 1 proved", "Proved for singletons in the transfer. Open for every fixed admissible pattern with k ≥ 2."],
+];
+
+// ----------------------------------------------------------------------------------------------
+// Facts: the modules (imports, header comment, the notes it cites, git dates) and the notes.
+// ----------------------------------------------------------------------------------------------
+const here = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(here, "..", "lean");
+const read = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+const git = (...args) => {
+  try {
+    return execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
+  } catch {
+    return "";
+  }
+};
+const NOTE_REF = /([A-Z][A-Z0-9_]+)\.md/g;
+
+export function snapshot() {
+  // ------------------------------------------------------------------ git dates
+  // Paths are relative to ROOT (forward slashes).
+  const added = {};
+  {
+    let date = null;
+    const log = git("log", "--reverse", "--name-status", "--relative", "--format=@@%aI", "--", ".");
+    for (const line of log.split("\n")) {
+      if (line.startsWith("@@")) {
+        date = line.slice(2);
+        continue;
+      }
+      if (!line.trim()) continue;
+      const parts = line.split("\t");
+      const path = parts[parts.length - 1];
+      if (/^[ARC]/.test(parts[0]) && !(path in added)) added[path] = date;
+    }
+  }
+  // --short (unlike --porcelain) gives paths relative to the current folder.
+  const status = git("-c", "status.relativePaths=true", "-c", "core.quotePath=false", "status", "--short", "--untracked-files=all", "--", ".")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => [l.slice(0, 2), l.slice(3).replace(/^"|"$/g, "")]);
+  const untracked = new Set(status.filter(([s]) => s === "??").map(([, p]) => p));
+  const dirty = new Set(status.filter(([s]) => s !== "??").map(([, p]) => p));
+  const head = git("log", "-1", "--format=%h %aI", "--", ".").trim().split(" ");
+
+  const modules = [];
+  for (const [pkg, base] of [
+    ["BitstringSieve", ""],
+    ["TupleTransfer", "transfer"],
+  ]) {
+    const folder = join(ROOT, base, pkg);
+    for (const f of readdirSync(folder)
+      .filter((f) => f.endsWith(".lean"))
+      .sort()) {
+      const rel = posix.join(base, pkg, f);
+      const src = read(join(folder, f));
+      const header = (src.match(/\/-!([\s\S]*?)-\//) || [, ""])[1].trim();
+      modules.push({
+        id: pkg + "." + f.slice(0, -5),
+        pkg,
+        imports: [...src.matchAll(/^import\s+(\S+)/gm)].map((m) => m[1]),
+        header,
+        notes: [...new Set([...header.matchAll(NOTE_REF)].map((m) => posix.join(base, m[1])))],
+        added: added[rel] || null,
+        state: untracked.has(rel) ? "new" : dirty.has(rel) ? "changed" : "",
+      });
+    }
+  }
+
+  const notes = [];
+  for (const base of ["", "transfer"]) {
+    for (const f of readdirSync(join(ROOT, base))
+      .filter((f) => f.endsWith(".md"))
+      .sort()) {
+      const rel = posix.join(base, f);
+      const src = read(join(ROOT, rel));
+      const title = src.match(/^#\s+(.*)$/m);
+      const links = new Set();
+      for (const m of src.matchAll(/\]\(([^)#\s]*\.md)(?:#[^)\s]*)?\)/g)) {
+        const t = posix.normalize(posix.join(base, m[1]));
+        if (!t.startsWith("..")) links.add(t.slice(0, -3));
+      }
+      const lean = new Set();
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
+    }
+  }
+
+  return { commit: head[0] || null, commitDate: head[1] || null, modules, notes };
+}
+
+// ----------------------------------------------------------------------------------------------
+// The front of every module, from the facts of snapshot() and the curation above.
+// ----------------------------------------------------------------------------------------------
+export function assignFronts(D) {
+  const frontById = new Map(FRONTS.map((f) => [f.id, f]));
+  const noteById = new Map((D.notes || []).map((n) => [n.id, n]));
+  const NOTE_ORDER = FRONTS.flatMap((f) => f.notes);
+  const noteRank = (id) => {
+    const i = NOTE_ORDER.indexOf(id);
+    return i < 0 ? 1e6 : i;
+  };
+  const frontOfNote = new Map();
+  FRONTS.forEach((f) => f.notes.forEach((n) => frontOfNote.set(n, f)));
+  const frontOfModule = new Map();
+  FRONTS.forEach((f) => (f.modules || []).forEach((m) => frontOfModule.set(m, f)));
+
+  const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
+  const shortOf = (id) => id.slice(id.indexOf(".") + 1);
+  const time = (iso) => (iso ? Date.parse(iso) : Infinity);
+
+  // Modules. The audit file imports everything and proves nothing new; it is left out.
+  const nodes = [];
+  const byId = new Map();
+  (D.modules || [])
+    .filter((m) => m.id !== "BitstringSieve.Audit")
+    .forEach((m) => {
+      const n = { kind: "module", id: m.id, m, short: shortOf(m.id), pkg: m.pkg };
+      nodes.push(n);
+      byId.set(n.id, n);
+    });
+  nodes.forEach((n) => {
+    n.imports = n.m.imports.filter((i) => byId.has(i)).map((i) => byId.get(i));
+    n.ext = n.m.imports.filter((i) => i.startsWith("Multisets."));
+    n.importers = [];
+  });
+  nodes.forEach((n) => n.imports.forEach((p) => p.importers.push(n)));
+
+  // Longest import path from a module without imports.
+  const order = [];
+  {
+    const seen = new Set();
+    const visit = (n) => {
+      if (seen.has(n)) return;
+      seen.add(n);
+      n.imports.forEach(visit);
+      n.depth = n.imports.length ? 1 + Math.max(...n.imports.map((p) => p.depth)) : 0;
+      order.push(n);
+    };
+    nodes.forEach(visit);
+  }
+  // The step a module builds on most directly: its deepest import.
+  nodes.forEach((n) => {
+    n.pred = n.imports.slice().sort((a, b) => b.depth - a.depth || time(b.m.added) - time(a.m.added))[0] || null;
+  });
+
+  // Notes that link to each module.
+  const linkers = new Map();
+  (D.notes || []).forEach((note) => {
+    if (note.id === "README") return;
+    note.lean.forEach((id) => {
+      if (!linkers.has(id)) linkers.set(id, []);
+      linkers.get(id).push(note.id);
+    });
+  });
+  // Primary note of each module: the note named like it, else the note its header cites,
+  // else the earliest study that links to it.
+  nodes.forEach((n) => {
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : "";
+    const header = n.m.notes.filter((x) => noteById.has(x));
+    const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
+    const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));
+    const sorted = cands.slice().sort((a, b) => noteRank(a) - noteRank(b));
+    const id = cands.includes(named) ? named : header[0] || sorted[0] || null;
+    // A front can claim a study before its note is written: by the module named after it,
+    // or by a header that already cites it.
+    n.claim = frontOfNote.get(named) || n.m.notes.map((x) => frontOfNote.get(x)).find(Boolean) || null;
+    n.note = id && !frontOfModule.has(n.id) ? noteById.get(id) : null;
+  });
+  // A study that no front names joins the front of the first grouped study it links to.
+  const frontOfAnyNote = (id) => {
+    if (frontOfNote.has(id)) return frontOfNote.get(id);
+    const note = noteById.get(id);
+    const via = note && note.links.find((l) => frontOfNote.has(l));
+    return via ? frontOfNote.get(via) : frontById.get("new");
+  };
+  // Front: named explicitly, else by note, else inherited along the import chain of the same package.
+  // `guessed` marks a front that comes only from the package default.
+  const localImport = (n) => n.imports.filter((p) => p.pkg === n.pkg).sort((a, b) => b.depth - a.depth)[0];
+  order.forEach((n) => {
+    const local = localImport(n);
+    const known = frontOfModule.get(n.id) || (n.note && frontOfAnyNote(n.note.id)) || n.claim;
+    n.front = known || (local && local.front) || frontById.get(n.pkg === "TupleTransfer" ? "averages" : "paper");
+    n.guessed = !known && (local ? local.guessed : true);
+  });
+  // A helper without a study (often written just before the study's note) joins the front of
+  // the modules that use it, when they all agree; then its own guessed imports follow it.
+  order.slice().reverse().forEach((n) => {
+    if (!n.guessed) return;
+    const users = [...new Set(n.importers.filter((c) => c.pkg === n.pkg && !c.guessed).map((c) => c.front))];
+    if (users.length === 1) {
+      n.front = users[0];
+      n.guessed = false;
+    }
+  });
+  order.forEach((n) => {
+    const local = localImport(n);
+    if (n.guessed && local && !local.guessed) {
+      n.front = local.front;
+      n.guessed = false;
+    }
+  });
+  return nodes;
+}

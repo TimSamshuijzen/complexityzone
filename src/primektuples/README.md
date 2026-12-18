@@ -58,30 +58,23 @@ result:
 - Look through the whole PDF: added or removed text can move figures and page breaks.
 - Everything in `src/` is published by the site's deploy workflow, including this folder's `.tex` source and `tools/`.
 
-## The Lean map
-
-`lean.html` draws the Lean project in `lean/` as a map: one dot per module, placed by import depth and coloured by
-line of attack, with the notes, open statements and commit history. Its data is a snapshot inside the page. After the
-Lean project changes, regenerate it from the repository root:
-
-```
-npm run build:lean-map:primektuples
-```
-
-The script needs Node and git. It rewrites only the JSON between `<script id="lean-data" type="application/json">` and
-`</script>`. The grouping into fronts and the landmarks are curated in `lean.html` itself; new studies that link to none
-of the grouped ones show up under "New studies".
-
 ## The theorem map
 
 `theorems.html` draws every theorem of the Lean project as a dot, inside a circle for its module. An arrow joins a
 module to each module it builds on, that is, each module its Lean file imports. The layout is force-directed and is
-computed in the browser: the arrows pull, all modules push apart, and the modules of a front of the Lean map keep
-together. Modules can be dragged. The citations between theorems are a second layer, shown at startup (hide them with
-the Citations button or `C`). Select a module to see all it builds on and all that builds on it. Select a theorem to see what its
-proof rests on, its longest chain of citations and its proof.
+computed in the browser: the arrows pull, all modules push apart, and the modules of a front (a group of studies on
+one line of attack) keep together. Modules can be dragged. The citations between theorems are a second layer, shown at
+startup (hide them with the Citations button or `C`). Select a module to see all it builds on and all that builds on
+it. Select a theorem to see what its proof rests on, its longest chain of citations and its proof.
 
-The same npm script regenerates it (`tools/build-theorem-map.mjs`, Node only). The script rewrites only the JSON between
+Its data is a snapshot inside the page. After the Lean project changes, regenerate it from the repository root:
+
+```
+npm run build:theorem-map:primektuples
+```
+
+The script (`tools/build-theorem-map.mjs`) needs Node and git. It rewrites only the JSON between
 `<script id="theorem-data" type="application/json">` and `</script>`. The builds-on links are the `import` lines. The
-citations are read from the source text, not from Lean, so a few can be missing or extra. The fronts come from the code between `[fronts:begin]` and `[fronts:end]`
-in `lean.html`: keep those two markers when you edit the curation there.
+citations are read from the source text, not from Lean, so a few can be missing or extra. The fronts, the landmark
+results and the open statements are curated in `tools/fronts.mjs`; new studies that link to none of the grouped ones
+show up under "New studies".

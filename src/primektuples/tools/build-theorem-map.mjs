@@ -4,9 +4,8 @@
 //
 //   node src/primektuples/tools/build-theorem-map.mjs
 //
-// Run it after build-lean-map.mjs (npm run build:lean-map:primektuples runs both): the fronts
-// come from lean.html, whose block between [fronts:begin] and [fronts:end] this script runs
-// on lean.html's own snapshot. So the two pages always group the modules the same way.
+// The fronts, landmarks and open statements are curated in fronts.mjs, next to this file;
+// the module headers, study notes and git dates come from its snapshot(). Needs Node and git.
 //
 // The citations are read from the source text, not from Lean: an identifier counts as a
 // citation when it resolves, by Lean's rules for namespaces, `open` and generalized field
@@ -17,24 +16,16 @@
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { REGIONS, FRONTS, LANDMARKS, LADDER, snapshot, assignFronts } from "./fronts.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const LEAN = join(here, "..", "lean");
-const LEAN_PAGE = join(here, "..", "lean.html");
 const PAGE = join(here, "..", "theorems.html");
 const read = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
-// ------------------------------------------------------------------ fronts, from lean.html
-const leanPage = read(LEAN_PAGE);
-const dataOpen = '<script id="lean-data" type="application/json">';
-const leanData = leanPage.slice(leanPage.indexOf(dataOpen) + dataOpen.length, leanPage.indexOf("</script>", leanPage.indexOf(dataOpen)));
-const a = leanPage.indexOf("// [fronts:begin]");
-const b = leanPage.indexOf("// [fronts:end]");
-if (a < 0 || b < a) throw new Error("lean.html has no [fronts:begin] ... [fronts:end] block");
-const curation = new Function("document", '"use strict";\n' + leanPage.slice(a, b) + "\nreturn { REGIONS, FRONTS, LANDMARKS, LADDER, nodes, D };")({
-  getElementById: () => ({ textContent: leanData }),
-});
-const moduleNode = new Map(curation.nodes.map((n) => [n.id, n]));
+// ------------------------------------------------------------------ fronts
+const facts = snapshot();
+const moduleNode = new Map(assignFronts(facts).map((n) => [n.id, n]));
 
 // ------------------------------------------------------------------ Lean sources
 const PKGS = [
@@ -394,10 +385,10 @@ const KIND = { theorem: "t", def: "d", abbrev: "d", opaque: "d", structure: "s",
 
 const data = {
   generated: new Date().toISOString(),
-  commit: curation.D.commit,
-  commitDate: curation.D.commitDate,
-  regions: curation.REGIONS,
-  fronts: curation.FRONTS.map((f) => ({ id: f.id, region: f.region, name: f.name, short: f.short, color: f.color, blurb: f.blurb })),
+  commit: facts.commit,
+  commitDate: facts.commitDate,
+  regions: REGIONS,
+  fronts: FRONTS.map((f) => ({ id: f.id, region: f.region, name: f.name, short: f.short, color: f.color, blurb: f.blurb })),
   modules: usedModules.map((id) => {
     const n = moduleNode.get(id);
     const m = modules.get(id);
@@ -429,11 +420,11 @@ const data = {
     }
     return o;
   }),
-  landmarks: curation.LANDMARKS.map(([mod, thm, caption]) => {
+  landmarks: LANDMARKS.map(([mod, thm, caption]) => {
     const d = keep.find((x) => x.module === mod && x.kind === "theorem" && x.name.split(".").pop() === thm);
     return d ? [index.get(d), caption] : null;
   }).filter(Boolean),
-  ladder: curation.LADDER.map(([name, text, status, short, note]) => {
+  ladder: LADDER.map(([name, text, status, short, note]) => {
     const d = keep.find((x) => x.name === "BitstringSieve." + name);
     return d ? [index.get(d), text, status, short, note] : null;
   }).filter(Boolean),
