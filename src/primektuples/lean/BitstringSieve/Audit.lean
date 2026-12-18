@@ -110,6 +110,7 @@ import BitstringSieve.AnchoredCompletions
 import BitstringSieve.ShortDeterminants
 import BitstringSieve.CongruenceErrors
 import BitstringSieve.ThreePrimeIndices
+import BitstringSieve.JointFactors
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1752,3 +1753,25 @@ run_cmd do
 #print axioms BitstringSieve.ThreePrimeIndices.Scales.local_product
 #print axioms BitstringSieve.ThreePrimeIndices.covered_labels
 #print axioms BitstringSieve.ThreePrimeIndices.remaining_diagonal
+
+#print axioms BitstringSieve.JointFactors.colour_count
+#print axioms BitstringSieve.JointFactors.colour_weight
+#print axioms BitstringSieve.JointFactors.common_inverse
+#print axioms BitstringSieve.JointFactors.joint_phase
+#print axioms BitstringSieve.JointFactors.difference_fibre
+#print axioms BitstringSieve.JointFactors.ratio_count
+#print axioms BitstringSieve.JointFactors.first_crossing
+#print axioms BitstringSieve.JointFactors.truncated_inverse
+#print axioms BitstringSieve.JointFactors.regrouping
+#print axioms BitstringSieve.JointFactors.frequency_fits
+#print axioms BitstringSieve.JointFactors.dual_fits
+#print axioms BitstringSieve.JointFactors.repeated_pairs
+#print axioms BitstringSieve.JointFactors.ramanujan_cost
+#print axioms BitstringSieve.JointFactors.spectral_cost
+#print axioms BitstringSieve.JointFactors.sparse_cost
+#print axioms BitstringSieve.JointFactors.both_sides_needed
+#print axioms BitstringSieve.JointFactors.original_gap
+#print axioms BitstringSieve.JointFactors.short_tail
+#print axioms BitstringSieve.JointFactors.six_groups
+#print axioms BitstringSieve.JointFactors.local_repeated
+#print axioms BitstringSieve.JointFactors.local_six_groups

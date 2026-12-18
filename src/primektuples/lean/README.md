@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2137 |
-| Proved completely (no `sorry`) | 2137 |
+| Theorems in the project | 2158 |
+| Proved completely (no `sorry`) | 2158 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -321,6 +321,15 @@ in label product for the complete frequency sum. The latter
 covers all allowed $(as,a's')$. At the largest $(a\ell,a'\ell')$
 a repeated prime and frequency in the Cauchy–Schwarz bound
 still cost too much. The $.098$ bound remains open.
+
+The [joint factor estimate](JOINT_FACTORS.md) takes factors
+from both indices before Cauchy–Schwarz. If their product has
+exponent between $x+.01325$ and $x+.0341$, it saves a power
+at the full $X^{.804}$ label product for all frequencies.
+After expanding the six prime indicators, the remaining
+blocks have combined small product $\ll X^{.01996}$ and
+one to five ordinary integer variables in each slot.
+The estimate on these blocks is still open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1280,6 +1289,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/ShortDeterminants.lean` | extension | local gap factors, mixed windows, signed pair expansion and sufficient threshold | 0 |
 | `BitstringSieve/CongruenceErrors.lean` | extension | inverse class, quotient recovery, phase separation and trilinear exponent bounds | 0 |
 | `BitstringSieve/ThreePrimeIndices.lean` | extension | shared modulus, ratio collisions, grouped coefficient norms and spectral exponent bounds | 0 |
+| `BitstringSieve/JointFactors.lean` | extension | two-sided inverse phases, ratio collisions, subproduct selection and local exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

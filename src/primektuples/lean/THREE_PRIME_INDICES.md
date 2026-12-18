@@ -31,6 +31,10 @@ of its two individual residual primes.
 bounds on the congruence errors in the enlarged sums, with
 consequences on the original rows in Section 7.
 
+The [joint factor estimate](JOINT_FACTORS.md) removes the
+repeated term as an obstruction for blocks admitting a
+suitable subproduct across the two indices.
+
 ## 1. Statement
 
 Use [the notation and smooth weights of the previous note](CONGRUENCE_ERRORS.md#1-the-error-to-be-estimated).
@@ -455,6 +459,12 @@ dependence of the $pe$ and $d$ coefficients on the inner sum
 before the square is majorized. Even a complete rounding
 estimate would leave the exact complementary factors in
 [the signed correlation](SHORT_DETERMINANTS.md#subtraction-at-the-prescribed-prime).
+
+The [next calculation](JOINT_FACTORS.md#6-what-this-removes-from-the-prime-sum)
+uses precisely this dependence before the square. In the
+six-prime expansion it bounds every block admitting the
+specified selection of factors and confines the remaining
+Möbius product to $O(X^{.01996})$.
 
 ## 8. Verification
 

@@ -84,6 +84,30 @@ function stripComments(src) {
   return out;
 }
 
+// The ranges [start, end) of the comments in a Lean source, so that a line
+// such as "theorem about ..." inside a docstring is not read as a theorem.
+function commentRanges(src) {
+  const ranges = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < src.length; i++) {
+    if (src.startsWith("/-", i)) {
+      if (!depth) start = i;
+      depth++;
+      i++;
+    } else if (depth && src.startsWith("-/", i)) {
+      depth--;
+      i++;
+      if (!depth) ranges.push([start, i + 1]);
+    } else if (!depth && src.startsWith("--", i)) {
+      const s0 = i;
+      while (i < src.length && src[i] !== "\n") i++;
+      ranges.push([s0, i]);
+    }
+  }
+  return ranges;
+}
+const inRanges = (ranges, k) => ranges.some(([a, b]) => a <= k && k < b);
+
 const modules = [];
 for (const [pkg, base] of [
   ["BitstringSieve", ""],
@@ -100,7 +124,9 @@ for (const [pkg, base] of [
     const imports = [...src.matchAll(/^import\s+(\S+)/gm)].map((m) => m[1]);
     const header = (src.match(/\/-!([\s\S]*?)-\//) || [, ""])[1].trim();
     const theorems = [];
+    const comments = commentRanges(src);
     for (const m of src.matchAll(THM)) {
+      if (inRanges(comments, m.index + m[0].search(/theorem|lemma/))) continue;
       const before = src.slice(0, m.index).trimEnd();
       let doc = "";
       if (before.endsWith("-/")) {
@@ -112,7 +138,9 @@ for (const [pkg, base] of [
       if (doc.length > 220) doc = doc.slice(0, 217).replace(/\s+\S*$/, "") + " …";
       theorems.push(doc ? [m[1], doc] : [m[1]]);
     }
-    const defs = [...src.matchAll(/^[ \t]*(?:noncomputable[ \t]+)?(?:private[ \t]+)?(?:def|abbrev|structure)[ \t]+([^\s:({\[]+)/gm)].length;
+    const defs = [...src.matchAll(/^[ \t]*(?:noncomputable[ \t]+)?(?:private[ \t]+)?(?:def|abbrev|structure)[ \t]+([^\s:({\[]+)/gm)].filter(
+      (m) => !inRanges(comments, m.index + m[0].search(/def|abbrev|structure/)),
+    ).length;
     const hyps = HYPOTHESES.filter((h) => new RegExp("\\b" + h + "\\b").test(src));
     modules.push({
       id,
