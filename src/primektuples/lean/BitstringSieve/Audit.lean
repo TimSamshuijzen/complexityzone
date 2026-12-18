@@ -106,6 +106,7 @@ import BitstringSieve.RelativePhase
 import BitstringSieve.CrossModuli
 import BitstringSieve.PrincipalMultiples
 import BitstringSieve.ThreePairings
+import BitstringSieve.AnchoredCompletions
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1673,3 +1674,20 @@ run_cmd do
 #print axioms BitstringSieve.ThreePairings.on_target
 #print axioms BitstringSieve.ThreePairings.common_prime
 #print axioms BitstringSieve.ThreePairings.collision_bound
+
+#print axioms BitstringSieve.AnchoredCompletions.one_class
+#print axioms BitstringSieve.AnchoredCompletions.residual_step
+#print axioms BitstringSieve.AnchoredCompletions.residual_coprime
+#print axioms BitstringSieve.AnchoredCompletions.small_determinant
+#print axioms BitstringSieve.AnchoredCompletions.eliminate
+#print axioms BitstringSieve.AnchoredCompletions.nonzero_eliminant
+#print axioms BitstringSieve.AnchoredCompletions.saving
+#print axioms BitstringSieve.AnchoredCompletions.root_separation
+#print axioms BitstringSieve.AnchoredCompletions.simultaneous_core
+#print axioms BitstringSieve.AnchoredCompletions.singleton_cost
+#print axioms BitstringSieve.AnchoredCompletions.deletion_budget
+#print axioms BitstringSieve.AnchoredCompletions.common_windows
+#print axioms BitstringSieve.AnchoredCompletions.off_diagonal
+#print axioms BitstringSieve.AnchoredCompletions.window_bound
+#print axioms BitstringSieve.AnchoredCompletions.short_threshold
+#print axioms BitstringSieve.AnchoredCompletions.long_threshold

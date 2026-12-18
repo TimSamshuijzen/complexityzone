@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2052 |
-| Proved completely (no `sorry`) | 2052 |
+| Theorems in the project | 2068 |
+| Proved completely (no `sorry`) | 2068 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -284,6 +284,16 @@ in all four directions. Two comparison weights agree on
 all six pair divisibility estimates on the interval but
 differ on the exact sample.
 They lack the prescribed factorization of $t-2$.
+
+The [nearby completions argument](ANCHORED_COMPLETIONS.md)
+keeps one of $a,b,\ell$ fixed and uses both exact factorizations
+at two different hits. A failure of the $.094$ bound would
+force a positive mass of hits with at least twelve distinct
+nearby companions each. With $b$ fixed and $p$ varying, the
+two residual products $U,V$ satisfy $pV-p'U=4h$ with
+$p'=p+2bh$. The normalized short pair count in (10) is bounded.
+An upper limit of $.098$ at the shorter window in any one
+direction would suffice and remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1239,6 +1249,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/CrossModuli.lean` | extension | common divisors of moduli, dispersion, inverse switch and product groupings | 0 |
 | `BitstringSieve/PrincipalMultiples.lean` | extension | Ramanujan sums on multiples, centered progression sums and triple-convolution exponent bounds | 0 |
 | `BitstringSieve/ThreePairings.lean` | extension | overlapping prime pairs, common congruences, projection bounds and permutation weights | 0 |
+| `BitstringSieve/AnchoredCompletions.lean` | extension | common factors in nearby products, overlapping deletion tests and short determinant counts | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

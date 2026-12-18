@@ -235,6 +235,11 @@ triple must admit $\gg |C|/L$ different prime completions in
 the retained set. Finding a single isolated hit cannot witness
 failure of the desired upper bound.
 
+The [subsequent analysis of nearby completions](ANCHORED_COMPLETIONS.md)
+retains one of $a,b,\ell$ inside each fibre. It strengthens (4)
+to require twelve nearby companions for every retained hit and
+gives a sufficient short correlation estimate in one direction.
+
 ## 3. A common prime in the three differences
 
 Here is a directly checkable application without any hypothesis
