@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2418 |
-| Proved completely (no `sorry`) | 2418 |
+| Theorems in the project | 2442 |
+| Proved completely (no `sorry`) | 2442 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -429,6 +429,14 @@ estimate at shift two gives separate tests for pairs of semiprimes
 and pairs of three-prime products. On scales associated with real
 zeros of unbounded quality, both counts have positive lower bounds.
 The unconditional same-parity lower bound remains open.
+
+The [odd-neighbor estimates](ODD_NEIGHBORS.md) give the main term
+on rational arcs for the exact three-prime pairs in the restricted
+family at gap two. For every integer cutoff from 10,000 through one billion,
+an exhaustive check gives an odd proportion of at least 39/109.
+For any fixed positive multiple of log X, a positive fraction of
+the even gaps up to that size have a positive odd proportion.
+The asymptotic lower bound at gap two remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

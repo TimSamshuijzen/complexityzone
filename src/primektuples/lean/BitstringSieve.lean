@@ -139,4 +139,5 @@ import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
 import BitstringSieve.OverlappingProducts
 import BitstringSieve.SameParity
+import BitstringSieve.OddNeighbors
 import BitstringSieve.Audit

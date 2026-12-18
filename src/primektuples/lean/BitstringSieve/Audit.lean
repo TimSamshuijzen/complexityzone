@@ -123,6 +123,7 @@ import BitstringSieve.ActivePairs
 import BitstringSieve.AdaptiveBudget
 import BitstringSieve.OverlappingProducts
 import BitstringSieve.SameParity
+import BitstringSieve.OddNeighbors
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2048,3 +2049,28 @@ run_cmd do
 #print axioms BitstringSieve.SameParity.necessary
 #print axioms BitstringSieve.SameParity.oriented
 #print axioms BitstringSieve.SameParity.shifted_pressure
+
+#print axioms BitstringSieve.OddNeighbors.upper_reserve
+#print axioms BitstringSieve.OddNeighbors.cofactor_sign
+#print axioms BitstringSieve.OddNeighbors.proportion
+#print axioms BitstringSieve.OddNeighbors.vanishing
+#print axioms BitstringSieve.OddNeighbors.remove_slot
+#print axioms BitstringSieve.OddNeighbors.small_slot
+#print axioms BitstringSieve.OddNeighbors.single
+#print axioms BitstringSieve.OddNeighbors.unmarked
+#print axioms BitstringSieve.OddNeighbors.first_square
+#print axioms BitstringSieve.OddNeighbors.narrow_cube
+#print axioms BitstringSieve.OddNeighbors.one_mark
+#print axioms BitstringSieve.OddNeighbors.two_marks
+#print axioms BitstringSieve.OddNeighbors.full_range
+#print axioms BitstringSieve.OddNeighbors.narrow_range
+#print axioms BitstringSieve.OddNeighbors.inner_ranges
+#print axioms BitstringSieve.OddNeighbors.medium
+#print axioms BitstringSieve.OddNeighbors.disjoint_arcs
+#print axioms BitstringSieve.OddNeighbors.local_survival
+#print axioms BitstringSieve.OddNeighbors.event_surplus
+#print axioms BitstringSieve.OddNeighbors.pair_surplus
+#print axioms BitstringSieve.OddNeighbors.support_mass
+#print axioms BitstringSieve.OddNeighbors.second_moment
+#print axioms BitstringSieve.OddNeighbors.good_gap
+#print axioms BitstringSieve.OddNeighbors.relative_size

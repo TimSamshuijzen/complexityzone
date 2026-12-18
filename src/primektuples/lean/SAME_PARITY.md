@@ -578,6 +578,13 @@ problem about a cofactor with at most three primes. The usual
 cancellation of a Liouville sum on unrestricted integers
 does not estimate the correlation on this sample.
 
+The [odd-neighbor analysis](ODD_NEIGHBORS.md) evaluates a
+positive part of the Fourier integral for this exact count
+and proves a positive proportion theorem for many even gaps
+on the logarithmic scale. At gap two it verifies all integer
+cutoffs from 10,000 to one billion. The [signed remainder](ODD_NEIGHBORS.md#2-a-positive-main-term-and-a-signed-remainder-at-two)
+for arbitrarily large cutoffs is still open.
+
 [SameParity.lean](BitstringSieve/SameParity.lean) checks 29
 finite statements, including factor sign cases, the
 orthogonality calculation, estimates using Parseval, residual
