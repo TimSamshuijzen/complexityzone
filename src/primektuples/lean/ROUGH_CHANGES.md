@@ -706,6 +706,13 @@ list or of joint primality at three or more offsets.
 
 ## 7. What remains
 
+The [joint count calculation](JOINT_COUNTS.md#1-keeping-both-counts)
+improves the sixth-root interval below from $[2.8029,3.625]$
+to $[2.8637,3.5412]$ for $\tau_X+B_6$. The original constants
+are kept here to show what follows from the simpler sieve.
+The [remaining signed sum](JOINT_COUNTS.md#6-a-remaining-sum-supported-on-two-composites)
+uses only composite neighbors.
+
 Under Dirichlet GRH, (9) and (11) give a lower bound in
 terms of counts that exclude twins on both rows of the table,
 $$

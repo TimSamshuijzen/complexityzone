@@ -117,6 +117,7 @@ import BitstringSieve.PhasePairing
 import BitstringSieve.DirichletBounds
 import BitstringSieve.NeighborCorrelations
 import BitstringSieve.RoughChanges
+import BitstringSieve.JointCounts
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1891,3 +1892,23 @@ run_cmd do
 #print axioms BitstringSieve.RoughChanges.subset_variance
 #print axioms BitstringSieve.RoughChanges.variance_margin
 #print axioms BitstringSieve.RoughChanges.variance_pairs
+
+#print axioms BitstringSieve.JointCounts.first_hit
+#print axioms BitstringSieve.JointCounts.residual_range
+#print axioms BitstringSieve.JointCounts.prefix_level
+#print axioms BitstringSieve.JointCounts.kernel
+#print axioms BitstringSieve.JointCounts.short_factor
+#print axioms BitstringSieve.JointCounts.joint_upper
+#print axioms BitstringSieve.JointCounts.weighted_lower
+#print axioms BitstringSieve.JointCounts.sixth_root_gain
+#print axioms BitstringSieve.JointCounts.half_weight
+#print axioms BitstringSieve.JointCounts.quarter_weight
+#print axioms BitstringSieve.JointCounts.semiprime_only
+#print axioms BitstringSieve.JointCounts.joint_interval
+#print axioms BitstringSieve.JointCounts.improves_target
+#print axioms BitstringSieve.JointCounts.positive_of_slack
+#print axioms BitstringSieve.JointCounts.intensity
+#print axioms BitstringSieve.JointCounts.split_sign
+#print axioms BitstringSieve.JointCounts.parity_contrast
+#print axioms BitstringSieve.JointCounts.mixed_obstruction
+#print axioms BitstringSieve.JointCounts.even_obstruction

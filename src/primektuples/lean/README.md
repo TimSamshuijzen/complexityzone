@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2262 |
-| Proved completely (no `sorry`) | 2262 |
+| Theorems in the project | 2281 |
+| Proved completely (no `sorry`) | 2281 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -380,6 +380,13 @@ Under Dirichlet GRH the variance is small, so a shortage of twins
 forces at least 2.8029 marked changes on the scale of the
 sixth-root test for almost every shift, against a model value
 below 2.2932. An upper bound excluding this excess remains open.
+
+The [joint bounds for two and three factors](JOINT_COUNTS.md)
+lower the unconditional upper constant for $B_6$ to 3.5412
+and raise the sufficient threshold for twins to 2.8637.
+A parity construction tests the limits of divisor data.
+A remaining signed sum uses only starts with both members
+composite. The estimates needed to close the gap remain open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1346,6 +1353,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/DirichletBounds.lean` | extension | residue variance, translated anchors, sparse selections and the phase obstruction | 0 |
 | `BitstringSieve/NeighborCorrelations.lean` | extension | signed lags, Fourier energy, symmetric differences and odd parity | 0 |
 | `BitstringSieve/RoughChanges.lean` | extension | composite corners, residue masses, variance and sieve margins | 0 |
+| `BitstringSieve/JointCounts.lean` | extension | least-factor partition, joint sieve constraints and parity comparison | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
