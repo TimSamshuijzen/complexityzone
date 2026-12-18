@@ -5,7 +5,11 @@ in the exact sample $abc+2=pqjf$. All four prime conditions on
 $p,q,j,f$ and the original mesh are imposed in the counts below.
 The full no-hit lower bound with the original $a,b$ is **open**.
 
-The new results on that sample are as follows.
+The [subsequent single-hit analysis](SINGLE_HIT.md) raises
+the bound for at most one hit to $5.297$ and isolates a prime
+and semiprime count whose upper bound would suffice for $4.76$.
+
+The results proved here are as follows.
 
 * There is a positive lower bound for absence throughout
   $(X^{.1929},X^{.194}]$. The bound for the shorter interval

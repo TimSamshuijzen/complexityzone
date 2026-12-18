@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1886 |
-| Proved completely (no `sorry`) | 1886 |
+| Theorems in the project | 1906 |
+| Proved completely (no `sorry`) | 1906 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -219,7 +219,14 @@ factorization. Among cofactors rough through $X^{.22/3}$ there
 is a positive lower bound for absence of primes in
 $(X^{.1929},X^{.194}]$. On the full interval through $X^{.2}$
 the normalized count with at most one hit has liminf above $4.79$.
-The no-hit lower bound on the full original interval is open.
+The [single-hit analysis](SINGLE_HIT.md) improves this lower bound
+to $5.297$. The upper bound for exactly one hit is below $4.442$
+after removing the case where the quotient by that hit is prime
+or a semiprime with its smaller factor below the band. Including
+semiprimes with a sufficiently small factor still gives an upper
+bound below $4.752$. Bounding the entire excluded prime and
+semiprime case by $.318$ would suffice for the $4.76$ target. The full single-hit target and a positive no-hit lower
+bound on the original band remain open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1167,6 +1174,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/BandCorrelation.lean` | extension | large-prime separation, negative contributions and reverse distribution bounds | 0 |
 | `BitstringSieve/FactorContrast.lean` | extension | signed factorization test, negative slopes and recovered cofactor counts | 0 |
 | `BitstringSieve/NoBandHit.lean` | extension | rough cofactors avoiding band primes, single hits and short sieve levels | 0 |
+| `BitstringSieve/SingleHit.lean` | extension | second-hit subtraction, factor counts, sieve levels and single-hit estimates | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -98,6 +98,7 @@ import BitstringSieve.ParitySieve
 import BitstringSieve.BandCorrelation
 import BitstringSieve.FactorContrast
 import BitstringSieve.NoBandHit
+import BitstringSieve.SingleHit
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1493,3 +1494,24 @@ run_cmd do
 #print axioms BitstringSieve.NoBandHit.single_bounds
 #print axioms BitstringSieve.NoBandHit.signed_target
 #print axioms BitstringSieve.NoBandHit.single_target
+
+#print axioms BitstringSieve.SingleHit.sizes
+#print axioms BitstringSieve.SingleHit.budget
+#print axioms BitstringSieve.SingleHit.small_factor
+#print axioms BitstringSieve.SingleHit.single_identity
+#print axioms BitstringSieve.SingleHit.repeated_identity
+#print axioms BitstringSieve.SingleHit.partition
+#print axioms BitstringSieve.SingleHit.subtract_first
+#print axioms BitstringSieve.SingleHit.reverse_split
+#print axioms BitstringSieve.SingleHit.level_range
+#print axioms BitstringSieve.SingleHit.ratio
+#print axioms BitstringSieve.SingleHit.residual_ranges
+#print axioms BitstringSieve.SingleHit.third_hit
+#print axioms BitstringSieve.SingleHit.single_bound
+#print axioms BitstringSieve.SingleHit.repeated_bounds
+#print axioms BitstringSieve.SingleHit.rough_chords
+#print axioms BitstringSieve.SingleHit.semiprime_split
+#print axioms BitstringSieve.SingleHit.triangle_chord
+#print axioms BitstringSieve.SingleHit.triangle_bound
+#print axioms BitstringSieve.SingleHit.transfer
+#print axioms BitstringSieve.SingleHit.contrast
