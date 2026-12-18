@@ -19,6 +19,10 @@ The second result concerns parts of the character expansion on
 complete sets of reduced numerators. It leaves the case of two
 full conductors open. **The signed bound $.094$ remains open.**
 
+The [subsequent relative phase calculation](RELATIVE_PHASE.md)
+applies a complete numerator sum to the whole count and saves
+a power on some families with both conductors equal to $d$.
+
 ## 1. Statements and conventions
 
 Use the [original boxes and normalization](FORCED_PRIME.md#2-a-frequency-reduction-for-the-full-count).

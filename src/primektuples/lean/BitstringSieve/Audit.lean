@@ -102,6 +102,7 @@ import BitstringSieve.SingleHit
 import BitstringSieve.ForcedPrime
 import BitstringSieve.GaussPair
 import BitstringSieve.JointSpectrum
+import BitstringSieve.RelativePhase
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1579,3 +1580,27 @@ run_cmd do
 #print axioms BitstringSieve.JointSpectrum.center_small_left
 #print axioms BitstringSieve.JointSpectrum.phase_cost
 #print axioms BitstringSieve.JointSpectrum.complement
+
+#print axioms BitstringSieve.RelativePhase.divisor_swap
+#print axioms BitstringSieve.RelativePhase.translate
+#print axioms BitstringSieve.RelativePhase.orbit_sum
+#print axioms BitstringSieve.RelativePhase.common_restriction
+#print axioms BitstringSieve.RelativePhase.relative_eigenvalue
+#print axioms BitstringSieve.RelativePhase.multiplier
+#print axioms BitstringSieve.RelativePhase.orbit_bound
+#print axioms BitstringSieve.RelativePhase.shorter_grid
+#print axioms BitstringSieve.RelativePhase.orbit_plancherel
+#print axioms BitstringSieve.RelativePhase.combine
+#print axioms BitstringSieve.RelativePhase.average_bound
+#print axioms BitstringSieve.RelativePhase.mask_zero
+#print axioms BitstringSieve.RelativePhase.mask_expansion
+#print axioms BitstringSieve.RelativePhase.two_squares
+#print axioms BitstringSieve.RelativePhase.only_two_long
+#print axioms BitstringSieve.RelativePhase.short_left
+#print axioms BitstringSieve.RelativePhase.short_block
+#print axioms BitstringSieve.RelativePhase.right_loss
+#print axioms BitstringSieve.RelativePhase.small_right
+#print axioms BitstringSieve.RelativePhase.left_unmarked
+#print axioms BitstringSieve.RelativePhase.left_marked
+#print axioms BitstringSieve.RelativePhase.small_left
+#print axioms BitstringSieve.RelativePhase.remaining_left
