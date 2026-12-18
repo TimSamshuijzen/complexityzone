@@ -105,6 +105,7 @@ import BitstringSieve.JointSpectrum
 import BitstringSieve.RelativePhase
 import BitstringSieve.CrossModuli
 import BitstringSieve.PrincipalMultiples
+import BitstringSieve.ThreePairings
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1648,3 +1649,27 @@ run_cmd do
 #print axioms BitstringSieve.PrincipalMultiples.multiple_bound
 #print axioms BitstringSieve.PrincipalMultiples.centered_shift
 #print axioms BitstringSieve.PrincipalMultiples.principal_bound
+
+#print axioms BitstringSieve.ThreePairings.matchings
+#print axioms BitstringSieve.ThreePairings.centered_difference
+#print axioms BitstringSieve.ThreePairings.free_prime
+#print axioms BitstringSieve.ThreePairings.levels
+#print axioms BitstringSieve.ThreePairings.exceptional_mass
+#print axioms BitstringSieve.ThreePairings.fractional_cover
+#print axioms BitstringSieve.ThreePairings.overlap
+#print axioms BitstringSieve.ThreePairings.majority
+#print axioms BitstringSieve.ThreePairings.three_costs
+#print axioms BitstringSieve.ThreePairings.constants
+#print axioms BitstringSieve.ThreePairings.hidden_pair
+#print axioms BitstringSieve.ThreePairings.separation
+#print axioms BitstringSieve.ThreePairings.crossing
+#print axioms BitstringSieve.ThreePairings.double_crossing
+#print axioms BitstringSieve.ThreePairings.outer_positions
+#print axioms BitstringSieve.ThreePairings.three_too_large
+#print axioms BitstringSieve.ThreePairings.ratio_sum
+#print axioms BitstringSieve.ThreePairings.ratio_product
+#print axioms BitstringSieve.ThreePairings.model_weights
+#print axioms BitstringSieve.ThreePairings.equal_tests
+#print axioms BitstringSieve.ThreePairings.on_target
+#print axioms BitstringSieve.ThreePairings.common_prime
+#print axioms BitstringSieve.ThreePairings.collision_bound

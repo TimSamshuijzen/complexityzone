@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2029 |
-| Proved completely (no `sorry`) | 2029 |
+| Theorems in the project | 2052 |
+| Proved completely (no `sorry`) | 2052 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -273,6 +273,17 @@ In particular both $pq\mid n+2$ and $jf\mid n+2$ can be
 controlled separately on average. Their simultaneous
 occurrence in equation (12) of the new note still needs
 the upper bound $.094$ after centering and normalization.
+
+The [three pairings at shift two](THREE_PAIRINGS.md) give
+upper bounds for arbitrary selections on any three prime
+positions in each mesh cell. The contribution with a prime
+at least $79$ dividing all of $pq-jf,pj-qf,pf-qj$ has absolute
+limsup below $.090$. A failure of the full $.094$ estimate
+would force a positive mass of hits with many completions
+in all four directions. Two comparison weights agree on
+all six pair divisibility estimates on the interval but
+differ on the exact sample.
+They lack the prescribed factorization of $t-2$.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1227,6 +1238,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/RelativePhase.lean` | extension | orbit averages, relative character restrictions and the balanced denominator estimates | 0 |
 | `BitstringSieve/CrossModuli.lean` | extension | common divisors of moduli, dispersion, inverse switch and product groupings | 0 |
 | `BitstringSieve/PrincipalMultiples.lean` | extension | Ramanujan sums on multiples, centered progression sums and triple-convolution exponent bounds | 0 |
+| `BitstringSieve/ThreePairings.lean` | extension | overlapping prime pairs, common congruences, projection bounds and permutation weights | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

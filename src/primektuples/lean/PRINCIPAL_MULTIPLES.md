@@ -519,6 +519,11 @@ counts of **simultaneous** divisibility, with both individual
 counts already controlled. Applying (11) to $uv$ itself would
 require moduli of size $X$.
 
+The [subsequent study of the three pairings](THREE_PAIRINGS.md)
+uses intersections from different pairings to leave one prime
+free. It bounds a family with simultaneous congruences and
+shows why the six separate estimates alone cannot control (12).
+
 ## 5. Scope and verification
 
 In (1) the only remaining estimate needed for the signed target

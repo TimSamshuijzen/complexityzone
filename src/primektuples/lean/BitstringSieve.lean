@@ -121,4 +121,5 @@ import BitstringSieve.JointSpectrum
 import BitstringSieve.RelativePhase
 import BitstringSieve.CrossModuli
 import BitstringSieve.PrincipalMultiples
+import BitstringSieve.ThreePairings
 import BitstringSieve.Audit
