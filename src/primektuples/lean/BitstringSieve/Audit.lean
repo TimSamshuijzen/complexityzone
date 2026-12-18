@@ -100,6 +100,7 @@ import BitstringSieve.FactorContrast
 import BitstringSieve.NoBandHit
 import BitstringSieve.SingleHit
 import BitstringSieve.ForcedPrime
+import BitstringSieve.GaussPair
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1534,3 +1535,21 @@ run_cmd do
 #print axioms BitstringSieve.ForcedPrime.short_kernel
 #print axioms BitstringSieve.ForcedPrime.center
 #print axioms BitstringSieve.ForcedPrime.transfer
+
+#print axioms BitstringSieve.GaussPair.energy
+#print axioms BitstringSieve.GaussPair.phase_energy
+#print axioms BitstringSieve.GaussPair.paired_square
+#print axioms BitstringSieve.GaussPair.fixed_pair
+#print axioms BitstringSieve.GaussPair.small_energy
+#print axioms BitstringSieve.GaussPair.large_mass
+#print axioms BitstringSieve.GaussPair.weight
+#print axioms BitstringSieve.GaussPair.hybrid_range
+#print axioms BitstringSieve.GaussPair.full_powers
+#print axioms BitstringSieve.GaussPair.one_removed
+#print axioms BitstringSieve.GaussPair.two_removed
+#print axioms BitstringSieve.GaussPair.left_cubes
+#print axioms BitstringSieve.GaussPair.reciprocal_sums
+#print axioms BitstringSieve.GaussPair.left_losses
+#print axioms BitstringSieve.GaussPair.savings
+#print axioms BitstringSieve.GaussPair.large_gain
+#print axioms BitstringSieve.GaussPair.complement_exponent

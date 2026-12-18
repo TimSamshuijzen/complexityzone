@@ -16,6 +16,10 @@ following results retain the prime conditions on both $j$ and $f$.
   complement. It gives the desired bound for almost all of a
   family of other shifts. It allows an exception at two.
 
+The [subsequent pairing estimate](GAUSS_PAIR.md) extends the
+rational arcs through $X^{.445}$ at the fixed shift and reduces
+the exceptional set exponent to $.555$.
+
 The distinction between the first two results matters. The first
 restricts the integers being counted. The second keeps all the
 integers and restricts frequency space. Their bounds cannot be

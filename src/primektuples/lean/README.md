@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1923 |
-| Proved completely (no `sorry`) | 1923 |
+| Theorems in the project | 1940 |
+| Proved completely (no `sorry`) | 1940 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -234,6 +234,11 @@ smaller residual prime has exponent at most $.074$. For the full
 test at shift two, the rational arcs through denominator
 $X^{1/3-\eta}$ give the comparison mean. The bound $.094$ on
 the complementary integral at shift two is open.
+
+The [shifted Gauss sum calculation](GAUSS_PAIR.md) extends
+the rational arcs to $X^{.445}$ for the whole sample and up to
+$X^{.455}$ in boxes with a larger final prime. The fixed-shift
+estimate on the remaining frequencies is open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1183,6 +1188,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/NoBandHit.lean` | extension | rough cofactors avoiding band primes, single hits and short sieve levels | 0 |
 | `BitstringSieve/SingleHit.lean` | extension | second-hit subtraction, factor counts, sieve levels and single-hit estimates | 0 |
 | `BitstringSieve/ForcedPrime.lean` | extension | forced prime size, character sums, conductor losses and signed comparison | 0 |
+| `BitstringSieve/GaussPair.lean` | extension | paired character energy, fixed shift, moment split and denominator range | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 
