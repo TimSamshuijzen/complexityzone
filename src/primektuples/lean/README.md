@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2103 |
-| Proved completely (no `sorry`) | 2103 |
+| Theorems in the project | 2137 |
+| Proved completely (no `sorry`) | 2137 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -312,8 +312,15 @@ and the two prime endpoints. For separate coefficients it extends
 the label range to $d,e\le X^{.3255}$, so $de$ can reach
 $X^{.651}$. The comparison applies on the original $qjf$ rows.
 For the full labels $a\ell,a'\ell'$ the estimate covers low
-Fourier frequencies through $X^{.063}$. The remaining frequencies
-and the full signed estimate are open.
+Fourier frequencies through $X^{.063}$ for the crossed weights.
+
+The [three-prime calculation](THREE_PRIME_INDICES.md)
+keeps $p'$ separate in $p'a\ell$. For these weights it reaches
+$X^{.1999}$ in frequency at the full labels and $X^{.7908}$
+in label product for the complete frequency sum. The latter
+covers all allowed $(as,a's')$. At the largest $(a\ell,a'\ell')$
+a repeated prime and frequency in the Cauchy–Schwarz bound
+still cost too much. The $.098$ bound remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1272,6 +1279,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/AnchoredCompletions.lean` | extension | common factors in nearby products, overlapping deletion tests and short determinant counts | 0 |
 | `BitstringSieve/ShortDeterminants.lean` | extension | local gap factors, mixed windows, signed pair expansion and sufficient threshold | 0 |
 | `BitstringSieve/CongruenceErrors.lean` | extension | inverse class, quotient recovery, phase separation and trilinear exponent bounds | 0 |
+| `BitstringSieve/ThreePrimeIndices.lean` | extension | shared modulus, ratio collisions, grouped coefficient norms and spectral exponent bounds | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

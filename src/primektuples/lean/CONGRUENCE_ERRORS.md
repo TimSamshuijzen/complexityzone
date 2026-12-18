@@ -26,6 +26,11 @@ still has the advantage for arbitrary joint selections.
   $(a\ell,a'\ell')$. The trilinear estimate still falls short
   there. **The $.098$ bound for $J_p$ remains open.**
 
+The [three-prime estimate](THREE_PRIME_INDICES.md) extends
+the frequency range through $X^{.1999}$ and the product range
+through $X^{.7908}$ when $\alpha_{y,d}$ separates into a
+weight on $y$ and a weight on $d$.
+
 ## 1. The error to be estimated
 
 Keep the [intervals and normalization](SHORT_DETERMINANTS.md#1-the-rows-and-the-comparison).
@@ -548,6 +553,11 @@ for them would still leave the test that each complementary
 factor is the required prime or product $sr$. The signed
 correlation in [equation (14) of the previous note](SHORT_DETERMINANTS.md#subtraction-at-the-prescribed-prime)
 remains unresolved.
+
+With $y$ separated from $d$, the
+[subsequent argument](THREE_PRIME_INDICES.md#7-consequences-and-the-remaining-loss)
+narrows the outstanding frequency interval further and isolates
+the contribution of equal prime–frequency pairs in an upper bound.
 
 ## 8. Verification
 

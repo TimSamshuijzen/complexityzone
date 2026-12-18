@@ -125,4 +125,5 @@ import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
 import BitstringSieve.ShortDeterminants
 import BitstringSieve.CongruenceErrors
+import BitstringSieve.ThreePrimeIndices
 import BitstringSieve.Audit

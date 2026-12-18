@@ -109,6 +109,7 @@ import BitstringSieve.ThreePairings
 import BitstringSieve.AnchoredCompletions
 import BitstringSieve.ShortDeterminants
 import BitstringSieve.CongruenceErrors
+import BitstringSieve.ThreePrimeIndices
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1729,3 +1730,25 @@ run_cmd do
 #print axioms BitstringSieve.CongruenceErrors.center_at_one
 #print axioms BitstringSieve.CongruenceErrors.excluded_mass
 #print axioms BitstringSieve.CongruenceErrors.restore_mean
+
+#print axioms BitstringSieve.ThreePrimeIndices.inverse_reciprocity
+#print axioms BitstringSieve.ThreePrimeIndices.shift_phase
+#print axioms BitstringSieve.ThreePrimeIndices.inverse_restriction
+#print axioms BitstringSieve.ThreePrimeIndices.phase_difference
+#print axioms BitstringSieve.ThreePrimeIndices.level_recovery
+#print axioms BitstringSieve.ThreePrimeIndices.collision
+#print axioms BitstringSieve.ThreePrimeIndices.difference_fibre
+#print axioms BitstringSieve.ThreePrimeIndices.grouped_norm
+#print axioms BitstringSieve.ThreePrimeIndices.level_norm_budget
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.sizes
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.dual_loss
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.exceptional_loss
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.spectral
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.ramanujan
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.multiple_sizes
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.multiple_cost
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.diagonal_frequency
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.diagonal_product
+#print axioms BitstringSieve.ThreePrimeIndices.Scales.local_product
+#print axioms BitstringSieve.ThreePrimeIndices.covered_labels
+#print axioms BitstringSieve.ThreePrimeIndices.remaining_diagonal
