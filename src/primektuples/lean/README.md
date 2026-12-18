@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1906 |
-| Proved completely (no `sorry`) | 1906 |
+| Theorems in the project | 1923 |
+| Proved completely (no `sorry`) | 1923 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -227,6 +227,13 @@ semiprimes with a sufficiently small factor still gives an upper
 bound below $4.752$. Bounding the entire excluded prime and
 semiprime case by $.318$ would suffice for the $4.76$ target. The full single-hit target and a positive no-hit lower
 bound on the original band remain open.
+
+The [forced prime estimate](FORCED_PRIME.md) centers the exact
+$jf$ test and gives a signed upper bound below $.09398$ when the
+smaller residual prime has exponent at most $.074$. For the full
+test at shift two, the rational arcs through denominator
+$X^{1/3-\eta}$ give the comparison mean. The bound $.094$ on
+the complementary integral at shift two is open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1175,6 +1182,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/FactorContrast.lean` | extension | signed factorization test, negative slopes and recovered cofactor counts | 0 |
 | `BitstringSieve/NoBandHit.lean` | extension | rough cofactors avoiding band primes, single hits and short sieve levels | 0 |
 | `BitstringSieve/SingleHit.lean` | extension | second-hit subtraction, factor counts, sieve levels and single-hit estimates | 0 |
+| `BitstringSieve/ForcedPrime.lean` | extension | forced prime size, character sums, conductor losses and signed comparison | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -99,6 +99,7 @@ import BitstringSieve.BandCorrelation
 import BitstringSieve.FactorContrast
 import BitstringSieve.NoBandHit
 import BitstringSieve.SingleHit
+import BitstringSieve.ForcedPrime
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1515,3 +1516,21 @@ run_cmd do
 #print axioms BitstringSieve.SingleHit.triangle_bound
 #print axioms BitstringSieve.SingleHit.transfer
 #print axioms BitstringSieve.SingleHit.contrast
+
+#print axioms BitstringSieve.ForcedPrime.forced
+#print axioms BitstringSieve.ForcedPrime.other_product
+#print axioms BitstringSieve.ForcedPrime.unique_prime
+#print axioms BitstringSieve.ForcedPrime.two_losses
+#print axioms BitstringSieve.ForcedPrime.gain
+#print axioms BitstringSieve.ForcedPrime.reduced_length
+#print axioms BitstringSieve.ForcedPrime.conductor_factor
+#print axioms BitstringSieve.ForcedPrime.expansion
+#print axioms BitstringSieve.ForcedPrime.shift_bound
+#print axioms BitstringSieve.ForcedPrime.extract
+#print axioms BitstringSieve.ForcedPrime.pair_square
+#print axioms BitstringSieve.ForcedPrime.minor_exponent
+#print axioms BitstringSieve.ForcedPrime.exceptional_count
+#print axioms BitstringSieve.ForcedPrime.short_constant
+#print axioms BitstringSieve.ForcedPrime.short_kernel
+#print axioms BitstringSieve.ForcedPrime.center
+#print axioms BitstringSieve.ForcedPrime.transfer

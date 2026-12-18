@@ -533,7 +533,10 @@ $$
  \end{aligned} \tag{10}
 $$
 
-Neither premise in (10) has been proved. The comparison mean
+The [forced prime analysis](FORCED_PRIME.md) proves the $.094$
+bound for a restricted range of $s$ and evaluates the rational
+arcs through denominator $X^{1/3-\eta}$ for the full count.
+Neither premise in (10) has been proved for the full count. The comparison mean
 alone gives no small upper bound for the signed difference.
 For example $s=1$ allows all prime factors of $abc$ to exceed
 $X^{.1929}$. The short factor used in Section 2 need not exist.
