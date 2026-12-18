@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2302 |
-| Proved completely (no `sorry`) | 2302 |
+| Theorems in the project | 2330 |
+| Proved completely (no `sorry`) | 2330 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -395,6 +395,13 @@ contribution to integers with many prime factors and a divisor
 in a narrow band. An alternative smoothed sum excludes prime
 factors through $X^{1/221}$ with limiting error below $10^{-6}$.
 The target $0.5705$ remains open.
+
+The [active prime calculation](ACTIVE_PAIRS.md) uses factors of
+both composites to remove positive terms with at most three active
+primes from an upper bound. Repeating the correction imposes a
+product threshold and exclusions depending on the neighbor.
+Separately, a second Buchstab subtraction improves the upper
+bounds on $B_6$ and the signed tail to 3.53933 and 1.24622.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1363,6 +1370,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/RoughChanges.lean` | extension | composite corners, residue masses, variance and sieve margins | 0 |
 | `BitstringSieve/JointCounts.lean` | extension | least-factor partition, joint sieve constraints and parity comparison | 0 |
 | `BitstringSieve/MobiusTail.lean` | extension | divisor marks, changes between cutoffs, signs and smoothing | 0 |
+| `BitstringSieve/ActivePairs.lean` | extension | pair charges, additional primes, subset induction and sieve levels | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

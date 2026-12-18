@@ -119,6 +119,7 @@ import BitstringSieve.NeighborCorrelations
 import BitstringSieve.RoughChanges
 import BitstringSieve.JointCounts
 import BitstringSieve.MobiusTail
+import BitstringSieve.ActivePairs
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1935,3 +1936,27 @@ run_cmd do
 #print axioms BitstringSieve.MobiusTail.two_small
 #print axioms BitstringSieve.MobiusTail.band_error
 #print axioms BitstringSieve.MobiusTail.rough_transfer
+
+#print axioms BitstringSieve.ActivePairs.charge_bounds
+#print axioms BitstringSieve.ActivePairs.ramp_cap
+#print axioms BitstringSieve.ActivePairs.charge_support
+#print axioms BitstringSieve.ActivePairs.two_active
+#print axioms BitstringSieve.ActivePairs.affine_charge
+#print axioms BitstringSieve.ActivePairs.ramp_drop
+#print axioms BitstringSieve.ActivePairs.loss_le
+#print axioms BitstringSieve.ActivePairs.three_active
+#print axioms BitstringSieve.ActivePairs.initial_level
+#print axioms BitstringSieve.ActivePairs.ordered_pairs
+#print axioms BitstringSieve.ActivePairs.extra_primes
+#print axioms BitstringSieve.ActivePairs.two_factor_example
+#print axioms BitstringSieve.ActivePairs.exchange
+#print axioms BitstringSieve.ActivePairs.moment_cost
+#print axioms BitstringSieve.ActivePairs.sufficient
+#print axioms BitstringSieve.ActivePairs.four_small
+#print axioms BitstringSieve.ActivePairs.parameters
+#print axioms BitstringSieve.ActivePairs.place_three
+#print axioms BitstringSieve.ActivePairs.grouped_level
+#print axioms BitstringSieve.ActivePairs.update_below
+#print axioms BitstringSieve.ActivePairs.update_same
+#print axioms BitstringSieve.ActivePairs.no_positive
+#print axioms BitstringSieve.ActivePairs.new_upper

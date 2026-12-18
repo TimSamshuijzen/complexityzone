@@ -636,6 +636,9 @@ The [signed Möbius tail calculation](MOBIUS_TAIL.md#2-cancellation-with-a-speci
 proves cancellation with an extra divisor mark on $de$.
 It also gives two different restrictions on the remaining
 sum and refines the numerical enclosure to $1.24799$.
+A [second Buchstab subtraction](ACTIVE_PAIRS.md#6-a-numerical-improvement)
+then improves (7) to $3.53933+o(1)$ and the bound on the signed
+sum to $1.24622$.
 
 ## 7. Verification
 

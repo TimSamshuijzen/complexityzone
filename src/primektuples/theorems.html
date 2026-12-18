@@ -300,29 +300,135 @@
       gap: 4px 6px;
       align-items: center;
     }
+    /* the buttons over the map: what the map shows, then where it looks */
     #controls {
       right: 12px;
       top: 12px;
       display: flex;
-      padding: 3px;
-      gap: 2px;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(18, 22, 31, 0.9);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      user-select: none;
+    }
+    #controls .grp {
+      display: flex;
+      gap: 3px;
+    }
+    #controls .sep {
+      width: 1px;
+      height: 18px;
+      margin: 0 4px;
+      background: #2c3443;
     }
     #controls button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 11px 0 9px;
       background: none;
       border: none;
-      color: #c4cad6;
+      border-radius: 7px;
+      color: #aab2c2;
       font: inherit;
       font-size: 12.5px;
-      padding: 4px 9px;
-      border-radius: 5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
       cursor: pointer;
+      transition: background-color 0.12s, color 0.12s, box-shadow 0.12s;
+    }
+    #controls button svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: #7d879a;
+      transition: color 0.12s;
+    }
+    #controls button svg .fill {
+      fill: currentColor;
+      stroke: none;
     }
     #controls button:hover {
-      background: #262e3d;
-      color: #fff;
+      background: #232a38;
+      color: #eef1f6;
     }
-    #controls button.on {
+    #controls button:hover svg {
+      color: #c9d0dc;
+    }
+    #controls button:active {
+      background: #1c222e;
+    }
+    #controls button:focus-visible {
+      outline: 2px solid rgba(128, 204, 204, 0.7);
+      outline-offset: 1px;
+    }
+    /* a layer that is on: tinted, with its icon lit */
+    #controls .tg {
+      color: #8c95a8;
+    }
+    #controls .tg.on {
+      background: rgba(128, 204, 204, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(128, 204, 204, 0.3);
+      color: #e2f3f3;
+    }
+    #controls .tg.on svg {
       color: var(--teal);
+    }
+    #controls .tg.on:hover {
+      background: rgba(128, 204, 204, 0.19);
+    }
+    /* narrower maps: the actions first lose their words, then the layers */
+    #controls.c1 .act .lb,
+    #controls.c2 .lb {
+      display: none;
+    }
+    #controls.c1 .act,
+    #controls.c2 button {
+      padding: 0 7px;
+    }
+    /* the name and key of a button, under it */
+    #ctip {
+      position: absolute;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 260px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #1d2330;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      color: #c9d0dc;
+      font-size: 12px;
+      line-height: 1.35;
+      pointer-events: none;
+    }
+    #ctip b {
+      color: #fff;
+      font-weight: 600;
+    }
+    #ctip kbd {
+      flex: none;
+      align-self: flex-start;
+      margin-top: 1px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #dfe4ec;
+      background: #2a3140;
+      border: 1px solid #39414f;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0 5px;
     }
     #tooltip {
       position: absolute;
@@ -469,6 +575,54 @@
       font-family: var(--mono);
       font-size: 0.9em;
       color: #e6d7a8;
+    }
+    #panel .m {
+      font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.08em;
+      line-height: 1;
+    }
+    #panel .m.up {
+      font-style: normal;
+    }
+    #panel .formula {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28em;
+      margin: 14px 0 16px;
+      font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", serif;
+      font-size: 20px;
+      color: #eef1f6;
+    }
+    #panel .formula i {
+      font-style: italic;
+    }
+    #panel .formula sub,
+    #panel .formula sup {
+      font-size: 0.7em;
+    }
+    #panel .formula sub {
+      margin: 0 0.1em 0 0.02em;
+    }
+    #panel .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.9em;
+      margin-left: 0.05em;
+    }
+    #panel .frac > span {
+      align-self: stretch;
+      text-align: center;
+      padding: 0 0.12em;
+    }
+    #panel .frac > span:first-child {
+      padding-bottom: 0.08em;
+      border-bottom: 1px solid currentColor;
+    }
+    #panel .frac > span:last-child {
+      padding-top: 0.1em;
     }
     #panel pre {
       background: #10141b;
@@ -940,12 +1094,22 @@
         top: auto;
         bottom: 10px;
         right: 10px;
+        padding: 3px;
       }
       #legend {
         max-height: calc(100% - 70px);
       }
+      #controls .lb {
+        display: none;
+      }
       #controls button {
-        padding: 4px 7px;
+        width: 34px;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+      }
+      #controls .sep {
+        margin: 0 2px;
       }
     }
   </style>
@@ -964,13 +1128,29 @@
     <div id="map">
       <canvas id="cv" aria-label="The theorems of the Lean project in their modules, and the modules each module builds on"></canvas>
       <div id="legend" class="overlay"></div>
-      <div id="controls" class="overlay">
-        <button id="b-fit" title="Fit the whole map (F)">Fit</button>
-        <button id="b-labels" title="Show more names (L)">Labels</button>
-        <button id="b-links" class="on" title="Show the modules each module builds on (B)">Builds on</button>
-        <button id="b-cites" class="on" title="Show the theorems each proof cites (C)">Citations</button>
-        <button id="b-home" title="Back to the overview (Esc)">Overview</button>
+      <div id="controls" class="overlay" role="toolbar" aria-label="Map">
+        <div class="grp" role="group" aria-label="What the map shows">
+          <button id="b-links" class="tg on" aria-pressed="true" data-key="B" data-tip="<b>Builds on.</b> An arrow from each module to each module it imports.">
+            <svg viewBox="0 0 16 16"><circle cx="2.9" cy="8" r="1.9"/><circle cx="13.2" cy="8" r="2.1"/><path d="M5 8h3.6"/><path class="fill" d="M11 8 7.9 5.6v4.8z"/></svg><span class="lb">Builds on</span>
+          </button>
+          <button id="b-cites" class="tg on" aria-pressed="true" data-key="C" data-tip="<b>Citations.</b> A curve from each proof to each theorem it cites.">
+            <svg viewBox="0 0 16 16"><path d="M3.4 12.6C3.6 7 7.2 4 12.6 3.4"/><path d="M3.4 12.6C6.6 12.2 10.6 10.6 12.6 7.6" opacity=".55"/><circle class="fill" cx="3.4" cy="12.6" r="1.7"/><circle class="fill" cx="12.6" cy="3.4" r="1.7"/><circle class="fill" cx="12.6" cy="7.6" r="1.3" opacity=".55"/></svg><span class="lb">Citations</span>
+          </button>
+          <button id="b-labels" class="tg" aria-pressed="false" data-key="L" data-tip="<b>Labels.</b> More names of modules and theorems.">
+            <svg viewBox="0 0 16 16"><path d="M2.5 4.2h6.6l4.4 3.8-4.4 3.8H2.5z"/><path d="M5 8h3"/></svg><span class="lb">Labels</span>
+          </button>
+        </div>
+        <span class="sep"></span>
+        <div class="grp" role="group" aria-label="Where the map looks">
+          <button id="b-fit" class="act" data-key="F" data-tip="<b>Fit.</b> The whole map on the screen.">
+            <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/><circle cx="8" cy="8" r="1.6"/></svg><span class="lb">Fit</span>
+          </button>
+          <button id="b-home" class="act" data-key="Esc" data-tip="<b>Overview.</b> Clear the selection and show the whole map.">
+            <svg viewBox="0 0 16 16"><path d="M2.6 7.4 8 2.8l5.4 4.6"/><path d="M4.2 6.2v7h7.6v-7"/><path d="M6.8 13.2V9.6h2.4v3.6"/></svg><span class="lb">Overview</span>
+          </button>
+        </div>
       </div>
+      <div id="ctip" role="tooltip"></div>
       <div id="tooltip" class="overlay"></div>
     </div>
     <aside id="panel"><div class="inner" id="panel-inner"></div></aside>
@@ -1551,7 +1731,7 @@
     const lg = document.getElementById("legend");
     const left = vw > 900 && !lg.classList.contains("collapsed") ? lg.offsetWidth + 18 : 8;
     const top = vw > 900 ? 8 : 44;
-    const bottom = vw > 520 ? 8 : 46; // the buttons sit below the map on a phone
+    const bottom = vw > 520 ? 8 : 52; // the buttons sit below the map on a phone
     return { x: left, y: top, w: Math.max(100, vw - left - 10), h: Math.max(100, vh - top - bottom) };
   }
   // Turn the layout so that it fills the map best: a force-directed layout has no up or down.
@@ -2331,6 +2511,7 @@
       legend.classList.toggle("collapsed");
       legend.classList.toggle("opened");
       renderLegend();
+      fitControls();
       return;
     }
     const it = ev.target.closest("[data-f]");
@@ -2556,6 +2737,28 @@
       .filter((p) => p && !/^[*-]\s/.test(p))
       .join(" ");
 
+  // The conjecture itself, as on the Lean map, with its definition in Main.lean.
+  const mi = (s) => `<i class="m">${s}</i>`;
+  function questionHtml() {
+    const hl = byName.get("BitstringSieve.HardyLittlewood");
+    const o = hl && openOf.get(hl);
+    const def = `def HardyLittlewood (H : Finset ℕ) : Prop :=
+  Tendsto (fun x : ℕ =>
+    (tupleCount H x : ℝ) /
+      (singularSeries H * x / Real.log x ^ H.card))
+    atTop (𝓝 1)`;
+    return `<h3>The question</h3>
+      <p>For a finite set of offsets ${mi("H")} with ${mi("k")} members, count the starts ${mi("n")} ≤ ${mi("x")} for which every
+        ${mi("n")} + ${mi("h")}, ${mi("h")} ∈ ${mi("H")}, is prime. Hardy and Littlewood conjectured</p>
+      <div class="formula" role="math" aria-label="pi sub H of x is asymptotic to S of H times x over log x to the k">
+        <span><i>π</i><sub><i>H</i></sub>(<i>x</i>)</span><span>∼</span><span>𝔖(<i>H</i>)</span><span class="frac"><span><i>x</i></span><span>(log <i>x</i>)<sup><i>k</i></sup></span></span>
+      </div>
+      <p>for every admissible ${mi("H")}. For ${mi("H")} <span class="m up">= {0, 2}</span> this contains the twin prime conjecture.
+        In Lean it is a definition of type <code>Prop</code>, not a theorem:</p>
+      <pre class="stmt">${hl ? codeHtml(def, hl) : esc(def)}</pre>
+      ${o ? `<p class="note"><a data-open="${hl.i}">${plural(o.thms.length, "theorem")} of the project</a> name it in their statements.</p>` : ""}`;
+  }
+
   function renderOverview() {
     current = null;
     const nCite = d3.sum(thms, (t) => t.tUses.length);
@@ -2596,6 +2799,7 @@
         another module; press <kbd>C</kbd> or the Citations button to hide them.</p>`
           : ""
       }
+      ${questionHtml()}
       <h3>The modules built upon most <span class="hh">built upon by</span></h3>
       <p class="note" style="margin-bottom:4px">Counting the modules that build on them directly or through others.</p>
       ${mlist(most, { max: 10, right: (m) => modDesc(m).size })}
@@ -3146,19 +3350,24 @@
       selectModule(m.importers.slice().sort((a, b) => modDesc(b).size - modDesc(a).size || a.t - b.t)[0]);
     }
   });
+  const pressed = (id, on) => {
+    const b = document.getElementById(id);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  };
   function toggleLabels() {
     showLabels = !showLabels;
-    document.getElementById("b-labels").classList.toggle("on", showLabels);
+    pressed("b-labels", showLabels);
     redraw();
   }
   function toggleCites() {
     showCites = !showCites;
-    document.getElementById("b-cites").classList.toggle("on", showCites);
+    pressed("b-cites", showCites);
     redraw();
   }
   function toggleLinks() {
     showLinks = !showLinks;
-    document.getElementById("b-links").classList.toggle("on", showLinks);
+    pressed("b-links", showLinks);
     redraw();
   }
   document.getElementById("b-fit").onclick = () => fitAll();
@@ -3170,11 +3379,54 @@
     fitAll();
   };
 
+  // The name and key of a button, under it (above it when the buttons sit at the bottom).
+  const controls = document.getElementById("controls");
+  const ctip = document.getElementById("ctip");
+  let ctipTimer = 0;
+  controls.querySelectorAll("button[data-tip]").forEach((b) => {
+    b.setAttribute("aria-label", b.querySelector(".lb").textContent);
+    b.setAttribute("aria-keyshortcuts", b.dataset.key === "Esc" ? "Escape" : b.dataset.key);
+    b.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType === "touch") return;
+      clearTimeout(ctipTimer);
+      ctipTimer = setTimeout(() => showCtip(b), ctip.style.display === "flex" ? 0 : 280);
+    });
+    b.addEventListener("pointerleave", hideCtip);
+    b.addEventListener("click", hideCtip);
+  });
+  function showCtip(b) {
+    ctip.innerHTML = `<span>${b.dataset.tip}</span><kbd>${b.dataset.key}</kbd>`;
+    ctip.style.display = "flex";
+    const m = mapEl.getBoundingClientRect(),
+      r = b.getBoundingClientRect();
+    const w = ctip.offsetWidth,
+      h = ctip.offsetHeight;
+    const below = r.top - m.top < m.height / 2;
+    const x = Math.max(6, Math.min(r.left - m.left + r.width / 2 - w / 2, m.width - w - 6));
+    ctip.style.left = x + "px";
+    ctip.style.top = (below ? r.bottom - m.top + 8 : r.top - m.top - h - 8) + "px";
+  }
+  function hideCtip() {
+    clearTimeout(ctipTimer);
+    ctip.style.display = "none";
+  }
+  // Drop the words of the buttons when the bar would run into the legend.
+  function fitControls() {
+    controls.classList.remove("c1", "c2");
+    if (window.innerWidth <= 520) return;
+    const free = () => controls.getBoundingClientRect().left - legend.getBoundingClientRect().right >= 10;
+    if (free()) return;
+    controls.classList.add("c1");
+    if (free()) return;
+    controls.classList.add("c2");
+  }
+
   // ======================================================================
   // Start
   // ======================================================================
   if (window.innerWidth <= 900) legend.classList.add("collapsed");
   renderLegend();
+  fitControls();
   resize();
   orient();
   T = fitTransform(bounds(nodes), 22);
@@ -3186,6 +3438,7 @@
     const size = Math.round(r.width) + "x" + Math.round(r.height);
     if (size === lastSize) return;
     lastSize = size;
+    fitControls();
     resize();
     sel.call(zoom.transform, fitTransform(bounds(nodes), 22));
   }).observe(mapEl);

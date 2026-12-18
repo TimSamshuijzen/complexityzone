@@ -25,6 +25,12 @@ records a small numerical tightening of the old upper bound.
 It comes from the earlier sieve integrals, independently of
 the new cancellations.
 
+The [active prime calculation](ACTIVE_PAIRS.md) continues the
+third approach with the factors of both composites. It removes
+all positive terms with at most three active factors from an
+upper bound. A separate improvement of the sieve integral
+lowers the bound in (17) to $1.24622$.
+
 ## 1. Normalization
 
 Write $L=\log X$, $S=2C_2$, $n=de$, $m=n+2$, and

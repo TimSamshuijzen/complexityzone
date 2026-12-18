@@ -135,4 +135,5 @@ import BitstringSieve.NeighborCorrelations
 import BitstringSieve.RoughChanges
 import BitstringSieve.JointCounts
 import BitstringSieve.MobiusTail
+import BitstringSieve.ActivePairs
 import BitstringSieve.Audit
