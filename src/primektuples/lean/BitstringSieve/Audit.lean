@@ -124,6 +124,7 @@ import BitstringSieve.AdaptiveBudget
 import BitstringSieve.OverlappingProducts
 import BitstringSieve.SameParity
 import BitstringSieve.OddNeighbors
+import BitstringSieve.OddPhases
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2074,3 +2075,27 @@ run_cmd do
 #print axioms BitstringSieve.OddNeighbors.second_moment
 #print axioms BitstringSieve.OddNeighbors.good_gap
 #print axioms BitstringSieve.OddNeighbors.relative_size
+
+#print axioms BitstringSieve.OddPhases.complementary
+#print axioms BitstringSieve.OddPhases.required_energy
+#print axioms BitstringSieve.OddPhases.zero_slot
+#print axioms BitstringSieve.OddPhases.weighted_powers
+#print axioms BitstringSieve.OddPhases.cost_growth
+#print axioms BitstringSieve.OddPhases.right_conductor
+#print axioms BitstringSieve.OddPhases.single_mark_only
+#print axioms BitstringSieve.OddPhases.large_mark
+#print axioms BitstringSieve.OddPhases.marked_pair
+#print axioms BitstringSieve.OddPhases.exclude_right_mark
+#print axioms BitstringSieve.OddPhases.left_mark
+#print axioms BitstringSieve.OddPhases.left_free
+#print axioms BitstringSieve.OddPhases.local_square
+#print axioms BitstringSieve.OddPhases.local_mark
+#print axioms BitstringSieve.OddPhases.triple_local
+#print axioms BitstringSieve.OddPhases.mixed_endpoint
+#print axioms BitstringSieve.OddPhases.progression
+#print axioms BitstringSieve.OddPhases.mixed_lengths
+#print axioms BitstringSieve.OddPhases.twist_square
+#print axioms BitstringSieve.OddPhases.twist_bound
+#print axioms BitstringSieve.OddPhases.product_index
+#print axioms BitstringSieve.OddPhases.target
+#print axioms BitstringSieve.OddPhases.second_target

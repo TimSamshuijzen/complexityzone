@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2442 |
-| Proved completely (no `sorry`) | 2442 |
+| Theorems in the project | 2465 |
+| Proved completely (no `sorry`) | 2465 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -437,6 +437,13 @@ an exhaustive check gives an odd proportion of at least 39/109.
 For any fixed positive multiple of log X, a positive fraction of
 the even gaps up to that size have a positive odd proportion.
 The asymptotic lower bound at gap two remains open.
+
+The [gap-two phase estimates](ODD_PHASES.md) reduce the signed
+target to a sum over denominators above `X^0.465` for a selected
+region of the six prime factors. They remove both principal
+projections and give cancellation for characters of small relative
+order even at full conductor. The remaining signed estimate on
+that region is open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

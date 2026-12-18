@@ -661,6 +661,13 @@ uses an amplifier on prime bands of subpower size. Neither
 triple here contains any of those primes. Its large saving on
 the amplified part cannot be applied directly to this sample.
 
+The [subsequent estimates](ODD_PHASES.md) address (4) by
+retaining a region of the two triples and switching to complete
+numerator sums at gap two. They remove both principal projections
+and restrict the relative orders of the remaining characters.
+A sufficient [signed estimate](ODD_PHASES.md#7-remaining-estimate-and-checks)
+on denominators above `X^0.465` remains open.
+
 [OddNeighbors.lean](BitstringSieve/OddNeighbors.lean) checks
 24 finite statements including the sign, the ratio implication,
 the exponent cases (7)–(8), the local indicator product and
