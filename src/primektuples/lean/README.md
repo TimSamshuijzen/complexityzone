@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2158 |
-| Proved completely (no `sorry`) | 2158 |
+| Theorems in the project | 2175 |
+| Proved completely (no `sorry`) | 2175 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -330,6 +330,13 @@ After expanding the six prime indicators, the remaining
 blocks have combined small product $\ll X^{.01996}$ and
 one to five ordinary integer variables in each slot.
 The estimate on these blocks is still open.
+
+The [two-variable completion](DUAL_WINDOWS.md) obtains the
+additional $X^{.0066}$ saving on thin regions of the dual sum
+and in mean square over two varying Mellin twists. In the
+integrated problem the product of the six remaining interval
+frequency scales is $\ll X^{.01996}$. The uniform bound for
+the broad dual range at small fixed twists remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1290,6 +1297,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/CongruenceErrors.lean` | extension | inverse class, quotient recovery, phase separation and trilinear exponent bounds | 0 |
 | `BitstringSieve/ThreePrimeIndices.lean` | extension | shared modulus, ratio collisions, grouped coefficient norms and spectral exponent bounds | 0 |
 | `BitstringSieve/JointFactors.lean` | extension | two-sided inverse phases, ratio collisions, subproduct selection and local exponent bounds | 0 |
+| `BitstringSieve/DualWindows.lean` | extension | Fourier energy, weighted repeated products, spectral costs and exceptional twists | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -111,6 +111,7 @@ import BitstringSieve.ShortDeterminants
 import BitstringSieve.CongruenceErrors
 import BitstringSieve.ThreePrimeIndices
 import BitstringSieve.JointFactors
+import BitstringSieve.DualWindows
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1775,3 +1776,21 @@ run_cmd do
 #print axioms BitstringSieve.JointFactors.six_groups
 #print axioms BitstringSieve.JointFactors.local_repeated
 #print axioms BitstringSieve.JointFactors.local_six_groups
+
+#print axioms BitstringSieve.DualWindows.completion
+#print axioms BitstringSieve.DualWindows.gram
+#print axioms BitstringSieve.DualWindows.energy
+#print axioms BitstringSieve.DualWindows.tensor_gram
+#print axioms BitstringSieve.DualWindows.split_axes
+#print axioms BitstringSieve.DualWindows.cross_products
+#print axioms BitstringSieve.DualWindows.weighted_repetitions
+#print axioms BitstringSieve.DualWindows.rectangle_scale
+#print axioms BitstringSieve.DualWindows.weighted_diagonal
+#print axioms BitstringSieve.DualWindows.diagonal_budget
+#print axioms BitstringSieve.DualWindows.zero_dual
+#print axioms BitstringSieve.DualWindows.spectral_terms
+#print axioms BitstringSieve.DualWindows.spectral_budget
+#print axioms BitstringSieve.DualWindows.exceptional_count
+#print axioms BitstringSieve.DualWindows.exceptional_area
+#print axioms BitstringSieve.DualWindows.mean_gain
+#print axioms BitstringSieve.DualWindows.twist_ranges

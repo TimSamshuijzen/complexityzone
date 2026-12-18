@@ -580,6 +580,13 @@ The repeated part inside the enlarged square itself cannot
 satisfy that improvement for arbitrary bounded coefficients.
 The target is open even for the smooth rounding problem.
 
+The [two-variable completion](DUAL_WINDOWS.md) proves the
+saving in (19) on narrow regions of the completed sum.
+Its [mean-square argument](DUAL_WINDOWS.md#6-consequences-for-actual-fourier-parameters)
+also bounds the contribution from large products of the
+interval parameters. Both results leave the case of small
+fixed twists and dual coordinates of order one open.
+
 ## 8. Verification
 
 [JointFactors.lean](BitstringSieve/JointFactors.lean) contains
