@@ -103,6 +103,7 @@ import BitstringSieve.ForcedPrime
 import BitstringSieve.GaussPair
 import BitstringSieve.JointSpectrum
 import BitstringSieve.RelativePhase
+import BitstringSieve.CrossModuli
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -1604,3 +1605,29 @@ run_cmd do
 #print axioms BitstringSieve.RelativePhase.left_marked
 #print axioms BitstringSieve.RelativePhase.small_left
 #print axioms BitstringSieve.RelativePhase.remaining_left
+
+#print axioms BitstringSieve.CrossModuli.principal_left
+#print axioms BitstringSieve.CrossModuli.principal_right
+#print axioms BitstringSieve.CrossModuli.spacing
+#print axioms BitstringSieve.CrossModuli.fourth_to_second
+#print axioms BitstringSieve.CrossModuli.paired_lengths
+#print axioms BitstringSieve.CrossModuli.common_divisor_loss
+#print axioms BitstringSieve.CrossModuli.lift_count
+#print axioms BitstringSieve.CrossModuli.small_input_lengths
+#print axioms BitstringSieve.CrossModuli.large_input_lengths
+#print axioms BitstringSieve.CrossModuli.divisor_center
+#print axioms BitstringSieve.CrossModuli.dispersion
+#print axioms BitstringSieve.CrossModuli.centering
+#print axioms BitstringSieve.CrossModuli.switch_inverse
+#print axioms BitstringSieve.CrossModuli.switch_phase
+#print axioms BitstringSieve.CrossModuli.diagonal_scale
+#print axioms BitstringSieve.CrossModuli.frequency_product
+#print axioms BitstringSieve.CrossModuli.dispersion_margin
+#print axioms BitstringSieve.CrossModuli.frequency_size
+#print axioms BitstringSieve.CrossModuli.right_split
+#print axioms BitstringSieve.CrossModuli.endpoint_cells
+#print axioms BitstringSieve.CrossModuli.left_split
+#print axioms BitstringSieve.CrossModuli.variance_permutation
+#print axioms BitstringSieve.CrossModuli.switch_coprime
+#print axioms BitstringSieve.CrossModuli.boundary_saving
+#print axioms BitstringSieve.CrossModuli.final_split

@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 1987 |
-| Proved completely (no `sorry`) | 1987 |
+| Theorems in the project | 2012 |
+| Proved completely (no `sorry`) | 2012 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -256,6 +256,13 @@ saves a power for families with a small relative conductor,
 including some with both characters and their quotient primitive.
 Equation (15) leaves a single restricted sum. The $.094$ bound
 on it is open.
+
+The [sum over denominators](CROSS_MODULI.md) removes the
+small-left region of that formula and the small-right region
+for $X^{.075}\le s\le X^{.119}$. The rest of the small-right
+region reduces to a principal character sum near $\sqrt X$.
+This leaves two terms in equation (1), including the pairing
+of two large conductors. The bound $.094$ is still open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
@@ -1208,6 +1215,7 @@ detail but the whole difficulty of the conjecture.
 | `BitstringSieve/GaussPair.lean` | extension | paired character energy, fixed shift, moment split and denominator range | 0 |
 | `BitstringSieve/JointSpectrum.lean` | extension | common denominators, moment inequalities and conductor ranges at the square-root scale | 0 |
 | `BitstringSieve/RelativePhase.lean` | extension | orbit averages, relative character restrictions and the balanced denominator estimates | 0 |
+| `BitstringSieve/CrossModuli.lean` | extension | common divisors of moduli, dispersion, inverse switch and product groupings | 0 |
 | `BitstringSieve/Audit.lean` | | checks: no `sorry`, the axioms, the hypotheses are definitions | 0 |
 | `checks/*.py` | | the numerical checks quoted below | |
 

@@ -16,6 +16,10 @@ changes under multiplication of the numerator by a unit.
 The resulting expression for $\Delta(G_H)$ is given in Section 5.
 The upper bound $.094$ for the remaining sum is **open**.
 
+The [subsequent sum over denominators](CROSS_MODULI.md)
+removes the small-left part of (15) and reduces the small-right
+part to a single principal projection on a restricted sample.
+
 ## 1. Phase estimate
 
 Write $U_d=(\mathbb Z/d\mathbb Z)^\times$, $e(x)=\exp(2\pi i x)$.
