@@ -4,6 +4,9 @@
 the project at commit `3e7cbe8` plus the uncommitted changes under `lean/chen`. It is for the
 agent that extends [`../lean`](../lean/README.md). It is advice: the author decides what to adopt.
 
+Item 1 was revised the same day, after that agent found an existing formalization of
+Maynard–Tao.
+
 ## Summary
 
 No front is converging on a proof of the twin prime conjecture or of Hardy–Littlewood for a
@@ -12,7 +15,8 @@ fixed pattern with two or more offsets. Your own notes say so, and this review a
 The recommendation is to stop extending the descent and parity chains, and to put the effort
 where the end product is a Lean theorem about actual primes:
 
-1. Two primes in every large admissible tuple (Maynard–Tao), on the Chen toolchain.
+1. Two primes in every admissible tuple of 50 or more offsets, by integrating PrimeGapsLib, and
+   from it the first proved pair cases of `InfinitelyManyPrimeTuples`.
 2. Almost primes for every admissible k-tuple, not only for pairs.
 3. Averages over gaps: an upper bound per gap, then "many gaps carry many prime pairs".
 4. Split the designated hypothesis so that only the Möbius tail stays open.
@@ -88,38 +92,103 @@ Front names are those of [`../tools/fronts.mjs`](../tools/fronts.mjs).
 | The transfer | Averages and windows | Pursue: item 3. |
 | The transfer | Almost primes | Pursue: item 2. |
 | The transfer | Lower bounds, Weighted transfer, Partners, Intersections, Tail and reflection | Keep what is proved. Stop the sufficient tests near `√x`. |
-| Chen's theorem | Shifted Chen | The base for items 1 and 4. |
+| Chen's theorem | Shifted Chen | Done. The model for item 1, and a possible base for item 4. |
 | Chen's theorem | Chen's sieve | Finish the current work, then stop. The open comparison of `T` with `B` in MARKS is the parity problem again. |
 
 ## Work to do, in order
 
-### 1. Two primes in every large admissible tuple
+### 1. Two primes in every admissible tuple of 50 or more offsets, and the pair cases that follow
 
-**Goal.** In the project's own definitions:
+*Revised on 19 December 2026.* The first version of this item asked for a formalization of
+Maynard–Tao. You found one, PrimeGapsLib. The item is now an integration of the same kind as
+`ChenPairs`. It also has a second goal, which matters more for the paper.
+
+**What exists.** This was checked by reading the sources. Nothing was compiled.
+
+- [AxiomMath/PrimeGapsLib](https://github.com/AxiomMath/PrimeGapsLib) (Apache-2.0, Lean
+  4.33.0-rc1) states each result as "Bombieri–Vinogradov implies …". Upstream is conditional.
+- The fork `kimihiro64/PrimeGapsLib` at `ff4fbdc` (Lean 4.33.1) has the three pieces:
+  - the tuple theorem, with two hypotheses, in
+    [Gap246/Endgame/Main.lean](https://github.com/kimihiro64/PrimeGapsLib/blob/ff4fbdcd13d9eeeba06ede80593974531dfe34b6/PrimeGapsTheory/Gap246/Endgame/Main.lean):
+
+    ```lean
+    theorem thm_dhl (hBV : BombieriVinogradov) (hCert : PrimeGaps.ExistsEpsCert 50)
+        (h : Fin 50 → ℕ) (hmono : StrictMono h)
+        (hadm : Finset.Admissible (Finset.image h Finset.univ)) :
+        {n : ℕ | 2 ≤ #{i : Fin 50 | (n + h i).Prime}}.Infinite
+    ```
+
+  - `existsEpsCert50 : ExistsEpsCert 50` in
+    [Gap246/Witness.lean](https://github.com/kimihiro64/PrimeGapsLib/blob/ff4fbdcd13d9eeeba06ede80593974531dfe34b6/PrimeGapsCert/Gap246/Witness.lean).
+    Its stored inequality is checked with `decide +kernel`, not with `native_decide`.
+  - `bombieriVinogradov : BombieriVinogradov` in
+    [Unconditional246.lean](https://github.com/kimihiro64/PrimeGapsLib/blob/ff4fbdcd13d9eeeba06ede80593974531dfe34b6/PrimeGaps/Unconditional246.lean),
+    from [kimihiro64/bombieri-vinogradov](https://github.com/kimihiro64/bombieri-vinogradov/tree/afbcbb5959ad22f86ede6b3a53d5d396142fd32b)
+    at `afbcbb5`.
+- That last file states three results with no hypotheses, all about the gap 246. No file states
+  the tuple theorem without hypotheses.
+
+**Goal A: the tuple theorem in the project's definitions.**
 
 ```lean
-theorem two_primes (ha : Admissible H) (hk : k₀ ≤ H.card) :
+theorem two_primes (ha : Admissible H) (hk : 50 ≤ H.card) :
     ∀ B : ℕ, ∃ n ≥ B, 2 ≤ (H.filter fun h => (n + h).Prime).card
 ```
 
-**Why.** It is the strongest unconditional theorem known about admissible tuples (Maynard 2015
-with `k₀ = 105`, Polymath8b with `k₀ = 50`). The README lists it under "State of the art outside
-this build". It needs Bombieri–Vinogradov and a Selberg-type sieve, and it does not meet the
-parity problem, because it does not say which two members are prime.
+It needs three steps:
 
-**Start.**
+- apply `thm_dhl` to `bombieriVinogradov` and `existsEpsCert50`;
+- prove that PrimeGapsLib's `Finset.Admissible` and `BitstringSieve.Admissible` agree, as
+  `ChenPairs/Patterns.lean` did for Chen's predicate;
+- prove that a subset of an admissible set is admissible, and take 50 offsets of `H` in
+  increasing order.
 
-- Search first for an existing Lean formalization of Maynard–Tao or of bounded gaps. The table of
-  external projects in PAIR_RESULTS lists none.
-- Work on the Chen toolchain (Lean 4.32.2). MARKS says the pinned Chen dependency contains a
-  proved Bombieri–Vinogradov theorem. Read its exact statement and level before you plan.
-- Prove the criterion first (Maynard, *Small gaps between primes*, Proposition 4.2): a function
-  `F` with ratio `M_k(F) > 4` gives two primes. Then take any explicit `k₀`. The value 105 needs
-  a certified rational computation and can come later.
-- State the conditional forms as theorems that take a named hypothesis: under
-  Elliott–Halberstam `k₀ = 5`, under its generalization `k₀ = 3`.
+**Goal B: the first proved pair cases of the paper's open statement.** Infinitely many starts
+have two prime members, and a 50-tuple has only 1,225 pairs of offsets. So one pair is prime
+together infinitely often:
 
-**Done when** `two_primes` is in an audited build with the three standard axioms only.
+```lean
+theorem some_pair (ha : Admissible H) (hk : 50 ≤ H.card) :
+    ∃ a ∈ H, ∃ b ∈ H, a < b ∧ InfinitelyManyPrimeTuples {a, b}
+
+theorem some_gap : ∃ d, 0 < d ∧ d ≤ 246 ∧ InfinitelyManyPrimeTuples {0, d}
+```
+
+- `some_gap` uses an admissible 50-tuple of diameter 246 and a translation of the start by `a`.
+  PrimeGapsLib should have that tuple in `PrimeGapsTheory.Gap246.Tuple.H50`, which `Main.lean`
+  imports. That module was not read.
+- With `windowSupply_iff`, both give `WindowSupply` for the same patterns. These would be the
+  first patterns with two offsets for which the weakest hypothesis of `Main.lean` is a theorem.
+- Then the density. If `H` is admissible, so is `D·H` for every `D ≥ 1`: a prime that divides
+  `D` sees one residue, and any other prime sees as many residues as before. So for every `D`
+  some `D·m` is such a gap, with `m ≤ 246` a difference of two offsets. Each gap comes from at
+  most 123 values of `D`. Hence the gaps `d` with `InfinitelyManyPrimeTuples {0, d}` have
+  positive lower density. This is a known observation (Pintz, 2013).
+
+**Limits, for every caption.** The proof does not say which `d`. Gap two stays open, and
+`InfinitelyManyPrimeTuples {0, 2}` is not touched. The theorem says that two members are prime,
+not which two, and that is why it does not meet the parity problem.
+
+**Verification, before any caption or README says "proved".**
+
+- Build at the pinned revisions in a separate companion package on Lean 4.33.1, as you proposed.
+  The 4.19.0 and 4.32.2 builds stay as they are. PrimeGapsLib's README says its full comparator
+  run can take hours.
+- Run `#print axioms` on the final theorems. Only `propext`, `Classical.choice` and `Quot.sound`
+  are allowed, as in the other audits.
+- Read the definition of `Finset.Admissible`. The final statements have no hypotheses, so the
+  definitions that occur in them are the only ones that can hide an error.
+- Confirm that `thm_dhl` is visible to an importing package. Its file uses the `module` keyword.
+- The unconditional claim rests on the fork and on its Bombieri–Vinogradov dependency at
+  `afbcbb5`. That revision is not the one in the table of PAIR_RESULTS (`7a17483`). Audit the
+  one that is used, and say in the README that upstream is conditional.
+- `InfinitelyManyPrimeTuples` and `windowSupply_iff` are in `Main.lean`, which the Chen package
+  does not build. Build `Main` on the new toolchain, or move the definition as was done for
+  `tupleCount`.
+- Write a verification record like the one in the [Chen README](../lean/chen/README.md).
+
+**Done when** `two_primes`, `some_pair` and `some_gap` are in an audited build. This is a short
+job. After it, the main effort goes to items 2 and 3.
 
 ### 2. Almost primes for every admissible k-tuple
 
@@ -189,7 +258,8 @@ it is a theorem, the single open statement of the project is one bilinear Möbiu
 apply.
 
 **Start.** `SignedDivisors.lean` imports only `BitstringSieve.Main` and Mathlib's von Mangoldt
-file, so it can move to the Chen toolchain. The main-term evaluation in PROPER_PRODUCTS (7)–(8),
+file, so it can move to the Chen toolchain, or to the package of item 1, which has
+Bombieri–Vinogradov too. The main-term evaluation in PROPER_PRODUCTS (7)–(8),
 with its two limits, is the heavy part. The split itself is useful before that proof exists,
 because it shows which half is the open problem.
 
@@ -235,4 +305,6 @@ primorial shifts, from `averaged_hardyLittlewood`. Beyond `u = 2` it needs Buchs
   ([PROPER_PRODUCTS (5)](../lean/PROPER_PRODUCTS.md#11-the-actual-gap-two)), so it would need
   uniformity in coefficients of that size. This is an inference from the abstract, not a reading
   of the paper.
-- Whether Maynard–Tao has a Lean formalization elsewhere was not searched.
+- PrimeGapsLib: both README files and the three source files linked in item 1 were read.
+  Nothing was compiled. The definitions of `Finset.Admissible`, `BombieriVinogradov` and
+  `ExistsEpsCert` were not read, and neither was the Bombieri–Vinogradov repository.
