@@ -135,6 +135,7 @@ import BitstringSieve.CofactorOverlap
 import BitstringSieve.PrimeTriple
 import BitstringSieve.LargeDivisor
 import BitstringSieve.BalancedTransfer
+import BitstringSieve.ShortPairs
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2236,3 +2237,25 @@ run_cmd do
 #print axioms BitstringSieve.BalancedTransfer.transfer
 #print axioms BitstringSieve.BalancedTransfer.comparison
 #print axioms BitstringSieve.BalancedTransfer.test
+
+#print axioms BitstringSieve.ShortPairs.ordered_pairs
+#print axioms BitstringSieve.ShortPairs.triple_pairs
+#print axioms BitstringSieve.ShortPairs.star
+#print axioms BitstringSieve.ShortPairs.triangle
+#print axioms BitstringSieve.ShortPairs.triple_gap
+#print axioms BitstringSieve.ShortPairs.triple_bounds
+#print axioms BitstringSieve.ShortPairs.star_gap
+#print axioms BitstringSieve.ShortPairs.triangle_gap
+#print axioms BitstringSieve.ShortPairs.four_bounds
+#print axioms BitstringSieve.ShortPairs.triangle_lower
+#print axioms BitstringSieve.ShortPairs.four_slope
+#print axioms BitstringSieve.ShortPairs.sharp
+#print axioms BitstringSieve.ShortPairs.separation
+#print axioms BitstringSieve.ShortPairs.signed
+#print axioms BitstringSieve.ShortPairs.regroup
+#print axioms BitstringSieve.ShortPairs.test
+#print axioms BitstringSieve.ShortPairs.collapse
+#print axioms BitstringSieve.ShortPairs.collapse_three
+#print axioms BitstringSieve.ShortPairs.collapse_four
+#print axioms BitstringSieve.ShortPairs.signed_loss
+#print axioms BitstringSieve.ShortPairs.grouped_test

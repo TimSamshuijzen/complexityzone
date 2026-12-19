@@ -538,6 +538,12 @@ These examples illustrate the sign issue at a finite cutoff. They
 are not counterexamples to (10). A further estimate must retain
 the dependence on the sign of the anchor and on the counts in $J$.
 
+The [next calculation](SHORT_PAIRS.md) groups the three- and
+four-factor terms by a common long semiprime divisor. It proves
+sharp inequalities for the two local weights and bounds the
+error in a comparison using the closest two prime factors.
+Equation (10) remains open.
+
 ### Checks
 
 [BalancedTransfer.lean](BitstringSieve/BalancedTransfer.lean)

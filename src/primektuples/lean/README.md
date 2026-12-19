@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2625 |
-| Proved completely (no `sorry`) | 2625 |
+| Theorems in the project | 2650 |
+| Proved completely (no `sorry`) | 2650 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -529,6 +529,13 @@ square root. The short divisor sum cancels the previous main term.
 Equation (6) isolates two remaining sums. Removing one of them uses
 a proposed extension of a recent bilinear estimate. The bound needed
 for $V$ remains open.
+
+The [three- and four-factor comparison](SHORT_PAIRS.md) keeps
+both signs of the semiprime weight. It proves sharp slopes
+$2/3$ and $3/4$ for the two local contributions and bounds the
+upper error from grouping the closest pair of the three smaller
+factors by $0.003491+o(1)$. The grouped sum and the contribution
+from five or more factors still need a joint estimate.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

@@ -371,6 +371,16 @@
       outline: 2px solid rgba(128, 204, 204, 0.7);
       outline-offset: 1px;
     }
+    /* an action with nothing to act on, such as Clear when nothing is selected */
+    #controls button:disabled,
+    #controls button:disabled:hover {
+      background: none;
+      color: #545d6f;
+      cursor: default;
+    }
+    #controls button:disabled svg {
+      color: #464e5f;
+    }
     /* a layer that is on: tinted, with its icon lit */
     #controls .tg {
       color: #8c95a8;
@@ -1145,8 +1155,8 @@
           <button id="b-fit" class="act" data-key="F" data-tip="<b>Fit.</b> The whole map on the screen.">
             <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/><circle cx="8" cy="8" r="1.6"/></svg><span class="lb">Fit</span>
           </button>
-          <button id="b-home" class="act" data-key="Esc" data-tip="<b>Overview.</b> Clear the selection and show the whole map.">
-            <svg viewBox="0 0 16 16"><path d="M2.6 7.4 8 2.8l5.4 4.6"/><path d="M4.2 6.2v7h7.6v-7"/><path d="M6.8 13.2V9.6h2.4v3.6"/></svg><span class="lb">Overview</span>
+          <button id="b-clear" class="act" disabled data-key="Esc" data-tip="<b>Clear.</b> Clear the selection.">
+            <svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span class="lb">Clear</span>
           </button>
         </div>
       </div>
@@ -2312,6 +2322,7 @@
       if (kind === "decl") ms.add(target.ext ? XN : target.mod);
       focus = { kind, target, chain: [], set, mods: ms };
     }
+    document.getElementById("b-clear").disabled = !focus;
     buildFocusPaths();
     renderLegend();
     redraw();
@@ -3381,10 +3392,7 @@
   document.getElementById("b-labels").onclick = toggleLabels;
   document.getElementById("b-cites").onclick = toggleCites;
   document.getElementById("b-links").onclick = toggleLinks;
-  document.getElementById("b-home").onclick = () => {
-    home();
-    fitAll();
-  };
+  document.getElementById("b-clear").onclick = () => home();
 
   // The name and key of a button, under it (above it when the buttons sit at the bottom).
   const controls = document.getElementById("controls");

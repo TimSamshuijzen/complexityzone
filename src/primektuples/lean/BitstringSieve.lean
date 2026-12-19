@@ -151,4 +151,5 @@ import BitstringSieve.CofactorOverlap
 import BitstringSieve.PrimeTriple
 import BitstringSieve.LargeDivisor
 import BitstringSieve.BalancedTransfer
+import BitstringSieve.ShortPairs
 import BitstringSieve.Audit
