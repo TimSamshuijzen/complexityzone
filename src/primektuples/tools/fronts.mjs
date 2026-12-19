@@ -107,8 +107,8 @@ export const FRONTS = [
   },
   {
     id: "averages", region: "transfer", name: "Averages, windows and Mertens", short: "Averages and windows", color: "#ff6f8e",
-    blurb: "From the multiset grid: Hardy–Littlewood for every singleton, the conjecture on average over primorial shifts, Mertens' product theorem, and the exact equivalence of Hardy–Littlewood with the paper's Hypothesis at c = (e^γ/2)^k.",
-    notes: ["transfer/README", "transfer/WINDOWS"],
+    blurb: "From the multiset grid: Hardy–Littlewood for every singleton, the conjecture on average over primorial shifts, Mertens' product theorem, and the exact equivalence of Hardy–Littlewood with the paper's Hypothesis at c = (e^γ/2)^k. The shift average needs a cutoff d(x) that grows slowly enough; the transfer proves that such a cutoff exists without naming one. A second proof, compiled in the Chen package on Lean 4.32.2 from the same definitions, uses the Bombieri–Vinogradov theorem of the Chen formalization to show that d(x) = ⌊(log log x)^(1/3)⌋ is slow enough, for every fixed nonempty pattern and every anchor. The average keeps one offset fixed and moves each of the others by multiples of the primorial of d(x), so it does not control a fixed pattern such as gap two.",
+    notes: ["transfer/README", "transfer/WINDOWS", "transfer/SLOW_CUTOFF"],
   },
   {
     id: "lower", region: "transfer", name: "Lower bounds and exceptional primes", short: "Lower bounds", color: "#ff9671",
@@ -180,7 +180,8 @@ export const LANDMARKS = [
   ["BitstringSieve.LateLoss", "lateRatio_tendsto_zero", "The last primes of the sieve lose a vanishing share"],
   ["BitstringSieve.EvenPairs", "twin_iff", "Twin asymptotic ⇔ a signed even-factor sum, given moments"],
   ["TupleTransfer.Reduction", "hardyLittlewood_singleton", "Hardy–Littlewood for every singleton {a}"],
-  ["TupleTransfer.Diagonal", "averaged_hardyLittlewood", "Hardy–Littlewood on average over primorial shifts"],
+  ["TupleTransfer.ShiftLimits", "averaged_hardyLittlewood", "Hardy–Littlewood on average over primorial shifts"],
+  ["ExplicitCutoff.Calibration", "averaged", "The same average at the explicit cutoff d(x) = ⌊(log log x)^(1/3)⌋"],
   ["TupleTransfer.Product", "product_limit", "Mertens' product theorem"],
   ["TupleTransfer.WindowLaw", "hardyLittlewood_iff_averageWindowRatio", "Hardy–Littlewood ⇔ the Hypothesis at c = (e^γ/2)^k"],
   ["TupleTransfer.Grid", "twins_iff_grid", "Twin asymptotic ⇔ the grid's diagonal zero fraction"],
@@ -260,6 +261,7 @@ export function snapshot() {
     ["BitstringSieve", ""],
     ["TupleTransfer", "transfer"],
     ["ChenPairs", "chen"],
+    ["ExplicitCutoff", "chen"],
     ["TupleGaps", "gaps"],
   ]) {
     const folder = join(ROOT, base, pkg);
@@ -295,7 +297,7 @@ export function snapshot() {
         if (!t.startsWith("..")) links.add(t.slice(0, -3));
       }
       const lean = new Set();
-      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|ExplicitCutoff|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
       notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
     }
   }
@@ -370,7 +372,7 @@ export function assignFronts(D) {
   // Primary note of each module: the note named like it, else the note its header cites,
   // else the earliest study that links to it.
   nodes.forEach((n) => {
-    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" || n.pkg === "ExplicitCutoff" ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
     const header = n.m.notes.filter((x) => noteById.has(x));
     const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
     const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));

@@ -33,6 +33,8 @@ const PKGS = [
   ["TupleTransfer", join(LEAN, "transfer", "TupleTransfer"), "lean/transfer/TupleTransfer/"],
   // The Chen package. Its other import, the Chen's theorem library, is fetched by lake and not drawn.
   ["ChenPairs", join(LEAN, "chen", "ChenPairs"), "lean/chen/ChenPairs/"],
+  // The explicit cutoff: a second library of the Chen package, on the transfer's own definitions.
+  ["ExplicitCutoff", join(LEAN, "chen", "ExplicitCutoff"), "lean/chen/ExplicitCutoff/"],
   // The 50-tuple package. Its other import, PrimeGapsLib, is fetched by lake and not drawn.
   ["TupleGaps", join(LEAN, "gaps", "TupleGaps"), "lean/gaps/TupleGaps/"],
   // Imported by the transfer; only the declarations that the project cites are kept.
