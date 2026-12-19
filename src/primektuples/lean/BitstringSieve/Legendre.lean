@@ -185,12 +185,12 @@ theorem forall_not_dvd_iff {p : ℕ} (H : Finset ℕ) (a : ℕ) :
   constructor
   · rintro hall ⟨h, hh, he⟩
     apply hall h hh
-    rw [← ZMod.natCast_zmod_eq_zero_iff_dvd, Nat.cast_add, ← he]
+    rw [← CharP.cast_eq_zero_iff (ZMod p) p, Nat.cast_add, ← he]
     ring
   · intro hnot h hh hd
     apply hnot
     refine ⟨h, hh, ?_⟩
-    rw [← ZMod.natCast_zmod_eq_zero_iff_dvd, Nat.cast_add] at hd
+    rw [← CharP.cast_eq_zero_iff (ZMod p) p, Nat.cast_add] at hd
     exact (add_eq_zero_iff_eq_neg.mp hd).symm
 
 /-- A residue class modulo `Q · p` is a residue class modulo `Q` and one modulo `p`. -/
@@ -251,7 +251,8 @@ theorem classCount_succ (H : Finset ℕ) (n : ℕ) {Q : ℕ}
     Finset.card_eq_sum_card_fiberwise fun a ha =>
       (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
   rw [h1, Finset.sum_congr rfl h2, ← h3, Nat.add_comm]
-  exact Finset.filter_card_add_filter_neg_card_eq_card _
+  simpa [classCount, hT] using Finset.sum_filter_add_sum_filter_not T
+    (fun a : ℕ => (a : ZMod (prm (n + 1))) ∈ F) (fun _ => (1 : ℕ))
 
 /-- **Legendre's sieve for tuples.**  Let `Q` be coprime with `p_n#`.  Among the numbers
 below `x` in a residue class modulo `Q`, the starts of candidate tuples of `S_{p_n}` number
@@ -325,8 +326,7 @@ theorem classCount_bound (H : Finset ℕ) :
         (x : ℝ) / Q * rho H (prm n) -
           (nu H (prm (n + 1)) : ℝ) *
             ((x : ℝ) / ((Q * prm (n + 1) : ℕ) : ℝ) * rho H (prm n)) := by
-      rw [Nat.cast_mul]
-      field_simp
+      rw [Nat.cast_mul, ← div_div]
       ring
     rw [hcast, rho_prm_succ, hid, legendreTerms_succ]
     push_cast at hsum ⊢

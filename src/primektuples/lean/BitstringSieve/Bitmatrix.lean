@@ -73,7 +73,7 @@ def J (q W : ℕ) : ℕ := (-(W : ZMod q)⁻¹).val
 
 theorem natCast_ne_zero_of_coprime {q W : ℕ} (hq : q.Prime) (hcop : Nat.Coprime W q) :
     (W : ZMod q) ≠ 0 := by
-  rw [Ne, ZMod.natCast_zmod_eq_zero_iff_dvd]
+  rw [Ne, CharP.cast_eq_zero_iff (ZMod q) q]
   intro hd
   exact hq.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop.symm hd)
 
@@ -89,10 +89,10 @@ theorem J_lt {q W : ℕ} (hq : q.Prime) : J q W < q := by
 theorem J_spec {q W : ℕ} (hq : q.Prime) (hcop : Nat.Coprime W q) : q ∣ 1 + J q W * W := by
   haveI := Fact.mk hq
   have hW := natCast_ne_zero_of_coprime hq hcop
-  rw [← ZMod.natCast_zmod_eq_zero_iff_dvd]
+  rw [← CharP.cast_eq_zero_iff (ZMod q) q]
   push_cast
   rw [J_cast hq]
-  field_simp
+  rw [neg_mul, inv_mul_cancel₀ hW, add_neg_cancel]
 
 /-- **The row index of elimination**: in column `c`, the index `c + r' · W` is a multiple of
 `q` exactly in the row `r' = (J · c) mod q`.  With the 1-based row `r = r' + 1` this is the
@@ -102,7 +102,7 @@ theorem eliminated_row_iff {q W c r' : ℕ} (hq : q.Prime) (hcop : Nat.Coprime W
   haveI := Fact.mk hq
   have hW := natCast_ne_zero_of_coprime hq hcop
   have hJ := J_cast (W := W) hq
-  rw [← ZMod.natCast_zmod_eq_zero_iff_dvd]
+  rw [← CharP.cast_eq_zero_iff (ZMod q) q]
   push_cast
   constructor
   · intro h
@@ -119,7 +119,7 @@ theorem eliminated_row_iff {q W c r' : ℕ} (hq : q.Prime) (hcop : Nat.Coprime W
       rw [h, ZMod.natCast_mod]
     push_cast at h1
     rw [h1, hJ]
-    field_simp
+    rw [mul_right_comm, neg_mul, inv_mul_cancel₀ hW, neg_one_mul, add_neg_cancel]
 
 /-- `J` is the only number below `q` that satisfies equation (14). -/
 theorem J_eq_of {q W j : ℕ} (hq : q.Prime) (hcop : Nat.Coprime W q) (hj : j < q)

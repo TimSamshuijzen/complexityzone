@@ -1,243 +1,283 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Multisets</title>
-  <style>
-    body {
-      margin: 0px;
-      padding: 0px; 
-      background-color: #eeeeee;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #000000;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#333333">
+<title>Multisets</title>
+<meta name="description" content="The integers from 2 to n, arranged by their largest prime factor and their number of prime factors.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fcfbf8'/%3E%3Cpath d='M5 5h22v6H5zM5 13h15v6H5zM5 21h8v6H5z' fill='%2316181b'/%3E%3Cpath d='M13 13h7v6h-7z' fill='%23ffdf1f'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #eceae3;
+    --paper: #fcfbf8;
+    --ink: #16181b;
+    --quiet: #5c6066;
+    --faint: #8b8e93;
+    --rule: #d6d2c8;
+    --mark: #ffdf1f;
+    --wash: #fff5b8;
+    --display: Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --math: Cambria, "STIX Two Text", "Iowan Old Style", Georgia, serif;
+    --digits: Bahnschrift, ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--paper); color: var(--ink); font: 14px/1.5 var(--body);
+  }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .banner { display: flex; align-items: center; flex: none; height: 40px; padding: 0 14px; background: #333; }
+  .banner a {
+    color: #80cccc; text-decoration: none; letter-spacing: .04em;
+    font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  .banner a:hover { text-decoration: underline; }
+  .banner .crumb { margin-left: clamp(12px, calc(100vw - 280px), 60px); font-size: 12px; color: #ccc; }
+
+  /* Title, the current n and the slider */
+  header { flex: none; padding: 18px clamp(16px, 2.4vw, 36px) 12px; }
+  .intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
+  h1 { margin: 0; font: 600 22px/1.2 var(--display); letter-spacing: .01em; }
+  .intro p { flex: 1 1 420px; max-width: 100ch; margin: 0; color: var(--quiet); text-wrap: pretty; }
+  i { font-family: var(--math); font-size: 1.1em; }
+  .intro i { color: var(--ink); }
+
+  .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 36px; margin: 14px 0 4px; }
+  #factors {
+    font: 400 clamp(21px, 2.3vw, 28px)/1.3 var(--display);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  #factors i { color: var(--quiet); }
+  #factors span { color: var(--faint); margin: 0 .1em; }
+  #factors mark { padding: .04em .22em; border-radius: 3px; background: var(--mark); color: inherit; font-weight: 600; }
+  #factors small { margin-left: .5em; color: var(--quiet); font: 14px var(--body); }
+  #where {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; margin-left: auto; padding: 0 14px 0 10px;
+    border: 1px solid var(--rule); border-radius: 17px; background: none; color: inherit;
+    font: 500 14px var(--display); letter-spacing: .02em; white-space: nowrap; cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+  }
+  #where:hover { border-color: var(--ink); }
+  #where:active { background: var(--wash); }
+  #where svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+
+  /* The slider is a ruler from 1 to 5000. The grid holds everything to the left of the thumb. */
+  .ruler { --thumb: 22px; position: relative; padding-bottom: 18px; }
+  #n {
+    appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer;
+    --at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f, 0));
+    --track: linear-gradient(to right, var(--ink) var(--at), var(--rule) var(--at));
+  }
+  #n::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+  #n::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+  #n::-webkit-slider-thumb {
+    appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -9.5px;
+    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--mark);
+  }
+  #n::-moz-range-thumb {
+    width: var(--thumb); height: var(--thumb);
+    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--mark);
+  }
+  #n:focus-visible { outline: none; }
+  #n:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #n:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ticks {
+    position: absolute; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); top: 22px;
+    color: var(--faint); font: 11px/1 var(--display); letter-spacing: .03em; pointer-events: none;
+  }
+  .ticks span { position: absolute; left: calc((var(--v) - 1) / 4999 * 100%); top: 8px; translate: -50%; }
+  .ticks span::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 5px; background: currentColor; }
+
+  /* The grid. Only cells that hold a number are drawn, so the sheet is a staircase. */
+  main {
+    --slot: 4ch; --gap: 10px; --pad: 10px;
+    flex: 1; min-height: 0; overflow: auto; background: var(--ground); border-top: 1px solid var(--rule);
+    font: 13px/20px var(--digits); font-variant-numeric: lining-nums tabular-nums;
+  }
+  main:focus-visible { outline-offset: -2px; }
+  #sheet { width: max-content; min-width: 100%; padding-bottom: 48px; }
+  /* Rows off screen are not laid out, which keeps the slider smooth at large n. */
+  .row { display: flex; content-visibility: auto; contain-intrinsic-height: auto 29px; }
+  .row > * { flex: none; padding: 4px var(--pad); }
+  .axis {
+    position: sticky; top: 0; z-index: 2; content-visibility: visible; min-height: 29px;
+    background: var(--ground); border-bottom: 1px solid var(--ink); color: var(--quiet);
+  }
+  .corner, .rank {
+    position: sticky; left: 0; z-index: 1; width: 52px;
+    background: var(--ground); border-right: 1px solid var(--ink); color: var(--quiet); text-align: right;
+  }
+  .corner {
+    background: linear-gradient(to top right, transparent calc(50% - .5px), var(--rule) 0 calc(50% + .5px), transparent 0) var(--ground);
+  }
+  .corner i { position: absolute; font-size: 13px; line-height: 1; }
+  .corner i:first-child { left: 9px; bottom: 4px; }
+  .corner i:last-child { right: 9px; top: 3px; }
+  .column, .cell { width: calc(4 * var(--slot) + 3 * var(--gap) + 2 * var(--pad) + 1px); }
+  .column { text-align: center; }
+  .cell {
+    display: grid; grid-template-columns: repeat(4, var(--slot)); column-gap: var(--gap); align-content: start;
+    background: var(--paper); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .cell span { justify-self: end; margin: 0 -4px; padding: 0 4px; border-radius: 3px; }
+  .rank + .cell { font-weight: 700; }  /* column 1 is the prime that names the row */
+
+  /* n itself is marked, with its cell, its row and its column. */
+  .rank.now, .column.now { background: var(--mark); color: var(--ink); font-weight: 600; }
+  .cell.now { background: var(--wash); }
+  .cell span.now { background: var(--mark); font-weight: 700; }
+
+  @media (max-width: 640px) {
+    header { padding-top: 14px; }
+    .intro p { font-size: 13px; }
+    #where { margin-left: 0; }
+  }
+  @media (max-height: 560px) {
+    header { padding-top: 10px; }
+    .intro p { display: none; }
+    .equation { margin-top: 6px; }
+  }
+</style>
 </head>
 <body>
-  <div style="padding-left: 40px; padding-top: 20px;">
-    <div id="header" style="height: 100px;">
-      <h1>Multisets</h1>
-    </div>
-    <div id="controls" style="height: 100px;">
-      <label>n</label>
-      <input type="range" id="nInput" min="1" max="5000" value="30" step="1" style="width: 900px;">
-      <span id="nVal">30</span>
-    </div>
-    <div id="view" style="position: relative;">
-    </div>
-    <div id="footer" style="height: 100px;">
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><span class="crumb">Multisets</span></div>
+<header>
+  <div class="intro">
+    <h1>Multisets</h1>
+    <p>The integers from 2 to <i>n</i>, arranged by their prime factors. Row <i>r</i> holds the numbers whose largest prime factor is the <i>r</i>th prime. Column <i>k</i> holds the numbers with <i>k</i> prime factors, counted with repetition.</p>
+  </div>
+  <div class="equation">
+    <output id="factors" for="n"></output>
+    <button id="where" type="button" title="Show n in the grid">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1v3.5M8 11.5V15M1 8h3.5M11.5 8H15"/></svg>
+      <span></span>
+    </button>
+  </div>
+  <div class="ruler">
+    <input id="n" type="range" min="1" max="5000" value="100" step="1" aria-label="n">
+    <div class="ticks" aria-hidden="true">
+      <span style="--v: 1">1</span>
+      <span style="--v: 1000">1000</span>
+      <span style="--v: 2000">2000</span>
+      <span style="--v: 3000">3000</span>
+      <span style="--v: 4000">4000</span>
+      <span style="--v: 5000">5000</span>
     </div>
   </div>
-  <script>
-  
-const Multisets = {
-  number: 0,
-  multisets: [],
-  init(number) {
-    this.number = number;
-    const lpf = new Uint32Array(this.number + 1);
-    for (let i = 2; i <= this.number; i++) {
-      if (lpf[i] === 0) {
-        lpf[i] = i;
-        if ((i * i) <= this.number) {
-          for (let j = (i * i); j <= this.number; j += i) {
-            if (lpf[j] === 0) {
-              lpf[j] = i;
-            }
-          }
-        }
-      }
-    }
-    function factorize(num) {
-      const factors = [];
-      while (num > 1) {
-        const p = lpf[num] || num;
-        factors.push(p);
-        num = Math.floor(num / p);
-      }
-      return factors;
-    }
-    this.multisets = [null, null];
-    let primeCount = 0;
-    let primes = [];
-    for (let num = 2; num <= this.number; num++) {
-      if (lpf[num] === num) {
-        primeCount++;
-        primes.push(num);
-      }
-      const factors = factorize(num);
-      const multiset = {
-        number: num,
-        factors: factors,
-        setCardinality: primes.indexOf(factors[factors.length - 1]) + 1,
-        multisetCardinality: factors.length
-      };
-      this.multisets.push(multiset);
-    }
-    // console.log(this.multisets);
-  }
-};
-Multisets.init(100);
+</header>
+<main tabindex="0" aria-label="Grid of the integers from 2 to n">
+  <div id="sheet">
+    <div id="axis" class="row axis"><div class="corner"><i>r</i><i>k</i></div></div>
+  </div>
+</main>
+<script>
+'use strict';
+const input = document.getElementById('n');
+const MAX = Number(input.max);
+const factorsOut = document.getElementById('factors');
+const where = document.getElementById('where');
+const sheet = document.getElementById('sheet');
+const axis = document.getElementById('axis');
 
-const View = {
-  components: {
-    nInput: null,
-    nVal: null,
-    view: null,
-    tableOuter: null,
-    tableInner: null,
-    columns: []
-  },
-  numberOfColumns: 10,
-  numberOfRows: 100,
-  columnWidth: 300,
-  rowHeight: 20,
-  init() {
-    this.components.nInput = document.getElementById('nInput');
-    this.components.nVal = document.getElementById('nVal');
-    this.components.view = document.getElementById('view');
-    this.components.nInput.value = Multisets.number;
-    this.components.nVal.textContent = Multisets.number;
-    this.components.nInput.addEventListener('input', (e) => {
-      const num = parseInt(e.target.value);
-      Multisets.init(num);
-      this.update();
-    });
-    this.components.view.style.width = `${((this.numberOfColumns + 1) * this.columnWidth) + 50}px`;
-    this.components.view.style.height = `${((this.numberOfRows + 1) * this.rowHeight) + 50}px`;
-    this.components.tableOuter = document.createElement('div');
-    this.components.tableOuter.style.position = 'absolute';
-    this.components.tableOuter.style.left = '0px';
-    this.components.tableOuter.style.top = '0px';
-    this.components.tableOuter.style.width = `${((this.numberOfColumns + 1) * this.columnWidth)}px`;
-    this.components.tableOuter.style.height = `${((this.numberOfRows + 1) * this.rowHeight)}px`;
-    this.components.tableOuter.style.backgroundColor = 'transparent';
-    this.components.tableOuter.style.overflow = 'hidden';
-    this.components.view.appendChild(this.components.tableOuter);
-    this.components.tableInner = document.createElement('div');
-    this.components.tableInner.style.position = 'absolute';
-    this.components.tableInner.style.left = `${this.columnWidth}px`;
-    this.components.tableInner.style.top = `${this.rowHeight}px`;
-    this.components.tableInner.style.width = `${(this.numberOfColumns * this.columnWidth)}px`;
-    this.components.tableInner.style.height = `${(this.numberOfRows * this.rowHeight)}px`;
-    this.components.tableInner.style.boxSizing = 'border-box';
-    this.components.tableInner.style.border = '1px solid #888888';
-    this.components.tableInner.style.backgroundColor = 'transparent';
-    this.components.tableInner.style.overflow = 'hidden';
-    this.components.tableOuter.appendChild(this.components.tableInner);
-    for (let ci = 0; ci < this.numberOfColumns; ci++) {
-      const columnHeader = document.createElement('div');
-      columnHeader.style.position = 'absolute';
-      columnHeader.style.left = `${((ci + 1) * this.columnWidth)}px`;
-      columnHeader.style.top = '0px';
-      columnHeader.style.width = `${this.columnWidth}px`;
-      columnHeader.style.height = `${this.rowHeight}px`;
-      columnHeader.style.backgroundColor = '#C9DAF8';
-      columnHeader.style.boxSizing = 'border-box';
-      columnHeader.style.border = '1px solid #666666';
-      columnHeader.style.overflow = 'hidden';
-      columnHeader.style.fontSize = '12px';
-      columnHeader.style.lineHeight = `${this.rowHeight}px`;
-      columnHeader.style.fontWeight = 'bold';
-      columnHeader.style.textAlign = 'left';
-      columnHeader.innerHTML = `${ci + 1}`;
-      this.components.tableOuter.appendChild(columnHeader);
-    }
-    for (let ri = 0; ri < this.numberOfRows; ri++) {
-      const rowHeader = document.createElement('div');
-      rowHeader.style.position = 'absolute';
-      rowHeader.style.left = '0px';
-      rowHeader.style.top = `${((ri + 1) * this.rowHeight)}px`;
-      rowHeader.style.width = `${this.columnWidth}px`;
-      rowHeader.style.height = `${this.rowHeight}px`;
-      rowHeader.style.backgroundColor = '#C9DAF8';
-      rowHeader.style.boxSizing = 'border-box';
-      rowHeader.style.border = '1px solid #666666';
-      rowHeader.style.overflow = 'hidden';
-      rowHeader.style.fontSize = '12px';
-      rowHeader.style.lineHeight = `${this.rowHeight}px`;
-      rowHeader.style.fontWeight = 'bold';
-      rowHeader.style.textAlign = 'left';
-      rowHeader.innerHTML = `${ri + 1}`;
-      this.components.tableOuter.appendChild(rowHeader);
-    }
-    this.components.columns = [];
-    for (let ci = 0; ci < this.numberOfColumns; ci++) {
-      const column = document.createElement('div');
-      column.style.position = 'absolute';
-      column.style.left = `${(ci * this.columnWidth)}px`;
-      column.style.top = '0px';
-      column.style.width = `${this.columnWidth}px`;
-      column.style.height = `${(this.numberOfRows * this.rowHeight)}px`;
-      column.style.overflow = 'hidden';
-      this.components.tableInner.appendChild(column);
-      const columnObject = {
-        column: column,
-        cells: []
-      };
-      this.components.columns.push(columnObject);
-      for (let ri = 0; ri < this.numberOfRows; ri++) {
-        const cell = document.createElement('div');
-        cell.style.position = 'absolute';
-        cell.style.left = '0px';
-        cell.style.top = `${(ri * this.rowHeight)}px`;
-        cell.style.width = `${this.columnWidth}px`;
-        cell.style.height = `${this.rowHeight}px`;
-        cell.style.boxSizing = 'border-box';
-        cell.style.border = '1px solid #888888';
-        cell.style.overflow = 'hidden';
-        cell.style.whiteSpace = 'nowrap';
-        cell.style.fontSize = '12px';
-        cell.style.lineHeight = `${this.rowHeight}px`;
-        cell.style.textAlign = 'left';
-        column.appendChild(cell);
-        const cellObject = {
-          cell: cell,
-          numbers: []
-        };
-        columnObject.cells.push(cellObject);
-      }
-    }
-    this.update();
-  },
-  update() {
-    this.components.nVal.textContent = Multisets.number + (Multisets.number > 1 ? ' = ' + Multisets.multisets[Multisets.number].factors.join(' × ') : '');
-    for (let ci = 0; ci < this.numberOfColumns; ci++) {
-      const columnObject = this.components.columns[ci];
-      for (let ri = 0; ri < this.numberOfRows; ri++) {
-        const cellObject = columnObject.cells[ri];
-        cellObject.numbers = [];
-        cellObject.cell.style.backgroundColor = 'transparent';
-      }
-    }
-    for (let num = 2; num <= Multisets.number; num++) {
-      const multiset = Multisets.multisets[num];
-      if (multiset) {
-        const sc = multiset.multisetCardinality;
-        const mc = multiset.setCardinality;
-        if ((sc > 0) && (sc <= this.numberOfColumns) && (mc > 0) && (mc <= this.numberOfRows)) {
-          const columnObject = this.components.columns[sc - 1];
-          const cellObject = columnObject.cells[mc - 1];
-          cellObject.numbers.push(num);
-          if (num === Multisets.number) {
-            cellObject.cell.style.backgroundColor = '#FFFF00';
-          }
-        }
-      }
-    }
-    for (let ci = 0; ci < this.numberOfColumns; ci++) {
-      const columnObject = this.components.columns[ci];
-      for (let ri = 0; ri < this.numberOfRows; ri++) {
-        const cellObject = columnObject.cells[ri];
-        cellObject.cell.textContent = cellObject.numbers.join(', ');
-      }
+// Least prime factor of every number up to MAX.
+const lpf = new Uint16Array(MAX + 1);
+for (let i = 2; i <= MAX; i++) {
+  if (lpf[i] === 0) {
+    for (let j = i; j <= MAX; j += i) {
+      if (lpf[j] === 0) lpf[j] = i;
     }
   }
+}
 
-};
-View.init();
+// Prime factors in increasing order, with repetition.
+function factorize(num) {
+  const factors = [];
+  for (; num > 1; num /= lpf[num]) factors.push(lpf[num]);
+  return factors;
+}
 
-  </script>
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+// Build the whole grid for MAX once, with everything hidden. The slider only shows and hides.
+// parts[m] lists what appears when n reaches m: the number m, preceded by its cell when m is
+// the cell's least member, by the column header when m is a power of 2 and by the row when m is prime.
+const parts = [];
+const rowOf = [];     // rowOf[p] is the row of the prime p
+const columns = [];   // columns[k] is the header of column k
+for (let m = 2, primeCount = 0; m <= MAX; m++) {
+  const factors = factorize(m);
+  const k = factors.length;
+  const p = factors[k - 1];
+  const appearing = [];
+  if (k === 1) {
+    primeCount++;
+    rowOf[p] = element('div', 'row', '');
+    rowOf[p].append(element('div', 'rank', primeCount));
+    sheet.append(rowOf[p]);
+    appearing.push(rowOf[p]);
+  }
+  // Cells are created in column order, because the least member of cell (r, k) is p · 2^(k−1).
+  let cell = rowOf[p].children[k];
+  if (!cell) {
+    if (!columns[k]) {
+      columns[k] = element('div', 'column', k);
+      axis.append(columns[k]);
+      appearing.push(columns[k]);
+    }
+    cell = element('div', 'cell', '');
+    rowOf[p].append(cell);
+    appearing.push(cell);
+  }
+  const number = document.createElement('span');
+  number.textContent = m;
+  cell.append(number);
+  appearing.push(number);
+  for (const part of appearing) part.hidden = true;
+  parts[m] = appearing;
+}
+
+let shown = 1;   // the numbers 2..shown are visible
+let marked = [];
+function show(n) {
+  for (let m = shown + 1; m <= n; m++) for (const part of parts[m]) part.hidden = false;
+  for (let m = shown; m > n; m--) for (const part of parts[m]) part.hidden = true;
+  shown = n;
+
+  const factors = factorize(n);
+  const k = factors.length;
+  let text = `<i>n</i> <span>=</span> <mark>${n}</mark> `;
+  if (k > 1) text += `<span>=</span> ${factors.join(' <span>×</span> ')}`;
+  else text += `<small>${k === 1 ? 'prime' : 'no prime factors'}</small>`;
+  factorsOut.innerHTML = text;
+  input.style.setProperty('--f', (n - 1) / (MAX - 1));
+
+  // Mark n, its cell, its row and its column. The number 1 is not in the grid.
+  for (const node of marked) node.classList.remove('now');
+  marked = [];
+  where.hidden = k === 0;
+  if (k > 0) {
+    const number = parts[n].at(-1);
+    const cell = number.parentElement;
+    const rank = cell.parentElement.firstElementChild;
+    marked = [number, cell, rank, columns[k]];
+    for (const node of marked) node.classList.add('now');
+    where.lastElementChild.textContent = `row ${rank.textContent} · column ${k}`;
+  }
+}
+
+input.addEventListener('input', () => show(input.valueAsNumber));
+where.addEventListener('click', () => parts[shown].at(-1).scrollIntoView({ block: 'center', inline: 'center' }));
+show(input.valueAsNumber);
+</script>
 </body>
 </html>

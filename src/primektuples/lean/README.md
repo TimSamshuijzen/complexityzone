@@ -46,6 +46,15 @@ and the larger is prime or a product of two distinct primes. It uses
 the same `Admissible` and `singularSeries` definitions in a separate
 Lean 4.32.2 build, outside the counts above.
 
+The [50-tuple package](gaps/README.md) proves that every admissible
+pattern with at least 50 offsets contains a fixed pair that is prime
+together at arbitrarily large starts. Some positive difference at most
+246 thus occurs infinitely often. Among all positive integers, the
+differences with this property have lower natural density at least
+$1/30258$. The same pairs satisfy `WindowSupply`. The proof leaves the
+choice of pair open and allows intervening primes. This separate Lean
+4.33.1 build uses the general tuple theorem from PrimeGapsLib.
+
 **Fixed gap two remains open.** The designated hypothesis is
 [`TupleTransfer.FixedGap.SignedDivisorEstimate`](transfer/TupleTransfer/SignedDivisors.lean).
 Lean proves that it would imply infinitely many twins. It keeps both
@@ -1744,9 +1753,10 @@ are carried out as follows.
     paper contains at most a constant times `A_{k,p_n}` candidates. Its proof uses
     the recurrence in `classCount_succ`. The conversion to an explicit logarithmic
     bound on the global twin count and Brun's theorem remain outside this build.
-  * *State of the art outside this 4.19 build.* Zhang (2013), Maynard and Tao (2013), Polymath8b
-    (2014): for every admissible pattern with 50 members, at least *two* members are prime
-    at the same time, infinitely often. [Chen's theorem](chen/README.md) gives infinitely
+  * *State of the art outside this 4.19 build.* The work of Zhang (2013), Maynard and Tao
+    (2013) and Polymath8b (2014) led to the [50-tuple theorem](gaps/README.md).
+    For every admissible pattern with at least 50 members, at least *two* members
+    are prime at the same time infinitely often. [Chen's theorem](chen/README.md) gives infinitely
     many primes `p` such that `p + 2` has at most two prime factors. Requiring all members
     of a fixed admissible pattern to be prime infinitely often remains open for `k ≥ 2`.
 * **A test for any new argument.** Two of the three tests are theorems now (`Tests.lean`).

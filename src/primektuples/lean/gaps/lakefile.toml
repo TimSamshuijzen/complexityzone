@@ -1,0 +1,21 @@
+name = "TupleGaps"
+version = "0.1.0"
+defaultTargets = ["TupleGaps"]
+
+[[require]]
+name = "PrimeGapsLib"
+git = "https://github.com/kimihiro64/PrimeGapsLib.git"
+rev = "ff4fbdcd13d9eeeba06ede80593974531dfe34b6"
+
+[[lean_lib]]
+name = "BitstringSieve"
+srcDir = ".."
+roots = [
+  "BitstringSieve.Basic", "BitstringSieve.Sieve", "BitstringSieve.Counting",
+  "BitstringSieve.Density", "BitstringSieve.SieveBound", "BitstringSieve.Border",
+  "BitstringSieve.Bitmatrix", "BitstringSieve.RowBalance", "BitstringSieve.Legendre",
+  "BitstringSieve.Tests", "BitstringSieve.SingularSeries", "BitstringSieve.Main"
+]
+
+[[lean_lib]]
+name = "TupleGaps"

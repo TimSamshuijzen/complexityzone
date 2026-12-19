@@ -123,7 +123,10 @@ theorem resCount_succ {q : ℕ} [Fact q.Prime] (n : ℕ) (hpq : (prm (n + 1) : Z
         push_cast
         rw [mul_comm (prm (n + 1) : ZMod q), mul_inv_cancel_right₀ hpq]
   rw [h1, h2, Nat.add_comm]
-  exact Finset.filter_card_add_filter_neg_card_eq_card _
+  simpa [resCount] using Finset.sum_filter_add_sum_filter_not
+    ((Finset.range ⌈x⌉₊).filter fun c =>
+      Nat.Coprime c (primorial (prm n)) ∧ (c : ZMod q) = a)
+    (fun c => prm (n + 1) ∣ c) (fun _ => (1 : ℕ))
 
 /-- **Legendre's count in a residue class.**  For a prime `q > p_n`, the candidate primes of
 `S_{p_n}` below `x` with residue `a` modulo `q` number `(x / q) · φ(p_n#) / p_n#`, up to an
@@ -169,7 +172,7 @@ theorem resCount_bound {q : ℕ} (hq : q.Prime) :
     have hp := prm_succ_prime n
     have hlt' : prm n < q := lt_trans (prm_lt_succ n) hlt
     have hpq : (prm (n + 1) : ZMod q) ≠ 0 := by
-      rw [Ne, ZMod.natCast_zmod_eq_zero_iff_dvd]
+      rw [Ne, CharP.cast_eq_zero_iff (ZMod q) q]
       intro hd
       have := (Nat.prime_dvd_prime_iff_eq hq hp).mp hd
       omega
@@ -186,7 +189,6 @@ theorem resCount_bound {q : ℕ} (hq : q.Prime) :
       ring
     have hid : x / q * (dens n * (1 - 1 / (prm (n + 1) : ℝ))) =
         x / q * dens n - x / prm (n + 1) / q * dens n := by
-      field_simp
       ring
     rw [hcast, dens_succ, hid, pow_succ]
     rw [abs_le] at ih1 ih2 ⊢
@@ -204,7 +206,7 @@ theorem rowElims_eq_resCount (n r' : ℕ) (hn : 1 ≤ n) :
   congr 1
   ext c
   simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_range]
-  rw [← ZMod.natCast_zmod_eq_zero_iff_dvd, Nat.cast_add, add_eq_zero_iff_eq_neg,
+  rw [← CharP.cast_eq_zero_iff (ZMod (prm (n + 1))) (prm (n + 1)), Nat.cast_add, add_eq_zero_iff_eq_neg,
     Nat.coprime_comm]
   constructor
   · rintro ⟨⟨hc1, hc2⟩, hcop, hres⟩
@@ -239,7 +241,6 @@ theorem rowElims_balance (n r' : ℕ) :
     rw [Nat.totient_one, abs_le]
     constructor <;> norm_num <;> linarith
   · have hW : (primorial (prm n) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (primorial_pos _).ne'
-    have hq0 : (prm (n + 1) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (prm_succ_prime n).pos.ne'
     have h := resCount_bound (prm_succ_prime n) n (prm_lt_succ n)
       (-((r' * primorial (prm n) : ℕ) : ZMod (prm (n + 1)))) (primorial (prm n) : ℝ)
       (Nat.cast_nonneg _)
@@ -247,8 +248,7 @@ theorem rowElims_balance (n r' : ℕ) :
     have hmain : (primorial (prm n) : ℝ) / prm (n + 1) * dens n =
         (Nat.totient (primorial (prm n)) : ℝ) / prm (n + 1) := by
       unfold dens
-      field_simp
-      ring
+      rw [div_mul_eq_mul_div, mul_div_cancel₀ _ hW]
     rw [hmain] at h
     exact h
 
