@@ -1,4 +1,4 @@
-"""Audit the pinned Chen source and optionally replay the pair and cutoff proofs in Nanoda."""
+"""Audit the pinned Chen source and optionally replay the pair, cutoff and mean-square proofs in Nanoda."""
 
 import argparse
 import json
@@ -109,6 +109,33 @@ CUTOFF_TARGETS = [
     "TupleTransfer.Explicit.independent_limit",
 ]
 
+MEAN_TARGETS = [
+    "Cslib.NumberTheory.VaughanIdentity.norm_sum_vonMangoldt_fourierChar_le",
+    "TupleTransfer.MeanSquare.model_test",
+    "TupleTransfer.MeanSquare.expected_shift",
+    "TupleTransfer.MeanSquare.theta_bound",
+    "TupleTransfer.MeanSquare.accurate",
+    "TupleTransfer.MeanSquare.approx_test",
+    "TupleTransfer.MeanSquare.major_bound",
+    "TupleTransfer.MeanSquare.minor_bound",
+    "TupleTransfer.MeanSquare.uniform_fourier",
+    "TupleTransfer.MeanSquare.parseval",
+    "TupleTransfer.MeanSquare.bessel",
+    "TupleTransfer.MeanSquare.main_bound",
+    "TupleTransfer.MeanSquare.series_tail",
+    "TupleTransfer.MeanSquare.twin_le",
+    "TupleTransfer.MeanSquare.weighted_mean_square",
+    "TupleTransfer.MeanSquare.count_sum",
+    "TupleTransfer.MeanSquare.remove_weights",
+    "TupleTransfer.MeanSquare.count_bound",
+    "TupleTransfer.MeanSquare.hardy_littlewood_mean_square",
+    "TupleTransfer.MeanSquare.relative_mean_square",
+    "TupleTransfer.MeanSquare.almost_all_even",
+    "TupleTransfer.MeanSquare.full_mean_square",
+    "TupleTransfer.MeanSquare.relative_rate",
+    "TupleTransfer.MeanSquare.exception_rate",
+]
+
 def run(*args, **kwargs):
     print("+", *args, flush=True)
     return subprocess.run(args, check=True, **kwargs)
@@ -166,11 +193,12 @@ def main():
     args = parser.parse_args()
     binaries = [p.resolve(strict=True) for p in args.replay] if args.replay else []
     os.chdir(ROOT)
-    run("lake", "build", "ChenTheorem", "ChenPairs", "ExplicitCutoff")
+    run("lake", "build", "ChenTheorem", "ChenPairs", "ExplicitCutoff", "MeanSquare")
     pins()
     if binaries:
         replay(*binaries, "ChenPairs", TARGETS)
         replay(*binaries, "ExplicitCutoff", CUTOFF_TARGETS)
+        replay(*binaries, "MeanSquare", MEAN_TARGETS)
     for name in ("AuditAnalysis", "AuditSieve", "Audit", "AuditAll"):
         run("lake", "env", "lean", FORMAL / (name + ".lean"))
 

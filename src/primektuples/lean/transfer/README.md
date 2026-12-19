@@ -36,7 +36,11 @@ this holds for $0<c<2(C-1)/C^2$. The set of gaps can change with $x$.
 The separate [Chen package](../chen/README.md) uses Lean 4.32.2 and
 the same sieve definitions. It strengthens the fixed pair result to a
 prime at the smaller offset and a squarefree product of at most two
-primes at the larger. This 4.19 transfer keeps its original dependencies.
+primes at the larger. Its [mean-square theorem](../chen/MEAN_SQUARE.md)
+also proves the asymptotic for actual prime pairs for almost all even
+gaps through $H$ if $x/(\log x)^4\le H\le x$. The mean squared
+relative error is $O((\log\log x/\log x)^2)$ uniformly in this range.
+This 4.19 transfer keeps its original dependencies.
 
 **Open.** For a fixed admissible pattern with $k\ge2$ the desired limit is
 $N_H(x)\to S_H$. The mean below does not control its all-zero term. The

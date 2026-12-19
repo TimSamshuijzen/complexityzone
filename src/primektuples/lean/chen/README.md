@@ -166,6 +166,15 @@ arithmetic mean of the shifted tuple counts for every fixed pattern
 with a chosen anchor. See the [proof and verification record](../transfer/SLOW_CUTOFF.md).
 This result is independent of the shifted-pair lower bound.
 
+## Hardy–Littlewood for almost all gaps
+
+[MeanSquare](MEAN_SQUARE.md) uses the same pinned distribution
+theorem and a [source port of Vaughan's estimate](MeanSquare/Vaughan/SOURCES.md).
+For the unweighted count of prime pairs with smaller prime at most $x$,
+the relative mean square over even gaps through $H$ is
+$O((\log\log x/\log x)^2)$ uniformly for $x/(\log x)^4\le H\le x$.
+The result is unconditional. A prescribed gap can stay exceptional.
+
 ## Verification
 
 This is a separate Lake package. It builds seven of the parent's
@@ -179,6 +188,7 @@ Keep the sibling `../transfer/TupleTransfer` directory in the checkout.
 The cutoff target compiles `ShiftCore.lean`, `Patterns.lean` and
 `ShiftLimits.lean` there from the same sources as the 4.19.0 build.
 To build and audit just that result run `lake build ExplicitCutoff`.
+For the almost-all theorem run `lake build MeanSquare`.
 
 From this directory, with Git, elan and Python 3 installed, run
 
@@ -193,7 +203,7 @@ The [manifest](lake-manifest.json) pins Chen to
 The cache command fetches Mathlib artifacts. [verify.py](verify.py)
 builds Chen and the integration, compares the checkout revisions and
 tracked files, checks upstream module coverage and runs the four upstream
-audits. Both the bridge and cutoff audits run in the Lake build. Only
+audits. The bridge, cutoff and mean-square audits run in the Lake build. Only
 `propext`, `Classical.choice` and `Quot.sound` are permitted.
 
 For a separate kernel check, build [lean4export v4.32.2](https://github.com/leanprover/lean4export/tree/v4.32.2)
@@ -205,7 +215,8 @@ python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 
 The optional step exports the two shifted theorems and thirty-six bridge
 theorems with their transitive proof dependencies. It separately exports
-53 public theorems from the cutoff proof. Nanoda checks both exports
+53 public theorems from the cutoff proof and 24 from the mean-square
+proof, including the ported exponential-sum bound. Nanoda checks all three exports
 with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
 
@@ -235,3 +246,11 @@ Lean and Mathlib. The replay covers the selected proofs, while the
 library-wide checks above concern axiom use. The original 4.19.0
 package also passed a fresh `lake build BitstringSieve.Main` covering
 all twelve source modules through that target.
+
+The [mean-square audit](MeanSquare.lean) separately checked 524 local
+declarations, including 459 theorem declarations. These counts include
+the ported proofs and generated lemmas. The independent replay of all
+24 selected mean-square theorems with their dependencies checked
+**79,357 declarations with no errors**. The three standard axioms above
+were the only ones present. The default build passed with all three
+integration targets enabled.

@@ -39,6 +39,13 @@ The Lean 4.32.2 Chen package proves the shared `Slow` condition using
 its verified distribution estimates. The average still leaves the
 original fixed pattern open when it has two or more offsets.
 
+The [mean-square theorem](chen/MEAN_SQUARE.md) proves the
+Hardy–Littlewood asymptotic for almost all even gaps through $H$
+whenever $x/(\log x)^4\le H\le x$. The mean squared relative error
+is $O((\log\log x/\log x)^2)$, uniformly in $H$. This is an
+unconditional result for actual prime pairs in the Lean 4.32.2 build.
+The exceptional gaps may include 2 at every scale.
+
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair
 has arbitrarily large starts with both members squarefree products of

@@ -1,6 +1,6 @@
 name = "ChenPairs"
 version = "0.1.0"
-defaultTargets = ["ChenPairs", "ExplicitCutoff"]
+defaultTargets = ["ChenPairs", "ExplicitCutoff", "MeanSquare"]
 
 [[require]]
 name = "ChenTheorem"
@@ -27,3 +27,6 @@ roots = ["TupleTransfer.ShiftCore", "TupleTransfer.Patterns", "TupleTransfer.Shi
 
 [[lean_lib]]
 name = "ExplicitCutoff"
+
+[[lean_lib]]
+name = "MeanSquare"

@@ -173,6 +173,25 @@ For consecutive primes with both endpoints up to $x$ the corresponding
 range is $0<c<2(C-1)/C^2$. Both statements hold for every sufficiently
 large $x$. Neither singles out a prescribed gap.
 
+### Mean square for actual prime pairs
+
+The [Lean 4.32.2 proof](../chen/MEAN_SQUARE.md) uses the smaller
+prime cutoff $p\le x$ for both the absolute and relative results.
+Let $E_H$ be the positive even gaps through $H$ and $P_x(h)$ the number
+of primes $p\le x$ with $p+h$ prime. Uniformly for
+$x/(\log x)^4\le H\le x$,
+
+$$
+\frac{1}{|E_H|}\sum_{h\in E_H}
+\left(\frac{P_x(h)\log^2 x}{x\mathfrak S(\{0,h\})}-1\right)^2
+\ll\left(\frac{\log\log x}{\log x}\right)^2.
+$$
+
+This uses Chen's distribution theorem, a
+[ported Vaughan–Vinogradov estimate](../chen/MeanSquare/Vaughan/SOURCES.md)
+and finite Fourier orthogonality in the gap. A persistent zero count
+at one even gap would cost only $1/|E_H|$ in this average.
+
 ### Comparison with the other averages
 
 [Matomäki, Radziwiłł and Tao, Theorem 1.3(i)](https://arxiv.org/pdf/1707.01315#page=8)
@@ -187,7 +206,7 @@ range. Neither statement identifies gap two.
 
 | Project result | What the comparison covers |
 |---|---|
-| [Averaged Hardy–Littlewood](README.md) | An unconditional signed mean for any fixed tuple with all but one offset independently shifted by multiples of a slowly growing primorial. The ceiling has no explicit rate. The two-point theorem above gives individual asymptotics outside an exceptional set in a long interval. Passing to a thinning progression needs an exceptional-set comparison, and general tuples have more free offsets. |
+| [Averaged Hardy–Littlewood](README.md) | An unconditional signed mean for any fixed tuple with all but one offset independently shifted by multiples of a slowly growing primorial. The [explicit cutoff](SLOW_CUTOFF.md) permits $\lfloor(\log\log x)^{1/3}\rfloor$. The two-point theorem above gives individual asymptotics outside an exceptional set in a long interval. Passing to a thinning progression needs an exceptional-set comparison, and general tuples have more free offsets. |
 | [Odd neighbors, (9)](../ODD_NEIGHBORS.md#5-many-gaps-on-the-logarithmic-scale) | A positive fraction of distinct even gaps with a restricted three-factor pair at $H\asymp\log X$. [Goldston, Pintz and Yıldırım, Theorem 1](https://arxiv.org/pdf/1103.3986#page=1) count occurrences of small consecutive prime gaps for every fixed positive multiple of $\log X$. Their statement counts occurrences, while (9) counts gap values and imposes factor bands. |
 | [Rough changes, (21)](../ROUGH_CHANGES.md#6-an-unconditional-alternative-using-only-neighboring-counts) | For each fixed even gap a shortage there forces either a marked excess or an excess in a weighted average at multiples of $W$. The lower bound proved here concerns all even gaps and supplies no upper error on that sparse progression. |
 | [Neighbor correlations, (1)–(2)](../NEIGHBOR_CORRELATIONS.md#1-statements) | Under Dirichlet GRH the paper argument concerns mean squares on primorial boxes with $\lceil(\log X)^\beta\rceil$ choices per moving offset, $\beta>2k+2$. That length is outside the stated polynomial range. This conditional argument is not used in the Lean theorem. |
@@ -271,7 +290,7 @@ alone gives no such quantitative bound.
 | Status | Inputs and conclusions |
 |---|---|
 | Proved in Lean | The transfer's PNT and Mertens limits, the two-dimensional certificate, both factor bounds, the averaged inequality, the divisor identity and the two implications from the named estimate. |
-| Separate Lean 4.32.2 build | Shifted Chen at the pinned revision, the singular series conversion and the squarefree prime–P₂ bound in `ChenPairs`. |
+| Separate Lean 4.32.2 build | Shifted Chen at the pinned revision, the singular series conversion and the squarefree prime–P₂ bound in `ChenPairs`. `ExplicitCutoff` proves the shared `Slow` estimate. `MeanSquare` proves the almost-all and quantitative pair theorems. |
 | Published comparisons | Chen as given by Halberstam (1), Goldston–Pintz–Yıldırım Theorem 1, Matomäki–Radziwiłł–Tao Theorem 1.3(i), Tao Theorem 1.2, Polymath8b Theorem 1.4(xii) and Heath-Brown Theorem 1. Merikoski Main Theorem 2 is cited by its arXiv version. None is needed as an axiom. |
 | Argued on paper | The comparison with cumulative Hardy–Littlewood, the complementary range estimate from PROPER_PRODUCTS, and the three legacy paper arguments on restricted neighbors, marked changes and GRH. Hughes is cited as a preprint only. |
 | Proposed and unproved | `SignedDivisorEstimate`. Its main missing input is cancellation for the large proper divisors at the actual shift two. No separate conjecture is added for a particular decomposition. |
