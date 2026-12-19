@@ -33,6 +33,23 @@ fixed pattern in terms of centered prime correlations and a criterion for
 twins in terms of the grid's diagonal zero fraction. The transfer has its
 own build and audit, outside the counts above.
 
+The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
+two unconditional theorems in that build. Every fixed admissible pair
+has arbitrarily large starts with both members squarefree products of
+at most **three** primes. A triangular average of prime counts over
+positive even gaps has lower limit at least $1-a$ in the stated
+normalization when $H=o(x)$ and $\log x/H\to a$.
+
+**Fixed gap two remains open.** The designated hypothesis is
+[`TupleTransfer.FixedGap.SignedDivisorEstimate`](transfer/TupleTransfer/SignedDivisors.lean).
+Lean proves that it would imply infinitely many twins. It keeps both
+the signed tail and the error on its complement, whose evaluation is
+argued on paper. None of the later range deletions is assumed in the
+Lean proof. The earlier conditional tests below are retained for
+reference. Further refinements using only least-factor bands or
+member counts are paused pending information about the parity of the
+unmarked factors at the actual shift.
+
 The [fixed-pattern results](transfer/WINDOWS.md) prove Mertens' product
 theorem and the equivalence between equation (16) with `c = (e^γ/2)^k`
 and Hardy–Littlewood for every admissible pattern. They give a quantitative
@@ -527,8 +544,10 @@ The [signed cofactor calculation](BALANCED_TRANSFER.md) uses Möbius
 inversion to combine neighbors with and without a prime above their
 square root. The short divisor sum cancels the previous main term.
 Equation (6) isolates two remaining sums. Removing one of them uses
-a proposed extension of a recent bilinear estimate. The bound needed
-for $V$ remains open.
+an **unproved** extension of Hughes, [arXiv:2612.15815v1,
+Theorem 28](https://arxiv.org/html/2612.15815v1#S8). The reduction to
+(9) is argued on paper. Retain the many-interval term unless the
+extension in (8) is proved. The bound needed for $V$ remains open.
 
 The [three- and four-factor comparison](SHORT_PAIRS.md) keeps
 both signs of the semiprime weight. It proves sharp slopes
@@ -541,6 +560,10 @@ The [common-divisor comparison](LONG_COFACTOR.md) retains
 $pq=hr\pm2$ on the prime and semiprime cofactor columns. It
 bounds their combined error after admitting specified composite
 $q$ and proves a lower bound for the overlap at the same $h$.
+The analytic estimates are argued on paper. At $X=10^8$ the
+[direct check of (1)](LONG_COFACTOR.md#direct-check-of-1) gives
+an absolute error of $0.22944670$. The asymptotic remainder has
+no explicit bound at this scale.
 
 The [least-factor calculation](LEAST_QUOTIENT.md) writes each
 composite quotient as $q=k\ell$ with $k$ its least prime factor.
@@ -1188,7 +1211,8 @@ gives cancellation when both Möbius arguments are at
 most $X^{0.532}$, even after taking absolute values of
 individual row sums. It also removes some unequal ranges
 using a small prime on one side. This calculation uses
-two estimates from a November 2026 preprint by Pascadi.
+Pascadi's November 2026 preprint [arXiv:2611.34917v1](https://arxiv.org/abs/2611.34917v1),
+Corollaries 4.10 and 1.4, as stated in the [input ledger](CENTRAL_DIVISORS.md#input-ledger).
 Lean checks finite sieve bounds and exponents. The
 analytic results are outside Lean. Cancellation for
 the remaining large divisors is open.
@@ -1523,6 +1547,13 @@ detail but the whole difficulty of the conjecture.
 | `checks/*.py` | | the numerical checks quoted below | |
 
 ## What is proved
+
+| Separate [TupleTransfer build](transfer/PAIR_RESULTS.md) | Lean |
+|---|---|
+| At most four prime factors per member of every admissible pair, counting multiplicity | `Lower.infinitelyMany_four_factors` |
+| At most three per member, both squarefree, with a quantitative lower bound | `Lower.Richert.count`, `Lower.Richert.infinitelyMany_three_factors` |
+| Unconditional lower bound averaged over short even gaps | `ShortGaps.finite`, `ShortGaps.lower` |
+| Conditional implication from the open signed divisor estimate to infinitely many twins | `FixedGap.exact_dyadic`, `FixedGap.twins` |
 
 | Paper | Statement | Lean |
 | --- | --- | --- |

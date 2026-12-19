@@ -7,7 +7,9 @@ from large_divisor import least_table
 from survival import primes_through
 
 
-def audit(x, extra=1, *, split=False):
+def audit(x, extra=1, *, split=False, reference=False):
+    if reference and (split or extra != 1):
+        raise ValueError("the reference uses the unmodified quotient cutoffs")
     if not 729 <= x <= 10**8 or not 1 <= extra <= isqrt(x):
         raise ValueError("use 729 <= X <= 10^8 and 1 <= extra <= sqrt(X)")
     ps = primes_through(isqrt(x))
@@ -23,6 +25,8 @@ def audit(x, extra=1, *, split=False):
     keys = len(ps)*(len(ps)-1)//2
     # Anchor quotient prime/composite, +/- anchor, r prime/semiprime, h.
     sums = np.zeros((2, 2, 2, keys))
+    counts = np.zeros((2, keys)) if reference else None
+    unweighted = np.zeros(2)
     direct, whole = np.zeros(2), np.zeros(2)
     bands = np.zeros(4)
 
@@ -75,7 +79,7 @@ def audit(x, extra=1, *, split=False):
             q = m//p
             pos = (p > y) & (p <= high)
             neg = (p > tiny) & (p <= z)
-            valid = (pos | neg) & (q > p)
+            valid = (pos | neg) & (q > (1 if reference else p))
             composite = least[q] != 0
             # At these X both asymptotic sifting thresholds are below 3.
             assert exp(L*0.5/12) < 3
@@ -97,6 +101,8 @@ def audit(x, extra=1, *, split=False):
         whole[:] += (anchor.sum(axis=1)*np.abs(projected)).sum(axis=1)
         terms = np.zeros(len(n))
         marks = np.zeros(len(n), dtype=int)
+        if reference:
+            unweighted[k] += (-1)**k*projected.sum()
         for i in range(len(factors)):
             for j in range(i+1, len(factors)):
                 a, b = factors[i], factors[j]
@@ -114,13 +120,15 @@ def audit(x, extra=1, *, split=False):
                     weight = 2*np.log(s)*np.log(r//s)/L**2
                 terms += ok*weight
                 key = ix[b[ok]]*(ix[b[ok]]-1)//2+ix[a[ok]]
+                if reference:
+                    np.add.at(counts[k], key, weight[ok])
                 for t in range(2):
                     for sign in range(2):
                         np.add.at(sums[t, sign, k], key, (anchor[t, sign]*weight)[ok])
         assert np.all(marks == 3)
         assert np.allclose(terms, (-1)**k*projected, atol=1e-12, rtol=0)
 
-    low = max(isqrt(x), y**3)
+    low = int(x/L**20) if reference else max(isqrt(x), y**3)
     for start in range(low+1+low%2, x+1, 200000):
         n = np.arange(start, min(start+200000, x+1), 2, dtype=np.int64)
         rem, factors = n.copy(), []
@@ -137,12 +145,22 @@ def audit(x, extra=1, *, split=False):
                     visit(n[use]+shift, n[use], [f[use] for f in factors]+[rem[use]])
 
     scale = 2*prod(p*(p-(1 if p == 2 else 2))/(p-1)**2 for p in ps)*x/L**2
+    if reference:
+        # 2 T_X, with C_2 rounded to the nearest binary64 value.
+        scale = 4*0.6601618158468696*x/L**2
     sums /= scale
     signed = sums[:, 0]-sums[:, 1]
     result = signed[:, 0]-signed[:, 1]
     assert np.allclose(result.sum(axis=1), direct/scale, rtol=0, atol=1e-10)
     assert np.allclose(sums.sum(axis=(1, 2, 3)), whole/scale, rtol=0, atol=1e-10)
     match = sums.min(axis=(1, 2)).sum(axis=1)
+    if reference:
+        assert np.allclose(counts.sum(axis=1), unweighted, rtol=1e-11, atol=1e-10)
+        n3, n4 = counts * (L/(2*x))
+        main = (0.295-1000/3501)*(n3-n4)
+        delta = result.sum(axis=0)-main
+        assert np.isclose(delta.sum(), direct.sum()/scale-main.sum(), atol=1e-10, rtol=0)
+        return n3.sum(), n4.sum(), main.sum(), delta.sum(), np.abs(delta).sum()
     if split:
         early, late, cut, all_q = bands/scale
         prime_q, composite_q = result.sum(axis=1)
@@ -157,15 +175,20 @@ if __name__ == "__main__":
     parser.add_argument("X", nargs="*", type=int)
     parser.add_argument("--extra", type=int, default=1,
                         help="additional diagnostic exclusion on composite q")
-    parser.add_argument("--split", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--split", action="store_true",
                         help="verify the least-factor split in LEAST_QUOTIENT.md")
+    modes.add_argument("--reference", action="store_true",
+                       help="compute the left side of LONG_COFACTOR.md (1)")
     args = parser.parse_args()
     for x in (729, 1024, 2500):
-        audit(x, split=args.split)
-    if args.split:
+        audit(x, split=args.split, reference=args.reference)
+    if args.reference:
+        print("X  N3  N4  M*N  signed_error  absolute_error_by_h")
+    elif args.split:
         print("X  prime_q  composite_q  early  late  sifted_at_5")
     else:
         print("X  prime_q  composite_q  common_prime  common_composite  absolute_by_h")
     for x in args.X:
-        values = audit(x, args.extra, split=args.split)
+        values = audit(x, args.extra, split=args.split, reference=args.reference)
         print(x, *(f"{v:.8f}" for v in values), flush=True)

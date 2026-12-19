@@ -80,7 +80,7 @@ export const FRONTS = [
   },
   {
     id: "mobius", region: "parity", name: "Möbius divisors near √X", short: "Möbius divisors", color: "#4fc98d",
-    blurb: "A cancellation problem with no prime indicator: four large factors with ce − ad = 2 and signs μ(d)μ(e). The notes give cancellation when the Möbius arguments stay below about X^0.53–X^0.655, using Deshouillers–Iwaniec and a November 2026 preprint by Pascadi; these analytic arguments are outside Lean, which checks the finite sieve bounds and exponents.",
+    blurb: "A cancellation problem with no prime indicator: four large factors with ce − ad = 2 and signs μ(d)μ(e). The notes give cancellation when the Möbius arguments stay below about X^0.53–X^0.655, using Deshouillers–Iwaniec and a November 2026 preprint by Pascadi; these analytic arguments are outside Lean, which checks the finite sieve bounds and exponents. Lean now states the remaining estimate as the project's single designated fixed-gap hypothesis, SignedDivisorEstimate, and proves that it implies infinitely many twins; the hypothesis also carries the error on the complementary divisor ranges, whose evaluation is argued on paper.",
     notes: ["PROPER_PRODUCTS", "CENTRAL_DIVISORS", "ROUGH_INVERSE", "SPLIT_DIVISORS", "CENTERED_DIVISORS", "QUARTER_FACTORS", "DOMINANT_DIVISOR", "TWO_COMPOSITE_DIVISORS", "INTEGER_MARKS"],
   },
   {
@@ -100,8 +100,8 @@ export const FRONTS = [
   },
   {
     id: "flow", region: "parity", name: "Correlation flow and least factors", short: "Correlation flow", color: "#3ff0b4",
-    blurb: "Follows the twin correlation through the bitstring sieve prime by prime: the starts lost at each prime are shorter intervals of the old bitstring, translated and multiplied by the inverse of that prime. Averaging over all multipliers gives a reference term of about 0.965 on the Hardy–Littlewood scale. Keeping the actual inverses through the sixth root and summing at the largest preceding prime bound the limsup of the projected signed excess for twins by 0.355101. What is left moves to the least prime factors of both neighbors at distance two, then to semiprime and three-prime neighbors beyond the fifth root; each step narrows a signed remainder, but each sufficient test remains open. Comparing terms with three and four prime factors gives sharp slopes 2/3 and 3/4 for their two local weights and bounds the upper error of grouping the closest pair of factors by 0.003491 + o(1); the grouped sum and the terms with five or more factors still need a joint estimate. Keeping the common long divisor fixed and admitting specified composite quotients bounds the combined error of the two cofactors by 0.000000054 + o(1); the signed excess on those composite quotients remains open. The analytic estimates are argued in the notes; Lean checks the finite steps.",
-    notes: ["CORRELATION_FLOW", "INVERSE_PROJECTION", "LARGEST_PRIME", "SIMULTANEOUS_FACTORS", "FIFTH_ROOT", "SEMIPRIME_PAIRING", "COFACTOR_OVERLAP", "PRIME_TRIPLE", "LARGE_DIVISOR", "BALANCED_TRANSFER", "SHORT_PAIRS", "LONG_COFACTOR"],
+    blurb: "Follows the twin correlation through the bitstring sieve prime by prime: the starts lost at each prime are shorter intervals of the old bitstring, translated and multiplied by the inverse of that prime. Averaging over all multipliers gives a reference term of about 0.965 on the Hardy–Littlewood scale. Keeping the actual inverses through the sixth root and summing at the largest preceding prime bound the limsup of the projected signed excess for twins by 0.355101. What is left moves to the least prime factors of both neighbors at distance two, then to semiprime and three-prime neighbors beyond the fifth root; each step narrows a signed remainder, but each sufficient test remains open. Comparing terms with three and four prime factors gives sharp slopes 2/3 and 3/4 for their two local weights and bounds the upper error of grouping the closest pair of factors by 0.003491 + o(1); the grouped sum and the terms with five or more factors still need a joint estimate. Keeping the common long divisor fixed and admitting specified composite quotients bounds the combined error of the two cofactors by 0.000000054 + o(1); splitting those quotients at their least prime factor bounds the signed excess of that comparison below by −0.63614 − o(1), and the stronger estimate needed remains open. Refinements that use only least-factor bands or member counts are now paused, pending information on the parity of the unmarked factors at the actual shift. The analytic estimates are argued in the notes; Lean checks the finite steps.",
+    notes: ["CORRELATION_FLOW", "INVERSE_PROJECTION", "LARGEST_PRIME", "SIMULTANEOUS_FACTORS", "FIFTH_ROOT", "SEMIPRIME_PAIRING", "COFACTOR_OVERLAP", "PRIME_TRIPLE", "LARGE_DIVISOR", "BALANCED_TRANSFER", "SHORT_PAIRS", "LONG_COFACTOR", "LEAST_QUOTIENT"],
   },
   {
     id: "averages", region: "transfer", name: "Averages, windows and Mertens", short: "Averages and windows", color: "#ff6f8e",
@@ -134,6 +134,11 @@ export const FRONTS = [
     notes: ["transfer/SIGNED", "transfer/REFLECTION", "transfer/SHARING", "transfer/MARGINALS"],
   },
   {
+    id: "pairs", region: "transfer", name: "Almost-prime pairs and short averages", short: "Almost primes", color: "#ff4fa3",
+    blurb: "Unconditional theorems proved entirely in Lean. For every admissible pair, the fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. Chen's theorem already gives stronger factor counts; the note claims no record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
+    notes: ["transfer/PAIR_RESULTS"],
+  },
+  {
     // A study that none of the fronts above names, and that links to none of their studies.
     id: "new", region: "new", name: "New studies", short: "New studies", color: "#e9eef7",
     blurb: "Studies written after the fronts of this page were grouped, which do not link to a grouped study. They are placed by their imports.",
@@ -159,6 +164,9 @@ export const LANDMARKS = [
   ["TupleTransfer.PairLower", "pair_fifth", "≥ 12% of the prediction survives at x^(1/5)"],
   ["TupleTransfer.PowerGain", "power_gain", "Conditioning on two primes gains ≥ R/1400 for pairs"],
   ["TupleTransfer.SignedTail", "tail_90", "Signed tail above x^(9/10): at most 2.64% of the survivors"],
+  ["TupleTransfer.RichertPairs", "infinitelyMany_three_factors", "Every admissible pair: infinitely often two squarefree products of ≤ 3 primes"],
+  ["TupleTransfer.ShortGaps", "lower", "Prime pairs averaged over short even gaps: lower limit ≥ 1 − a"],
+  ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];
 // The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").
 export const LADDER = [

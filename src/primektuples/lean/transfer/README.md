@@ -9,9 +9,25 @@ singleton. For general $H$ it holds after averaging independent shifts of
 all but one offset, while preserving the original residues at every small
 prime. The cutoff is common to all fixed patterns.
 
+The [almost-prime and short-average theorems](PAIR_RESULTS.md) are
+unconditional. For **every admissible pair** both members are
+simultaneously squarefree products of at most three primes for
+arbitrarily large starts. The proof first gives four factors at
+the strict fifth root, then uses Richert weights at the eighth root.
+For actual primes a triangular mean over positive even gaps below
+$H=o(x)$ has lower limit at least $1-a$ when $\log x/H\to a$,
+in units of $x/\log^2 x$.
+
 **Open.** For a fixed admissible pattern with $k\ge2$ the desired limit is
 $N_H(x)\to S_H$. The mean below does not control its all-zero term. The
 pair result makes that limitation particularly clear.
+
+The single designated fixed-gap hypothesis
+[`FixedGap.SignedDivisorEstimate`](TupleTransfer/SignedDivisors.lean)
+includes the unformalized complementary range estimate. Its implication
+for twins is proved in Lean. The hypothesis itself remains open.
+The [input ledger](PAIR_RESULTS.md#input-ledger-and-finite-checks)
+distinguishes the formal results from the arguments on paper.
 
 The follow-up [fixed-pattern results](WINDOWS.md) prove the exact equivalence
 with the cumulative window hypothesis and give a quantitative bound on
@@ -263,3 +279,5 @@ The build can replay three `sorry` warnings from unrelated declarations
 in `PrimeNumberTheoremAnd.Wiener`. [The audit](TupleTransfer.lean) checks
 transitive dependencies for the transfer, including private proofs,
 and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
+The verified build reports **1,385 theorem declarations**, including
+equation lemmas. This count is separate from the main sieve audit.

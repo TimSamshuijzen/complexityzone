@@ -423,6 +423,32 @@ opposite signs. The comparison required in (3) remains open.
 
 ## 6. Verification
 
+### Direct check of (1)
+
+The quantity bounded in (1) is the sum of absolute errors **after**
+subtracting $MN_h$ separately at every $h$. The option
+`--reference` in [the check](checks/long_cofactor.py) uses the lower
+endpoint $X/L^{20}$, both orientations and every prescribed $p\mid m$
+with $q>1$. It imposes no extra $p<q$ restriction at these finite $X$.
+It computes $N_{h,j}$ without an anchor test and uses
+[$C_2$ rounded to 0.6601618158468696](https://mathworld.wolfram.com/TwinPrimesConstant.html).
+For $X\le10^8$ the sifting thresholds on odd $q$ are below 3.
+Write $\Delta_h=D_h+C_h-MN_h$.
+
+| $X$ | $\sum N_{h,3}$ | $\sum N_{h,4}$ | $M\sum N_h$ | $\sum\Delta_h$ | $\sum\lvert\Delta_h\rvert$ |
+|---:|---:|---:|---:|---:|---:|
+| $10^6$ | 0.27179667 | 0.05957367 | 0.00198796 | 0.18381753 | 0.19112691 |
+| $10^7$ | 0.31072178 | 0.08272355 | 0.00213573 | 0.18919022 | 0.20925556 |
+| $10^8$ | 0.33917354 | 0.10371953 | 0.00220557 | 0.19624167 | 0.22944670 |
+
+These errors are much larger than $0.000000054$. The $o(1)$ in (1)
+has no effective size here. These data check the normalization and the
+two independent ways of accumulating the signed sum. They give no
+numerical support for a small finite error. The analytic estimate
+remains an argument on paper.
+
+### Other checks
+
 [LongCofactor.lean](BitstringSieve/LongCofactor.lean) checks the
 long-divisor interval, the split of the quotient indicator, the
 prime centering, the signed and absolute comparisons, the bound
@@ -459,6 +485,7 @@ identities only. The additional $o(1)$ in (1) has no explicit rate at these cuto
 
 ~~~sh
 python checks/long_cofactor_bound.py
+python checks/long_cofactor.py --reference 1000000 10000000 100000000
 python checks/long_cofactor.py 1000000 10000000 100000000
 python checks/long_cofactor.py --extra 7 1000000 10000000 100000000
 ~~~

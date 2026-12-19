@@ -17,6 +17,23 @@ identifies a smaller family on which to look for the outstanding estimate.
 * Section 7 states the remaining signed inequality and gives direct checks.
   The analytic estimates here are outside Lean.
 
+## Input ledger
+
+* **Proved in Lean.** The finite identities and inequalities listed
+  under [Checks](#checks). The analytic estimates are outside Lean.
+* **External results.** Sections 4–6 cite Fouvry–Radziwiłł,
+  Corollary 1.1(iii), and [Hughes, arXiv:2612.15815v1,
+  Theorem 28](https://arxiv.org/html/2612.15815v1#S8) and Lemmas
+  30, 32 and 34. Hughes is a preprint. Theorem 28 requires both
+  lengths at least $x^{1/6}$ and uses the paper's $U=x^{1/5}$.
+* **Argued in this note.** The reductions through (6) and (9),
+  including the treatment of the complementary divisor ranges.
+* **Proposed and unproved.** Equation (8) needs lengths down to
+  $x^{0.115}$ and $U=x^{0.12}$. The parameter changes below have
+  not been independently established. Retain $16\Pi_{\rm many}$ in
+  (9) in every application without that extension. Even granting
+  the extension, the remaining signed inequality (10) is open.
+
 ## 1. Invert on the cofactor
 
 Use the [oriented pairs and weights](LARGE_DIVISOR.md#1-why-the-two-semiprime-ranges-matter)

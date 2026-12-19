@@ -28,6 +28,51 @@ and 1.4 as stated. I have not independently verified
 the spectral estimates in that paper. The applications
 below are mathematical arguments outside Lean.
 
+## Input ledger
+
+* **Proved in Lean.** The finite exponent and sieve inequalities
+  in [CentralDivisors](BitstringSieve/CentralDivisors.lean) and the
+  [exact dyadic identity](transfer/TupleTransfer/SignedDivisors.lean).
+* **External preprint.** [Pascadi, arXiv:2611.34917v1](https://arxiv.org/abs/2611.34917v1),
+  25 November 2026. The two precise inputs are recorded below.
+  Their use does not certify their proofs.
+* **Argued in this note.** The transfers to (2)–(4) and the range
+  deletions, using the paper estimates cited in the corresponding sections.
+* **Proposed and unproved.** The surviving signed correlation in (1).
+  [The designated hypothesis](transfer/PAIR_RESULTS.md#3-one-open-estimate-for-gap-two)
+  keeps the full $0.49$ tail and the complementary error explicit.
+
+For Corollary 4.10 take arbitrary complex sequences of lengths $N,N,A$
+with positive integer lengths. At $\theta=7/64$ the absolute value of
+$\sum_{m,n\le N,(m,n)=1}\sum_{a\le A}\alpha_m\beta_n\nu_a
+\mathrm e(a\bar m/n)$ is bounded by the product of their Euclidean
+norms times
+$$
+ N^{1+o(1)}\sqrt A\left(
+ N^{-1/12}A^{-1/3}+N^{-25/286}A^{-79/286}
+ +N^{-3/28}A^{-79/700}+\sqrt A/N\right)
+$$
+up to an absolute factor. Section 2.2 weakens the last term.
+
+For Corollary 1.4 let $M,N\ge2$, $MN/2\le x\le4MN$,
+$\exp((\log x)^\epsilon)\le N$, $1\le|a|\le x^{175/389}$,
+$1\le Q\le x^{207/389-\epsilon}N^{-468/389}$ and $a$ integral.
+On $m\sim M,n\sim N$ assume $|\alpha_m|\le\tau_k(m)$,
+$|\beta_n|\le\tau_k(n)$ for fixed $k\ge1$. Write $\sum^*$ for
+these two dyadic restrictions and $x<mn\le2x$. Then for every $B>0$
+$$
+ \sum_{\substack{q\sim Q\\(q,a)=1}}
+ \left|\sum^*_{mn\equiv a\bmod q}\alpha_m\beta_n
+ -\frac1{\varphi(q)}\sum^*_{(mn,q)=1}\alpha_m\beta_n\right|
+ \ll_{k,\epsilon,B} x(\log x)^{-B}.
+$$
+Here the short sequence must satisfy the paper's Section 5.2
+Siegel–Walfisz condition. For some fixed $k_0\ge1$, every $B>0$,
+$y\ge2$, $s\ge1$ and $1\le|b|<r$, $(b,r)=1$, the discrepancy between
+the sum of $\beta_n$ on $n\sim y$, $n\equiv b\bmod r$, $(n,s)=1$
+and $1/\varphi(r)$ times the sum on $n\sim y$, $(n,rs)=1$ is
+$O_B(\tau_{k_0}(s)y(\log y)^{-B})$.
+
 ## 1. The reduced sum
 
 Put $L=\log X$, $Y=X^{1/s}$ and fix $r=0.49$. Use

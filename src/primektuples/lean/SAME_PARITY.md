@@ -541,6 +541,17 @@ For any $X=q^B$ with $B\to\infty$ and $B/\eta\to0$, the
 conditions of Section 3 hold. In particular one may take
 $B=\sqrt\eta$.
 
+There is already a conditional prime-pair theorem under this zero
+hypothesis. [Heath-Brown, *Prime twins and Siegel zeros* (1983),
+Theorem 1, as stated by Tao and Teräväinen in Theorem 1.5(i)](https://arxiv.org/pdf/2109.06291#page=3)
+gives the mean of $\Lambda(n+h_1)\Lambda(n+h_2)$ through $x$ for
+distinct fixed shifts, with main term the singular series and error
+$O(1/\log\log\eta)$ uniformly on $q^{250}\le x\le q^{300}$.
+Taking shifts 1 and 3 along zeros of unbounded quality gives infinitely
+many twins. Proper prime powers cost $O(\sqrt x\log^3 x)$ before
+division by $x$. This comparison does not extend that particular
+range to $B\to\infty$ or count the two composite populations in (15).
+
 Use [Tao and Teräväinen, Proposition 3.5, (3.22)](https://arxiv.org/pdf/2109.06291#page=17)
 with its parameter $\varepsilon=1$. The band defining
 $D_\chi$ lies above $q$, so $D_\chi\ll B/\eta=o(1)$.

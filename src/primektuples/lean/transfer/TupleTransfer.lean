@@ -15,6 +15,9 @@ import TupleTransfer.SixPenalty
 import TupleTransfer.SharedTest
 import TupleTransfer.QuotientSweep
 import TupleTransfer.MarginBonus
+import TupleTransfer.RichertPairs
+import TupleTransfer.ShortGaps
+import TupleTransfer.SignedDivisors
 
 /-!
 # Transfer from Multisets to BitstringSieve
@@ -64,6 +67,17 @@ run_cmd do
 #print axioms TupleTransfer.Lower.PairTable.certificate
 #print axioms TupleTransfer.Lower.pair_lower
 #print axioms TupleTransfer.Lower.pair_fifth
+#print axioms TupleTransfer.Lower.strictFifth_depth
+#print axioms TupleTransfer.Lower.prediction_grows
+#print axioms TupleTransfer.Lower.almost_lower
+#print axioms TupleTransfer.Lower.infinitelyMany_four_factors
+#print axioms TupleTransfer.Lower.Richert.count
+#print axioms TupleTransfer.Lower.Richert.infinitelyMany_three_factors
+#print axioms TupleTransfer.ShortGaps.finite
+#print axioms TupleTransfer.ShortGaps.lower
+#print axioms TupleTransfer.FixedGap.exact_dyadic
+#print axioms TupleTransfer.FixedGap.dyadic_estimate
+#print axioms TupleTransfer.FixedGap.twins
 #print axioms TupleTransfer.Lower.twins_lower
 #print axioms TupleTransfer.Lower.pair_loss
 #print axioms TupleTransfer.Lower.pairs_of_nearRoot
