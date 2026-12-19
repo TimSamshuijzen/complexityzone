@@ -367,6 +367,11 @@ The endpoint row sum and $N_{AQ}$ are also unchanged. This
 explains why the local overlap lower bound has not eliminated
 the original obstruction.
 
+The [prime and three-prime comparison](PRIME_TRIPLE.md)
+combines $N_{PT}$ and $N_{AT}$ by expanding the prime row.
+It gives $V+\tau_X\le 3.68398+o(1)$ and isolates the
+contribution of larger divisors on the same $A$ row.
+
 ## 5. Verification
 
 [The Lean file](BitstringSieve/CofactorOverlap.lean) checks the

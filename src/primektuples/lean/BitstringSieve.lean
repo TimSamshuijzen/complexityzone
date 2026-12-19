@@ -148,4 +148,5 @@ import BitstringSieve.SimultaneousFactors
 import BitstringSieve.FifthRoot
 import BitstringSieve.SemiprimePairing
 import BitstringSieve.CofactorOverlap
+import BitstringSieve.PrimeTriple
 import BitstringSieve.Audit

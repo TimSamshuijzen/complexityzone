@@ -132,6 +132,7 @@ import BitstringSieve.SimultaneousFactors
 import BitstringSieve.FifthRoot
 import BitstringSieve.SemiprimePairing
 import BitstringSieve.CofactorOverlap
+import BitstringSieve.PrimeTriple
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2194,3 +2195,17 @@ run_cmd do
 #print axioms BitstringSieve.CofactorOverlap.regroup
 #print axioms BitstringSieve.CofactorOverlap.upper
 #print axioms BitstringSieve.CofactorOverlap.test
+
+#print axioms BitstringSieve.PrimeTriple.triple_marks
+#print axioms BitstringSieve.PrimeTriple.four_marks
+#print axioms BitstringSieve.PrimeTriple.extra_nonneg
+#print axioms BitstringSieve.PrimeTriple.reversal
+#print axioms BitstringSieve.PrimeTriple.sum_reversal
+#print axioms BitstringSieve.PrimeTriple.regroup
+#print axioms BitstringSieve.PrimeTriple.mixed_lower
+#print axioms BitstringSieve.PrimeTriple.correction
+#print axioms BitstringSieve.PrimeTriple.upper
+#print axioms BitstringSieve.PrimeTriple.transfer
+#print axioms BitstringSieve.PrimeTriple.single_charge
+#print axioms BitstringSieve.PrimeTriple.adjusted
+#print axioms BitstringSieve.PrimeTriple.adjusted_transfer
