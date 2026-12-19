@@ -472,3 +472,9 @@ one must distinguish a prime cofactor from a semiprime cofactor
 without losing the weight of $m=hr\mp2$. Lengths five and above
 also need their own signed estimate. Their total has not been
 discarded in (1) or (2).
+
+The [next comparison](LONG_COFACTOR.md) keeps the common divisor
+$h$ fixed inside the absolute value. It enlarges the anchor row
+to include explicitly restricted composite quotients, proves
+a lower bound for overlap there and identifies the remaining
+signed difference.

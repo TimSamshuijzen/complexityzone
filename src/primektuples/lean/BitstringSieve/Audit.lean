@@ -136,6 +136,7 @@ import BitstringSieve.PrimeTriple
 import BitstringSieve.LargeDivisor
 import BitstringSieve.BalancedTransfer
 import BitstringSieve.ShortPairs
+import BitstringSieve.LongCofactor
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2259,3 +2260,17 @@ run_cmd do
 #print axioms BitstringSieve.ShortPairs.collapse_four
 #print axioms BitstringSieve.ShortPairs.signed_loss
 #print axioms BitstringSieve.ShortPairs.grouped_test
+
+#print axioms BitstringSieve.LongCofactor.long_range
+#print axioms BitstringSieve.LongCofactor.quotient_large
+#print axioms BitstringSieve.LongCofactor.split_indicator
+#print axioms BitstringSieve.LongCofactor.separate
+#print axioms BitstringSieve.LongCofactor.prime_center
+#print axioms BitstringSieve.LongCofactor.triple_residual
+#print axioms BitstringSieve.LongCofactor.triple_range
+#print axioms BitstringSieve.LongCofactor.calibrate
+#print axioms BitstringSieve.LongCofactor.at_h
+#print axioms BitstringSieve.LongCofactor.common_h_sum
+#print axioms BitstringSieve.LongCofactor.sieve_error
+#print axioms BitstringSieve.LongCofactor.comparison
+#print axioms BitstringSieve.LongCofactor.test

@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2650 |
-| Proved completely (no `sorry`) | 2650 |
+| Theorems in the project | 2663 |
+| Proved completely (no `sorry`) | 2663 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -536,6 +536,12 @@ $2/3$ and $3/4$ for the two local contributions and bounds the
 upper error from grouping the closest pair of the three smaller
 factors by $0.003491+o(1)$. The grouped sum and the contribution
 from five or more factors still need a joint estimate.
+
+The [common-divisor comparison](LONG_COFACTOR.md) retains
+$pq=hr\pm2$ on the prime and semiprime cofactor columns. It
+bounds their combined error after admitting specified composite
+$q$ and proves a lower bound for the overlap at the same $h$.
+The signed excess on those composite quotients remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
