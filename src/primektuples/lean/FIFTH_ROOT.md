@@ -428,6 +428,13 @@ both least factors at least $X^{1/(1+e)}$ in favor of the
 mixed pairs with a prime? Any use of that block must control
 the complementary terms of (8) too.
 
+[The pairing analysis](SEMIPRIME_PAIRING.md) shows that the
+change in (10) would require a compensating excess outside the
+fifth-root sample. It gives an exact signed correlation carrying
+the change, and proves a conditional upper bound of 1.3924 on
+the second expression in (8) under a progression estimate that
+also separates even and odd factor counts.
+
 ## 7. Verification
 
 [The bounds script](checks/fifth_root_bound.py) uses the delayed

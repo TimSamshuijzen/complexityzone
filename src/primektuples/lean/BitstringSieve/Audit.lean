@@ -130,6 +130,7 @@ import BitstringSieve.InverseProjection
 import BitstringSieve.LargestPrime
 import BitstringSieve.SimultaneousFactors
 import BitstringSieve.FifthRoot
+import BitstringSieve.SemiprimePairing
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2173,3 +2174,13 @@ run_cmd do
 #print axioms BitstringSieve.FifthRoot.comparison
 #print axioms BitstringSieve.FifthRoot.short_test
 #print axioms BitstringSieve.FifthRoot.diagnostic
+
+#print axioms BitstringSieve.SemiprimePairing.even_lengths
+#print axioms BitstringSieve.SemiprimePairing.wrong_sign
+#print axioms BitstringSieve.SemiprimePairing.reverse_charge
+#print axioms BitstringSieve.SemiprimePairing.block_bound
+#print axioms BitstringSieve.SemiprimePairing.decomposition
+#print axioms BitstringSieve.SemiprimePairing.allowance
+#print axioms BitstringSieve.SemiprimePairing.comparison
+#print axioms BitstringSieve.SemiprimePairing.level_test
+#print axioms BitstringSieve.SemiprimePairing.swap

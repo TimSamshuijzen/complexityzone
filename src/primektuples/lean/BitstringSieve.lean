@@ -146,4 +146,5 @@ import BitstringSieve.InverseProjection
 import BitstringSieve.LargestPrime
 import BitstringSieve.SimultaneousFactors
 import BitstringSieve.FifthRoot
+import BitstringSieve.SemiprimePairing
 import BitstringSieve.Audit

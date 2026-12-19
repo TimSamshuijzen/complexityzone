@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2542 |
-| Proved completely (no `sorry`) | 2542 |
+| Theorems in the project | 2552 |
+| Proved completely (no `sorry`) | 2552 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -490,6 +490,14 @@ sufficient test needs double-composite terms only for a semiprime
 beside another semiprime or a product of three primes. This test and
 the earlier 1.0535 bound remain open. The note explains why the
 earlier bound conflicts with two standard predictions taken together.
+
+[Neighboring semiprimes](SEMIPRIME_PAIRING.md) shows that the
+proposed change of pairing would require a normalized excess of
+at least 1.1172 in a count outside the fifth-root sample. A signed
+correlation on two- and three-factor anchors measures the change
+exactly. A stronger, unproved progression estimate separating
+even and odd factor counts would give 1.3924 for the 1.405 test.
+The unconditional bound on that test remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
