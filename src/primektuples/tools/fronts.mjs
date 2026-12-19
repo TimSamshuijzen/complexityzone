@@ -23,6 +23,7 @@ export const REGIONS = [
   { id: "parity", name: "Parity and Möbius" },
   { id: "transfer", name: "The transfer" },
   { id: "chen", name: "Chen's theorem" },
+  { id: "gaps", name: "Bounded gaps" },
   { id: "new", name: "Not yet grouped" },
 ];
 export const FRONTS = [
@@ -150,6 +151,16 @@ export const FRONTS = [
     notes: ["chen/MARKS"],
   },
   {
+    id: "chencover", region: "chen", name: "Coverage by the larger prime divisors at gap two", short: "Coverage", color: "#e8b8ff",
+    blurb: "Unconditional results at gap two. Among the unmarked survivors, those with a composite neighbour fall into disjoint progressions, one for each prime x^(1/3) < q ≤ √x, and then p + 2 = qr with a prime r > q. Sieving the prime quotient r instead of p bounds every progression with one uniform estimate, so the moduli q above x^a(x) contribute o(x/log²x) whenever a(x) → 1/2. For all large x, at least 0.003·C₂x/log²x primes p with n = p + 2 ≤ x have n prime or n = qr with primes q < r and n^(1/10) < q ≤ n^(49/100), so such p occur beyond every bound. These bounds still allow every such n to be composite. Lean proves that the progressions eventually cover all unmarked survivors exactly if and only if there are finitely many twin primes; proving strict inequality for arbitrarily large cutoffs remains open.",
+    notes: ["chen/COVERAGE"],
+  },
+  {
+    id: "gaps", region: "gaps", name: "Two primes in every admissible 50-tuple", short: "50-tuples", color: "#a8e6ff",
+    blurb: "A separate package on Lean 4.33.1 imports PrimeGapsLib, a Lean proof of the 50-tuple theorem of Polymath8b that uses a Bombieri–Vinogradov theorem also proved in Lean, and applies it to the project's own definitions. Every admissible pattern with at least 50 offsets has arbitrarily large translates in which at least two members are prime. One fixed pair {a, b} of the pattern is then prime together infinitely often, and it satisfies the paper's WindowSupply. Applied to the multiples of a reference 50-tuple of diameter 246, this gives for every D ≥ 1 a difference among 2D, 4D, …, 246D that occurs between primes infinitely often, with other primes possibly in between. So some difference d ≤ 246 recurs, and the recurring differences have lower density at least 1/30258. The theorem does not say which pair, so twins and every fixed pattern remain open.",
+    notes: ["gaps/README"],
+  },
+  {
     // A study that none of the fronts above names, and that links to none of their studies.
     id: "new", region: "new", name: "New studies", short: "New studies", color: "#e9eef7",
     blurb: "Studies written after the fronts of this page were grouped, which do not link to a grouped study. They are placed by their imports.",
@@ -177,6 +188,9 @@ export const LANDMARKS = [
   ["TupleTransfer.SignedTail", "tail_90", "Signed tail above x^(9/10): at most 2.64% of the survivors"],
   ["ChenPairs.Results", "infinitelyMany", "Every admissible pair: a prime beside a prime or a product of two distinct primes, infinitely often"],
   ["ChenPairs.Weighted", "starts_lower", "Pairs {0, h}: at least 0.3353·𝔖·x/log²x starts with a prime beside a prime or two distinct primes"],
+  ["ChenPairs.Coverage", "eventual_cover_iff", "Gap two: the progressions eventually cover the unmarked survivors ⇔ finitely many twins"],
+  ["TupleGaps.Results", "some_pair", "Every admissible pattern of ≥ 50 offsets: some fixed pair is prime together infinitely often"],
+  ["TupleGaps.Results", "some_gap", "Some difference d ≤ 246 occurs between primes infinitely often"],
   ["TupleTransfer.RichertPairs", "infinitelyMany_three_factors", "Every admissible pair: infinitely often two squarefree products of ≤ 3 primes"],
   ["TupleTransfer.ShortGaps", "lower", "Prime pairs averaged over short even gaps: lower limit ≥ 1 − a"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
@@ -188,7 +202,7 @@ export const LADDER = [
   ["AverageWindowRatio", "Summed over the first N windows: actual / expected → c", "equiv", "⇔ Hardy–Littlewood", "The Hypothesis of the paper, eq. (16). Proved for singletons at e^γ/2; equivalent to Hardy–Littlewood at (e^γ/2)^k."],
   ["WindowLowerBound", "Infinitely many windows hold ≥ c · A_{k,p_n} candidate tuples", "open", "open", "Open for k ≥ 2."],
   ["WindowSupply", "Infinitely many windows hold a candidate tuple", "equiv", "⇔ next line", "Equivalent to infinitely many prime tuples (windowSupply_iff)."],
-  ["InfinitelyManyPrimeTuples", "Infinitely many prime tuples with pattern H", "open", "open", "For {0, 2} this is the twin prime conjecture. Most sufficient criteria in the transfer conclude this."],
+  ["InfinitelyManyPrimeTuples", "Infinitely many prime tuples with pattern H", "open", "open", "For {0, 2} this is the twin prime conjecture. Most sufficient criteria in the transfer conclude this. The 50-tuple package proves it for some pair inside every admissible pattern with at least 50 offsets, without naming the pair."],
   ["HardyLittlewood", "π_H(x) ~ 𝔖(H) · x / (log x)^k", "proved", "k = 1 proved", "Proved for singletons in the transfer. Open for every fixed admissible pattern with k ≥ 2."],
 ];
 
@@ -239,6 +253,7 @@ export function snapshot() {
     ["BitstringSieve", ""],
     ["TupleTransfer", "transfer"],
     ["ChenPairs", "chen"],
+    ["TupleGaps", "gaps"],
   ]) {
     const folder = join(ROOT, base, pkg);
     for (const f of readdirSync(folder)
@@ -260,7 +275,7 @@ export function snapshot() {
   }
 
   const notes = [];
-  for (const base of ["", "transfer", "chen"]) {
+  for (const base of ["", "transfer", "chen", "gaps"]) {
     for (const f of readdirSync(join(ROOT, base))
       .filter((f) => f.endsWith(".md"))
       .sort()) {
@@ -273,7 +288,7 @@ export function snapshot() {
         if (!t.startsWith("..")) links.add(t.slice(0, -3));
       }
       const lean = new Set();
-      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
       notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
     }
   }
@@ -348,7 +363,7 @@ export function assignFronts(D) {
   // Primary note of each module: the note named like it, else the note its header cites,
   // else the earliest study that links to it.
   nodes.forEach((n) => {
-    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" ? "chen/" : "";
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
     const header = n.m.notes.filter((x) => noteById.has(x));
     const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
     const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));
