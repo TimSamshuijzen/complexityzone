@@ -7,7 +7,7 @@ from large_divisor import least_table
 from survival import primes_through
 
 
-def audit(x, extra=1):
+def audit(x, extra=1, *, split=False):
     if not 729 <= x <= 10**8 or not 1 <= extra <= isqrt(x):
         raise ValueError("use 729 <= X <= 10^8 and 1 <= extra <= sqrt(X)")
     ps = primes_through(isqrt(x))
@@ -24,6 +24,42 @@ def audit(x, extra=1):
     # Anchor quotient prime/composite, +/- anchor, r prime/semiprime, h.
     sums = np.zeros((2, 2, 2, keys))
     direct, whole = np.zeros(2), np.zeros(2)
+    bands = np.zeros(4)
+
+    def split_at_five(m, p, q, weight):
+        # Reconstruct the surviving k by removing divisors with a smaller
+        # prime on ell. X^(1/24) is below 3 on this test range.
+        assert x < 3**24 and np.all(p*q == m)
+        rest = q.copy()
+        found = np.zeros_like(q)
+        while np.any(rest > 1):
+            k = np.where(least[rest] == 0, rest, least[rest])
+            ell = q//k
+            test = (k > 1) & (ell > 1)
+            assert np.all(p*k*ell == m)
+            first = np.where(least[ell] == 0, ell, least[ell])
+            holes = test & (first < k)
+            take = test & ~holes
+            assert np.all(k[take] <= ell[take])
+            assert np.all(found[take] == 0)
+            found[take] = k[take]
+            rest //= k
+            while True:
+                again = (k > 1) & (rest % k == 0)
+                if not again.any():
+                    break
+                rest[again] //= k[again]
+        assert np.array_equal(found, least[q])
+        # k >= 11 implies k^5 > sqrt(X) on the entire test range.
+        early = (found > 0) & (p*np.minimum(found, 11)**5 <= isqrt(x))
+        late = (found > 0) & ~early
+        bands[0] += weight[early].sum()
+        bands[1] += weight[late].sum()
+        least_q = np.where(least[q] == 0, q, least[q])
+        passed = np.minimum(least_q, 11)**5 > isqrt(x)//p
+        assert np.array_equal(passed, ~early)
+        bands[2] += weight[passed].sum()
+        bands[3] += weight.sum()
 
     def visit(m, n, factors):
         if not len(n):
@@ -45,6 +81,9 @@ def audit(x, extra=1):
             assert exp(L*0.5/12) < 3
             valid &= ~composite | (least[q] > extra)
             wt = valid*np.log(p)*np.log(q)/L**2
+            if split:
+                signed = wt*projected*np.where(pos, 1, -1)
+                split_at_five(m[valid], p[valid], q[valid], signed[valid])
             for j, mask in enumerate((pos, neg)):
                 anchor[0, j] += wt*mask*~composite
                 anchor[1, j] += wt*mask*composite
@@ -104,6 +143,12 @@ def audit(x, extra=1):
     assert np.allclose(result.sum(axis=1), direct/scale, rtol=0, atol=1e-10)
     assert np.allclose(sums.sum(axis=(1, 2, 3)), whole/scale, rtol=0, atol=1e-10)
     match = sums.min(axis=(1, 2)).sum(axis=1)
+    if split:
+        early, late, cut, all_q = bands/scale
+        prime_q, composite_q = result.sum(axis=1)
+        assert np.allclose([early+late, all_q-cut, cut-prime_q],
+                           [composite_q, early, late], atol=1e-10, rtol=0)
+        return prime_q, composite_q, early, late, cut
     return (*result.sum(axis=1), *match, np.abs(result.sum(axis=0)).sum())
 
 
@@ -112,9 +157,15 @@ if __name__ == "__main__":
     parser.add_argument("X", nargs="*", type=int)
     parser.add_argument("--extra", type=int, default=1,
                         help="additional diagnostic exclusion on composite q")
+    parser.add_argument("--split", action="store_true",
+                        help="verify the least-factor split in LEAST_QUOTIENT.md")
     args = parser.parse_args()
     for x in (729, 1024, 2500):
-        audit(x)
-    print("X  prime_q  composite_q  common_prime  common_composite  absolute_by_h")
+        audit(x, split=args.split)
+    if args.split:
+        print("X  prime_q  composite_q  early  late  sifted_at_5")
+    else:
+        print("X  prime_q  composite_q  common_prime  common_composite  absolute_by_h")
     for x in args.X:
-        print(x, *(f"{v:.8f}" for v in audit(x, args.extra)), flush=True)
+        values = audit(x, args.extra, split=args.split)
+        print(x, *(f"{v:.8f}" for v in values), flush=True)

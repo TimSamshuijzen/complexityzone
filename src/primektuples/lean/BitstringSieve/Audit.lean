@@ -137,6 +137,7 @@ import BitstringSieve.LargeDivisor
 import BitstringSieve.BalancedTransfer
 import BitstringSieve.ShortPairs
 import BitstringSieve.LongCofactor
+import BitstringSieve.LeastQuotient
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2274,3 +2275,15 @@ run_cmd do
 #print axioms BitstringSieve.LongCofactor.sieve_error
 #print axioms BitstringSieve.LongCofactor.comparison
 #print axioms BitstringSieve.LongCofactor.test
+
+#print axioms BitstringSieve.LeastQuotient.strip
+#print axioms BitstringSieve.LeastQuotient.identify
+#print axioms BitstringSieve.LeastQuotient.same_pair
+#print axioms BitstringSieve.LeastQuotient.band
+#print axioms BitstringSieve.LeastQuotient.negative_cut
+#print axioms BitstringSieve.LeastQuotient.small_excess
+#print axioms BitstringSieve.LeastQuotient.second_slot
+#print axioms BitstringSieve.LeastQuotient.group_cap
+#print axioms BitstringSieve.LeastQuotient.two_removals
+#print axioms BitstringSieve.LeastQuotient.gains
+#print axioms BitstringSieve.LeastQuotient.full_excess

@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2663 |
-| Proved completely (no `sorry`) | 2663 |
+| Theorems in the project | 2674 |
+| Proved completely (no `sorry`) | 2674 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -541,7 +541,12 @@ The [common-divisor comparison](LONG_COFACTOR.md) retains
 $pq=hr\pm2$ on the prime and semiprime cofactor columns. It
 bounds their combined error after admitting specified composite
 $q$ and proves a lower bound for the overlap at the same $h$.
-The signed excess on those composite quotients remains open.
+
+The [least-factor calculation](LEAST_QUOTIENT.md) writes each
+composite quotient as $q=k\ell$ with $k$ its least prime factor.
+It proves $C\ge P_{3,-}+P_{4,+}-0.63614-o(1)$ and separates two
+contributions of opposite sign at $pk^5=\sqrt X$. The stronger
+signed estimate needed for the twin-prime argument remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

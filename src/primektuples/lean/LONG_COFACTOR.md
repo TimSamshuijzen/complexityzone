@@ -416,6 +416,11 @@ restriction. This is a more specific comparison than an estimate
 for the absolute number of composite quotients. No lower bound
 of the required strength on the signed excess is proved here.
 
+The [least-factor calculation](LEAST_QUOTIENT.md) uses this
+factorization to prove $C\ge P_{3,-}+P_{4,+}-0.63614-o(1)$.
+It also bounds the two parts separated by $pk^5=\sqrt X$ with
+opposite signs. The comparison required in (3) remains open.
+
 ## 6. Verification
 
 [LongCofactor.lean](BitstringSieve/LongCofactor.lean) checks the

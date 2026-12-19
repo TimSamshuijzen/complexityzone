@@ -153,4 +153,5 @@ import BitstringSieve.LargeDivisor
 import BitstringSieve.BalancedTransfer
 import BitstringSieve.ShortPairs
 import BitstringSieve.LongCofactor
+import BitstringSieve.LeastQuotient
 import BitstringSieve.Audit
