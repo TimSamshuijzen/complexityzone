@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2597 |
-| Proved completely (no `sorry`) | 2597 |
+| Theorems in the project | 2614 |
+| Proved completely (no `sorry`) | 2614 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -515,6 +515,13 @@ the upper bound on $V$ from 4.00789 to 3.68398 and the one on
 $E-L_0$ to 77.98872. The $1.2862$ target remains open.
 An exact divisor identity isolates a count above the band that
 detects a change invisible to the smaller divisors.
+
+The [larger-divisor estimate](LARGE_DIVISOR.md) uses the weight
+$\log p\log q/\log^2 X$ on a semiprime $pq$. The two semiprime
+ranges have a positive difference in weighted mass. The calculation
+evaluates the contribution through the square root and cancels
+some larger moduli. A signed sum remains, so the positive main
+term alone does not give a positive lower bound for $D_0$.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

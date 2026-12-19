@@ -133,6 +133,7 @@ import BitstringSieve.FifthRoot
 import BitstringSieve.SemiprimePairing
 import BitstringSieve.CofactorOverlap
 import BitstringSieve.PrimeTriple
+import BitstringSieve.LargeDivisor
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2209,3 +2210,17 @@ run_cmd do
 #print axioms BitstringSieve.PrimeTriple.single_charge
 #print axioms BitstringSieve.PrimeTriple.adjusted
 #print axioms BitstringSieve.PrimeTriple.adjusted_transfer
+
+#print axioms BitstringSieve.LargeDivisor.split_square
+#print axioms BitstringSieve.LargeDivisor.prime_zero
+#print axioms BitstringSieve.LargeDivisor.two_slots
+#print axioms BitstringSieve.LargeDivisor.long_zero
+#print axioms BitstringSieve.LargeDivisor.weight_cap
+#print axioms BitstringSieve.LargeDivisor.cost
+#print axioms BitstringSieve.LargeDivisor.corners
+#print axioms BitstringSieve.LargeDivisor.decomposition
+#print axioms BitstringSieve.LargeDivisor.signed_lower
+#print axioms BitstringSieve.LargeDivisor.signed_test
+#print axioms BitstringSieve.LargeDivisor.parity_identity
+#print axioms BitstringSieve.LargeDivisor.parity_lower
+#print axioms BitstringSieve.LargeDivisor.sign_lower

@@ -357,6 +357,12 @@ from a total level of $5/8$ leaves less than $2/a$, so the
 direct lower linear sieve at $y$ gives zero. I do not have the
 required joint lower estimate.
 
+The [weighted semiprime comparison](LARGE_DIVISOR.md)
+gives a lower bound with a signed remainder on divisors above
+the square root. It also gives a second bound with explicit
+character errors and a conditional consequence on exceptional
+zero scales.
+
 ## 6. Integral and finite checks
 
 For triples let $s_3=\log(u-2)/(u-1)$ for $3\le u\le5$.
