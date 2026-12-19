@@ -1,5 +1,5 @@
 import MeanSquare.Subsets
-import MeanSquare.Adaptive
+import MeanSquare.RmsComparison
 import Lean.Util.CollectAxioms
 
 /-!
@@ -23,6 +23,19 @@ example :
       ((tupleCount {0,h} x:ℝ)*(log x)^2/x - singularSeries {0,h})^2) / (shortStart x:ℝ))
       atTop (𝓝 0) :=
   mean_square_adaptive shortStart (adaptive_nonempty.mono fun _ h => ⟨le_rfl,h⟩)
+
+-- The progression data in this threshold involve only individual primes.
+open TupleTransfer.MeanSquare in
+example : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    Sliding.rmsThreshold x ≤ H → RealBandBound x H := real_band_rms
+
+-- The fixed power range still requires the short-interval estimate.
+open TupleTransfer.MeanSquare in
+example : ∀ᶠ x : ℕ in atTop, selbergInput (2*x) →
+    ∀ H : ℕ, (x:ℝ)^(3/4:ℝ) ≤ H → RealBandBound x H := by
+  filter_upwards [double_limit.eventually power_mean_of_selberg,real_band_three_quarters]
+    with x h hr
+  exact fun ha => hr (h ha)
 
 run_cmd do
   let env ← Lean.getEnv
@@ -104,3 +117,36 @@ run_cmd do
 #print axioms TupleTransfer.MeanSquare.mean_square_adaptive
 #print axioms TupleTransfer.MeanSquare.relative_mean_square_adaptive
 #print axioms TupleTransfer.MeanSquare.relative_rate_adaptive
+#print axioms TupleTransfer.MeanSquare.Spacing.unique
+#print axioms TupleTransfer.MeanSquare.Spacing.separated
+#print axioms TupleTransfer.MeanSquare.Spacing.harmonic_offset
+#print axioms TupleTransfer.MeanSquare.Spacing.off_arc
+#print axioms TupleTransfer.MeanSquare.Sliding.gallagher
+#print axioms TupleTransfer.MeanSquare.Sliding.block_error
+#print axioms TupleTransfer.MeanSquare.Sliding.block_mean
+#print axioms TupleTransfer.MeanSquare.on_arc
+#print axioms TupleTransfer.MeanSquare.local_of_resonance
+#print axioms TupleTransfer.MeanSquare.quiet_of_mean
+#print axioms TupleTransfer.MeanSquare.Sliding.quiet_of_room
+#print axioms TupleTransfer.MeanSquare.Sliding.mean_of_uniform
+#print axioms TupleTransfer.MeanSquare.Checks.shortMean
+#print axioms TupleTransfer.MeanSquare.wide_of_checks
+#print axioms TupleTransfer.MeanSquare.quietWidth_wide
+#print axioms TupleTransfer.MeanSquare.wide_ordered
+#print axioms TupleTransfer.MeanSquare.real_band_wide
+#print axioms TupleTransfer.MeanSquare.Sliding.threshold_le
+#print axioms TupleTransfer.MeanSquare.power_off_arc
+#print axioms TupleTransfer.MeanSquare.power_obstruction
+#print axioms TupleTransfer.MeanSquare.start_of_power_mean
+#print axioms TupleTransfer.MeanSquare.real_band_two_thirds
+#print axioms TupleTransfer.MeanSquare.real_band_three_quarters
+#print axioms TupleTransfer.MeanSquare.mean_square_of_power_mean
+#print axioms TupleTransfer.MeanSquare.Sliding.ShortMean.of_interior
+#print axioms TupleTransfer.MeanSquare.power_mean_of_selberg
+#print axioms TupleTransfer.MeanSquare.real_band_of_selberg
+#print axioms TupleTransfer.MeanSquare.Sliding.variance_mass
+#print axioms TupleTransfer.MeanSquare.Sliding.interior_of_rms
+#print axioms TupleTransfer.MeanSquare.Sliding.start_of_rms
+#print axioms TupleTransfer.MeanSquare.real_band_rms
+#print axioms TupleTransfer.MeanSquare.rms_of_checks
+#print axioms TupleTransfer.MeanSquare.rms_ordered

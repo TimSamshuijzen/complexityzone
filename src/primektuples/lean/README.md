@@ -55,7 +55,11 @@ part has an additional logarithmic saving. The [real-part
 estimate](chen/ADAPTIVE_WINDOWS.md) now gives the same mean-square
 rate for all $H_0(x)\le H\le x$, where a single endpoint defined
 from prime Fourier data satisfies $H_0(x)=o(x/(\log x)^A)$ for
-every fixed $A$. The proof gives no fixed power saving in $x$.
+every fixed $A$. The [separation proof](chen/POWER_WINDOWS.md)
+raises the unconditional width certified from the progression level
+$k$ from $k^7$ to $k^{43}$. It also gives a sufficient cutoff using
+root-mean-square errors for $q\le\log^{32}(2x)$. A fixed power saving
+remains conditional on a short-interval estimate.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair

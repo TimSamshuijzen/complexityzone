@@ -185,7 +185,14 @@ the singular series](ADAPTIVE_WINDOWS.md) gives the same relative
 mean-square rate down to a single data-dependent endpoint $H_0$.
 It satisfies $H_0(x)(\log x)^A/x\to0$ for every fixed natural $A$.
 The proof also gives a sufficient cutoff using only single-prime
-counts in progressions. This proof supplies no fixed power saving in $x$.
+counts in progressions.
+
+[Separating rational frequencies](POWER_WINDOWS.md) raises the
+unconditional width certified by the progression data from $k^7$ to
+$k^{43}$. A second cutoff uses root-mean-square prefix errors only
+for $q\le\log^{32}(2x)$. A fixed power saving remains conditional.
+The proof gives the range $H\ge 16(2x)^{2/3}\log^{32}(2x)$ assuming
+a single short-interval variance estimate for those moduli.
 
 ## Verification
 
@@ -227,7 +234,7 @@ python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 
 The optional step exports the two shifted theorems and thirty-six bridge
 theorems with their transitive proof dependencies. It separately exports
-53 public theorems from the cutoff proof and 90 from the mean-square
+53 public theorems from the cutoff proof and 123 from the mean-square
 proof, including the ported exponential-sum bound. Nanoda checks all three exports
 with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
@@ -259,10 +266,10 @@ library-wide checks above concern axiom use. The original 4.19.0
 package also passed a fresh `lake build BitstringSieve.Main` covering
 all twelve source modules through that target.
 
-The [mean-square audit](MeanSquare.lean) separately checked 1,079 local
-declarations, including 944 theorem declarations. These counts include
+The [mean-square audit](MeanSquare.lean) separately checked 1,301 local
+declarations, including 1,138 theorem declarations. These counts include
 the ported proofs and generated lemmas. The independent replay of all
-90 selected mean-square theorems with their dependencies checked
-**79,883 declarations with no errors**. The three standard axioms above
+123 selected mean-square theorems with their dependencies checked
+**80,070 declarations with no errors**. The three standard axioms above
 were the only ones present. The default build passed with all three
 integration targets enabled.

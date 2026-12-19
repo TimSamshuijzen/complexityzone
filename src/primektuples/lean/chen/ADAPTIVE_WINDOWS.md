@@ -33,6 +33,12 @@ Here the two length formulas below use no such thresholds. Their
 definitions involve exact real inequalities. No practical numerical
 onset or algorithm for deciding equality of real expressions is claimed.
 
+The [subsequent separation argument](POWER_WINDOWS.md) improves
+the progression-based width from $k^7$ to $k^{43}$ and proves a
+further sufficient cutoff using root-mean-square prefix errors.
+It also isolates the short-interval estimate needed for a fixed
+power range. The original definition of $H_0$ is unchanged.
+
 ## 1. Two ways to determine the length
 
 Put $N=2x$, $M=N+1$, $L=(\log N)^2$, $w(n)=1_{\mathbb P}(n)\log n$,

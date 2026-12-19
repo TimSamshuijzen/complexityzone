@@ -13,6 +13,14 @@ $H_0(x)(\log x)^A/x\to0$ for every fixed natural $A$. The endpoint
 uses finite data from the single prime weight. The proof does not give
 a fixed power saving in $x$.
 
+**Separated rational frequencies.** The [new progression cutoff](POWER_WINDOWS.md)
+uses root-mean-square discrepancies for $q\le\log^{32}(2x)$. It
+unconditionally certifies at least $k^{43}$ neighboring frequencies
+eventually, where $k$ is the measured progression level. For
+$H\ge16(2x)^{2/3}\log^{32}(2x)$, the remaining sufficient hypothesis
+is a prime variance estimate for intervals of length
+$\lfloor(2x)^{2/3}\rfloor$.
+
 **Fixed logarithmic intervals and subsets.** The [nearby-frequency proof](SHORT_WINDOWS.md)
 now gives the absolute and relative results for every fixed nonnegative
 integer $A$ in the range $x/(\log x)^A\le H\le x$. It also controls
@@ -148,6 +156,10 @@ Run `lake build MeanSquare` from this directory. The namespace is
 | [`mean_square_adaptive`](MeanSquare/Adaptive.lean) | Absolute mean square down to the data-dependent endpoint |
 | [`relative_rate_adaptive`](MeanSquare/Adaptive.lean) | Uniform relative rate over this range |
 | [`real_band_adaptive`](MeanSquare/SignedBands.lean) | Real band estimate via the signed singular-series comparison |
+| [`real_band_rms`](MeanSquare/RmsRange.lean) | Unconditional real band estimate above the RMS cutoff |
+| [`rms_ordered`](MeanSquare/RmsComparison.lean) | Comparison with the width $k^{43}$ |
+| [`power_obstruction`](MeanSquare/PowerWindows.lean) | Unique rational witnessing any failure of the local test in the power range |
+| [`real_band_of_selberg`](MeanSquare/Selberg.lean) | Conditional fixed power result from interior variance |
 | [`mean_square_power`](MeanSquare/Lengths.lean) | Absolute mean square for any fixed log power |
 | [`relative_rate_power`](MeanSquare/Lengths.lean) | Uniform relative rate for these lengths |
 | [`window_exceptions`](MeanSquare/Exceptions.lean) | Any fixed inverse-log exceptional fraction |
@@ -167,8 +179,8 @@ against the shared definitions and audits all local modules, including
 the ported proofs. See the [verification instructions](README.md#verification)
 and [source notes](MeanSquare/Vaughan/SOURCES.md).
 
-On 19 December 2026 the Lean 4.32.2 build checked 1,079 local declarations.
-The separate Nanoda replay of 90 selected theorems, including the
-adaptive length and signed comparison results, checked 79,883 declarations
+On 19 December 2026 the Lean 4.32.2 build checked 1,301 local declarations.
+The separate Nanoda replay of 123 selected theorems, including the
+separation and short-interval results, checked 80,070 declarations
 with their dependencies and reported no errors. Both checks allowed
 only `propext`, `Classical.choice` and `Quot.sound`.
