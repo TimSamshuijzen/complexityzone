@@ -141,4 +141,5 @@ import BitstringSieve.OverlappingProducts
 import BitstringSieve.SameParity
 import BitstringSieve.OddNeighbors
 import BitstringSieve.OddPhases
+import BitstringSieve.CorrelationFlow
 import BitstringSieve.Audit

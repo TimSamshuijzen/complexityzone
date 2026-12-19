@@ -219,6 +219,11 @@ a maximum where $(u-1)\log(u-1)=1$, or $\alpha=2/u\approx0.72379$.
 The singleton peak is therefore expected. The observation worth investigating
 is how closely the twins follow the **square** of the whole curve.
 
+The [evolution equation](CORRELATION_FLOW.md) follows the quotient
+of these two curves. Each prime selects a different transformed
+pattern in the old bitstring. Section 3 shows why the single-prefix
+analysis applies to the cumulative moving cutoffs used here.
+
 ### A precise next target
 
 For fixed $\alpha>0$ up to one, Mertens' product and the positive singular

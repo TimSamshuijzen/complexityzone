@@ -125,6 +125,7 @@ import BitstringSieve.OverlappingProducts
 import BitstringSieve.SameParity
 import BitstringSieve.OddNeighbors
 import BitstringSieve.OddPhases
+import BitstringSieve.CorrelationFlow
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2099,3 +2100,31 @@ run_cmd do
 #print axioms BitstringSieve.OddPhases.product_index
 #print axioms BitstringSieve.OddPhases.target
 #print axioms BitstringSieve.OddPhases.second_target
+
+#print axioms BitstringSieve.CorrelationFlow.cofactor_count
+#print axioms BitstringSieve.CorrelationFlow.turn_residue
+#print axioms BitstringSieve.CorrelationFlow.turn_period
+#print axioms BitstringSieve.CorrelationFlow.turn_card
+#print axioms BitstringSieve.CorrelationFlow.turn_candidate
+#print axioms BitstringSieve.CorrelationFlow.delay
+#print axioms BitstringSieve.CorrelationFlow.one_hit
+#print axioms BitstringSieve.CorrelationFlow.count_step
+#print axioms BitstringSieve.CorrelationFlow.hit_class
+#print axioms BitstringSieve.CorrelationFlow.hit_error
+#print axioms BitstringSieve.CorrelationFlow.hit_bound
+#print axioms BitstringSieve.CorrelationFlow.model_pos
+#print axioms BitstringSieve.CorrelationFlow.model_mul
+#print axioms BitstringSieve.CorrelationFlow.correlation_eq_bias
+#print axioms BitstringSieve.CorrelationFlow.drop_nonneg
+#print axioms BitstringSieve.CorrelationFlow.split
+#print axioms BitstringSieve.CorrelationFlow.evolution
+#print axioms BitstringSieve.CorrelationFlow.delayed_evolution
+#print axioms BitstringSieve.CorrelationFlow.mixture
+#print axioms BitstringSieve.CorrelationFlow.signed_sum
+#print axioms BitstringSieve.CorrelationFlow.relative_sum
+#print axioms BitstringSieve.CorrelationFlow.derivative
+#print axioms BitstringSieve.CorrelationFlow.buchstab_weight
+#print axioms BitstringSieve.CorrelationFlow.profile_equation
+#print axioms BitstringSieve.CorrelationFlow.final_lower
+#print axioms BitstringSieve.CorrelationFlow.delayed_derivative
+#print axioms BitstringSieve.CorrelationFlow.different_steps

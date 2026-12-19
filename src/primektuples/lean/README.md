@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2465 |
-| Proved completely (no `sorry`) | 2465 |
+| Theorems in the project | 2494 |
+| Proved completely (no `sorry`) | 2494 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -444,6 +444,18 @@ region of the six prime factors. They remove both principal
 projections and give cancellation for characters of small relative
 order even at full conductor. The remaining signed estimate on
 that region is open.
+
+The [evolution of a pattern correlation](CORRELATION_FLOW.md) follows
+the tuple bias divided by the singleton bias raised to the pattern size.
+At each prime the lost starts correspond exactly to shorter intervals
+in the old bitstring with the offsets translated and multiplied by the
+inverse of that prime. Lean checks the finite recurrence, the change
+of variables and the calculus step. The notes derive an equation for
+every subsequential limiting profile and prove absolute convergence
+of the signed integral at the square. Averaging over all invertible
+multipliers gives a reference term of about 0.965301 on the
+Hardy–Littlewood scale for twins. The signed difference for the
+actual inverse multipliers remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
