@@ -11,9 +11,9 @@ noncomputable section
 namespace TupleTransfer.MeanSquare
 
 private def larger (p : ℕ) := 6 / (p:ℝ)^(5/4:ℝ)
-private def cap := exp (∑' p, larger p)
+def cap := exp (∑' p, larger p)
 
-private lemma cap_pos : 0 < cap := Real.exp_pos _
+lemma cap_pos : 0 < cap := Real.exp_pos _
 
 private lemma mass_bound (R : ℕ) :
     ∑ s ∈ family R, (D s:ℝ)^(1/4:ℝ) * mass s ≤ cap := by
@@ -40,23 +40,23 @@ private lemma mass_bound (R : ℕ) :
         by rw [add_comm]; exact add_one_le_exp _
     _ ≤ cap := exp_le_exp.mpr (hc.sum_le_tsum _ (fun p _ => hn p))
 
-private lemma tail_rate {N : ℕ} (h : 0 < log N) :
-    total - budget (cutoff N) ≤ cap/(log N)^4 := by
+lemma tail_rate_at {L : ℝ} (h : 0 < L) :
+    total - budget (radius L) ≤ cap/(L)^4 := by
   rw [sub_le_iff_le_add]
   apply ciSup_le
   intro R
-  let T := max R (cutoff N)
+  let T := max R (radius L)
   have he : budget R ≤ budget T :=
     sum_le_sum_of_subset_of_nonneg (sub_family (le_max_left _ _)) fun s _ _ => mass_nonneg s
   apply he.trans
   rw [← sub_le_iff_le_add,budget,budget,← sum_sdiff_eq_sub (sub_family
-    (show cutoff N ≤ T from le_max_right _ _)),le_div_iff₀ (by positivity),sum_mul]
+    (show radius L ≤ T from le_max_right _ _)),le_div_iff₀ (by positivity),sum_mul]
   refine le_trans (sum_le_sum ?_) ((sum_le_sum_of_subset_of_nonneg
-    (sdiff_subset (s:=family T) (t:=family (cutoff N))) (fun s _ _ =>
+    (sdiff_subset (s:=family T) (t:=family (radius L))) (fun s _ _ =>
        mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) (mass_nonneg s))).trans (mass_bound T))
   intro s hs
   obtain ⟨ha,hb⟩ := mem_sdiff.mp hs
-  have hD : (log N)^16 < D s := (Nat.floor_lt (by positivity)).mp
+  have hD : (L)^16 < D s := (Nat.floor_lt (by positivity)).mp
     (lt_of_not_ge (fun he => hb (mem_family.mpr ⟨(mem_family.mp ha).1,he⟩)))
   rw [mul_comm]
   apply mul_le_mul_of_nonneg_right _ (mass_nonneg _)
@@ -65,7 +65,10 @@ private lemma tail_rate {N : ℕ} (h : 0 < log N) :
     show (1/4:ℝ)*↑(4:ℕ) = 1 by norm_num,Real.rpow_one]
   exact hD.le
 
-private lemma allowance_rate :
+private lemma tail_rate {N : ℕ} (h : 0 < log N) :
+    total - budget (cutoff N) ≤ cap/(log N)^4 := tail_rate_at h
+
+lemma allowance_rate :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℕ in atTop, allowance x ≤ C*(log (log x)/log x) := by
   have hT : 0 ≤ total := (approx_bound 1 1).nn
   have hc := cap_pos

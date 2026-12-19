@@ -119,12 +119,13 @@ lemma allowance_limit : Tendsto allowance atTop (nhds 0) := by
   simpa only [Function.comp_def,mul_zero,zero_mul,add_zero] using
     (hh.add ((slack_limit.const_mul 12).mul_const (1+total))).add seriesLoss_limit
 
-theorem count_bound :
-    ∀ᶠ x : ℕ in atTop, ∀ H, lengthOK x H →
+lemma unweight_bound :
+    ∀ᶠ x : ℕ in atTop, ∀ H, H ≤ x →
+      RMS H (fun h => weighted x h - series h) (seriesLoss x) →
+      RMS H (weighted x) (1+total) →
       RMS H (fun h => scaled x h - series h) (allowance x) := by
-  filter_upwards [weighted_results,remove_weights,log_large 1] with x hw hr hl
-  intro H hh
-  obtain ⟨ha,hb⟩ := hw H hh
+  filter_upwards [remove_weights,log_large 1] with x hr hl
+  intro H hh ha hb
   have hp : 0 ≤ 12*(slack x/log x) := by
     have := log_nonneg hl
     unfold slack; positivity
@@ -133,7 +134,14 @@ theorem count_bound :
   have ht : RMS H (fun h => scaled x h - weighted x h)
       (4/(log x)^2 + 12*(slack x/log x)*(1+total)) := by
     apply (hc.add (hb.smul hp)).mono
-    exact fun i hi => (hr i ((mem_Icc.mp hi).2.trans hh.1)).trans (le_abs_self _)
+    exact fun i hi => (hr i ((mem_Icc.mp hi).2.trans hh)).trans (le_abs_self _)
   simpa only [sub_add_sub_cancel,allowance] using ht.add ha
+
+theorem count_bound :
+    ∀ᶠ x : ℕ in atTop, ∀ H, lengthOK x H →
+      RMS H (fun h => scaled x h - series h) (allowance x) := by
+  filter_upwards [weighted_results,unweight_bound] with x hw hr
+  intro H hh
+  exact hr H hh.1 (hw H hh).1 (hw H hh).2
 
 end TupleTransfer.MeanSquare

@@ -178,14 +178,19 @@ large $x$. Neither singles out a prescribed gap.
 The [Lean 4.32.2 proof](../chen/MEAN_SQUARE.md) uses the smaller
 prime cutoff $p\le x$ for both the absolute and relative results.
 Let $E_H$ be the positive even gaps through $H$ and $P_x(h)$ the number
-of primes $p\le x$ with $p+h$ prime. Uniformly for
-$x/(\log x)^4\le H\le x$,
+of primes $p\le x$ with $p+h$ prime. For any fixed nonnegative
+integer $A$, uniformly for $x/(\log x)^A\le H\le x$,
 
 $$
 \frac{1}{|E_H|}\sum_{h\in E_H}
 \left(\frac{P_x(h)\log^2 x}{x\mathfrak S(\{0,h\})}-1\right)^2
 \ll\left(\frac{\log\log x}{\log x}\right)^2.
 $$
+
+The [shorter-window proof](../chen/SHORT_WINDOWS.md) also bounds
+the fraction of exceptions by $(\log x)^{-B}$ for every fixed
+positive integer $B$ at a relative tolerance of order
+$\log\log x/\log x$. The eventual threshold can depend on $A,B$.
 
 This uses Chen's distribution theorem, a
 [ported Vaughan–Vinogradov estimate](../chen/MeanSquare/Vaughan/SOURCES.md)

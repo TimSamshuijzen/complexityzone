@@ -32,6 +32,24 @@ lemma seriesLoss_limit : Tendsto seriesLoss atTop (nhds 0) := by
   simpa only [sub_self,add_zero,Function.comp_def] using loss_limit.add (tendsto_const_nhds (x:=total) |>.sub
     (budget_limit.comp (cutoff_limit.comp double_limit)))
 
+lemma mean_from_residual {x H : ℕ} {L b : ℝ} (hx : 0 < x)
+    (ht : AccurateAt (2*x) L) (hp : 0 < L)
+    (hF : RMS H (corr x weight (residual L)) (x*b)) :
+    RMS H (fun h => weighted x h - approx (radius L) h) (b + 2/L^68) := by
+  let F := corr x weight (residual L)
+  let G := fun h => corr x weight (model (radius L)) h - (x:ℝ)*approx (radius L) h
+  have hG : RMS H G (x*(2/L^68)) := by
+    refine RMS.of_abs (by positivity) fun h _ => ?_
+    have he := approx_test_at ht (show x ≤ 2*x by omega) h
+    exact he.trans_eq (show (↑(2*x:ℕ):ℝ)/L^68 = (x:ℝ)*(2/L^68) by push_cast; ring)
+  have he := (hF.add hG).smul (inv_nonneg.mpr (Nat.cast_nonneg x))
+  rw [← mul_add,inv_mul_cancel_left₀ (by positivity : (x:ℝ) ≠ 0)] at he
+  apply he.mono
+  intro i _
+  have hid : F i + G i = corr x weight weight i - (x:ℝ)*approx (radius L) i := by
+    simp [F,G,corr,residual,mul_sub,sum_sub_distrib]
+  rw [hid,weighted,mul_sub,inv_mul_cancel_left₀ (by positivity : (x:ℝ) ≠ 0)]
+
 lemma main_error :
     ∀ᶠ x : ℕ in atTop, ∀ H, lengthOK x H →
       RMS H (fun h => weighted x h - approx (cutoff (2*x)) h) (loss x) := by
@@ -60,18 +78,7 @@ lemma main_error :
       _ ≤ _ := by
         rw [div_le_iff₀ (by positivity),mul_right_comm (H:ℝ)]
         gcongr
-  let G := fun h => corr x weight (model (cutoff (2*x))) h - (x:ℝ)*approx (cutoff (2*x)) h
-  have hG : RMS H G (x*(2/L^68)) := by
-    refine RMS.of_abs (by positivity) fun h _ => ?_
-    have he := approx_test ht (show x ≤ 2*x by omega) h
-    exact he.trans_eq (show (↑(2*x:ℕ):ℝ)/L^68 = (x:ℝ)*(2/L^68) by push_cast; ring)
-  have he := (hF.add hG).smul (inv_nonneg.mpr (Nat.cast_nonneg x))
-  rw [← mul_add,inv_mul_cancel_left₀ (by positivity : (x:ℝ) ≠ 0)] at he
-  apply he.mono
-  intro i _
-  have hid : F i + G i = corr x weight weight i - (x:ℝ)*approx (cutoff (2*x)) i := by
-    simp [F,G,corr,err,mul_sub,sum_sub_distrib]
-  rw [hid,weighted,mul_sub,inv_mul_cancel_left₀ (by positivity : (x:ℝ) ≠ 0)]
+  exact mean_from_residual hx ht hp hF
 
 lemma weighted_results :
     ∀ᶠ x : ℕ in atTop, ∀ H, lengthOK x H →

@@ -13,7 +13,8 @@ noncomputable section
 namespace TupleTransfer.MeanSquare
 
 def weight (n : ℕ) : ℝ := if n.Prime then log n else 0
-def cutoff (N : ℕ) := ⌊(log N)^16⌋₊
+def radius (L : ℝ) := ⌊L^16⌋₊
+def cutoff (N : ℕ) := radius (log N)
 
 lemma log_large (c : ℝ) : ∀ᶠ n : ℕ in atTop, c ≤ log n :=
   (tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop c
@@ -66,25 +67,25 @@ lemma theta_test {q : ℕ} (hq : 0 < q) {f : ℕ → ℝ} (hf : Per q f) (t : �
     exact hn ((Nat.mod_eq_of_lt (mem_range.mp ha)).symm.trans he.symm)
   rw [if_neg h,mul_zero]
 
-private lemma level (B : ℝ) :
-    ∀ᶠ n : ℕ in atTop, (2 * log n)^16 ≤ √(n:ℝ) / (log n)^B := by
-  have ht := (isLittleO_log_rpow_rpow_atTop (B+16)
-    (show (0:ℝ) < 1/2 by norm_num)).def (by norm_num : (0:ℝ) < (2^16)⁻¹)
+private lemma level (u : ℕ) (B : ℝ) :
+    ∀ᶠ n : ℕ in atTop, (2 * log n)^u ≤ √(n:ℝ) / (log n)^B := by
+  have ht := (isLittleO_log_rpow_rpow_atTop (B+(u:ℝ))
+    (show (0:ℝ) < 1/2 by norm_num)).def (by positivity : (0:ℝ) < (2^u)⁻¹)
   filter_upwards [tendsto_natCast_atTop_atTop.eventually ht,log_large 1] with n hn hl
   have h : 0 < log n := by linarith
   rw [Real.norm_eq_abs, Real.norm_eq_abs,← Real.sqrt_eq_rpow,
     abs_of_nonneg (Real.sqrt_nonneg _),Real.rpow_add h,
-    show (16:ℝ) = ((16:ℕ):ℝ) by norm_num,Real.rpow_natCast] at hn
+    Real.rpow_natCast] at hn
   rw [le_div_iff₀ (by positivity),mul_pow]
-  linarith only [(le_inv_mul_iff₀ (by norm_num : (0:ℝ) < 2^16)).mp ((le_abs_self _).trans hn)]
+  linarith only [(le_inv_mul_iff₀ (by positivity : (0:ℝ) < 2^u)).mp ((le_abs_self _).trans hn)]
 
-private lemma large_prefix :
-    ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, 0 < q → (q:ℝ) ≤ (2 * log n)^16 →
+private lemma large_prefix (u v : ℕ) :
+    ∀ᶠ n : ℕ in atTop, ∀ q : ℕ, 0 < q → (q:ℝ) ≤ (2 * log n)^u →
       ∀ a : ℕ, a.Coprime q →
-        |progressionTheta n q a - n / (q.totient:ℝ)| ≤ n / (2 * log n)^100 := by
+        |progressionTheta n q a - n / (q.totient:ℝ)| ≤ n / (2 * log n)^v := by
   obtain ⟨B,C,_,hc,h⟩ :=
-    thetaStatement_of_statement bombieriVinogradov ((101:ℕ):ℝ) (by norm_num)
-  filter_upwards [level B,h,log_large (2^100*C),log_large 1] with n hn hv ht hl
+    thetaStatement_of_statement bombieriVinogradov ((v+1:ℕ):ℝ) (by positivity)
+  filter_upwards [level u B,h,log_large (2^v*C),log_large 1] with n hn hv ht hl
   intro q hq hu a ha
   let f := fun j : ℕ => if j = q then a else 1
   have hf (j : ℕ) (_ : j ∈ Icc 1 q) : (f j).Coprime j := by
@@ -98,24 +99,25 @@ private lemma large_prefix :
   rw [show f q = a by simp [f],Real.rpow_natCast] at he
   have hl' : 0 < log n := by linarith
   refine he.trans ?_
-  rw [div_le_div_iff₀ (by positivity) (by positivity),mul_pow]
-  linarith only [mul_le_mul_of_nonneg_right ht (show 0 ≤ (n:ℝ)*(log n)^100 by positivity)]
+  rw [div_le_div_iff₀ (by positivity) (by positivity),mul_pow,pow_succ]
+  linarith only [mul_le_mul_of_nonneg_right ht (show 0 ≤ (n:ℝ)*(log n)^v by positivity)]
 
-lemma theta_bound :
-    ∀ᶠ N : ℕ in atTop, ∀ t ≤ N, ∀ q : ℕ, 0 < q → (q:ℝ) ≤ (log N)^16 →
-      ∀ a : ℕ, |progressionTheta t q a - t * rate q a| ≤ N / (log N)^100 := by
-  obtain ⟨K,hK⟩ := eventually_atTop.1 large_prefix
-  filter_upwards [log_small 101 2 (by norm_num),log_small 16 1 (by norm_num),
+lemma theta_power (u v : ℕ) :
+    ∀ᶠ N : ℕ in atTop, ∀ t ≤ N, ∀ q : ℕ, 0 < q → (q:ℝ) ≤ (log N)^u →
+      ∀ a : ℕ, |progressionTheta t q a - t * rate q a| ≤ N / (log N)^v := by
+  obtain ⟨K,hK⟩ := eventually_atTop.1 (large_prefix u v)
+  filter_upwards [log_small (v+1) 2 (by norm_num),log_small u 1 (by norm_num),
     log_large 1,eventually_ge_atTop (K^2),eventually_ge_atTop 1] with N hn hr hl hk hN
   intro t ht q hq hqr a
   have hl' : 0 < log N := by linarith
   have hu : (q:ℝ) ≤ √(N:ℝ) := hqr.trans (by linarith only [hr])
-  have hb : √(N:ℝ)*log N + √(N:ℝ) ≤ N/(log N)^100 := by
+  have hb : √(N:ℝ)*log N + √(N:ℝ) ≤ N/(log N)^v := by
     rw [le_div_iff₀ (by positivity)]
     calc
-      _ ≤ √(N:ℝ)*(2*(log N)^101) := by
+      _ ≤ √(N:ℝ)*(2*(log N)^(v+1)) := by
+        rw [pow_succ]
         have h1 := mul_le_mul_of_nonneg_left hl (Real.sqrt_nonneg (N:ℝ))
-        linarith only [mul_le_mul_of_nonneg_right h1 (show 0 ≤ (log N)^100 by positivity)]
+        linarith only [mul_le_mul_of_nonneg_right h1 (show 0 ≤ (log N)^v by positivity)]
       _ ≤ _ := (mul_le_mul_of_nonneg_left hn (Real.sqrt_nonneg _)).trans_eq (Real.mul_self_sqrt
         (Nat.cast_nonneg _))
   have small (h : (t:ℝ) ≤ √(N:ℝ) ∨ ¬ a.Coprime q) :
@@ -160,51 +162,72 @@ lemma theta_bound :
       rw [log_sqrt (by positivity)] at hg
       linarith
     refine (hK t hkt q hq (hqr.trans (by gcongr)) a ha).trans ?_
-    gcongr
+    apply div_le_div₀ (by positivity) (by exact_mod_cast ht) (by positivity)
+    exact pow_le_pow_left₀ hl'.le hg _
   rw [mul_zero,sub_zero,abs_of_nonneg (progressionTheta_nonneg _ _ _)]
   exact (small (.inr ha)).trans ((le_add_of_nonneg_right (Real.sqrt_nonneg _)).trans hb)
 
+lemma theta_bound :
+    ∀ᶠ N : ℕ in atTop, ∀ t ≤ N, ∀ q : ℕ, 0 < q → (q:ℝ) ≤ (log N)^16 →
+      ∀ a : ℕ, |progressionTheta t q a - t * rate q a| ≤ N / (log N)^100 :=
+  theta_power 16 100
+
+lemma radius_le (L : ℝ) : (radius L:ℝ) ≤ L^16 := Nat.floor_le (by positivity)
 lemma cut_le (N : ℕ) : (cutoff N:ℝ) ≤ (log N)^16 := Nat.floor_le (by positivity)
 
-def Accurate (N : ℕ) := ∀ t ≤ N, ∀ q : ℕ, 0 < q → q ≤ cutoff N →
+def AccurateAt (N : ℕ) (L : ℝ) := ∀ t ≤ N, ∀ q : ℕ, 0 < q → q ≤ radius L →
     ∀ f : ℕ → ℝ, Per q f → (∀ i, |f i| ≤ 1) →
-    |∑ i ∈ range t, weight (i+1)*f (i+1) - (t:ℝ)*expected q f| ≤ N/(log N)^84
+    |∑ i ∈ range t, weight (i+1)*f (i+1) - (t:ℝ)*expected q f| ≤ N/L^84
 
-lemma accurate : ∀ᶠ N in atTop, Accurate N := by
-  filter_upwards [theta_bound,log_large 1] with N hn hl
+abbrev Accurate (N : ℕ) := AccurateAt N (log N)
+
+/-- The required modulus and accuracy may grow with any fixed log power. -/
+lemma accurate_power (k : ℕ) : ∀ᶠ N : ℕ in atTop, AccurateAt N ((log N)^k) := by
+  filter_upwards [theta_power (k*16) (k*100),log_large 1] with N hn hl
+  simp only [pow_mul] at hn
+  let L := (log N)^k
+  have hl' : 0 < L := pow_pos (by linarith) _
+  change AccurateAt N L
   intro t ht q hq hu f hf hb
-  have hqr := (Nat.cast_le.mpr hu).trans (cut_le N)
-  have hl' : 0 < log N := by linarith
+  have hqr := (Nat.cast_le.mpr hu).trans (radius_le L)
   rw [theta_test hq hf,expected,mul_sum,← sum_sub_distrib]
   refine (abs_sum_le_sum_abs _ _).trans ?_
-  refine (sum_le_sum (g:=fun _ => (N:ℝ)/(log N)^100) ?_).trans ?_
+  refine (sum_le_sum (g:=fun _ => (N:ℝ)/L^100) ?_).trans ?_
   · intro a _
     rw [mul_left_comm (t:ℝ),← mul_sub,abs_mul]
     exact (mul_le_mul (hb a) (hn t ht q hq hqr a) (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
   rw [sum_const,card_range,nsmul_eq_mul]
   calc
-    _ ≤ (log N)^16 * (N/(log N)^100) := by gcongr
+    _ ≤ L^16 * (N/L^100) := by gcongr
     _ = _ := by field_simp
 
-lemma approx_test {N x : ℕ} (ht : Accurate N) (hx : x ≤ N) (h : ℕ) :
-    |∑ i ∈ range x, weight (i+1)*model (cutoff N) (i+1+h) -
-      (x:ℝ)*approx (cutoff N) h| ≤ N/(log N)^68 := by
+lemma accurate : ∀ᶠ N in atTop, Accurate N := by
+  simpa only [pow_one] using accurate_power 1
+
+lemma approx_test_at {L : ℝ} {N x : ℕ} (ht : AccurateAt N L) (hx : x ≤ N) (h : ℕ) :
+    |∑ i ∈ range x, weight (i+1)*model (radius L) (i+1+h) -
+      (x:ℝ)*approx (radius L) h| ≤ N/L^68 := by
   simp_rw [model,mul_sum]
   rw [sum_comm,approx,mul_sum,← sum_sub_distrib]
   refine (abs_sum_le_sum_abs _ _).trans ?_
-  refine (sum_le_sum (g:=fun _ => (N:ℝ)/(log N)^84) ?_).trans ?_
+  refine (sum_le_sum (g:=fun _ => (N:ℝ)/L^84) ?_).trans ?_
   · intro s hs
     obtain ⟨hg,hd⟩ := mem_family.mp hs
     rw [← expected_shift hg]
     exact ht x hx (D s) hg.pos hd _ (fun _ _ he => term_per s (he.add_right h)) (fun _ => hg.bound _)
   rw [sum_const,nsmul_eq_mul]
   calc
-    _ ≤ (log N)^16 * (N/(log N)^84) :=
-      mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr (card_family _)).trans (cut_le _))
+    _ ≤ L^16 * (N/L^84) :=
+      mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr (card_family _)).trans (radius_le _))
         (by positivity)
     _ = _ := by
-      by_cases hl : log N = 0
+      by_cases hl : L = 0
       · simp [hl]
       field_simp
+
+lemma approx_test {N x : ℕ} (ht : Accurate N) (hx : x ≤ N) (h : ℕ) :
+    |∑ i ∈ range x, weight (i+1)*model (cutoff N) (i+1+h) -
+      (x:ℝ)*approx (cutoff N) h| ≤ N/(log N)^68 :=
+  approx_test_at ht hx h
 
 end TupleTransfer.MeanSquare

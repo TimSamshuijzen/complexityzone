@@ -41,7 +41,10 @@ original fixed pattern open when it has two or more offsets.
 
 The [mean-square theorem](chen/MEAN_SQUARE.md) proves the
 Hardy–Littlewood asymptotic for almost all even gaps through $H$
-whenever $x/(\log x)^4\le H\le x$. The mean squared relative error
+whenever $x/(\log x)^A\le H\le x$ for any fixed nonnegative
+integer $A$. The [shorter-window proof](chen/SHORT_WINDOWS.md) also
+allows any subset of the even gaps through $x$ with at least
+$x/(\log x)^A$ elements. The mean squared relative error
 is $O((\log\log x/\log x)^2)$, uniformly in $H$. This is an
 unconditional result for actual prime pairs in the Lean 4.32.2 build.
 The exceptional gaps may include 2 at every scale.

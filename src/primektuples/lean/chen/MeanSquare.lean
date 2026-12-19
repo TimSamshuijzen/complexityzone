@@ -1,4 +1,4 @@
-import MeanSquare.Rate
+import MeanSquare.Subsets
 import Lean.Util.CollectAxioms
 
 /-!
@@ -10,10 +10,10 @@ Audit the complete local proof, including the ported Vaughan estimate.
 
 open Filter Topology Finset BitstringSieve Real
 
-example (H : ℕ → ℕ) (hH : ∀ᶠ x in atTop, H x ≤ x ∧ (x:ℝ) ≤ H x * (log x)^4) :
+example (A : ℕ) (H : ℕ → ℕ) (hH : ∀ᶠ x in atTop, H x ≤ x ∧ (x:ℝ) ≤ H x * (log x)^A) :
     Tendsto (fun x : ℕ => (∑ h ∈ Icc 1 (H x),
       ((tupleCount {0,h} x:ℝ)*(log x)^2/x - singularSeries {0,h})^2) / (H x:ℝ))
-      atTop (𝓝 0) := TupleTransfer.MeanSquare.hardy_littlewood_mean_square H hH
+      atTop (𝓝 0) := TupleTransfer.MeanSquare.mean_square_power A H hH
 
 run_cmd do
   let env ← Lean.getEnv
@@ -44,3 +44,13 @@ run_cmd do
 #print axioms TupleTransfer.MeanSquare.full_mean_square
 #print axioms TupleTransfer.MeanSquare.relative_rate
 #print axioms TupleTransfer.MeanSquare.exception_rate
+#print axioms TupleTransfer.MeanSquare.uniform_fourier_power
+#print axioms TupleTransfer.MeanSquare.transition_power
+#print axioms TupleTransfer.MeanSquare.fixed_band_power
+#print axioms TupleTransfer.MeanSquare.mean_square_power
+#print axioms TupleTransfer.MeanSquare.relative_mean_square_power
+#print axioms TupleTransfer.MeanSquare.relative_rate_power
+#print axioms TupleTransfer.MeanSquare.exceptions_power
+#print axioms TupleTransfer.MeanSquare.window_exceptions
+#print axioms TupleTransfer.MeanSquare.subset_rate
+#print axioms TupleTransfer.MeanSquare.subset_mean_square

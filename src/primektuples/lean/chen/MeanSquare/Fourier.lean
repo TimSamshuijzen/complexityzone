@@ -79,21 +79,22 @@ lemma rational_per {q : ℕ} (hq : 0 < q) (a : ℤ) : Per q (phase (a/q)) := by
     linarith only [congrArg (fun x : ℝ => (a:ℝ)*x) hr]
   rw [phase,phase,he,e_add,(e_eq _).mpr ⟨_,rfl⟩,mul_one]
 
-def err (N n : ℕ) := weight n - model (cutoff N) n
+def residual (L : ℝ) (n : ℕ) := weight n - model (radius L) n
+def err (N n : ℕ) := residual (log N) n
 
-lemma small_rational {N q t : ℕ} (ha : Accurate N) (ht : t ≤ N)
-    (hq : 0 < q) (hu : q ≤ cutoff N) (a : ℤ) :
-    ‖ft (err N) t (a/q)‖ ≤ 2*((N:ℝ)/(log N)^84 + 2*(log N)^48) := by
+lemma small_rational_at {L : ℝ} {N q t : ℕ} (ha : AccurateAt N L) (ht : t ≤ N)
+    (hq : 0 < q) (hu : q ≤ radius L) (a : ℤ) :
+    ‖ft (residual L) t (a/q)‖ ≤ 2*((N:ℝ)/L^84 + 2*L^48) := by
   have hb (f : ℕ → ℝ) (hf : Per q f) (hg : ∀ i, |f i| ≤ 1) :
-      |∑ i ∈ range t, err N (i+1)*f (i+1)| ≤ N/(log N)^84 + 2*(log N)^48 := by
-    simp only [err,sub_mul,sum_sub_distrib]
+      |∑ i ∈ range t, residual L (i+1)*f (i+1)| ≤ N/L^84 + 2*L^48 := by
+    simp only [residual,sub_mul,sum_sub_distrib]
     apply (abs_sub_le _ ((t:ℝ)*expected q f) _).trans
     apply add_le_add (ha t ht q hq hu f hf hg)
     rw [abs_sub_comm]
     refine (model_test hq hu hf hg t).trans ?_
-    rw [show (log N)^48 = ((log N)^16)^3 by ring]
+    rw [show L^48 = (L^16)^3 by ring]
     gcongr
-    exact cut_le _
+    exact radius_le _
   have hp := rational_per hq a
   refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
   rw [two_mul]
@@ -102,5 +103,10 @@ lemma small_rational {N q t : ℕ} (ha : Accurate N) (ht : t ≤ N)
       (fun i => (Complex.abs_re_le_norm _).trans_eq (phase_norm _ _)))
     (hb _ (fun _ _ h => congrArg Complex.im (hp h))
       (fun i => (Complex.abs_im_le_norm _).trans_eq (phase_norm _ _)))
+
+lemma small_rational {N q t : ℕ} (ha : Accurate N) (ht : t ≤ N)
+    (hq : 0 < q) (hu : q ≤ cutoff N) (a : ℤ) :
+    ‖ft (err N) t (a/q)‖ ≤ 2*((N:ℝ)/(log N)^84 + 2*(log N)^48) :=
+  small_rational_at ha ht hq hu a
 
 end TupleTransfer.MeanSquare

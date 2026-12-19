@@ -172,8 +172,11 @@ This result is independent of the shifted-pair lower bound.
 theorem and a [source port of Vaughan's estimate](MeanSquare/Vaughan/SOURCES.md).
 For the unweighted count of prime pairs with smaller prime at most $x$,
 the relative mean square over even gaps through $H$ is
-$O((\log\log x/\log x)^2)$ uniformly for $x/(\log x)^4\le H\le x$.
-The result is unconditional. A prescribed gap can stay exceptional.
+$O((\log\log x/\log x)^2)$ uniformly for $x/(\log x)^A\le H\le x$
+for every fixed nonnegative integer $A$. The [nearby-frequency
+argument](SHORT_WINDOWS.md) also gives the rate on any selection
+of at least $x/(\log x)^A$ even gaps through $x$. The result is
+unconditional. A prescribed gap can stay exceptional.
 
 ## Verification
 
@@ -215,7 +218,7 @@ python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 
 The optional step exports the two shifted theorems and thirty-six bridge
 theorems with their transitive proof dependencies. It separately exports
-53 public theorems from the cutoff proof and 24 from the mean-square
+53 public theorems from the cutoff proof and 49 from the mean-square
 proof, including the ported exponential-sum bound. Nanoda checks all three exports
 with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
@@ -247,10 +250,10 @@ library-wide checks above concern axiom use. The original 4.19.0
 package also passed a fresh `lake build BitstringSieve.Main` covering
 all twelve source modules through that target.
 
-The [mean-square audit](MeanSquare.lean) separately checked 524 local
-declarations, including 459 theorem declarations. These counts include
+The [mean-square audit](MeanSquare.lean) separately checked 728 local
+declarations, including 641 theorem declarations. These counts include
 the ported proofs and generated lemmas. The independent replay of all
-24 selected mean-square theorems with their dependencies checked
-**79,357 declarations with no errors**. The three standard axioms above
+49 selected mean-square theorems with their dependencies checked
+**79,550 declarations with no errors**. The three standard axioms above
 were the only ones present. The default build passed with all three
 integration targets enabled.

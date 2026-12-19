@@ -7,6 +7,13 @@ The Lean statements use the shared
 [tupleCount](../BitstringSieve/Counting.lean) and
 [singularSeries](../BitstringSieve/SingularSeries.lean) definitions.
 
+**Extension to shorter intervals.** The [nearby-frequency proof](SHORT_WINDOWS.md)
+now gives the absolute and relative results for every fixed nonnegative
+integer $A$ in the range $x/(\log x)^A\le H\le x$. It also controls
+arbitrary selections of at least $x/(\log x)^A$ even gaps through $x$.
+The threshold can depend on $A$. The original proof below gives the
+special case $A=4$ and introduces the model used in the extension.
+
 For any integer length $H=H(x)$ satisfying, eventually,
 
 $$
@@ -132,6 +139,10 @@ Run `lake build MeanSquare` from this directory. The namespace is
 
 | Theorem | Conclusion |
 |---|---|
+| [`mean_square_power`](MeanSquare/Lengths.lean) | Absolute mean square for any fixed log power |
+| [`relative_rate_power`](MeanSquare/Lengths.lean) | Uniform relative rate for these lengths |
+| [`window_exceptions`](MeanSquare/Exceptions.lean) | Any fixed inverse-log exceptional fraction |
+| [`subset_mean_square`](MeanSquare/Subsets.lean) | Relative mean square over arbitrary sufficiently large selections |
 | `weighted_mean_square` | Two prime log weights, normalized by $x$ |
 | `hardy_littlewood_mean_square` | Absolute mean square for the actual pair count |
 | `full_mean_square` | Specialization $H=x$ |
@@ -145,8 +156,8 @@ against the shared definitions and audits all local modules, including
 the ported proofs. See the [verification instructions](README.md#verification)
 and [source notes](MeanSquare/Vaughan/SOURCES.md).
 
-On 19 December 2026 the Lean 4.32.2 build checked 524 local declarations.
-The separate Nanoda replay of 24 named theorems, including both rate
-theorems, checked 79,357 declarations with their dependencies and
+On 19 December 2026 the Lean 4.32.2 build checked 728 local declarations.
+The separate Nanoda replay of 49 selected theorems, including the
+shorter-window results, checked 79,550 declarations with their dependencies and
 reported no errors. Both checks allowed only `propext`, `Classical.choice`
 and `Quot.sound`.

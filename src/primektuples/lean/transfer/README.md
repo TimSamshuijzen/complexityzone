@@ -38,7 +38,9 @@ the same sieve definitions. It strengthens the fixed pair result to a
 prime at the smaller offset and a squarefree product of at most two
 primes at the larger. Its [mean-square theorem](../chen/MEAN_SQUARE.md)
 also proves the asymptotic for actual prime pairs for almost all even
-gaps through $H$ if $x/(\log x)^4\le H\le x$. The mean squared
+gaps through $H$ if $x/(\log x)^A\le H\le x$ for every fixed
+nonnegative integer $A$. The [band estimates](../chen/SHORT_WINDOWS.md)
+keep the model cutoff independent of $A$. The mean squared
 relative error is $O((\log\log x/\log x)^2)$ uniformly in this range.
 This 4.19 transfer keeps its original dependencies.
 
