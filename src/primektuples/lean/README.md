@@ -51,8 +51,11 @@ The exceptional gaps may include 2 at every scale.
 
 The [prime-error band proof](chen/PRIME_BANDS.md) gives a power
 bound linear in the width $J$ for every $J\ge1$. The imaginary
-part has an additional logarithmic saving. The real part still
-needs a saving to extend the asymptotic to $H=x^{1-\delta}$.
+part has an additional logarithmic saving. The [real-part
+estimate](chen/ADAPTIVE_WINDOWS.md) now gives the same mean-square
+rate for all $H_0(x)\le H\le x$, where a single endpoint defined
+from prime Fourier data satisfies $H_0(x)=o(x/(\log x)^A)$ for
+every fixed $A$. The proof gives no fixed power saving in $x$.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair

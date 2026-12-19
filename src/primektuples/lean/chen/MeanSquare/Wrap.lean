@@ -54,7 +54,7 @@ lemma reverse_model (f : ℕ → ℝ) (R : ℕ) (hr : r ≤ x) :
   rw [he]
   exact sum_congr rfl fun i hi => by rw [reflected_model R (mem_Ioc.mp hi).1.le]
 
-private lemma invert_zero (g : ℕ → ℝ) (hm : 0 < M) :
+lemma invert_zero (g : ℕ → ℝ) (hm : 0 < M) :
     ∑ j ∈ range M, phase (freq M j) 0 * ft g (M-1) (-freq M j) = 0 := by
   simp only [ft,mul_sum]
   rw [sum_comm]

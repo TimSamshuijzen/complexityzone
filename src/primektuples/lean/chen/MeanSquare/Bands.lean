@@ -32,7 +32,7 @@ variable {M J x H h : ℕ} {A : ℕ → ℂ}
 lemma variation_nonneg (M J : ℕ) (A : ℕ → ℂ) : 0 ≤ variation M J A := by
   unfold variation; positivity
 
-private lemma roll {α : Type} [AddCommGroup α] {F : ℕ → α}
+lemma roll {α : Type} [AddCommGroup α] {F : ℕ → α}
     (hF : ∀ i, F (i+M) = F i) (t : ℕ) :
     ∑ i ∈ range M, F (i+t) = ∑ i ∈ range M, F i := by
   have he : ∑ i ∈ range t, F (M+i) = ∑ i ∈ range t, F i :=
@@ -58,7 +58,7 @@ lemma spectrum_invert (f g : ℕ → ℝ) (hx : 2*x < M) (hh : h ≤ x) :
       ring
     _ = _ := by rw [he]; ring
 
-private lemma phase_period (hm : 0 < M) (j n : ℕ) :
+lemma phase_period (hm : 0 < M) (j n : ℕ) :
     phase (freq M (j+M)) n = phase (freq M j) n := by
   have he : freq M (j+M) = freq M j + 1 := by unfold freq; push_cast; field_simp
   rw [he,phase,phase,add_mul,one_mul,e_add,(e_eq (n:ℝ)).mpr ⟨n,by simp⟩,mul_one]

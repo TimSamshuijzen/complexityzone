@@ -7,7 +7,13 @@ The Lean statements use the shared
 [tupleCount](../BitstringSieve/Counting.lean) and
 [singularSeries](../BitstringSieve/SingularSeries.lean) definitions.
 
-**Extension to shorter intervals.** The [nearby-frequency proof](SHORT_WINDOWS.md)
+**A single shorter range.** The [real-band proof](ADAPTIVE_WINDOWS.md)
+gives the absolute and relative results for $H_0(x)\le H\le x$, with
+$H_0(x)(\log x)^A/x\to0$ for every fixed natural $A$. The endpoint
+uses finite data from the single prime weight. The proof does not give
+a fixed power saving in $x$.
+
+**Fixed logarithmic intervals and subsets.** The [nearby-frequency proof](SHORT_WINDOWS.md)
 now gives the absolute and relative results for every fixed nonnegative
 integer $A$ in the range $x/(\log x)^A\le H\le x$. It also controls
 arbitrary selections of at least $x/(\log x)^A$ even gaps through $x$.
@@ -139,6 +145,9 @@ Run `lake build MeanSquare` from this directory. The namespace is
 
 | Theorem | Conclusion |
 |---|---|
+| [`mean_square_adaptive`](MeanSquare/Adaptive.lean) | Absolute mean square down to the data-dependent endpoint |
+| [`relative_rate_adaptive`](MeanSquare/Adaptive.lean) | Uniform relative rate over this range |
+| [`real_band_adaptive`](MeanSquare/SignedBands.lean) | Real band estimate via the signed singular-series comparison |
 | [`mean_square_power`](MeanSquare/Lengths.lean) | Absolute mean square for any fixed log power |
 | [`relative_rate_power`](MeanSquare/Lengths.lean) | Uniform relative rate for these lengths |
 | [`window_exceptions`](MeanSquare/Exceptions.lean) | Any fixed inverse-log exceptional fraction |
@@ -158,8 +167,8 @@ against the shared definitions and audits all local modules, including
 the ported proofs. See the [verification instructions](README.md#verification)
 and [source notes](MeanSquare/Vaughan/SOURCES.md).
 
-On 19 December 2026 the Lean 4.32.2 build checked 925 local declarations.
-The separate Nanoda replay of 65 selected theorems, including the
-shorter-window and prime-error band results, checked 79,753 declarations
+On 19 December 2026 the Lean 4.32.2 build checked 1,079 local declarations.
+The separate Nanoda replay of 90 selected theorems, including the
+adaptive length and signed comparison results, checked 79,883 declarations
 with their dependencies and reported no errors. Both checks allowed
 only `propext`, `Classical.choice` and `Quot.sound`.

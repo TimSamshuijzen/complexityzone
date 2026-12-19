@@ -9,7 +9,9 @@ $$
 
 For example $A=20$ shortens the earlier lower endpoint by a factor
 $(\log x)^{16}$. The threshold may depend on $A$. No argument here
-lets $A$ grow with $x$ or gives $H=x^{1-\delta}$ for fixed $\delta>0$.
+gives $H=x^{1-\delta}$ for fixed $\delta>0$. The separate
+[real-band argument](ADAPTIVE_WINDOWS.md) does give one variable
+endpoint below every fixed inverse-log multiple of $x$.
 
 Let $E_H$ consist of the positive even gaps through $H$. For $h\in E_x$
 put
@@ -151,8 +153,9 @@ bound on $H$. Extending it to a power shorter than $x$ calls for
 additional control of the residual spectrum. The [direct prime-error
 estimates](PRIME_BANDS.md) bound the full band power linearly in $J$
 for all widths. They give an additional logarithmic saving on the
-imaginary part. A corresponding saving on the real part would suffice
-to extend the range while keeping the same model.
+imaginary part. The [signed comparison](ADAPTIVE_WINDOWS.md) supplies
+a saving on the real part down to an endpoint defined from one-prime
+data, with the same model.
 
 For the exceptional-set estimate the finer uniform bound supplies
 arbitrarily large logarithmic savings for the weighted mean square.

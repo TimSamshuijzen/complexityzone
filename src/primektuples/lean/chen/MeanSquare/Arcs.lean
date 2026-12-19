@@ -70,6 +70,22 @@ lemma period_ft {f : ℕ → ℝ} (hf : Per q f) (hb : ∀ i, |f i| ≤ 1) (N : 
   rw [← norm_mul,he,two_mul]
   exact (norm_sub_le _ _).trans (add_le_add (hu _) (hu _))
 
+lemma minor_term_at {L : ℝ} {s : Finset ℕ} (hn : 0 < N) (hl : 1 ≤ L)
+    (hs : s ∈ family (radius L)) (ht : L^48/N < ‖((α*D s:ℝ) : UnitAddCircle)‖) :
+    ‖ft (term s) N α‖ ≤ N/L^32 := by
+  have h : 0 < L := by linarith
+  obtain ⟨hg,hd⟩ := mem_family.mp hs
+  have hu := two_mul_norm_unitAddCircle_le_abs_sin (α*D s)
+  have hx : 2*(L^48/N) ≤ ‖phase α (D s) - 1‖ := by
+    rw [phase,e_step]
+    linarith [norm_nonneg ((α*D s:ℝ):UnitAddCircle)]
+  have he := (mul_le_mul_of_nonneg_right hx (norm_nonneg (ft (term s) N α))).trans
+    (period_ft (term_per s) hg.bound N α)
+  have hle := (Nat.cast_le.mpr hd).trans (radius_le L)
+  apply (mul_le_mul_iff_right₀ (show 0 < 2*(L^48/N) by positivity)).mp
+  rw [show 2*(L^48/N)*(N/L^32) = 2*L^16 by field_simp]
+  linarith only [he,hle]
+
 lemma minor_model_at {L : ℝ} (hn : 0 < N) (hl : 1 ≤ L) (hm : ¬ MajorAt N L α) :
     ‖ft (model (radius L)) N α‖ ≤ N/L^4 := by
   have h : 0 < L := by linarith
@@ -79,16 +95,7 @@ lemma minor_model_at {L : ℝ} (hn : 0 < N) (hl : 1 ≤ L) (hm : ¬ MajorAt N L 
     have ht : L^48/N < ‖((α*D s:ℝ) : UnitAddCircle)‖ := by
       rw [UnitAddCircle.norm_eq]
       exact lt_of_not_ge (fun he => hm ⟨D s,hg.pos,hd,_,he⟩)
-    have hu := two_mul_norm_unitAddCircle_le_abs_sin (α*D s)
-    have hx : 2*(L^48/N) ≤ ‖phase α (D s) - 1‖ := by
-      rw [phase,e_step]
-      linarith [norm_nonneg ((α*D s:ℝ):UnitAddCircle)]
-    have he := (mul_le_mul_of_nonneg_right hx (norm_nonneg (ft (term s) N α))).trans
-      (period_ft (term_per s) hg.bound N α)
-    have hle := (Nat.cast_le.mpr hd).trans (radius_le L)
-    apply (mul_le_mul_iff_right₀ (show 0 < 2*(L^48/N) by positivity)).mp
-    rw [show 2*(L^48/N)*(N/L^32) = 2*L^16 by field_simp]
-    linarith only [he,hle]
+    exact minor_term_at hn hl hs ht
   have he : ft (model (radius L)) N α = ∑ s ∈ family (radius L), ft (term s) N α := by
     simp only [ft,model,Complex.ofReal_sum,sum_mul]
     rw [sum_comm]

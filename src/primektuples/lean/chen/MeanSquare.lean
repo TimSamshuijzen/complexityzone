@@ -1,5 +1,5 @@
 import MeanSquare.Subsets
-import MeanSquare.RealBands
+import MeanSquare.Adaptive
 import Lean.Util.CollectAxioms
 
 /-!
@@ -15,6 +15,14 @@ example (A : ℕ) (H : ℕ → ℕ) (hH : ∀ᶠ x in atTop, H x ≤ x ∧ (x:�
     Tendsto (fun x : ℕ => (∑ h ∈ Icc 1 (H x),
       ((tupleCount {0,h} x:ℝ)*(log x)^2/x - singularSeries {0,h})^2) / (H x:ℝ))
       atTop (𝓝 0) := TupleTransfer.MeanSquare.mean_square_power A H hH
+
+-- The lower endpoint itself gives a nonempty example with no range hypothesis.
+open TupleTransfer.MeanSquare in
+example :
+    Tendsto (fun x : ℕ => (∑ h ∈ Icc 1 (shortStart x),
+      ((tupleCount {0,h} x:ℝ)*(log x)^2/x - singularSeries {0,h})^2) / (shortStart x:ℝ))
+      atTop (𝓝 0) :=
+  mean_square_adaptive shortStart (adaptive_nonempty.mono fun _ h => ⟨le_rfl,h⟩)
 
 run_cmd do
   let env ← Lean.getEnv
@@ -71,3 +79,28 @@ run_cmd do
 #print axioms TupleTransfer.MeanSquare.band_of_real
 #print axioms TupleTransfer.MeanSquare.count_of_real_band
 #print axioms TupleTransfer.MeanSquare.real_band_logarithmic
+#print axioms TupleTransfer.MeanSquare.band_local_energy
+#print axioms TupleTransfer.MeanSquare.power_of_quiet
+#print axioms TupleTransfer.MeanSquare.term_energy
+#print axioms TupleTransfer.MeanSquare.resonance_unique
+#print axioms TupleTransfer.MeanSquare.isolate
+#print axioms TupleTransfer.MeanSquare.residual_local_energy
+#print axioms TupleTransfer.MeanSquare.level_spec
+#print axioms TupleTransfer.MeanSquare.level_grows
+#print axioms TupleTransfer.MeanSquare.quiet_of_checks
+#print axioms TupleTransfer.MeanSquare.real_of_checks
+#print axioms TupleTransfer.MeanSquare.quietWidth_lower
+#print axioms TupleTransfer.MeanSquare.starts_ordered
+#print axioms TupleTransfer.MeanSquare.model_series_power
+#print axioms TupleTransfer.MeanSquare.signedPower_eq
+#print axioms TupleTransfer.MeanSquare.signed_comparison
+#print axioms TupleTransfer.MeanSquare.signed_power_adaptive
+#print axioms TupleTransfer.MeanSquare.real_of_signed
+#print axioms TupleTransfer.MeanSquare.real_band_adaptive
+#print axioms TupleTransfer.MeanSquare.progressionStart_limit
+#print axioms TupleTransfer.MeanSquare.shortStart_limit
+#print axioms TupleTransfer.MeanSquare.adaptive_nonempty
+#print axioms TupleTransfer.MeanSquare.count_adaptive
+#print axioms TupleTransfer.MeanSquare.mean_square_adaptive
+#print axioms TupleTransfer.MeanSquare.relative_mean_square_adaptive
+#print axioms TupleTransfer.MeanSquare.relative_rate_adaptive

@@ -5,6 +5,8 @@ $J$ for the **full centered prime error**. It also proves an extra
 logarithmic saving on the imaginary part, uniformly in $J$.
 [RealBands](MeanSquare/RealBands.lean) uses this to isolate a sufficient
 estimate on the real part for shorter gap averages.
+The [next proof](ADAPTIVE_WINDOWS.md) establishes that estimate down
+to one endpoint $H_0(x)=o(x/(\log x)^A)$ for every fixed natural $A$.
 
 ## Statement
 
@@ -77,8 +79,9 @@ $$
 $$
 
 Outside the logarithmic range, the unconditional $C Q$ estimate
-therefore gives only bounded normalized mean square. The missing step
-is a **vanishing factor on the real part**. In particular these results
+therefore gives only bounded normalized mean square. The [signed
+comparison](ADAPTIVE_WINDOWS.md) supplies a vanishing factor on the
+real part over an additional data-dependent range. These results
 do not establish the asymptotic down to $H=x^{1-\delta}$ or at gap two.
 
 ## Direct estimate at large widths
