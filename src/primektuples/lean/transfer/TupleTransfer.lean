@@ -18,6 +18,8 @@ import TupleTransfer.MarginBonus
 import TupleTransfer.RichertPairs
 import TupleTransfer.RichertTuples
 import TupleTransfer.ShortGaps
+import TupleTransfer.ManyGaps
+import TupleTransfer.ConsecutiveGaps
 import TupleTransfer.SignedDivisors
 
 /-!
@@ -82,6 +84,19 @@ run_cmd do
 #print axioms TupleTransfer.Lower.Richert.infinitelyMany_three_factors
 #print axioms TupleTransfer.ShortGaps.finite
 #print axioms TupleTransfer.ShortGaps.lower
+#print axioms TupleTransfer.ShortGaps.uniform_upper
+#print axioms TupleTransfer.ShortGaps.factor_second
+#print axioms TupleTransfer.ShortGaps.score_second
+#print axioms TupleTransfer.ShortGaps.count_of_mass
+#print axioms TupleTransfer.ShortGaps.count_of_mean
+#print axioms TupleTransfer.ShortGaps.many
+#print axioms TupleTransfer.ShortGaps.many_log
+#print axioms TupleTransfer.ShortGaps.many_two_log
+#print axioms TupleTransfer.ShortGaps.next_finite
+#print axioms TupleTransfer.ShortGaps.next_lower
+#print axioms TupleTransfer.ShortGaps.many_next
+#print axioms TupleTransfer.ShortGaps.many_next_log
+#print axioms TupleTransfer.ShortGaps.many_next_two_log
 #print axioms TupleTransfer.FixedGap.exact_dyadic
 #print axioms TupleTransfer.FixedGap.dyadic_estimate
 #print axioms TupleTransfer.FixedGap.twins

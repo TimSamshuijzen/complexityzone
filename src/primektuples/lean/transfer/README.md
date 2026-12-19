@@ -24,6 +24,13 @@ For actual primes a triangular mean over positive even gaps below
 $H=o(x)$ has lower limit at least $1-a$ when $\log x/H\to a$,
 in units of $x/\log^2 x$.
 
+The [short-gap theorems](GAPS.md) give the simultaneous bound
+$N_{\{0,d\}}(x)\le17 S_{\{0,d\}}$ for every positive even $d$ and
+all sufficiently large $x$. For $C>1$ and $0<c<2(1-1/C)$, a positive
+proportion of the gaps below $\lceil C\log x\rceil$ each carry at
+least $c\,x/\log^2 x$ prime pairs. For consecutive primes up to $x$
+this holds for $0<c<2(C-1)/C^2$. The set of gaps can change with $x$.
+
 The separate [Chen package](../chen/README.md) uses Lean 4.32.2 and
 the same sieve definitions. It strengthens the fixed pair result to a
 prime at the smaller offset and a squarefree product of at most two
@@ -188,6 +195,11 @@ original conjecture for $\{a\}$ directly.
    by $1/(z+1)$. The sieve's `singularPartial_tendsto` finishes the proof.
    This construction gives no explicit growth rate for $D$.
 
+The [cutoff calculation](SLOW_CUTOFF.md) works out a candidate
+$d(x)=\lfloor(\log\log x)^{1/3}\rfloor$ using the uniform weighted
+progression estimate from the separate Chen dependency. The transfer
+of that estimate to `Slow` is a paper argument.
+
 The [Dirichlet GRH argument](../DIRICHLET_BOUNDS.md#3-short-averages-for-every-fixed-pattern)
 gives explicit choices on paper, including $z=\lfloor c\log x\rfloor$
 for any fixed $0<c<1$. It also allows shorter lists with just
@@ -290,7 +302,9 @@ The build can replay three `sorry` warnings from unrelated declarations
 in `PrimeNumberTheoremAnd.Wiener`. [The audit](TupleTransfer.lean) checks
 transitive dependencies for the transfer, including private proofs,
 and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
-The verified build reports **1,415 theorem declarations**, including
+The verified build reports **1,475 theorem declarations**, including
 equation lemmas. This count is separate from the main sieve audit.
 The [independent replay of the almost-prime proofs](ALMOST_TUPLES.md#verification-19-december-2026)
 also checked the dependencies of 36 selected theorems.
+The [short-gap replay](GAPS.md#verification-19-december-2026) checked
+40 selected theorems and their dependencies.

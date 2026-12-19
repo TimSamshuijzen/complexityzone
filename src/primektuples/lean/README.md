@@ -40,6 +40,14 @@ at most **three** primes. A triangular average of prime counts over
 positive even gaps has lower limit at least $1-a$ in the stated
 normalization when $H=o(x)$ and $\log x/H\to a$.
 
+The [short-gap theorems](transfer/GAPS.md) give an upper bound
+$17\,\mathfrak S(\{0,d\})x/\log^2 x$ simultaneously for every positive
+even $d$ once $x$ is sufficiently large. A positive proportion of the
+gaps below $\lceil 2\log x\rceil$ each carry at least $x/(2\log^2 x)$
+prime pairs. Even with **consecutive** primes up to $x$, a positive
+proportion each occur at least $x/(4\log^2 x)$ times. The qualifying
+gaps can vary with $x$.
+
 For [every admissible pattern](transfer/ALMOST_TUPLES.md) with $k$
 offsets there are arbitrarily large starts at which the whole product
 is squarefree and each member is greater than one with at most
@@ -1759,8 +1767,10 @@ are carried out as follows.
     bounded relative error in this argument. Convergence requires a growing exponent.
   * *Upper bounds.* The later theorem `window_upper` proves that every window in the
     paper contains at most a constant times `A_{k,p_n}` candidates. Its proof uses
-    the recurrence in `classCount_succ`. The conversion to an explicit logarithmic
-    bound on the global twin count and Brun's theorem remain outside this build.
+    the recurrence in `classCount_succ`. The [transfer package](transfer/GAPS.md)
+    now proves a logarithmic upper bound on the global twin count as a case of
+    `ShortGaps.uniform_upper`. The convergence of the reciprocal sum in Brun's
+    theorem remains outside this build.
   * *State of the art outside this 4.19 build.* The work of Zhang (2013), Maynard and Tao
     (2013) and Polymath8b (2014) led to the [50-tuple theorem](gaps/README.md).
     For every admissible pattern with at least 50 members, at least *two* members

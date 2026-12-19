@@ -20,8 +20,10 @@ prime pairs while varying the gap.
 * **Averages.** Given the number of translates, their total occupancy
   and the size of their union's ambient interval, the real relaxation
   minimizes the sum of squares at constant occupancy. Subtract the
-  diagonal exactly. This gives the bound in section 2. It permits concentrating
-  the remaining mass away from any one gap.
+  diagonal exactly. This gives the bound in section 2. The second moment
+  for individual distances prevents a positive mean from concentrating
+  on a vanishing fraction of the gaps. The inequalities still permit
+  zero mass at a prescribed gap in this relaxation.
 * **Fixed gap.** With only the main term of the complementary divisor
   ranges and nonnegativity of the full correlation, the smallest full
   mass is zero. In the notation of section 3 set $U=2C_2X$ and $T=-2C_2X$.
@@ -161,7 +163,15 @@ positive integer lengths, $H/x\to0$ and $(\log x)/H\to a$.
 By PNT the lower bound on $M$ tends to $1-a$.
 `ShortGaps.lower` proves the eventual strict inequality for every
 $b<1-a$. For example $H\sim2\log x$ gives a lower limit of at least
-$1/2$. This gives no control over one prescribed gap.
+$1/2$.
+
+The [uniform bound and second moment](GAPS.md) turn this average into
+a count of **distinct** distances. For every $C>1$ and
+$0<c<2(1-1/C)$, a positive proportion of the gaps below
+$\lceil C\log x\rceil$ each carry at least $c\,x/\log^2 x$ pairs.
+For consecutive primes with both endpoints up to $x$ the corresponding
+range is $0<c<2(C-1)/C^2$. Both statements hold for every sufficiently
+large $x$. Neither singles out a prescribed gap.
 
 ### Comparison with the other averages
 

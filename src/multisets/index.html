@@ -173,7 +173,7 @@
   <div class="ruler along">
     <label for="p">View at prime</label>
     <output id="prime" for="p">2</output>
-    <input id="p" type="range" min="1" max="1" value="1" step="1" autocomplete="off" title="Slide the view along the primes. Zooming goes to this prime.">
+    <input id="p" type="range" min="1" max="1" value="1" step="1" autocomplete="off" title="Slide the view along the primes. The view zooms and turns at this prime.">
   </div>
 </header>
 <main>
@@ -900,7 +900,7 @@ function fit() {
   }
   const view = { dist: dist * 1.02, ...HOME };
   [view.x, view.y, view.z] = [0, 1, 2].map(i => x * right[i] + y * up[i] + z * forward[i]);
-  // The view turns around this point, so it should not be under the floor.
+  // Without a prime in the picture the view turns around this point, so it should not be under the floor.
   if (view.y < 0) {
     const back = view.y / forward[1];
     view.x -= back * forward[0];
@@ -942,27 +942,48 @@ function take(seconds = 0) {
   if (!seconds) Object.assign(goal, cam);
 }
 
-function limit(view) {
-  view.x = clamp(view.x, -6, COLS + 6);
-  view.z = clamp(view.z, -6, ROWS + 4 * COLS + 6);   // the fitted view of the last rows looks past them
-  view.y = clamp(view.y, 0, 50);
-  view.el = clamp(view.el, 0.08, 1.553);
-  view.dist = clamp(view.dist, 2.5, 2500);
+// A view that the visitor moves stays near the grid. One that was further out already, after turning
+// around a prime, may stay there, but it goes no further.
+function limit(view, was) {
+  const hold = (key, lo, hi) => {
+    view[key] = clamp(view[key], Math.min(lo, was[key]), Math.max(hi, was[key]));
+  };
+  hold('x', -6, COLS + 6);
+  hold('z', -6, ROWS + 4 * COLS + 6);   // the fitted view of the last rows looks past them
+  hold('y', 0, 50);
 }
 
-function turn(view, az, el) {
-  view.az += az;
-  view.el += el;
-  limit(view);
+// Turn the view around a point of the floor, which stays where it is on the canvas. Without one the
+// view turns around its own middle.
+function turn(view, az, el, pivot) {
+  const { eye, forward, right, up } = frameOf(view);
+  const turned = tilt => {
+    const next = { ...view, az: view.az + az, el: tilt };
+    if (pivot) {
+      // The pivot keeps its place in front of the eye, and the eye goes around it.
+      const spot = [pivot[0], 0, pivot[1]];
+      const to = spot.map((part, i) => part - eye[i]);
+      const place = [dot(to, right), dot(to, up), dot(to, forward)];
+      const frame = frameOf(next);
+      [next.x, next.y, next.z] = spot.map((part, i) =>
+        part - place[0] * frame.right[i] - place[1] * frame.up[i] + (view.dist - place[2]) * frame.forward[i]);
+    }
+    return next;
+  };
+  let next = turned(clamp(view.el + el, 0.08, 1.553));
+  // Tilting must not take the eye under the floor. Then the view only turns.
+  if (frameOf(next).eye[1] < Math.min(0.15, eye[1])) next = turned(view.el);
+  Object.assign(view, next);
 }
 
 // Slide the view over the floor until the floor point at is under the canvas point (px, py).
 function drag(view, at, px, py) {
   const under = floorAt(view, px, py);
   if (!under || !at) return;
+  const was = { ...view };
   view.x += at[0] - under[0];
   view.z += at[1] - under[1];
-  limit(view);
+  limit(view, was);
 }
 
 // Scale the distance, keeping a point of the floor where it is on the canvas, if one is given.
@@ -975,11 +996,10 @@ function zoom(view, factor, fixed) {
     view.y *= scale;
     view.z = fixed[1] + (view.z - fixed[1]) * scale;
   }
-  limit(view);
 }
 
-// The floor point that the wheel and the keys zoom at: the foot of the prime that the second slider
-// is on, as long as it is in the picture.
+// The floor point that the view zooms at and turns around: the foot of the prime that the second
+// slider is on, as long as it is in the picture.
 function primeSpot(view) {
   if (!rows) return null;
   const { forward, right, up, eye } = frameOf(view);
@@ -1000,7 +1020,6 @@ function slide(row) {
   if (to === anchor && rows === anchorRows) return;
   if (to !== anchor) {
     goal.z += to - anchor;
-    if (!whole) limit(goal);
     anchor = to;
   }
   anchorRows = rows;
@@ -1225,7 +1244,7 @@ let grip = null;          // what the held pointers do
 function grasp() {
   const points = [...held.values()];
   if (points.length === 1) {
-    grip = { ...grip, at: grip.slide ? floorAt(cam, ...points[0]) : null, from: points[0] };
+    grip = { ...grip, at: grip.slide ? floorAt(cam, ...points[0]) : null, pivot: grip.slide ? null : primeSpot(cam), from: points[0] };
   } else if (points.length === 2) {
     const middle = [(points[0][0] + points[1][0]) / 2, (points[0][1] + points[1][1]) / 2];
     grip = { ...grip, slide: true, at: floorAt(cam, ...middle), spread: Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]) };
@@ -1259,13 +1278,15 @@ canvas.addEventListener('pointermove', event => {
   const points = [...held.values()];
   if (points.length === 1) {
     if (grip.slide) drag(cam, grip.at, ...to);
-    else turn(cam, (to[0] - from[0]) * 0.006, (to[1] - from[1]) * 0.006);
+    else turn(cam, (to[0] - from[0]) * 0.006, (to[1] - from[1]) * 0.006, grip.pivot);
   } else if (points.length === 2) {
     // Two fingers slide the floor and pinch it.
     const middle = [(points[0][0] + points[1][0]) / 2, (points[0][1] + points[1][1]) / 2];
     const spread = Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]);
+    const was = { ...cam };
     drag(cam, grip.at, ...middle);
     zoom(cam, grip.spread / Math.max(spread, 1), floorAt(cam, ...middle));
+    limit(cam, was);
     grip.spread = spread;
   }
   Object.assign(goal, cam);
@@ -1300,7 +1321,10 @@ canvas.addEventListener('wheel', event => {
   take(0.1);
   const notches = event.deltaY * (event.deltaMode === 1 ? 16 : 1) * (event.ctrlKey ? 4 : 1);
   // Towards the chosen prime. If it is out of the picture, towards the pointer.
-  zoom(goal, Math.exp(clamp(notches, -300, 300) * 0.0016), primeSpot(goal) ?? floorAt(goal, event.offsetX, event.offsetY));
+  const spot = primeSpot(goal);
+  const was = { ...goal };
+  zoom(goal, Math.exp(clamp(notches, -300, 300) * 0.0016), spot ?? floorAt(goal, event.offsetX, event.offsetY));
+  if (!spot) limit(goal, was);
   invalidate();
 }, { passive: false });
 
@@ -1312,12 +1336,13 @@ canvas.addEventListener('keydown', event => {
     take(0.12);
     const { right } = frameOf(goal);
     const pace = 0.12 * goal.dist;
+    const was = { ...goal };
     goal.x += pace * (arrow[0] * right[0] - arrow[1] * right[2]);
     goal.z += pace * (arrow[0] * right[2] + arrow[1] * right[0]);
-    limit(goal);
+    limit(goal, was);
   } else if (arrow) {
     take(0.12);
-    turn(goal, arrow[0] * 0.14, arrow[1] * 0.1);
+    turn(goal, arrow[0] * 0.14, arrow[1] * 0.1, primeSpot(goal));
   } else if (event.key === '+' || event.key === '=' || event.key === '-') {
     take(0.12);
     zoom(goal, event.key === '-' ? 1.25 : 0.8, primeSpot(goal));
