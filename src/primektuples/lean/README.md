@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2506 |
-| Proved completely (no `sorry`) | 2506 |
+| Theorems in the project | 2519 |
+| Proved completely (no `sorry`) | 2519 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -464,6 +464,14 @@ remaining sum, all single-prime terms cancel asymptotically, as do
 some families of products beyond the square root. Lean verifies the
 finite expansion and the local character identity. The sieve estimates
 are in the notes. The upper bound on the full excess remains open.
+
+[Summing at the largest preceding prime](LARGEST_PRIME.md) gives
+additional cancellation for products with arbitrarily many prime
+factors. A signed count on pairs surviving through the sixth root
+lowers the projected limsup bound to 0.355101. It also bounds the
+remainder plus the normalized twin count between 0.6102 and 1.3119
+up to vanishing errors. This leaves an open estimate on the
+remainder alone.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

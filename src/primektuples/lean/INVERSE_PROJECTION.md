@@ -635,6 +635,11 @@ one can work directly with the cancellation
 in (12). The table gives no asymptotic control of this difference.
 Neither (13) nor a sufficient estimate for the full sum is proved.
 
+The [next calculation](LARGEST_PRIME.md) sums (11) over the
+smaller primes first. It extends the ranges of cancellation and
+gives $0.6102-o(1)\le R_6+\pi_2(X)/T_X\le1.3119+o(1)$.
+This raises the sufficient liminf threshold in (13) to $0.6100$.
+
 ## 8. Verification
 
 [InverseProjection.lean](BitstringSieve/InverseProjection.lean)

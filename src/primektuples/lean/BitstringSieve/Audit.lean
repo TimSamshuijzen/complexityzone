@@ -127,6 +127,7 @@ import BitstringSieve.OddNeighbors
 import BitstringSieve.OddPhases
 import BitstringSieve.CorrelationFlow
 import BitstringSieve.InverseProjection
+import BitstringSieve.LargestPrime
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2139,3 +2140,14 @@ run_cmd do
 #print axioms BitstringSieve.InverseProjection.two_active
 #print axioms BitstringSieve.InverseProjection.positive_pair
 #print axioms BitstringSieve.InverseProjection.decimal_gap
+
+#print axioms BitstringSieve.LargestPrime.sum_smaller
+#print axioms BitstringSieve.LargestPrime.local_discrepancy
+#print axioms BitstringSieve.LargestPrime.ordered_loss
+#print axioms BitstringSieve.LargestPrime.sieve_expansion
+#print axioms BitstringSieve.LargestPrime.remove_means
+#print axioms BitstringSieve.LargestPrime.pair_identity
+#print axioms BitstringSieve.LargestPrime.weighted_count
+#print axioms BitstringSieve.LargestPrime.two_cuts
+#print axioms BitstringSieve.LargestPrime.weighted_bounds
+#print axioms BitstringSieve.LargestPrime.sufficient
