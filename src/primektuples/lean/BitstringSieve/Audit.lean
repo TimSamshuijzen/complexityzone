@@ -128,6 +128,7 @@ import BitstringSieve.OddPhases
 import BitstringSieve.CorrelationFlow
 import BitstringSieve.InverseProjection
 import BitstringSieve.LargestPrime
+import BitstringSieve.SimultaneousFactors
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2151,3 +2152,13 @@ run_cmd do
 #print axioms BitstringSieve.LargestPrime.two_cuts
 #print axioms BitstringSieve.LargestPrime.weighted_bounds
 #print axioms BitstringSieve.LargestPrime.sufficient
+
+#print axioms BitstringSieve.SimultaneousFactors.least_factor
+#print axioms BitstringSieve.SimultaneousFactors.distinct
+#print axioms BitstringSieve.SimultaneousFactors.later
+#print axioms BitstringSieve.SimultaneousFactors.shift
+#print axioms BitstringSieve.SimultaneousFactors.restricted
+#print axioms BitstringSieve.SimultaneousFactors.credits
+#print axioms BitstringSieve.SimultaneousFactors.pivot
+#print axioms BitstringSieve.SimultaneousFactors.comparison
+#print axioms BitstringSieve.SimultaneousFactors.sufficient

@@ -144,4 +144,5 @@ import BitstringSieve.OddPhases
 import BitstringSieve.CorrelationFlow
 import BitstringSieve.InverseProjection
 import BitstringSieve.LargestPrime
+import BitstringSieve.SimultaneousFactors
 import BitstringSieve.Audit

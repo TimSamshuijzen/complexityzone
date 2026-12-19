@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2519 |
-| Proved completely (no `sorry`) | 2519 |
+| Theorems in the project | 2533 |
+| Proved completely (no `sorry`) | 2533 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -472,6 +472,14 @@ lowers the projected limsup bound to 0.355101. It also bounds the
 remainder plus the normalized twin count between 0.6102 and 1.3119
 up to vanishing errors. This leaves an open estimate on the
 remainder alone.
+
+The [simultaneous least-factor estimates](SIMULTANEOUS_FACTORS.md)
+retain both cofactor restrictions at gap two. The signed contribution
+from two active members is at least 35% of the single-active weight,
+up to vanishing errors. The comparison also narrows the interval
+for the remainder plus the normalized twin count to [0.6664, 1.25935].
+The active primes through the fifth root give a positive net credit.
+The notes isolate a sufficient condition on the larger least factors.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

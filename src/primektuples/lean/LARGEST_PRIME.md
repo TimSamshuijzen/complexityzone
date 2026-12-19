@@ -558,6 +558,12 @@ The next useful estimate would lower-bound the contribution of
 these simultaneous factorizations relative to the single hits,
 with $P^-(r)\ge p$ and $P^-(s)\ge q$ still imposed.
 
+The [simultaneous-factor estimate](SIMULTANEOUS_FACTORS.md)
+proves $D_X\ge0.35U_X+0.3825\tau_X+0.0002-o(1)$ and narrows
+(1) to $[0.6664,1.25935]$ up to vanishing errors. It gives a
+separate bound on the pairs with a least prime through the
+fifth root. A sufficient estimate beyond that cutoff remains open.
+
 [The independent count](checks/largest_prime.py) uses the finite
 scale $\widehat T_X=S(\sqrt X)X/L^2$ and the exact weights.
 Positive and negative columns include both orientations with
