@@ -40,6 +40,12 @@ at most **three** primes. A triangular average of prime counts over
 positive even gaps has lower limit at least $1-a$ in the stated
 normalization when $H=o(x)$ and $\log x/H\to a$.
 
+The [shifted Chen package](chen/README.md) strengthens the fixed-pair
+factor bound. At arbitrarily large starts the smaller member is prime
+and the larger is prime or a product of two distinct primes. It uses
+the same `Admissible` and `singularSeries` definitions in a separate
+Lean 4.32.2 build, outside the counts above.
+
 **Fixed gap two remains open.** The designated hypothesis is
 [`TupleTransfer.FixedGap.SignedDivisorEstimate`](transfer/TupleTransfer/SignedDivisors.lean).
 Lean proves that it would imply infinitely many twins. It keeps both
@@ -1738,11 +1744,11 @@ are carried out as follows.
     paper contains at most a constant times `A_{k,p_n}` candidates. Its proof uses
     the recurrence in `classCount_succ`. The conversion to an explicit logarithmic
     bound on the global twin count and Brun's theorem remain outside this build.
-  * *State of the art* (not formalized): Zhang (2013), Maynard and Tao (2013), Polymath8b
+  * *State of the art outside this 4.19 build.* Zhang (2013), Maynard and Tao (2013), Polymath8b
     (2014): for every admissible pattern with 50 members, at least *two* members are prime
-    at the same time, infinitely often. Chen (1973): infinitely many primes `p` such that
-    `p + 2` has at most two prime factors. Nobody can do "all `k` members prime" for any
-    `k ≥ 2`.
+    at the same time, infinitely often. [Chen's theorem](chen/README.md) gives infinitely
+    many primes `p` such that `p + 2` has at most two prime factors. Requiring all members
+    of a fixed admissible pattern to be prime infinitely often remains open for `k ≥ 2`.
 * **A test for any new argument.** Two of the three tests are theorems now (`Tests.lean`).
   Before you trust an argument that the window contains candidate tuples, check that it
   1. fails for the symmetric countermodel (`arbitrarily_large_mean_with_empty_window`);

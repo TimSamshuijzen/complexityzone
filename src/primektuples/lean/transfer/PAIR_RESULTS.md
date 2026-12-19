@@ -1,7 +1,8 @@
 # Almost-prime pairs, short averages and the remaining fixed-gap hypothesis
 
-All Lean names below are in `TupleTransfer`. The proofs use the local
-4.19.0 build. The two unconditional results concern different objects.
+The transfer results use the local Lean 4.19.0 build and namespace
+`TupleTransfer`. The [Chen integration](../chen/README.md) has its own
+Lean 4.32.2 build. The unconditional results concern different objects.
 The factor bound keeps both offsets fixed. The average counts actual
 prime pairs while varying the gap.
 
@@ -92,16 +93,22 @@ beyond every bound. For twins this includes both $n$ and $n+2$.
    Truncating the negative terms increases it. Summing over both
    offsets gives the inequality in the parity check.
 
-### Before attempting Chen in this build
+### Shifted Chen in the companion build
 
-The useful starting point is an existing formalization of the exact
-statement. At revision [11dcca8](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Main.lean)
-`Chen.chen_twin` states infinitude of the primes $p$ with
-`IsP2 (p+h)` for every positive even $h$.
-[IsP2](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Defs.lean)
-allows equal factors. The [audit](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/Audit.lean)
-includes this result and Bombieri–Vinogradov. The source and toolchain
-were inspected. I did not rebuild these external projects.
+For $H=\{a,b\}$ with $a<b$, admissibility is equivalent to even
+$d=b-a$. At [11dcca8](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Main.lean),
+`Chen.chen_twin` and `Chen.chenCountShift_lower` treat $p,p+d$.
+The [source predicate](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Defs.lean)
+allows equal prime factors. [ChenPairs](../chen/README.md) translates
+$p$ to $n=p-a$, removes the prime squares, and proves that the project's
+$S_H$ equals $2C_d$ in Chen's notation. For every $c<0.335$, eventually
+at least $c S_H x/\log^2 x$ starts through $x$ have a prime lower member
+and a prime or squarefree semiprime upper member.
+
+**Parity check.** The bound adds the number of prime pairs to the
+number of prime–semiprime pairs. Setting the former to zero and
+assigning the entire lower bound to the latter respects this inequality.
+The result gives no positive lower bound for either summand separately.
 
 | Source | Lean | Scope |
 |---|---|---|
@@ -112,9 +119,10 @@ were inspected. I did not rebuild these external projects.
 | [Bombieri–Vinogradov](https://github.com/kimihiro64/bombieri-vinogradov/tree/7a1748306e026825ed6a5555516cc2f28989b2ac) | 4.33.1 | Levels strictly below $1/2$ |
 | [Mellendijk blueprint](https://amellendijk.github.io/lean-bombieri-vinogradov/blueprint/sect0001.html) | 4.35.0 at [b1b0904](https://github.com/amellendijk/lean-bombieri-vinogradov/tree/b1b0904cdaf0ddf03e410c86ae4bebdb0eace131) | Blueprint specifies Siegel–Walfisz and the large sieve as assumptions |
 
-The practical next step for Chen is independent replay at the source pin
-and a comparison of the two definitions. A direct import into 4.19.0
-would require porting. No dependency was changed here.
+The [verification instructions](../chen/README.md#verification) apply
+to the pinned Chen source and the shared sieve modules. The other
+external projects in the table are comparisons only. The dependencies
+of this 4.19.0 package are unchanged.
 
 ## 2. A triangular average on the logarithmic scale
 
@@ -249,6 +257,7 @@ alone gives no such quantitative bound.
 | Status | Inputs and conclusions |
 |---|---|
 | Proved in Lean | The transfer's PNT and Mertens limits, the two-dimensional certificate, both factor bounds, the averaged inequality, the divisor identity and the two implications from the named estimate. |
+| Separate Lean 4.32.2 build | Shifted Chen at the pinned revision, the singular series conversion and the squarefree prime–P₂ bound in `ChenPairs`. |
 | Published comparisons | Chen as given by Halberstam (1), Goldston–Pintz–Yıldırım Theorem 1, Matomäki–Radziwiłł–Tao Theorem 1.3(i), Tao Theorem 1.2, Polymath8b Theorem 1.4(xii) and Heath-Brown Theorem 1. Merikoski Main Theorem 2 is cited by its arXiv version. None is needed as an axiom. |
 | Argued on paper | The comparison with cumulative Hardy–Littlewood, the complementary range estimate from PROPER_PRODUCTS, and the three legacy paper arguments on restricted neighbors, marked changes and GRH. Hughes is cited as a preprint only. |
 | Proposed and unproved | `SignedDivisorEstimate`. Its main missing input is cancellation for the large proper divisors at the actual shift two. No separate conjecture is added for a particular decomposition. |

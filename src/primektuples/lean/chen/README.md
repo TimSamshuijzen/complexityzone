@@ -1,0 +1,156 @@
+# Shifted Chen for admissible pairs
+
+[Results.lean](ChenPairs/Results.lean) gives an unconditional fixed-pair
+result. Let $H=\{a,b\}$ with $0\le a<b$ be admissible. There are arbitrarily
+large starts $n$ such that $n+a$ is prime and $n+b$ is prime or a product
+of **two distinct primes**. Both members are squarefree.
+
+Write $A_{a,b}(x)$ for the number of these starts with $0\le n\le x$.
+For every fixed real $c<0.335$, **for all sufficiently large integers** $x$,
+
+$$
+A_{a,b}(x) \ \ge\ c\,\mathfrak S(H)\,\frac{x}{(\log x)^2}.
+$$
+
+Here $\mathfrak S$ is the [bitstring sieve's singular series](../BitstringSieve/SingularSeries.lean).
+At gap two this gives every coefficient below $0.67$ against the project's
+twin prime constant $C_2$. The threshold can depend on the pair and the
+coefficient. The proof gives no explicit starting value for $x$.
+
+## Using the theorems
+
+Run Lean in this directory with [the pinned toolchain](lean-toolchain).
+
+~~~lean
+import ChenPairs
+
+#check ChenPairs.shifted
+#check ChenPairs.count_split
+#check ChenPairs.count_lower
+#check ChenPairs.infinitelyMany
+#check ChenPairs.gap_two
+~~~
+
+* `ChenPairs.shifted` translates the source infinitude theorem to
+  ordered offsets. It allows a repeated factor at the upper offset.
+* `ChenPairs.count_split` splits this package's squarefree count exactly into
+  `BitstringSieve.tupleCount {a,b} x` and the starts with a product of two
+  distinct primes at the upper offset.
+* `ChenPairs.count_lower` proves the displayed bound for the cardinality
+  of `ChenPairs.starts a b x` after removing prime squares.
+* `ChenPairs.infinitelyMany` takes `BitstringSieve.Admissible H` and
+  `H.card = 2`. For every lower bound on the start it gives a witness,
+  identifies the least offset and proves primality there. It also gives
+  squarefreeness and a bound of two on `primeFactorsList.length` at
+  **each** offset. Compare the [three-factor result](../transfer/TupleTransfer/RichertPairs.lean)
+  in the original build.
+* `ChenPairs.gap_two` specializes the squarefree count to $\{0,2\}$.
+
+## What was checked
+
+The source is [lixiang90/chen_theorem at 11dcca8](https://github.com/lixiang90/chen_theorem/tree/11dcca8fc3ab340358503278c46d72aef072a6e7/formal).
+The [two shifted theorems](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Main.lean#L175)
+quantify over **every fixed positive even** $d$. For infinitely many
+primes $p$, the integer $p+d$ is prime or the product of two primes.
+The count $Q_d(x)$ uses **$p\le x$**, with no bound of $x$ on $p+d$.
+It is eventually at least $0.67\,C_d x/\log^2 x$.
+[ChenPairs.lean](ChenPairs.lean) checks both statements with the predicates
+expanded, including the endpoints and allowance of equal factors.
+
+1. [Patterns.lean](ChenPairs/Patterns.lean) proves that a pair is admissible
+   exactly when $d=b-a$ is even. For each prime the two residues coincide
+   precisely when it divides $d$. The [source predicate](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/ChenTheorem/Defs.lean#L35)
+   is equivalent to $m>1$ and $\Omega(m)\le 2$, counting multiplicities.
+   This excludes the empty factor lists for zero and one.
+2. Translating $p$ to $n=p-a$ discards at most $a$ values with $p<a$.
+   Every nonsquarefree upper member is $q^2$ for some prime $q$, and each
+   $q$ determines at most one $p$. The finite estimate is
+   $Q_d(x)\le A_{a,b}(x)+a+\lfloor\sqrt{x+b}\rfloor+1$.
+   [Loss.lean](ChenPairs/Loss.lean) proves that the loss is $o(x/\log^2 x)$.
+3. [Normalization.lean](ChenPairs/Normalization.lean) compares the actual
+   products. Once the cutoff covers $d$, each odd prime dividing $d$
+   changes the two-residue factor to a one-residue factor. The finite
+   product ratio to gap two is $\prod_{p\mid d,\ p>2}(p-1)/(p-2)$.
+   The two definitions of the twin constant have identical finite
+   products, hence identical limits. This proves $\mathfrak S(H)=2 C_d$.
+4. The quantitative theorem absorbs the loss using the strict slack in
+   $c<0.335$. A positive lower bound growing to infinity supplies starts
+   beyond every fixed bound.
+
+**Parity check.** [Partition.lean](ChenPairs/Partition.lean) proves that
+$A_{a,b}$ adds prime pairs and prime–semiprime pairs. Each start counts
+once regardless of the ordering of the two prime factors.
+The inequality permits all of its guaranteed mass in the second summand.
+It does not prove infinitely many twins or settle the
+[fixed-gap hypothesis](../transfer/PAIR_RESULTS.md).
+
+At $x=100000$, a finite check gives $Q_2=4234$. Removing 27 prime squares
+leaves 4207 starts, of which 1224 have two prime members. For $\{21,31\}$,
+$Q_{10}=5143$. Six starts are lost below $p=21$, two are gained with
+$x<p\le x+21$, and there are no squares, giving 5139 starts. These examples
+check the conventions only.
+
+## Verification
+
+This is a separate Lake package. It builds seven of the parent's
+`BitstringSieve` modules from the same source with Lean 4.32.2.
+The parent and [transfer](../transfer/README.md) keep Lean 4.19.0 and
+their dependency manifests. The unchanged `tupleCount` definition moved
+from `Main.lean` to [Counting.lean](../BitstringSieve/Counting.lean)
+so both builds can use it. Compiled modules stay in separate `.lake`
+directories. No imported binary crosses the toolchain boundary.
+
+From this directory, with Git, elan and Python 3 installed, run
+
+~~~sh
+lake exe cache get
+python3 -B verify.py
+~~~
+
+The [manifest](lake-manifest.json) pins Chen to
+`11dcca8fc3ab340358503278c46d72aef072a6e7` and Mathlib to
+`905b95818eb32af7874a58b427f50c1711a5e96c`.
+The cache command fetches Mathlib artifacts. [verify.py](verify.py)
+builds Chen and the integration, compares the checkout revisions and
+tracked files, checks upstream module coverage and runs the four upstream
+audits. The bridge audit runs as part of the Lake build. Only
+`propext`, `Classical.choice` and `Quot.sound` are permitted.
+
+For a separate kernel check, build [lean4export v4.32.2](https://github.com/leanprover/lean4export/tree/v4.32.2)
+and supply it and [Nanoda](https://github.com/ammkrn/nanoda_lib) as executables.
+
+~~~sh
+python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
+~~~
+
+The optional step exports the two shifted theorems and six bridge
+theorems with their transitive proof dependencies. Nanoda checks that
+export with the same axiom allowlist. The script also checks that the
+external checker printed each requested theorem.
+
+### Verification record, 19 December 2026
+
+The pinned Chen project was compiled from source on Linux with Lean
+4.32.2. The dependency check reached all 415 modules from the public
+entry point. All four upstream audits passed. The separate bridge audit
+checked each imported type against the merged environment, then collected
+axioms once per name within each library.
+
+| Library | Module entries | Distinct names |
+|---|---:|---:|
+| ChenTheorem | 9,576 | 9,571 |
+| BitstringSieve | 375 | 375 |
+| ChenPairs | 56 | 56 |
+
+Five names occur twice in the Chen modules. Three are equation lemmas
+and two are monotonicity lemmas for the continuous sieve errors. All five
+pairs have identical types. The distinct Chen count agrees with
+[AuditAll.lean](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/AuditAll.lean).
+
+[lean4export at 86e4a33](https://github.com/leanprover/lean4export/tree/86e4a339507466921dc8c5417c8cb1de1ce7df60)
+exported the eight selected theorems. Nanoda 0.4.31 checked **83,754
+declarations with no errors**. That count includes dependencies from
+Lean and Mathlib. The replay covers the selected proofs, while the
+library-wide checks above concern axiom use. The original 4.19.0
+package also passed a fresh `lake build BitstringSieve.Main` covering
+all twelve source modules through that target.

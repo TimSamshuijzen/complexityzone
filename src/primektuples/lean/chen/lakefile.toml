@@ -1,0 +1,21 @@
+name = "ChenPairs"
+version = "0.1.0"
+defaultTargets = ["ChenPairs"]
+
+[[require]]
+name = "ChenTheorem"
+git = "https://github.com/lixiang90/chen_theorem.git"
+rev = "11dcca8fc3ab340358503278c46d72aef072a6e7"
+subDir = "formal"
+
+[[lean_lib]]
+name = "BitstringSieve"
+srcDir = ".."
+roots = [
+  "BitstringSieve.Basic", "BitstringSieve.Sieve", "BitstringSieve.Counting",
+  "BitstringSieve.Density", "BitstringSieve.SieveBound", "BitstringSieve.Border",
+  "BitstringSieve.SingularSeries"
+]
+
+[[lean_lib]]
+name = "ChenPairs"

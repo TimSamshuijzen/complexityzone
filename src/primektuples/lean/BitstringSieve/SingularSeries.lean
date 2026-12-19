@@ -49,12 +49,12 @@ theorem singularPartial_pos {H : Finset ℕ} (hadm : Admissible H) (z : ℕ) :
 
 theorem rho_succ_of_prime (H : Finset ℕ) {z : ℕ} (hp : (z + 1).Prime) :
     rho H (z + 1) = rho H z * (1 - (nu H (z + 1) : ℝ) / ((z + 1 : ℕ) : ℝ)) := by
-  rw [rho_eq_prod, rho_eq_prod, Finset.range_succ (n := z + 1), Finset.filter_insert, if_pos hp,
+  rw [rho_eq_prod, rho_eq_prod, Finset.range_add_one (n := z + 1), Finset.filter_insert, if_pos hp,
     Finset.prod_insert (by simp), mul_comm]
 
 theorem rho_succ_of_not_prime (H : Finset ℕ) {z : ℕ} (hp : ¬(z + 1).Prime) :
     rho H (z + 1) = rho H z := by
-  rw [rho_eq_prod, rho_eq_prod, Finset.range_succ (n := z + 1), Finset.filter_insert, if_neg hp]
+  rw [rho_eq_prod, rho_eq_prod, Finset.range_add_one (n := z + 1), Finset.filter_insert, if_neg hp]
 
 theorem singularPartial_succ_of_prime (H : Finset ℕ) {z : ℕ} (hp : (z + 1).Prime) :
     singularPartial H (z + 1) =
@@ -182,8 +182,8 @@ theorem singularPartial_lower (H : Finset ℕ) :
       one_div_le_one_div_of_le hcpos (by exact_mod_cast hz)
     have huv : 1 / (z : ℝ) - 1 / ((z + 1 : ℕ) : ℝ) =
         1 / (z : ℝ) * (1 / ((z + 1 : ℕ) : ℝ)) := by
-      rw [hw]
-      field_simp
+      rw [hw, div_sub_div _ _ hz0 hz1, div_mul_div_comm]
+      ring
     have hKw : (H.card : ℝ) ^ 2 * (1 / ((z + 1 : ℕ) : ℝ)) ^ 2 ≤ 1 := by
       have hKle : (H.card : ℝ) ^ 2 ≤ ((z + 1 : ℕ) : ℝ) := by
         have : H.card ^ 2 ≤ z + 1 := by unfold cutoff at hz; omega

@@ -39,7 +39,8 @@ theorem prod_le_prod_of_subset_of_le_one {A B : Finset ℕ} (hAB : A ⊆ B) (f :
 theorem rho_antitone (H : Finset ℕ) {z w : ℕ} (hzw : z ≤ w) : rho H w ≤ rho H z := by
   rw [rho_eq_prod, rho_eq_prod]
   apply prod_le_prod_of_subset_of_le_one
-  · exact Finset.filter_subset_filter _ (Finset.range_subset.mpr (by omega))
+  · exact Finset.filter_subset_filter _ fun _ hp =>
+      Finset.mem_range.mpr ((Finset.mem_range.mp hp).trans_le (Nat.succ_le_succ hzw))
   · intro p hp
     exact factor_nonneg (Finset.mem_filter.mp hp).2.pos H
   · intro p hp

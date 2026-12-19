@@ -52,6 +52,10 @@ def candidateStarts (M : ℕ) (H : Finset ℕ) : Finset ℕ :=
 def candidateCount (M : ℕ) (H : Finset ℕ) : ℕ :=
   (candidateStarts M H).card
 
+/-- The number of prime tuples with pattern `H` that start at or before `x`. -/
+def tupleCount (H : Finset ℕ) (x : ℕ) : ℕ :=
+  ((Finset.range (x + 1)).filter fun a => ∀ h ∈ H, (a + h).Prime).card
+
 /-- A candidate tuple of the bitstring `S_{p_n}` is a set of `1` bits. -/
 theorem candidate_iff_bits (n a : ℕ) (H : Finset ℕ)
     (hlo : ∀ h ∈ H, 1 ≤ a + h) (hhi : ∀ h ∈ H, a + h ≤ primorial (prm n)) :
@@ -92,7 +96,7 @@ theorem nu_le {p : ℕ} (hp : 0 < p) (H : Finset ℕ) : nu H p ≤ p := by
     intro r hr
     obtain ⟨h, _, rfl⟩ := Finset.mem_image.mp hr
     exact Finset.mem_range.mpr (Nat.mod_lt _ hp)
-  simpa using Finset.card_le_card hsub
+  simpa only [nu, Finset.card_range] using Finset.card_le_card hsub
 
 theorem nu_pos {H : Finset ℕ} (hH : H.Nonempty) (p : ℕ) : 0 < nu H p :=
   Finset.card_pos.mpr (hH.image _)
@@ -129,7 +133,7 @@ theorem residueCandidate_crt {m n : ℕ} (hcop : Nat.Coprime m n)
       IsUnit ((e a).1 + (d : ZMod m)) ∧ IsUnit ((e a).2 + (d : ZMod n)) := by
     calc
       IsUnit (a + (d : ZMod (m * n))) ↔ IsUnit (e (a + (d : ZMod (m * n)))) :=
-        e.toMulEquiv.isUnit_map.symm
+        ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
       _ ↔ _ := by simp [Prod.isUnit_iff]
   simp only [ResidueCandidate, he]
   constructor
@@ -329,7 +333,7 @@ theorem count_map_range_coprime (M N : ℕ) :
         omega
       have h' : decide (Nat.Coprime (N + 1) M) = true :=
         decide_eq_true (Nat.coprime_comm.mp h)
-      rw [if_pos h, Finset.card_insert_of_not_mem hnot, List.map_singleton, h']
+      rw [if_pos h, Finset.card_insert_eq_ite, if_neg hnot, List.map_singleton, h']
       simp
     · rw [if_neg h]
       have h' : ¬Nat.Coprime (N + 1) M := fun hc => h (Nat.coprime_comm.mp hc)

@@ -76,10 +76,6 @@ a start `a` such that `a + h` is prime for every offset `h` of the pattern. -/
 def InfinitelyManyPrimeTuples (H : Finset ℕ) : Prop :=
   ∀ B : ℕ, ∃ a, B ≤ a ∧ ∀ h ∈ H, (a + h).Prime
 
-/-- The number of prime tuples with pattern `H` that start at or before `x`. -/
-def tupleCount (H : Finset ℕ) (x : ℕ) : ℕ :=
-  ((Finset.range (x + 1)).filter fun a => ∀ h ∈ H, (a + h).Prime).card
-
 /-- **The Hardy–Littlewood k-tuple conjecture** for the pattern `H` (a definition, not a
 theorem): the number of prime tuples up to `x` is asymptotically `𝔖(H) · x / (log x)^k`.
 

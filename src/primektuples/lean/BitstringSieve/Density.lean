@@ -199,7 +199,7 @@ theorem twin_constant_partial {z : ℕ} (hz : 2 ≤ z) :
     intro p hp
     have hp' := (Finset.mem_filter.mp hp).2
     have hpos : (0 : ℝ) < p := by exact_mod_cast hp'.1.pos
-    rw [nu_singleton]
+    rw [nu_singleton, Nat.cast_one]
     field_simp
   have hB : ∀ p ∈ oddPrimes z, (1 - (nu {0, 2} p : ℝ) / p) = ((p : ℝ) - 2) / p := by
     intro p hp
@@ -211,7 +211,7 @@ theorem twin_constant_partial {z : ℕ} (hz : 2 ≤ z) :
       · intro h hh
         simp only [Finset.mem_insert, Finset.mem_singleton] at hh
         omega
-    rw [hnu]
+    rw [hnu, Nat.cast_ofNat]
     field_simp
   rw [h1, h2, Finset.prod_congr rfl hA, Finset.prod_congr rfl hB]
   have hA0 : ∏ p ∈ oddPrimes z, ((p : ℝ) - 1) / p ≠ 0 := by
@@ -302,6 +302,7 @@ theorem twinPartial_lower (z : ℕ) (hz : 2 ≤ z) :
           have h0 : (z : ℝ) ≠ 0 := by linarith
           have h1 : (z : ℝ) - 1 ≠ 0 := by linarith
           push_cast
+          rw [add_sub_cancel_right]
           field_simp
           ring
       _ ≤ twinPartial z * (1 - 1 / (z : ℝ) ^ 2) := mul_le_mul_of_nonneg_right ih hfac0
