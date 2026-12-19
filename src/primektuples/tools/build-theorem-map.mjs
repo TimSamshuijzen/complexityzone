@@ -31,6 +31,8 @@ const moduleNode = new Map(assignFronts(facts).map((n) => [n.id, n]));
 const PKGS = [
   ["BitstringSieve", join(LEAN, "BitstringSieve"), "lean/BitstringSieve/"],
   ["TupleTransfer", join(LEAN, "transfer", "TupleTransfer"), "lean/transfer/TupleTransfer/"],
+  // The Chen package. Its other import, the Chen's theorem library, is fetched by lake and not drawn.
+  ["ChenPairs", join(LEAN, "chen", "ChenPairs"), "lean/chen/ChenPairs/"],
   // Imported by the transfer; only the declarations that the project cites are kept.
   ["Multisets", join(LEAN, "..", "..", "multisets", "lean", "Multisets"), "../multisets/lean/Multisets/"],
 ];

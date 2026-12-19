@@ -13,9 +13,16 @@ A_{a,b}(x) \ \ge\ c\,\mathfrak S(H)\,\frac{x}{(\log x)^2}.
 $$
 
 Here $\mathfrak S$ is the [bitstring sieve's singular series](../BitstringSieve/SingularSeries.lean).
-At gap two this gives every coefficient below $0.67$ against the project's
-twin prime constant $C_2$. The threshold can depend on the pair and the
-coefficient. The proof gives no explicit starting value for $x$.
+The threshold can depend on the pair and the coefficient. The proof gives
+no explicit starting value for $x$.
+
+**Stronger result for $H=\{0,h\}$.** [The intermediate sieve sums](MARKS.md)
+give the coefficient $0.3353$ with additional nonnegative terms. At gap two
+this gives $0.6706$ against the twin prime constant $C_2$. In the weighted
+estimate a regular semiprime with a factor below or at $x^{1/3}$ receives
+half weight. If both factors exceed $x^{1/3}$ it receives the same full
+weight as a regular prime. The two classes can be separated by a further
+divisor test whose aggregate contribution is still unresolved.
 
 ## Using the theorems
 
@@ -29,6 +36,9 @@ import ChenPairs
 #check ChenPairs.count_lower
 #check ChenPairs.infinitelyMany
 #check ChenPairs.gap_two
+#check ChenPairs.Sieve.tupleCount_weighted
+#check ChenPairs.Sieve.starts_lower
+#check ChenPairs.Sieve.balanced_eq_sum
 ~~~
 
 * `ChenPairs.shifted` translates the source infinitude theorem to
@@ -123,7 +133,7 @@ and supply it and [Nanoda](https://github.com/ammkrn/nanoda_lib) as executables.
 python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 ~~~
 
-The optional step exports the two shifted theorems and six bridge
+The optional step exports the two shifted theorems and seventeen bridge
 theorems with their transitive proof dependencies. Nanoda checks that
 export with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
@@ -140,7 +150,7 @@ axioms once per name within each library.
 |---|---:|---:|
 | ChenTheorem | 9,576 | 9,571 |
 | BitstringSieve | 375 | 375 |
-| ChenPairs | 56 | 56 |
+| ChenPairs | 158 | 158 |
 
 Five names occur twice in the Chen modules. Three are equation lemmas
 and two are monotonicity lemmas for the continuous sieve errors. All five
@@ -148,7 +158,7 @@ pairs have identical types. The distinct Chen count agrees with
 [AuditAll.lean](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/AuditAll.lean).
 
 [lean4export at 86e4a33](https://github.com/leanprover/lean4export/tree/86e4a339507466921dc8c5417c8cb1de1ce7df60)
-exported the eight selected theorems. Nanoda 0.4.31 checked **83,754
+exported the nineteen selected theorems. Nanoda 0.4.31 checked **83,859
 declarations with no errors**. That count includes dependencies from
 Lean and Mathlib. The replay covers the selected proofs, while the
 library-wide checks above concern axiom use. The original 4.19.0

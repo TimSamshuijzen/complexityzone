@@ -105,10 +105,14 @@ $S_H$ equals $2C_d$ in Chen's notation. For every $c<0.335$, eventually
 at least $c S_H x/\log^2 x$ starts through $x$ have a prime lower member
 and a prime or squarefree semiprime upper member.
 
-**Parity check.** The bound adds the number of prime pairs to the
-number of prime–semiprime pairs. Setting the former to zero and
-assigning the entire lower bound to the latter respects this inequality.
-The result gives no positive lower bound for either summand separately.
+**Parity check.** [The intermediate counts](../chen/MARKS.md) sharpen
+the coefficient to $0.3353$ for $H=\{0,d\}$ and keep the half weight
+on regular semiprimes with one middle divisor. Regular prime pairs and
+regular semiprimes with both factors above $x^{1/3}$ still have exactly
+the same middle divisibility tests and empty switched witness sets.
+Shifting all guaranteed prime mass to that semiprime class respects
+the weighted inequalities. The next distinguishing test uses a prime
+$q>x^{1/3}$ with $q\mid p+d$ and $q^2\le p+d$.
 
 | Source | Lean | Scope |
 |---|---|---|

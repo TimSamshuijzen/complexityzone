@@ -20,6 +20,17 @@ TARGETS = [
     "ChenPairs.count_lower",
     "ChenPairs.infinitelyMany",
     "ChenPairs.gap_two",
+    "ChenPairs.Sieve.full_weight_iff",
+    "ChenPairs.Sieve.one_mark_switch",
+    "ChenPairs.Sieve.balanced_iff",
+    "ChenPairs.Sieve.light_iff",
+    "ChenPairs.Sieve.triples_eq",
+    "ChenPairs.Sieve.corrected_identity",
+    "ChenPairs.Sieve.balanced_eq_sum",
+    "ChenPairs.Sieve.tupleCount_weighted",
+    "ChenPairs.Sieve.starts_lower",
+    "ChenPairs.Sieve.semiprimes_of_finite_pairs",
+    "ChenPairs.Sieve.eventual_cover_of_finite_pairs",
 ]
 
 

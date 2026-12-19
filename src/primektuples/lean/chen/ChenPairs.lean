@@ -1,5 +1,6 @@
 import ChenTheorem
 import ChenPairs.Partition
+import ChenPairs.Progressions
 import ChenPairs.Results
 import Lean.Util.CollectAxioms
 
@@ -59,3 +60,8 @@ run_cmd do
 #print axioms ChenPairs.count_lower
 #print axioms ChenPairs.infinitelyMany
 #print axioms ChenPairs.gap_two
+#print axioms ChenPairs.Sieve.full_weight_iff
+#print axioms ChenPairs.Sieve.balanced_eq_sum
+#print axioms ChenPairs.Sieve.corrected_identity
+#print axioms ChenPairs.Sieve.tupleCount_weighted
+#print axioms ChenPairs.Sieve.starts_lower

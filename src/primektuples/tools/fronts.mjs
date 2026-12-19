@@ -22,6 +22,7 @@ export const REGIONS = [
   { id: "descent", name: "The mixed-pair descent" },
   { id: "parity", name: "Parity and Möbius" },
   { id: "transfer", name: "The transfer" },
+  { id: "chen", name: "Chen's theorem" },
   { id: "new", name: "Not yet grouped" },
 ];
 export const FRONTS = [
@@ -135,8 +136,18 @@ export const FRONTS = [
   },
   {
     id: "pairs", region: "transfer", name: "Almost-prime pairs and short averages", short: "Almost primes", color: "#ff4fa3",
-    blurb: "Unconditional theorems proved entirely in Lean. For every admissible pair, the fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. Chen's theorem already gives stronger factor counts; the note claims no record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
+    blurb: "Unconditional theorems in Lean for every admissible pair. The fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. The shifted form of Chen's theorem gives stronger factor counts and has its own region; the note claims no new record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
     notes: ["transfer/PAIR_RESULTS"],
+  },
+  {
+    id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
+    blurb: "A separate package on Lean 4.32.2 imports a formalization of Chen's theorem and translates it to every admissible pair H = {a, b}. Such a pair is admissible exactly when b − a is even, and the project's singular series equals Chen's constant: 𝔖(H) = 2C_(b−a). For each c < 0.335 there are eventually at least c·𝔖(H)·x/log²x starts at which the smaller member is prime and the larger is prime or a product of two distinct primes, so such starts occur infinitely often. The count splits exactly into prime pairs and prime–semiprime pairs. All of its guaranteed mass may lie in the second part, so it does not prove infinitely many twins.",
+    notes: ["chen/README"],
+  },
+  {
+    id: "chensieve", region: "chen", name: "Marks and switches in Chen's sieve", short: "Chen's sieve", color: "#d9c2ff",
+    blurb: "Unconditional results inside Chen's sieve, for pairs {0, h}. The regular survivors are split exactly by their marks, the prime divisors of the upper member between x^(1/10) and x^(1/3), and by a test for a larger prime factor q with q² ≤ p + h. Two identities hold at every scale; with the proved estimates they raise the coefficient of the shifted count to 0.3353, plus half the semiprimes with one mark and half a nonnegative correction. Prime pairs and semiprimes with both factors above x^(1/3) still get the same full weight: together they are exactly the unmarked survivors with no switched witness. If prime pairs were finite, progressions to the larger moduli would eventually cover the unmarked survivors exactly. A positive lower bound for the prime pairs remains open.",
+    notes: ["chen/MARKS"],
   },
   {
     // A study that none of the fronts above names, and that links to none of their studies.
@@ -164,6 +175,8 @@ export const LANDMARKS = [
   ["TupleTransfer.PairLower", "pair_fifth", "≥ 12% of the prediction survives at x^(1/5)"],
   ["TupleTransfer.PowerGain", "power_gain", "Conditioning on two primes gains ≥ R/1400 for pairs"],
   ["TupleTransfer.SignedTail", "tail_90", "Signed tail above x^(9/10): at most 2.64% of the survivors"],
+  ["ChenPairs.Results", "infinitelyMany", "Every admissible pair: a prime beside a prime or a product of two distinct primes, infinitely often"],
+  ["ChenPairs.Weighted", "starts_lower", "Pairs {0, h}: at least 0.3353·𝔖·x/log²x starts with a prime beside a prime or two distinct primes"],
   ["TupleTransfer.RichertPairs", "infinitelyMany_three_factors", "Every admissible pair: infinitely often two squarefree products of ≤ 3 primes"],
   ["TupleTransfer.ShortGaps", "lower", "Prime pairs averaged over short even gaps: lower limit ≥ 1 − a"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
@@ -225,6 +238,7 @@ export function snapshot() {
   for (const [pkg, base] of [
     ["BitstringSieve", ""],
     ["TupleTransfer", "transfer"],
+    ["ChenPairs", "chen"],
   ]) {
     const folder = join(ROOT, base, pkg);
     for (const f of readdirSync(folder)
@@ -246,7 +260,7 @@ export function snapshot() {
   }
 
   const notes = [];
-  for (const base of ["", "transfer"]) {
+  for (const base of ["", "transfer", "chen"]) {
     for (const f of readdirSync(join(ROOT, base))
       .filter((f) => f.endsWith(".md"))
       .sort()) {
@@ -259,7 +273,7 @@ export function snapshot() {
         if (!t.startsWith("..")) links.add(t.slice(0, -3));
       }
       const lean = new Set();
-      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
       notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
     }
   }
@@ -334,7 +348,7 @@ export function assignFronts(D) {
   // Primary note of each module: the note named like it, else the note its header cites,
   // else the earliest study that links to it.
   nodes.forEach((n) => {
-    const base = n.pkg === "TupleTransfer" ? "transfer/" : "";
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" ? "chen/" : "";
     const header = n.m.notes.filter((x) => noteById.has(x));
     const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
     const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));
