@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2552 |
-| Proved completely (no `sorry`) | 2552 |
+| Theorems in the project | 2560 |
+| Proved completely (no `sorry`) | 2560 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -498,6 +498,14 @@ correlation on two- and three-factor anchors measures the change
 exactly. A stronger, unproved progression estimate separating
 even and odd factor counts would give 1.3924 for the 1.405 test.
 The unconditional bound on that test remains open.
+
+[Cofactor overlap](COFACTOR_OVERLAP.md) accounts for neighbors
+that carry several marked primes but only one loss. At least
+0.7818 units of weight cancel in the limit. The resulting analysis
+gives an unconditional upper bound of 78.3127 on the limiting
+signed difference. The 75.591 target remains open. A smaller
+comparison uses prime and three-prime neighbors of the same
+semiprime population.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

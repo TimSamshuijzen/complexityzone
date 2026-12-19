@@ -131,6 +131,7 @@ import BitstringSieve.LargestPrime
 import BitstringSieve.SimultaneousFactors
 import BitstringSieve.FifthRoot
 import BitstringSieve.SemiprimePairing
+import BitstringSieve.CofactorOverlap
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2184,3 +2185,12 @@ run_cmd do
 #print axioms BitstringSieve.SemiprimePairing.comparison
 #print axioms BitstringSieve.SemiprimePairing.level_test
 #print axioms BitstringSieve.SemiprimePairing.swap
+
+#print axioms BitstringSieve.CofactorOverlap.mark_count
+#print axioms BitstringSieve.CofactorOverlap.least_after_mark
+#print axioms BitstringSieve.CofactorOverlap.net
+#print axioms BitstringSieve.CofactorOverlap.sharing
+#print axioms BitstringSieve.CofactorOverlap.cancelled
+#print axioms BitstringSieve.CofactorOverlap.regroup
+#print axioms BitstringSieve.CofactorOverlap.upper
+#print axioms BitstringSieve.CofactorOverlap.test

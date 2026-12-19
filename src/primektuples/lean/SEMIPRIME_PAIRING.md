@@ -287,6 +287,13 @@ arise from counting every marked divisor before testing its
 cofactor. The bound also permits retaining both nonnegative
 corrections in (8).
 
+The [overlap calculation](COFACTOR_OVERLAP.md) gives a lower
+bound of 0.7818 on the weight cancelling between the two counts
+in the limit. It also bounds the signed difference above by
+78.3127 up to vanishing errors and isolates a comparison of
+prime and three-prime neighbors of the same semiprime population.
+The 75.591 test is still open.
+
 For size comparison only, under a product model extended to
 these smaller cutoffs, the anticipated $E-L_0$ is about 75.55.
 For the initial count replace $H$ by $14e^{-\gamma}$, for the
