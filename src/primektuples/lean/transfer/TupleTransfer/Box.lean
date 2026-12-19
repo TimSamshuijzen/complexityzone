@@ -16,15 +16,6 @@ namespace TupleTransfer
 
 noncomputable section
 
-def movingFactor (q b x : ℕ) (s : Finset ℕ) (h : ℕ) :=
-  (∑ y ∈ s, primeBit h y) * Real.log x / choices q b x
-
-def score (H : Finset ℕ) (a q b x n : ℕ) (s : Finset ℕ) :=
-  primeBit a n * Real.log x / x * ∏ h ∈ H.erase a, movingFactor q b x s h
-
-def box (H : Finset ℕ) (a q b x : ℕ) :=
-  ∑ n ∈ range (x+1), score H a q b x n (window q b x n)
-
 variable {a q b m : ℕ} {H : Finset ℕ}
 
 theorem score_mono (H : Finset ℕ) (a q b x n : ℕ) {s t : Finset ℕ} (hst : s ⊆ t) :

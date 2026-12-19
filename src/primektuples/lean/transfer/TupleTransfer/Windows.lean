@@ -15,11 +15,6 @@ namespace TupleTransfer
 
 noncomputable section
 
-/-- The number of allowed perturbations of each free offset. -/
-def choices (q b x : ℕ) := x / (b*q) + 1
-
-def window (q b x n : ℕ) := (range (choices q b x)).image (fun t => n + q*t)
-
 def strip (q B i j x : ℕ) (r : ZMod q) :=
   segment r ((j:ℝ)/B) x \ segment r ((i:ℝ)/B) x
 

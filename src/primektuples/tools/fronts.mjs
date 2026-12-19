@@ -137,10 +137,10 @@ export const FRONTS = [
   },
   {
     id: "pairs", region: "transfer", name: "Almost-prime pairs, tuples and short averages", short: "Almost primes", color: "#ff4fa3",
-    blurb: "Unconditional theorems in Lean for every admissible pair and every fixed admissible pattern. For pairs, the fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. For a pattern of k offsets, the same weights give arbitrarily large starts at which the product of all members is squarefree, no member has a prime factor below a prescribed bound, and each member has at most ⌊(9k + 7)/4⌋ prime factors; the direct sieve alone gives 6k + 1. The shifted form of Chen's theorem gives stronger factor counts for pairs and has its own region; neither note claims a new record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
+    blurb: "Unconditional theorems in Lean for every admissible pair and every fixed admissible pattern. For pairs, the fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. For a pattern of k offsets, the same weights give arbitrarily large starts at which the product of all members is squarefree, no member has a prime factor below a prescribed bound, and each member has at most ⌊(9k + 7)/4⌋ prime factors; the direct sieve alone gives 6k + 1. The shifted form of Chen's theorem gives stronger factor counts for pairs and has its own region; neither note claims a new record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a. For all large x and every positive even gap h at once, at most 17·𝔖({0, h})·x/log²x starts p ≤ x have p and p + h prime. With H = ⌈2 log x⌉ and K = (17·𝔖({0, 2}))²e², so 256K ≈ 953,000, it follows for all large x that at least H/(256K) distinct even gaps below H each have at least x/(2 log²x) such starts, and that at least H/(256K) of them each occur at least x/(4 log²x) times as the difference of two consecutive primes up to x. These gaps may change with x; no fixed gap is shown to recur.",
     // transfer/ALMOST_TUPLES joins through its link to PAIR_RESULTS. Listing it here would make it
     // the primary note of ChenPairs.Anchored and FactorMoment, which it links to, and move them here.
-    notes: ["transfer/PAIR_RESULTS"],
+    notes: ["transfer/PAIR_RESULTS", "transfer/GAPS"],
   },
   {
     id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
@@ -197,6 +197,9 @@ export const LANDMARKS = [
   ["TupleTransfer.RichertPairs", "infinitelyMany_three_factors", "Every admissible pair: infinitely often two squarefree products of ≤ 3 primes"],
   ["TupleTransfer.RichertTuples", "infinitelyMany", "Every admissible k-tuple: infinitely often all members squarefree with ≤ ⌊(9k + 7)/4⌋ prime factors"],
   ["TupleTransfer.ShortGaps", "lower", "Prime pairs averaged over short even gaps: lower limit ≥ 1 − a"],
+  ["TupleTransfer.GapUpper", "uniform_upper", "Every positive even gap h at once: at most 17·𝔖({0, h})·x/log²x prime pairs, for all large x"],
+  ["TupleTransfer.ManyGaps", "many_two_log", "A positive proportion of the even gaps below ⌈2 log x⌉ each have ≥ x/(2 log²x) prime pairs"],
+  ["TupleTransfer.ConsecutiveGaps", "many_next_two_log", "A positive proportion of the even gaps below ⌈2 log x⌉ each occur ≥ x/(4 log²x) times between consecutive primes"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];
 // The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").

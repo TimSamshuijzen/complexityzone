@@ -1,8 +1,9 @@
-"""Audit the pinned Chen source and optionally replay the shifted proofs in Nanoda."""
+"""Audit the pinned Chen source and optionally replay the pair and cutoff proofs in Nanoda."""
 
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -52,6 +53,61 @@ TARGETS = [
     "ChenPairs.Sieve.eventual_cover_iff",
 ]
 
+CUTOFF_TARGETS = [
+    "TupleTransfer.Explicit.theta_uniform",
+    "TupleTransfer.Explicit.log_grows",
+    "TupleTransfer.Explicit.double_grows",
+    "TupleTransfer.Explicit.cutoff_grows",
+    "TupleTransfer.Explicit.cutoff_mono",
+    "TupleTransfer.Explicit.budget_grows",
+    "TupleTransfer.Explicit.Room.tp",
+    "TupleTransfer.Explicit.Room.to_one",
+    "TupleTransfer.Explicit.Room.lp",
+    "TupleTransfer.Explicit.Room.xp",
+    "TupleTransfer.Explicit.Room.q_le",
+    "TupleTransfer.Explicit.Room.b_le",
+    "TupleTransfer.Explicit.Room.t_le_log",
+    "TupleTransfer.Explicit.Room.xlarge",
+    "TupleTransfer.Explicit.rooms",
+    "TupleTransfer.Explicit.rate_bounds",
+    "TupleTransfer.Explicit.Room.four",
+    "TupleTransfer.Explicit.Room.long",
+    "TupleTransfer.Explicit.Room.lx",
+    "TupleTransfer.Explicit.Room.gap",
+    "TupleTransfer.Explicit.unweight",
+    "TupleTransfer.Explicit.mark_nonneg",
+    "TupleTransfer.Explicit.ready",
+    "TupleTransfer.Explicit.Room.power",
+    "TupleTransfer.Explicit.Room.cost",
+    "TupleTransfer.Explicit.prefix_bound",
+    "TupleTransfer.Explicit.block_mono",
+    "TupleTransfer.Explicit.block_size",
+    "TupleTransfer.Explicit.Room.lt_x",
+    "TupleTransfer.Explicit.Room.unit",
+    "TupleTransfer.Explicit.block_estimate",
+    "TupleTransfer.Explicit.slice_estimate",
+    "TupleTransfer.Explicit.slice_size",
+    "TupleTransfer.Explicit.regular_slice",
+    "TupleTransfer.Explicit.regular_cell",
+    "TupleTransfer.Explicit.window_slice",
+    "TupleTransfer.Explicit.regular_window",
+    "TupleTransfer.Explicit.local_bounds",
+    "TupleTransfer.Explicit.Regular.lower",
+    "TupleTransfer.Explicit.Regular.factor",
+    "TupleTransfer.Explicit.ideal_bound",
+    "TupleTransfer.Explicit.product_error",
+    "TupleTransfer.Explicit.offset",
+    "TupleTransfer.Explicit.cell_error",
+    "TupleTransfer.Explicit.class_error",
+    "TupleTransfer.Explicit.baseline_error",
+    "TupleTransfer.Explicit.box_error",
+    "TupleTransfer.Explicit.choice_margin",
+    "TupleTransfer.Explicit.calibrate",
+    "TupleTransfer.Explicit.calibrated_through",
+    "TupleTransfer.Explicit.slow",
+    "TupleTransfer.Explicit.averaged",
+    "TupleTransfer.Explicit.independent_limit",
+]
 
 def run(*args, **kwargs):
     print("+", *args, flush=True)
@@ -76,12 +132,12 @@ def pins():
     run(sys.executable, "-B", "scripts/check_dependencies.py", cwd=FORMAL)
 
 
-def replay(exporter, nanoda):
+def replay(exporter, nanoda, module, targets):
     with tempfile.TemporaryDirectory() as tmp:
         proof = Path(tmp) / "shift.ndjson"
         config = Path(tmp) / "nanoda.json"
         with proof.open("wb") as stream:
-            run("lake", "env", exporter, "ChenPairs", "--", *TARGETS, stdout=stream)
+            run("lake", "env", exporter, module, "--", *targets, stdout=stream)
         config.write_text(json.dumps({
             "export_file_path": str(proof),
             "num_threads": 3,
@@ -90,15 +146,16 @@ def replay(exporter, nanoda):
             "unpermitted_axiom_hard_error": True,
             "nat_extension": True,
             "string_extension": True,
-            "pp_declars": TARGETS,
+            "pp_declars": targets,
             "pp_to_stdout": True,
             "pp_options": {"proofs": False},
             "print_success_message": True,
         }), encoding="utf-8")
         result = run(nanoda, config, stdout=subprocess.PIPE, encoding="utf-8")
         print(result.stdout)
-        for name in TARGETS:
-            if f"theorem {name}" not in result.stdout:
+        found = set(re.findall(r"^theorem (\S+)\s", result.stdout, re.MULTILINE))
+        for name in targets:
+            if name not in found:
                 raise SystemExit(f"Missing theorem in external checker output: {name}")
 
 
@@ -109,10 +166,11 @@ def main():
     args = parser.parse_args()
     binaries = [p.resolve(strict=True) for p in args.replay] if args.replay else []
     os.chdir(ROOT)
-    run("lake", "build", "ChenTheorem", "ChenPairs")
+    run("lake", "build", "ChenTheorem", "ChenPairs", "ExplicitCutoff")
     pins()
     if binaries:
-        replay(*binaries)
+        replay(*binaries, "ChenPairs", TARGETS)
+        replay(*binaries, "ExplicitCutoff", CUTOFF_TARGETS)
     for name in ("AuditAnalysis", "AuditSieve", "Audit", "AuditAll"):
         run("lake", "env", "lean", FORMAL / (name + ".lean"))
 

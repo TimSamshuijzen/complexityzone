@@ -1,6 +1,6 @@
 name = "ChenPairs"
 version = "0.1.0"
-defaultTargets = ["ChenPairs"]
+defaultTargets = ["ChenPairs", "ExplicitCutoff"]
 
 [[require]]
 name = "ChenTheorem"
@@ -19,3 +19,11 @@ roots = [
 
 [[lean_lib]]
 name = "ChenPairs"
+
+[[lean_lib]]
+name = "TupleTransfer"
+srcDir = "../transfer"
+roots = ["TupleTransfer.ShiftCore", "TupleTransfer.Patterns", "TupleTransfer.ShiftLimits"]
+
+[[lean_lib]]
+name = "ExplicitCutoff"

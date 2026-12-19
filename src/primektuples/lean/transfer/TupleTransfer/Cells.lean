@@ -44,9 +44,6 @@ theorem segment_size (hu : 0 ≤ u) (r : ZMod q) :
   rw [← sub_div,abs_div,abs_of_pos hq]
   exact div_le_div_of_nonneg_right h hq.le
 
-noncomputable def cell (q b i x : ℕ) (r : ZMod q) :=
-  segment r (((i+1:ℕ):ℝ)/b) x \ segment r ((i:ℝ)/b) x
-
 omit [NeZero q] in
 theorem segment_mono (hu : 0 ≤ u) (huv : u ≤ v) (r : ZMod q) (x : ℕ) :
     segment r u x ⊆ segment r v x := by

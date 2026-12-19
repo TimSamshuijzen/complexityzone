@@ -33,6 +33,12 @@ fixed pattern in terms of centered prime correlations and a criterion for
 twins in terms of the grid's diagonal zero fraction. The transfer has its
 own build and audit, outside the counts above.
 
+The [explicit cutoff theorem](transfer/SLOW_CUTOFF.md) takes the
+primorial up to $\lfloor(\log\log x)^{1/3}\rfloor$ in this average.
+The Lean 4.32.2 Chen package proves the shared `Slow` condition using
+its verified distribution estimates. The average still leaves the
+original fixed pattern open when it has two or more offsets.
+
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair
 has arbitrarily large starts with both members squarefree products of

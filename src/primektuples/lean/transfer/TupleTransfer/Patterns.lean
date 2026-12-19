@@ -1,4 +1,4 @@
-import TupleTransfer.Box
+import TupleTransfer.ShiftCore
 
 /-!
 # The box average is an arithmetic mean of genuine tuple counts
@@ -88,7 +88,7 @@ theorem anchor_separate (ha : a ∈ H) (hq : ∀ h ∈ H, h < q) (t : Displaceme
 
 theorem pattern_card (ha : a ∈ H) (hq : ∀ h ∈ H, h < q) (t : Displacement H a) :
     (pattern H a q t).card = H.card := by
-  rw [pattern,card_insert_of_not_mem (anchor_separate ha hq t),
+  rw [pattern,card_insert_eq_ite,if_neg (anchor_separate ha hq t),
     card_image_of_injective _ (moved_injective hq t),card_univ,Fintype.card_coe,
     card_erase_add_one ha]
 

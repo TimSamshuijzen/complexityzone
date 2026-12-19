@@ -156,6 +156,16 @@ $Q_{10}=5143$. Six starts are lost below $p=21$, two are gained with
 $x<p\le x+21$, and there are no squares, giving 5139 starts. These examples
 check the conventions only.
 
+## Explicit cutoff for the shift average
+
+The separate [`ExplicitCutoff` target](ExplicitCutoff.lean) uses the
+verified Bombieri–Vinogradov theorem for prime logarithmic weights.
+It proves [`TupleTransfer.Explicit.slow`](ExplicitCutoff/Calibration.lean)
+for $d(x)=\lfloor(\log\log x)^{1/3}\rfloor$ and applies it to the
+arithmetic mean of the shifted tuple counts for every fixed pattern
+with a chosen anchor. See the [proof and verification record](../transfer/SLOW_CUTOFF.md).
+This result is independent of the shifted-pair lower bound.
+
 ## Verification
 
 This is a separate Lake package. It builds seven of the parent's
@@ -165,6 +175,10 @@ their dependency manifests. The unchanged `tupleCount` definition moved
 from `Main.lean` to [Counting.lean](../BitstringSieve/Counting.lean)
 so both builds can use it. Compiled modules stay in separate `.lake`
 directories. No imported binary crosses the toolchain boundary.
+Keep the sibling `../transfer/TupleTransfer` directory in the checkout.
+The cutoff target compiles `ShiftCore.lean`, `Patterns.lean` and
+`ShiftLimits.lean` there from the same sources as the 4.19.0 build.
+To build and audit just that result run `lake build ExplicitCutoff`.
 
 From this directory, with Git, elan and Python 3 installed, run
 
@@ -179,7 +193,7 @@ The [manifest](lake-manifest.json) pins Chen to
 The cache command fetches Mathlib artifacts. [verify.py](verify.py)
 builds Chen and the integration, compares the checkout revisions and
 tracked files, checks upstream module coverage and runs the four upstream
-audits. The bridge audit runs as part of the Lake build. Only
+audits. Both the bridge and cutoff audits run in the Lake build. Only
 `propext`, `Classical.choice` and `Quot.sound` are permitted.
 
 For a separate kernel check, build [lean4export v4.32.2](https://github.com/leanprover/lean4export/tree/v4.32.2)
@@ -190,8 +204,9 @@ python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 ~~~
 
 The optional step exports the two shifted theorems and thirty-six bridge
-theorems with their transitive proof dependencies. Nanoda checks that
-export with the same axiom allowlist. The script also checks that the
+theorems with their transitive proof dependencies. It separately exports
+53 public theorems from the cutoff proof. Nanoda checks both exports
+with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
 
 ### Verification record, 19 December 2026

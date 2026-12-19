@@ -1,3 +1,4 @@
+import TupleTransfer.ShiftCore
 import Multisets.PrimeProgressions
 
 /-!
@@ -15,17 +16,6 @@ open scoped Classical
 namespace TupleTransfer
 
 variable {q : ℕ} [NeZero q] {u : ℝ}
-
-noncomputable def edge (u : ℝ) (x : ℕ) :=
-  if u = 0 then 0 else ⌊u*x⌋₊+1
-
-noncomputable def segment (r : ZMod q) (u : ℝ) (x : ℕ) :=
-  (range (edge u x)).filter fun n : ℕ => (n : ZMod q) = r
-
-noncomputable def primeBit (h n : ℕ) : ℝ := if (n+h).Prime then 1 else 0
-
-noncomputable def rate (a : ZMod q) : ℝ :=
-  if IsUnit a then (q.totient:ℝ)⁻¹ else 0
 
 theorem log_div_limit :
     Tendsto (fun x : ℕ => Real.log x / (x:ℝ)) atTop (𝓝 0) := by

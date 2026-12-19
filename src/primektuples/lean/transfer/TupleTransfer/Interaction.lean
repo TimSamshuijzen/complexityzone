@@ -15,10 +15,6 @@ namespace TupleTransfer
 
 noncomputable section
 
-def freq (s : Finset ℕ) (h : ℕ) := (∑ n ∈ s, primeBit h n) / (s.card:ℝ)
-
-def independent (H s : Finset ℕ) := (s.card:ℝ) * ∏ h ∈ H, freq s h
-
 def deviation (s : Finset ℕ) (h n : ℕ) := primeBit h n - freq s h
 
 def moment (s T : Finset ℕ) := ∑ n ∈ s, ∏ h ∈ T, deviation s h n

@@ -150,11 +150,11 @@ or a Hardy–Littlewood asymptotic for almost all gaps.
 ## A separate question about `Slow`
 
 These gap theorems use [`Window`](TupleTransfer/ShortGaps.lean).
-The cutoff [`Slow`](TupleTransfer/Diagonal.lean) belongs to a different
-average, over independently shifted offsets. See the
-[calculation for a candidate cutoff](SLOW_CUTOFF.md). The calculation
-uses a uniform progression estimate from the separate Chen dependency.
-The passage to `Slow` remains outside the Lean build.
+The predicate [`Slow`](TupleTransfer/ShiftLimits.lean) belongs to a different
+average, over independently shifted offsets. The [explicit cutoff
+theorem](SLOW_CUTOFF.md) proves it for
+$\lfloor(\log\log x)^{1/3}\rfloor$ using Chen’s distribution estimates.
+The short-gap bounds above remain independent of that input.
 
 ## Verification, 19 December 2026
 

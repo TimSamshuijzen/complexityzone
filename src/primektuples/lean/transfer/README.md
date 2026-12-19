@@ -7,7 +7,9 @@ $k=|H|$, $S_H=$ `singularSeries H` and $N_H(x)=\pi_H(x)(\log x)^k/x$.
 **Proved in Lean.** The Hardy–Littlewood prediction holds for every
 singleton. For general $H$ it holds after averaging independent shifts of
 all but one offset, while preserving the original residues at every small
-prime. The cutoff is common to all fixed patterns.
+prime. The cutoff is common to all fixed patterns. The separate
+[explicit cutoff proof](SLOW_CUTOFF.md) permits
+$z=\lfloor(\log\log x)^{1/3}\rfloor$ unconditionally.
 
 For [every fixed admissible pattern](ALMOST_TUPLES.md), arbitrarily
 large starts have a squarefree product and at most
@@ -142,7 +144,7 @@ $$
 
 The product runs over primes. For each $h\ne a$ choose $t_h$ independently
 from $\{0,\ldots,L\}$, and set $H_t=\{a\}\cup\{h+Wt_h:h\in H,\ h\ne a\}$.
-Then [`averaged_hardyLittlewood`](TupleTransfer/Diagonal.lean) gives
+Then [`averaged_hardyLittlewood`](TupleTransfer/ShiftLimits.lean) gives
 
 $$
  \frac{1}{(L+1)^{k-1}}\sum_t N_{H_t}(x)\ \longrightarrow\ S_H.
@@ -195,10 +197,13 @@ original conjecture for $\{a\}$ directly.
    by $1/(z+1)$. The sieve's `singularPartial_tendsto` finishes the proof.
    This construction gives no explicit growth rate for $D$.
 
-The [cutoff calculation](SLOW_CUTOFF.md) works out a candidate
-$d(x)=\lfloor(\log\log x)^{1/3}\rfloor$ using the uniform weighted
-progression estimate from the separate Chen dependency. The transfer
-of that estimate to `Slow` is a paper argument.
+The [Lean 4.32.2 proof](SLOW_CUTOFF.md) establishes the eventual bound
+$\lfloor(\log\log x)^{1/3}\rfloor\le D(x)$ using Chen’s uniform
+estimate for weighted progression counts. The two toolchains compile
+the same [definitions](TupleTransfer/ShiftCore.lean) and
+[cutoff predicate and limits](TupleTransfer/ShiftLimits.lean).
+[`Explicit.averaged`](../chen/ExplicitCutoff/Calibration.lean)
+specializes the average to this formula.
 
 The [Dirichlet GRH argument](../DIRICHLET_BOUNDS.md#3-short-averages-for-every-fixed-pattern)
 gives explicit choices on paper, including $z=\lfloor c\log x\rfloor$
@@ -230,7 +235,7 @@ $$
  B_H(x)=\frac{(\log x)^k}{x}\sum_s |s|\prod_{h\in H} f_{s,h}.
 $$
 
-[Baseline](TupleTransfer/Baseline.lean) and [Diagonal](TupleTransfer/Diagonal.lean)
+[Baseline](TupleTransfer/Baseline.lean) and [ShiftLimits](TupleTransfer/ShiftLimits.lean)
 prove $B_H(x)\to S_H$. Expanding the product of
 $f_{s,h}+(P_h(n)-f_{s,h})$ yields the exact identity
 $N_H(x)=B_H(x)+R_H(x)$. Every term with just one centered indicator sums
@@ -302,7 +307,7 @@ The build can replay three `sorry` warnings from unrelated declarations
 in `PrimeNumberTheoremAnd.Wiener`. [The audit](TupleTransfer.lean) checks
 transitive dependencies for the transfer, including private proofs,
 and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
-The verified build reports **1,475 theorem declarations**, including
+The verified build reports **1,477 theorem declarations**, including
 equation lemmas. This count is separate from the main sieve audit.
 The [independent replay of the almost-prime proofs](ALMOST_TUPLES.md#verification-19-december-2026)
 also checked the dependencies of 36 selected theorems.

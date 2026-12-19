@@ -69,7 +69,7 @@
   .pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   #where { margin-left: auto; }
 
-  /* The slider is a ruler from 1 to 5000. The floor holds everything to the left of the thumb. */
+  /* The slider is a ruler from 1 to 10000. The floor holds everything to the left of the thumb. */
   .ruler { --thumb: 22px; position: relative; padding-bottom: 18px; }
   .ruler input {
     appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer;
@@ -93,7 +93,7 @@
     position: absolute; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); top: 22px;
     color: var(--faint); font: 11px/1 var(--display); letter-spacing: .03em; pointer-events: none;
   }
-  .ticks span { position: absolute; left: calc((var(--v) - 1) / 4999 * 100%); top: 8px; translate: -50%; }
+  .ticks span { position: absolute; left: calc((var(--v) - 1) / 9999 * 100%); top: 8px; translate: -50%; }
   .ticks span::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 5px; background: currentColor; }
 
   /* The second slider moves the view along the primes, the dark cubes of column 1. */
@@ -160,14 +160,14 @@
     </button>
   </div>
   <div class="ruler">
-    <input id="n" type="range" min="1" max="5000" value="100" step="1" aria-label="n">
+    <input id="n" type="range" min="1" max="10000" value="100" step="1" aria-label="n">
     <div class="ticks" aria-hidden="true">
       <span style="--v: 1">1</span>
-      <span style="--v: 1000">1000</span>
       <span style="--v: 2000">2000</span>
-      <span style="--v: 3000">3000</span>
       <span style="--v: 4000">4000</span>
-      <span style="--v: 5000">5000</span>
+      <span style="--v: 6000">6000</span>
+      <span style="--v: 8000">8000</span>
+      <span style="--v: 10000">10000</span>
     </div>
   </div>
   <div class="ruler along">
