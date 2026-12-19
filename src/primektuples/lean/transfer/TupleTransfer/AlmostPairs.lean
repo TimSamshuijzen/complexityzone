@@ -74,8 +74,8 @@ private theorem list_lower (l : List ℕ) (h : ∀ a ∈ l, z ≤ a) : z^l.lengt
     rw [List.length_cons, pow_succ', List.prod_cons]
     exact Nat.mul_le_mul (h a (by simp)) (ih fun b hb => h b (by simp [hb]))
 
-theorem four_factors (hn : 1 < n) (hz : n < z^5) (hc : Nat.Coprime n (primorial z)) :
-    n.primeFactorsList.length ≤ 4 := by
+theorem factors_of_rough {r : ℕ} (hn : 1 < n) (hz : n < z^(r+1))
+    (hc : Nat.Coprime n (primorial z)) : n.primeFactorsList.length ≤ r := by
   have h : ∀ p ∈ n.primeFactorsList, z ≤ p := by
     intro p hp
     obtain ⟨hpr, hd⟩ := (Nat.mem_primeFactorsList (by omega : n ≠ 0)).mp hp
@@ -85,6 +85,10 @@ theorem four_factors (hn : 1 < n) (hz : n < z^5) (hc : Nat.Coprime n (primorial 
   rw [Nat.prod_primeFactorsList (by omega : n ≠ 0)] at he
   by_contra! hlen
   exact (not_le_of_gt hz) ((Nat.pow_le_pow_right hpos hlen).trans he)
+
+theorem four_factors (hn : 1 < n) (hz : n < z^5) (hc : Nat.Coprime n (primorial z)) :
+    n.primeFactorsList.length ≤ 4 :=
+  factors_of_rough hn hz hc
 
 def almostStarts (H : Finset ℕ) (x : ℕ) :=
   (range (x+1)).filter fun n => 2 ≤ n ∧ ∀ h ∈ H, (n+h).primeFactorsList.length ≤ 4

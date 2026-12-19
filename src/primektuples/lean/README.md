@@ -40,11 +40,19 @@ at most **three** primes. A triangular average of prime counts over
 positive even gaps has lower limit at least $1-a$ in the stated
 normalization when $H=o(x)$ and $\log x/H\to a$.
 
+For [every admissible pattern](transfer/ALMOST_TUPLES.md) with $k$
+offsets there are arbitrarily large starts at which the whole product
+is squarefree and each member is greater than one with at most
+$\lfloor(9k+7)/4\rfloor$ prime factors. The members can simultaneously
+avoid all primes up to any prescribed bound.
+
 The [shifted Chen package](chen/README.md) strengthens the fixed-pair
 factor bound. At arbitrarily large starts the smaller member is prime
 and the larger is prime or a product of two distinct primes. It uses
 the same `Admissible` and `singularSeries` definitions in a separate
-Lean 4.32.2 build, outside the counts above.
+Lean 4.32.2 build, outside the counts above. In a [longer pattern](chen/README.md#longer-patterns)
+the same prime and almost-prime conditions can hold at a chosen pair
+while every other member has at most $16\log\log n$ factors at start $n$.
 
 The [50-tuple package](gaps/README.md) proves that every admissible
 pattern with at least 50 offsets contains a fixed pair that is prime

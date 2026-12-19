@@ -8,23 +8,22 @@ noncomputable section
 
 variable {H : Finset ℕ} {u v x p h : ℕ} {a b c : ℝ}
 
-theorem band_cost (ha : Admissible H) (hk : H.card = 2)
-    (hu : 1/8 ≤ a) (hv : a ≤ b) (hb : b ≤ 3/8)
-    {j : ℕ} (hj : 120 ≤ j) (hj' : j ≤ 840) (he : Grid.height 60 j * (1/8) < 1-b)
-    (hc : 1 + (PairTable.hi j : ℝ)/10000000000 ≤ c)
-    {d : ℝ} (hd : 3/8 * log (b/a) - (b-a) < d) :
-    ∀ᶠ x in atTop, ∀ h, total H x h (band (atExponent a x) (atExponent b x)) ≤
-      c * expectedStarts H x (base x) * d := by
-  have ht := rows ha hk (by linarith : b < 1) hj hj' he hc
-  have hc' : 0 ≤ c := le_trans (by positivity) hc
+namespace Weights
+
+theorem band_cost {α β d : ℝ} (ha : 0 < α) (hu : α ≤ a) (hv : a ≤ b) (hb : b ≤ β)
+    (hc' : 0 ≤ c) (hd : β * log (b/a) - (b-a) < d)
+    (ht : ∀ᶠ x in atTop, ∀ p ∈ band (atExponent α x) (atExponent b x), ∀ h,
+      (p:ℝ) * (row H (atExponent α x) x h p).card ≤ c * expectedStarts H x (atExponent α x)) :
+    ∀ᶠ x in atTop, ∀ h, total H (atExponent α x) β x h (band (atExponent a x) (atExponent b x)) ≤
+      c * expectedStarts H x (atExponent α x) * d := by
   filter_upwards [ht,atExponent_order hu,atExponent_order hv,atExponent_order hb,
-    eventually_gt_atTop 1,(price_limit (by linarith : 0 < a) (by linarith : 0 < b)).eventually_le_const hd]
+    eventually_gt_atTop 1,(price_limit β (ha.trans_le hu) ((ha.trans_le hu).trans_le hv)).eventually_le_const hd]
     with x hr h0 h1 h2 hx hh
   intro h
-  have hp := mul_nonneg hc' (show 0 ≤ expectedStarts H x (base x) from
+  have hp := mul_nonneg hc' (show 0 ≤ expectedStarts H x (atExponent α x) from
     mul_nonneg (by positivity) (rho_nonneg _ _))
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hh hp)
-  rw [price_eq h1, mul_sum]
+  rw [price_eq β h1, mul_sum]
   unfold total charge
   rw [sum_comm]
   refine sum_le_sum fun p hm => ?_
@@ -35,10 +34,23 @@ theorem band_cost (ha : Admissible H) (hk : H.card = 2)
   have hr' := (le_div_iff₀ hp').mpr ((mul_comm _ _).le.trans he')
   rw [← sum_filter,sum_const,nsmul_eq_mul]
   refine (mul_le_mul_of_nonneg_right hr' hn).trans ?_
-  rw [show c * expectedStarts H x (base x) / p * fee x p =
-    c * expectedStarts H x (base x) * (fee x p * (1/(p:ℝ))) by ring]
+  rw [show c * expectedStarts H x (atExponent α x) / p * fee β x p =
+    c * expectedStarts H x (atExponent α x) * (fee β x p * (1/(p:ℝ))) by ring]
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (Mertens.weight_bounds hpr).1 hn) hp
+
+end Weights
+
+theorem band_cost (ha : Admissible H) (hk : H.card = 2)
+    (hu : 1/8 ≤ a) (hv : a ≤ b) (hb : b ≤ 3/8)
+    {j : ℕ} (hj : 120 ≤ j) (hj' : j ≤ 840) (he : Grid.height 60 j * (1/8) < 1-b)
+    (hc : 1 + (PairTable.hi j : ℝ)/10000000000 ≤ c)
+    {d : ℝ} (hd : 3/8 * log (b/a) - (b-a) < d) :
+    ∀ᶠ x in atTop, ∀ h, total H x h (band (atExponent a x) (atExponent b x)) ≤
+      c * expectedStarts H x (base x) * d := by
+  have ht := rows ha hk (by linarith : b < 1) hj hj' he hc
+  have hc' : 0 ≤ c := le_trans (by positivity) hc
+  exact Weights.band_cost (by norm_num) hu hv hb hc' hd ht
 
 def trials (x : ℕ) := band (base x) (atExponent (3/8) x)
 

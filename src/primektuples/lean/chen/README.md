@@ -33,6 +33,46 @@ $n^{1/10}<q\le n^{49/100}$. This still allows every such $n$ to be
 composite. The proof of the [coverage equivalence](ChenPairs/Coverage.lean)
 identifies the exact remaining twin prime question.
 
+## Longer patterns
+
+[Anchored.lean](ChenPairs/Anchored.lean) keeps the Chen conclusion at
+**any prescribed admissible pair** $a<b$. For every fixed finite set
+of additional offsets $H$, the same arbitrarily large starts $n$ obey
+
+$$
+1<n+h,\qquad \Omega(n+h)\le16\log\log n\quad(h\in H),
+$$
+
+where $\Omega$ includes multiplicities. Only the pair needs to be
+admissible. In particular any two members of an admissible tuple can
+play this role. To prescribe just a prime at $a$, use the pair
+$\{a,a+2\}$ even if the second offset lies outside $H$.
+
+The proof uses [FactorMoment.lean](ChenPairs/FactorMoment.lean).
+For $1\le m\le N$ write
+
+$$
+W_N(m)=\sum_{b,d\le N,\ b^2d\mid m} b
+$$
+
+with positive indices. If $m=b^2u$ with $u$ squarefree, the divisors
+of $u$ contribute $b\,2^{\Omega(u)}$. Since $2^{\Omega(b)}\le b$,
+this gives $2^{\Omega(m)}\le W_N(m)^2$. Counting multiples of $b^2d$
+first gives $\sum_{m\le N} W_N(m)\le N(1+\log N)^2$.
+
+Keep Chen starts $B+\lfloor\sqrt{x}\rfloor<n\le x$. The lower bound
+still supplies at least $0.1\,\mathfrak S(\{a,b\})x/\log^2 x$ of them
+for large $x$. For each offset the translation $n\mapsto n+h$ is
+injective into $[1,2x]$. Hence the mean total weight over the fixed
+set of offsets is $O_H((\log x)^4)$, with the pair fixed. Some start
+has total weight at most $(\log x)^5$. Taking logarithms and using
+$x<n^2$ yields the displayed factor bound.
+
+This bound grows with $n$. The [all-dimensional weighted theorem](../transfer/ALMOST_TUPLES.md)
+gives a bound depending only on the tuple size, with no designated
+prime. Combining both requirements at the same starts remains open
+in this project.
+
 ## Using the theorems
 
 Run Lean in this directory with [the pinned toolchain](lean-toolchain).
@@ -45,6 +85,8 @@ import ChenPairs
 #check ChenPairs.count_lower
 #check ChenPairs.infinitelyMany
 #check ChenPairs.gap_two
+#check ChenPairs.Anchored.with_pair
+#check ChenPairs.Anchored.with_prime
 #check ChenPairs.Sieve.tupleCount_weighted
 #check ChenPairs.Sieve.starts_lower
 #check ChenPairs.Sieve.balanced_eq_sum
@@ -147,7 +189,7 @@ and supply it and [Nanoda](https://github.com/ammkrn/nanoda_lib) as executables.
 python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 ~~~
 
-The optional step exports the two shifted theorems and twenty-nine bridge
+The optional step exports the two shifted theorems and thirty-six bridge
 theorems with their transitive proof dependencies. Nanoda checks that
 export with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
@@ -164,7 +206,7 @@ axioms once per name within each library.
 |---|---:|---:|
 | ChenTheorem | 9,576 | 9,571 |
 | BitstringSieve | 375 | 375 |
-| ChenPairs | 267 | 267 |
+| ChenPairs | 303 | 303 |
 
 Five names occur twice in the Chen modules. Three are equation lemmas
 and two are monotonicity lemmas for the continuous sieve errors. All five
@@ -172,7 +214,7 @@ pairs have identical types. The distinct Chen count agrees with
 [AuditAll.lean](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/AuditAll.lean).
 
 [lean4export at 86e4a33](https://github.com/leanprover/lean4export/tree/86e4a339507466921dc8c5417c8cb1de1ce7df60)
-exported the 31 selected theorems. Nanoda 0.4.31 checked **83,948
+exported the 38 selected theorems. Nanoda 0.4.31 checked **83,982
 declarations with no errors**. That count includes dependencies from
 Lean and Mathlib. The replay covers the selected proofs, while the
 library-wide checks above concern axiom use. The original 4.19.0

@@ -136,13 +136,15 @@ export const FRONTS = [
     notes: ["transfer/SIGNED", "transfer/REFLECTION", "transfer/SHARING", "transfer/MARGINALS"],
   },
   {
-    id: "pairs", region: "transfer", name: "Almost-prime pairs and short averages", short: "Almost primes", color: "#ff4fa3",
-    blurb: "Unconditional theorems in Lean for every admissible pair. The fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. The shifted form of Chen's theorem gives stronger factor counts and has its own region; the note claims no new record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
+    id: "pairs", region: "transfer", name: "Almost-prime pairs, tuples and short averages", short: "Almost primes", color: "#ff4fa3",
+    blurb: "Unconditional theorems in Lean for every admissible pair and every fixed admissible pattern. For pairs, the fifth-root lower bound gives arbitrarily large starts at which both members have at most four prime factors, counting multiplicity. Richert weights at the eighth root improve this to squarefree products of at most three primes, for at least 1% of the expected number of survivors. For a pattern of k offsets, the same weights give arbitrarily large starts at which the product of all members is squarefree, no member has a prime factor below a prescribed bound, and each member has at most ⌊(9k + 7)/4⌋ prime factors; the direct sieve alone gives 6k + 1. The shifted form of Chen's theorem gives stronger factor counts for pairs and has its own region; neither note claims a new record. For actual primes, a triangular mean of prime-pair counts over positive even gaps below H = o(x) has lower limit at least 1 − a, in units of x/log²x, when log x/H → a.",
+    // transfer/ALMOST_TUPLES joins through its link to PAIR_RESULTS. Listing it here would make it
+    // the primary note of ChenPairs.Anchored and FactorMoment, which it links to, and move them here.
     notes: ["transfer/PAIR_RESULTS"],
   },
   {
     id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
-    blurb: "A separate package on Lean 4.32.2 imports a formalization of Chen's theorem and translates it to every admissible pair H = {a, b}. Such a pair is admissible exactly when b − a is even, and the project's singular series equals Chen's constant: 𝔖(H) = 2C_(b−a). For each c < 0.335 there are eventually at least c·𝔖(H)·x/log²x starts at which the smaller member is prime and the larger is prime or a product of two distinct primes, so such starts occur infinitely often. The count splits exactly into prime pairs and prime–semiprime pairs. All of its guaranteed mass may lie in the second part, so it does not prove infinitely many twins.",
+    blurb: "A separate package on Lean 4.32.2 imports a formalization of Chen's theorem and translates it to every admissible pair H = {a, b}. Such a pair is admissible exactly when b − a is even, and the project's singular series equals Chen's constant: 𝔖(H) = 2C_(b−a). For each c < 0.335 there are eventually at least c·𝔖(H)·x/log²x starts at which the smaller member is prime and the larger is prime or a product of two distinct primes, so such starts occur infinitely often. Inside a longer pattern the same conditions can hold at a prescribed admissible pair while each further offset h gives n + h with at most 16 log log n prime factors at start n; a bound that depends only on the number of offsets, together with a prescribed prime, remains open. The count splits exactly into prime pairs and prime–semiprime pairs. All of its guaranteed mass may lie in the second part, so it does not prove infinitely many twins.",
     notes: ["chen/README"],
   },
   {
@@ -187,11 +189,13 @@ export const LANDMARKS = [
   ["TupleTransfer.PowerGain", "power_gain", "Conditioning on two primes gains ≥ R/1400 for pairs"],
   ["TupleTransfer.SignedTail", "tail_90", "Signed tail above x^(9/10): at most 2.64% of the survivors"],
   ["ChenPairs.Results", "infinitelyMany", "Every admissible pair: a prime beside a prime or a product of two distinct primes, infinitely often"],
+  ["ChenPairs.Anchored", "with_pair", "A Chen pair inside any longer pattern, the other members with ≤ 16 log log n prime factors"],
   ["ChenPairs.Weighted", "starts_lower", "Pairs {0, h}: at least 0.3353·𝔖·x/log²x starts with a prime beside a prime or two distinct primes"],
   ["ChenPairs.Coverage", "eventual_cover_iff", "Gap two: the progressions eventually cover the unmarked survivors ⇔ finitely many twins"],
   ["TupleGaps.Results", "some_pair", "Every admissible pattern of ≥ 50 offsets: some fixed pair is prime together infinitely often"],
   ["TupleGaps.Results", "some_gap", "Some difference d ≤ 246 occurs between primes infinitely often"],
   ["TupleTransfer.RichertPairs", "infinitelyMany_three_factors", "Every admissible pair: infinitely often two squarefree products of ≤ 3 primes"],
+  ["TupleTransfer.RichertTuples", "infinitelyMany", "Every admissible k-tuple: infinitely often all members squarefree with ≤ ⌊(9k + 7)/4⌋ prime factors"],
   ["TupleTransfer.ShortGaps", "lower", "Prime pairs averaged over short even gaps: lower limit ≥ 1 − a"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];

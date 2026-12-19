@@ -71,30 +71,41 @@
 
   /* The slider is a ruler from 1 to 5000. The floor holds everything to the left of the thumb. */
   .ruler { --thumb: 22px; position: relative; padding-bottom: 18px; }
-  #n {
+  .ruler input {
     appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer;
     --at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f, 0));
     --track: linear-gradient(to right, var(--ink) var(--at), var(--rule) var(--at));
   }
-  #n::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
-  #n::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
-  #n::-webkit-slider-thumb {
+  .ruler input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+  .ruler input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+  .ruler input::-webkit-slider-thumb {
     appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -9.5px;
-    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--mark);
+    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--knob, var(--mark));
   }
-  #n::-moz-range-thumb {
+  .ruler input::-moz-range-thumb {
     width: var(--thumb); height: var(--thumb);
-    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--mark);
+    border: 1.5px solid var(--ink); border-radius: 50%; background: var(--knob, var(--mark));
   }
-  #n:focus-visible { outline: none; }
-  #n:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
-  #n:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ruler input:focus-visible { outline: none; }
+  .ruler input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ruler input:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
   .ticks {
     position: absolute; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); top: 22px;
     color: var(--faint); font: 11px/1 var(--display); letter-spacing: .03em; pointer-events: none;
   }
   .ticks span { position: absolute; left: calc((var(--v) - 1) / 4999 * 100%); top: 8px; translate: -50%; }
   .ticks span::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 5px; background: currentColor; }
+
+  /* The second slider moves the view along the primes, the dark cubes of column 1. */
+  .along { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding-bottom: 0; }
+  .along label { flex: none; color: var(--quiet); }
+  .along output {
+    flex: none; min-width: 3.4em; margin-right: 8px; padding: 0 .4em; border-radius: 3px; text-align: center;
+    background: var(--slate); color: var(--paper);
+    font: 600 15px/22px var(--display); font-variant-numeric: lining-nums tabular-nums;
+  }
+  .along input { flex: 1; width: auto; min-width: 0; --knob: var(--slate); }
+  .along input:disabled { opacity: .35; cursor: default; }
 
   /* The floor and its towers */
   main { position: relative; flex: 1; min-height: 0; background: var(--ground); border-top: 1px solid var(--rule); }
@@ -159,6 +170,11 @@
       <span style="--v: 5000">5000</span>
     </div>
   </div>
+  <div class="ruler along">
+    <label for="p">View at prime</label>
+    <output id="prime" for="p">2</output>
+    <input id="p" type="range" min="1" max="1" value="1" step="1" autocomplete="off" title="Slide the view along the primes. Zooming goes to this prime.">
+  </div>
 </header>
 <main>
   <canvas id="view" tabindex="0" aria-label="Towers of cubes for the integers from 2 to n. Arrow keys turn the view, Shift with arrow keys moves it, plus and minus zoom."></canvas>
@@ -178,6 +194,8 @@
 const input = document.getElementById('n');
 const MAX = Number(input.max);
 const factorsOut = document.getElementById('factors');
+const primeInput = document.getElementById('p');
+const primeOut = document.getElementById('prime');
 const where = document.getElementById('where');
 const canvas = document.getElementById('view');
 const tip = document.getElementById('tip');
@@ -220,6 +238,7 @@ const GRID_H = ROWS + 1;
 const cellOf = new Uint32Array(MAX + 1);       // row · GRID_W + column
 const levelOf = new Uint16Array(MAX + 1);
 const primesUpTo = new Uint32Array(MAX + 1);   // the number of primes up to m
+const primeAt = new Uint32Array(ROWS + 1);     // primeAt[r] is the rth prime
 const members = [];                            // members[cell] lists the numbers of a cell, smallest first
 const spots = new Uint32Array(4 * (MAX - 1));  // per cube: column, row, level, number
 {
@@ -228,7 +247,10 @@ const spots = new Uint32Array(4 * (MAX - 1));  // per cube: column, row, level, 
     const factors = factorize(m);
     const k = factors.length;
     const p = factors[k - 1];
-    if (k === 1) rank[p] = ++count;
+    if (k === 1) {
+      rank[p] = ++count;
+      primeAt[count] = p;
+    }
     primesUpTo[m] = count;
     const cell = rank[p] * GRID_W + k;
     const stack = members[cell] ??= [];
@@ -769,7 +791,7 @@ async function start() {
 // Without WebGPU the page still factors n.
 function sorry() {
   device = null;
-  canvas.hidden = hint.hidden = resetButton.hidden = tip.hidden = where.hidden = true;
+  canvas.hidden = hint.hidden = resetButton.hidden = tip.hidden = where.hidden = primeInput.parentElement.hidden = true;
   document.getElementById('sorry').hidden = false;
 }
 
@@ -803,6 +825,7 @@ const cam = { x: 3, y: 1, z: 6, dist: 30, ...HOME };   // what is drawn
 const goal = { ...cam };                               // what cam is on its way to
 let ease = 0.25;        // seconds that cam takes to cover most of the way
 let whole = true;       // the view follows n until the visitor moves it
+let anchor = 1;         // the row where the view starts. The second slider moves it along the primes.
 let quarter = 0;        // quarter turns of the text that lies flat
 
 // The directions of a view, and where its eye is.
@@ -841,6 +864,7 @@ function floorAt(view, px, py) {
 }
 
 // The view from HOME that holds the near part of the grid: all columns, and about four rows for each column.
+// Further along the primes the view is the same one, moved by whole rows.
 function fit() {
   const depth = clamp(4 * cols, 6, Math.max(rows, 6));
   // The points to hold are the top corners of the towers and the corners of the floor.
@@ -884,6 +908,7 @@ function fit() {
     view.dist -= back;
     view.y = 0;
   }
+  view.z += anchor - 1;
   return view;
 }
 
@@ -919,7 +944,7 @@ function take(seconds = 0) {
 
 function limit(view) {
   view.x = clamp(view.x, -6, COLS + 6);
-  view.z = clamp(view.z, -6, ROWS + 6);
+  view.z = clamp(view.z, -6, ROWS + 4 * COLS + 6);   // the fitted view of the last rows looks past them
   view.y = clamp(view.y, 0, 50);
   view.el = clamp(view.el, 0.08, 1.553);
   view.dist = clamp(view.dist, 2.5, 2500);
@@ -940,11 +965,10 @@ function drag(view, at, px, py) {
   limit(view);
 }
 
-// Scale the distance, keeping the floor under the canvas point (px, py) where it is.
-function zoom(view, factor, px, py) {
+// Scale the distance, keeping a point of the floor where it is on the canvas, if one is given.
+function zoom(view, factor, fixed) {
   const dist = clamp(view.dist * factor, 2.5, 2500);
   const scale = dist / view.dist;
-  const fixed = px === undefined ? null : floorAt(view, px, py);
   view.dist = dist;
   if (fixed) {
     view.x = fixed[0] + (view.x - fixed[0]) * scale;
@@ -952,6 +976,40 @@ function zoom(view, factor, px, py) {
     view.z = fixed[1] + (view.z - fixed[1]) * scale;
   }
   limit(view);
+}
+
+// The floor point that the wheel and the keys zoom at: the foot of the prime that the second slider
+// is on, as long as it is in the picture.
+function primeSpot(view) {
+  if (!rows) return null;
+  const { forward, right, up, eye } = frameOf(view);
+  const zoom = zoomOf();
+  const to = [1 - eye[0], -eye[1], anchor - eye[2]];
+  const depth = dot(to, forward);
+  if (depth < NEAR) return null;
+  const inside = Math.abs(dot(to, right) * zoom.x) <= depth && Math.abs(dot(to, up) * zoom.y) <= depth;
+  return inside ? [1, anchor] : null;
+}
+
+// Move the view along the primes, to the row of another one. It keeps its distance and its direction.
+// There are as many primes to slide along as there are rows.
+let anchorRows = -1;   // rows when the slider was last set
+function slide(row) {
+  const most = Math.max(rows, 1);
+  const to = clamp(row, 1, most);
+  if (to === anchor && rows === anchorRows) return;
+  if (to !== anchor) {
+    goal.z += to - anchor;
+    if (!whole) limit(goal);
+    anchor = to;
+  }
+  anchorRows = rows;
+  primeInput.max = most;
+  primeInput.value = to;
+  primeInput.disabled = rows < 2;
+  primeInput.style.setProperty('--f', (to - 1) / Math.max(most - 1, 1));
+  primeInput.setAttribute('aria-valuetext', rows ? `${primeAt[to]}, row ${to}` : 'none');
+  primeOut.textContent = rows ? primeAt[to] : '–';
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1085,6 +1143,7 @@ function show(n) {
   where.hidden = k === 0 || !device;   // the number 1 is not on the floor
   if (k > 0) where.lastElementChild.textContent = `row ${Math.floor(cellOf[n] / GRID_W)} · column ${k}`;
 
+  slide(anchor);   // fewer rows may pull the view back
   if (whole && device) {
     Object.assign(goal, fit());
     ease = 0.3;
@@ -1206,7 +1265,7 @@ canvas.addEventListener('pointermove', event => {
     const middle = [(points[0][0] + points[1][0]) / 2, (points[0][1] + points[1][1]) / 2];
     const spread = Math.hypot(points[0][0] - points[1][0], points[0][1] - points[1][1]);
     drag(cam, grip.at, ...middle);
-    zoom(cam, grip.spread / Math.max(spread, 1), ...middle);
+    zoom(cam, grip.spread / Math.max(spread, 1), floorAt(cam, ...middle));
     grip.spread = spread;
   }
   Object.assign(goal, cam);
@@ -1240,7 +1299,8 @@ canvas.addEventListener('wheel', event => {
   event.preventDefault();
   take(0.1);
   const notches = event.deltaY * (event.deltaMode === 1 ? 16 : 1) * (event.ctrlKey ? 4 : 1);
-  zoom(goal, Math.exp(clamp(notches, -300, 300) * 0.0016), event.offsetX, event.offsetY);
+  // Towards the chosen prime. If it is out of the picture, towards the pointer.
+  zoom(goal, Math.exp(clamp(notches, -300, 300) * 0.0016), primeSpot(goal) ?? floorAt(goal, event.offsetX, event.offsetY));
   invalidate();
 }, { passive: false });
 
@@ -1260,7 +1320,7 @@ canvas.addEventListener('keydown', event => {
     turn(goal, arrow[0] * 0.14, arrow[1] * 0.1);
   } else if (event.key === '+' || event.key === '=' || event.key === '-') {
     take(0.12);
-    zoom(goal, event.key === '-' ? 1.25 : 0.8);
+    zoom(goal, event.key === '-' ? 1.25 : 0.8, primeSpot(goal));
   } else if (event.key === 'Home' || event.key === '0') {
     reset();
   } else return;
@@ -1291,6 +1351,11 @@ where.addEventListener('click', () => {
 });
 
 input.addEventListener('input', () => show(input.valueAsNumber));
+primeInput.addEventListener('input', () => {
+  slide(primeInput.valueAsNumber);
+  ease = 0.15;
+  invalidate();
+});
 start().catch(error => {
   console.error(error);
   sorry();

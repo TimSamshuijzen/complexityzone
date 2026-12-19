@@ -16,6 +16,7 @@ import TupleTransfer.SharedTest
 import TupleTransfer.QuotientSweep
 import TupleTransfer.MarginBonus
 import TupleTransfer.RichertPairs
+import TupleTransfer.RichertTuples
 import TupleTransfer.ShortGaps
 import TupleTransfer.SignedDivisors
 
@@ -71,6 +72,12 @@ run_cmd do
 #print axioms TupleTransfer.Lower.prediction_grows
 #print axioms TupleTransfer.Lower.almost_lower
 #print axioms TupleTransfer.Lower.infinitelyMany_four_factors
+#print axioms TupleTransfer.Lower.infinitelyMany_bounded_factors
+#print axioms TupleTransfer.Lower.Richert.Tuples.row_upper
+#print axioms TupleTransfer.Lower.Richert.Tuples.cost
+#print axioms TupleTransfer.Lower.Richert.Tuples.count
+#print axioms TupleTransfer.Lower.Richert.Tuples.infinitelyMany_squarefree_product
+#print axioms TupleTransfer.Lower.Richert.Tuples.infinitelyMany
 #print axioms TupleTransfer.Lower.Richert.count
 #print axioms TupleTransfer.Lower.Richert.infinitelyMany_three_factors
 #print axioms TupleTransfer.ShortGaps.finite

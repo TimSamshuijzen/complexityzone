@@ -9,6 +9,12 @@ singleton. For general $H$ it holds after averaging independent shifts of
 all but one offset, while preserving the original residues at every small
 prime. The cutoff is common to all fixed patterns.
 
+For [every fixed admissible pattern](ALMOST_TUPLES.md), arbitrarily
+large starts have a squarefree product and at most
+$\lfloor(9k+7)/4\rfloor$ prime factors in each member. This uses
+the uniform sieve and Richert weights. The two-offset calculation
+below retains its stronger bound.
+
 The [almost-prime and short-average theorems](PAIR_RESULTS.md) are
 unconditional. For **every admissible pair** both members are
 simultaneously squarefree products of at most three primes for
@@ -284,5 +290,7 @@ The build can replay three `sorry` warnings from unrelated declarations
 in `PrimeNumberTheoremAnd.Wiener`. [The audit](TupleTransfer.lean) checks
 transitive dependencies for the transfer, including private proofs,
 and fails on any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
-The verified build reports **1,385 theorem declarations**, including
+The verified build reports **1,415 theorem declarations**, including
 equation lemmas. This count is separate from the main sieve audit.
+The [independent replay of the almost-prime proofs](ALMOST_TUPLES.md#verification-19-december-2026)
+also checked the dependencies of 36 selected theorems.

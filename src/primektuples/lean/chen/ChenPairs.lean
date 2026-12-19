@@ -2,6 +2,7 @@ import ChenTheorem
 import ChenPairs.Partition
 import ChenPairs.Progressions
 import ChenPairs.Results
+import ChenPairs.Anchored
 import ChenPairs.Coverage
 import ChenPairs.Separated
 import Lean.Util.CollectAxioms
@@ -62,6 +63,13 @@ run_cmd do
 #print axioms ChenPairs.count_lower
 #print axioms ChenPairs.infinitelyMany
 #print axioms ChenPairs.gap_two
+#print axioms ChenPairs.FactorMoment.factor_bound
+#print axioms ChenPairs.FactorMoment.sum_bound
+#print axioms ChenPairs.Anchored.large_lower
+#print axioms ChenPairs.Anchored.sum_upper
+#print axioms ChenPairs.Anchored.exists_light
+#print axioms ChenPairs.Anchored.with_pair
+#print axioms ChenPairs.Anchored.with_prime
 #print axioms ChenPairs.Sieve.full_weight_iff
 #print axioms ChenPairs.Sieve.balanced_eq_sum
 #print axioms ChenPairs.Sieve.corrected_identity
