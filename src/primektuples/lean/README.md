@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2533 |
-| Proved completely (no `sorry`) | 2533 |
+| Theorems in the project | 2542 |
+| Proved completely (no `sorry`) | 2542 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -480,6 +480,16 @@ up to vanishing errors. The comparison also narrows the interval
 for the remainder plus the normalized twin count to [0.6664, 1.25935].
 The active primes through the fifth root give a positive net credit.
 The notes isolate a sufficient condition on the larger least factors.
+
+[Beyond the fifth root](FIFTH_ROOT.md), each composite has at most
+four prime factors. The normalized count of pairs with two or three
+factors on each side is at least 0.8914 plus the normalized twin count,
+up to vanishing errors. The signed difference in this range plus the
+twin count lies between 1.4266 and 2.8093 in the same sense. A new
+sufficient test needs double-composite terms only for a semiprime
+beside another semiprime or a product of three primes. This test and
+the earlier 1.0535 bound remain open. The note explains why the
+earlier bound conflicts with two standard predictions taken together.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples

@@ -417,6 +417,12 @@ above the fifth root, where (6) only covers a narrow strip.
 Neither (17) nor (18) follows from our estimates. They do not
 prove the original upper bound on $R_6$, nor infinitude of twins.
 
+The [fifth-root calculation](FIFTH_ROOT.md) treats this remaining
+range directly. It raises the sufficient threshold in (18) to
+1.426 and gives a second test with only semiprimes on at least
+one side of each double-composite term. It also gives a conditional
+obstruction to the original 1.0535 target.
+
 ## 7. Numerical enclosures and verification
 
 [The bounds script](checks/simultaneous_bounds.py) uses the

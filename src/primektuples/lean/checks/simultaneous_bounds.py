@@ -6,7 +6,7 @@ import numpy as np
 from largest_prime_bound import N, SCALE, ceildiv, delay
 
 
-def sieve_gains(low, high, n=4320):
+def sieve_gains(low, high, n=4320, *, band=(6, 12)):
     """Third Buchstab step, on complete cubes with denominator n."""
     assert n % 72 == 0 and n <= 4320
     _, F0, f0 = low
@@ -20,7 +20,9 @@ def sieve_gains(low, high, n=4320):
     def theta_low(z):
         return np.minimum(theta(z), theta(z+2))
 
-    for i in range(n//12, n//6):
+    assert band in ((6, 12), (5, 6))
+    assert n % band[0] == 0 and n % band[1] == 0
+    for i in range(n//band[1], n//band[0]):
         j, k = np.indices((i-n//18, i-n//24), dtype=np.int64)
         j, k = j.ravel()+n//18, k.ravel()+n//24
         mask = k < j
@@ -35,7 +37,9 @@ def sieve_gains(low, high, n=4320):
         h = theta_low(j+k)
         extra = np.maximum(extra, np.where(h > 40*(2*i+j+k+4), h, 0))
         # Case (iv) when improvement over the first-prime level is possible.
-        extra = np.maximum(extra, 25*n-15*(k+1))
+        # The second term is redundant below a=1/6. Above it we
+        # must also check twice the second exponent against 1-level.
+        extra = np.maximum(extra, np.minimum(25*n-15*(k+1), 40*n-80*(j+1)))
         k_lo = np.maximum(20*(n+i), theta_low(t))
         k_hi = np.maximum(20*(n+i+1), np.minimum(20*(n+t+2), 40*n-60*t))
 

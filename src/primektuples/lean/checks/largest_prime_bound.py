@@ -48,12 +48,13 @@ def masses(W, upper):
     return 1+Q(int(pos.sum()), N*SCALE), Q(int(neg.sum()), N*SCALE)
 
 
-def improvement(f_lo, f_hi, F_lo, F_hi, grid):
+def improvement(f_lo, f_hi, F_lo, F_hi, grid, *, band=(6, 12)):
     """Lower sums for both gains. Omit cells touching the diagonal."""
     g = grid
     lower = upper = 0
     assert 1 <= g <= 4000
-    for i in range(6*g, 12*g):
+    assert band in ((6, 12), (5, 6))
+    for i in range(band[0]*g, band[1]*g):
         j = np.arange(i+1, 18*g, dtype=np.int64)
         # u=i/g and v=j/g at the lower left. t is the parameter
         # from combining the two largest primes. Use its floor.

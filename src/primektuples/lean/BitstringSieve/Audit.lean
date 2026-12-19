@@ -129,6 +129,7 @@ import BitstringSieve.CorrelationFlow
 import BitstringSieve.InverseProjection
 import BitstringSieve.LargestPrime
 import BitstringSieve.SimultaneousFactors
+import BitstringSieve.FifthRoot
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2162,3 +2163,13 @@ run_cmd do
 #print axioms BitstringSieve.SimultaneousFactors.pivot
 #print axioms BitstringSieve.SimultaneousFactors.comparison
 #print axioms BitstringSieve.SimultaneousFactors.sufficient
+
+#print axioms BitstringSieve.FifthRoot.product_bound
+#print axioms BitstringSieve.FifthRoot.four_factors
+#print axioms BitstringSieve.FifthRoot.heavy_payment
+#print axioms BitstringSieve.FifthRoot.marginal
+#print axioms BitstringSieve.FifthRoot.short_pairs
+#print axioms BitstringSieve.FifthRoot.counts
+#print axioms BitstringSieve.FifthRoot.comparison
+#print axioms BitstringSieve.FifthRoot.short_test
+#print axioms BitstringSieve.FifthRoot.diagnostic
