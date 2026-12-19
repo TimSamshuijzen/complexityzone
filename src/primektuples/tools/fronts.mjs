@@ -143,6 +143,11 @@ export const FRONTS = [
     notes: ["transfer/PAIR_RESULTS", "transfer/GAPS"],
   },
   {
+    id: "meansquare", region: "transfer", name: "Hardy–Littlewood for almost all gaps", short: "Almost all gaps", color: "#ffc9d6",
+    blurb: "Unconditional theorems for actual prime pairs, in a library of the Chen package on Lean 4.32.2. Write P(h) for the number of primes p ≤ x with p + h prime. For every fixed A and every length H with x/(log x)^A ≤ H ≤ x, the mean over the gaps 1 ≤ h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0. On the even gaps up to H the mean square of the relative error is at most C·(log log x/log x)², with one constant C for every A and H, and a bound of the same form holds over any selection of at least x/(log x)^A even gaps up to x. For every fixed B, all but a share (log x)^(−B) of the even gaps up to H have relative error below (96 + 7/𝔖({0, 2}))·log log x/log x. The proof combines the Bombieri–Vinogradov theorem of the Chen formalization with a ported Vaughan estimate for the exponential sum over primes, and it relies on averaging over h. A single gap may be exceptional at every x, so no fixed gap gets an asymptotic, gap two included.",
+    notes: ["chen/MEAN_SQUARE", "chen/SHORT_WINDOWS"],
+  },
+  {
     id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
     blurb: "A separate package on Lean 4.32.2 imports a formalization of Chen's theorem and translates it to every admissible pair H = {a, b}. Such a pair is admissible exactly when b − a is even, and the project's singular series equals Chen's constant: 𝔖(H) = 2C_(b−a). For each c < 0.335 there are eventually at least c·𝔖(H)·x/log²x starts at which the smaller member is prime and the larger is prime or a product of two distinct primes, so such starts occur infinitely often. Inside a longer pattern the same conditions can hold at a prescribed admissible pair while each further offset h gives n + h with at most 16 log log n prime factors at start n; a bound that depends only on the number of offsets, together with a prescribed prime, remains open. The count splits exactly into prime pairs and prime–semiprime pairs. All of its guaranteed mass may lie in the second part, so it does not prove infinitely many twins.",
     notes: ["chen/README"],
@@ -201,6 +206,8 @@ export const LANDMARKS = [
   ["TupleTransfer.GapUpper", "uniform_upper", "Every positive even gap h at once: at most 17·𝔖({0, h})·x/log²x prime pairs, for all large x"],
   ["TupleTransfer.ManyGaps", "many_two_log", "A positive proportion of the even gaps below ⌈2 log x⌉ each have ≥ x/(2 log²x) prime pairs"],
   ["TupleTransfer.ConsecutiveGaps", "many_next_two_log", "A positive proportion of the even gaps below ⌈2 log x⌉ each occur ≥ x/(4 log²x) times between consecutive primes"],
+  ["MeanSquare.Lengths", "mean_square_power", "Prime pairs: Hardy–Littlewood in mean square over the gaps h ≤ H, for x/(log x)^A ≤ H ≤ x"],
+  ["MeanSquare.Exceptions", "window_exceptions", "All but a (log x)^(−B) share of the even gaps h ≤ H: relative error O(log log x/log x)"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];
 // The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").
@@ -211,7 +218,7 @@ export const LADDER = [
   ["WindowLowerBound", "Infinitely many windows hold ≥ c · A_{k,p_n} candidate tuples", "open", "open", "Open for k ≥ 2."],
   ["WindowSupply", "Infinitely many windows hold a candidate tuple", "equiv", "⇔ next line", "Equivalent to infinitely many prime tuples (windowSupply_iff)."],
   ["InfinitelyManyPrimeTuples", "Infinitely many prime tuples with pattern H", "open", "open", "For {0, 2} this is the twin prime conjecture. Most sufficient criteria in the transfer conclude this. The 50-tuple package proves it for some pair inside every admissible pattern with at least 50 offsets, without naming the pair."],
-  ["HardyLittlewood", "π_H(x) ~ 𝔖(H) · x / (log x)^k", "proved", "k = 1 proved", "Proved for singletons in the transfer. Open for every fixed admissible pattern with k ≥ 2."],
+  ["HardyLittlewood", "π_H(x) ~ 𝔖(H) · x / (log x)^k", "proved", "k = 1 proved", "Proved for singletons in the transfer. Open for every fixed admissible pattern with k ≥ 2. For pairs {0, h} it is proved in mean square over the gaps h, which leaves every fixed gap open."],
 ];
 
 // ----------------------------------------------------------------------------------------------
@@ -262,6 +269,7 @@ export function snapshot() {
     ["TupleTransfer", "transfer"],
     ["ChenPairs", "chen"],
     ["ExplicitCutoff", "chen"],
+    ["MeanSquare", "chen"],
     ["TupleGaps", "gaps"],
   ]) {
     const folder = join(ROOT, base, pkg);
@@ -297,7 +305,7 @@ export function snapshot() {
         if (!t.startsWith("..")) links.add(t.slice(0, -3));
       }
       const lean = new Set();
-      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|ExplicitCutoff|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|ExplicitCutoff|MeanSquare|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
       notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
     }
   }
@@ -372,7 +380,7 @@ export function assignFronts(D) {
   // Primary note of each module: the note named like it, else the note its header cites,
   // else the earliest study that links to it.
   nodes.forEach((n) => {
-    const base = n.pkg === "TupleTransfer" ? "transfer/" : n.pkg === "ChenPairs" || n.pkg === "ExplicitCutoff" ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : ["ChenPairs", "ExplicitCutoff", "MeanSquare"].includes(n.pkg) ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
     const header = n.m.notes.filter((x) => noteById.has(x));
     const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
     const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));

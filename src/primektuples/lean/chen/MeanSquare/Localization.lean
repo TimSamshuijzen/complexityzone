@@ -8,14 +8,14 @@ namespace TupleTransfer.MeanSquare
 
 variable {x M J : ℕ}
 
-private lemma split_grid (u : ℕ → ℝ) (hm : M = 2*x+1) :
+lemma split_grid (u : ℕ → ℝ) (hm : M = 2*x+1) :
     ∑ i ∈ range M, u i = u 0 + ∑ h ∈ Icc 1 x, (u h + u (M-h)) := by
   have he : range M = insert 0 (Icc 1 x ∪ Ioc x (2*x)) := by ext; simp; omega
   have hi : ∑ h ∈ Ioc x (2*x), u h = ∑ h ∈ Icc 1 x, u (M-h) := by
     refine sum_nbij' (M-·) (M-·) ?_ ?_ ?_ ?_ ?_ <;> simp <;> intros <;> first | omega | congr 1;omega
   rw [he,sum_insert (by simp),sum_union (by rw [disjoint_left];simp;omega),hi,sum_add_distrib]
 
-private lemma reflect_energy (a : ℕ → ℝ) (hm : M = 2*x+1) :
+lemma reflect_energy (a : ℕ → ℝ) (hm : M = 2*x+1) :
     ∑ h ∈ Icc 1 x, a (M-h)^2 ≤ energy M a := by
   have hs := split_grid (fun i => a i ^ 2) hm
   rw [sum_add_distrib] at hs

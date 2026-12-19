@@ -1,4 +1,5 @@
 import MeanSquare.Subsets
+import MeanSquare.RealBands
 import Lean.Util.CollectAxioms
 
 /-!
@@ -54,3 +55,19 @@ run_cmd do
 #print axioms TupleTransfer.MeanSquare.window_exceptions
 #print axioms TupleTransfer.MeanSquare.subset_rate
 #print axioms TupleTransfer.MeanSquare.subset_mean_square
+#print axioms TupleTransfer.MeanSquare.PairTest.detector_second
+#print axioms TupleTransfer.MeanSquare.PairTest.normalizer_lower
+#print axioms TupleTransfer.MeanSquare.PairTest.pair_ceiling
+#print axioms TupleTransfer.MeanSquare.PairTest.ceiling_rms
+#print axioms TupleTransfer.MeanSquare.edge_power
+#print axioms TupleTransfer.MeanSquare.power_parts
+#print axioms TupleTransfer.MeanSquare.skew_norm
+#print axioms TupleTransfer.MeanSquare.residual_ends
+#print axioms TupleTransfer.MeanSquare.prime_edge_power
+#print axioms TupleTransfer.MeanSquare.imaginary_edge_power
+#print axioms TupleTransfer.MeanSquare.prime_band_power
+#print axioms TupleTransfer.MeanSquare.logarithmic_band_power
+#print axioms TupleTransfer.MeanSquare.prime_variation
+#print axioms TupleTransfer.MeanSquare.band_of_real
+#print axioms TupleTransfer.MeanSquare.count_of_real_band
+#print axioms TupleTransfer.MeanSquare.real_band_logarithmic

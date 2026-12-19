@@ -35,6 +35,9 @@ const PKGS = [
   ["ChenPairs", join(LEAN, "chen", "ChenPairs"), "lean/chen/ChenPairs/"],
   // The explicit cutoff: a second library of the Chen package, on the transfer's own definitions.
   ["ExplicitCutoff", join(LEAN, "chen", "ExplicitCutoff"), "lean/chen/ExplicitCutoff/"],
+  // Hardy–Littlewood for almost all gaps: a third library of the Chen package. Its folder Vaughan,
+  // a port of four modules of cslib-frontier, is not read and so not drawn.
+  ["MeanSquare", join(LEAN, "chen", "MeanSquare"), "lean/chen/MeanSquare/"],
   // The 50-tuple package. Its other import, PrimeGapsLib, is fetched by lake and not drawn.
   ["TupleGaps", join(LEAN, "gaps", "TupleGaps"), "lean/gaps/TupleGaps/"],
   // Imported by the transfer; only the declarations that the project cites are kept.

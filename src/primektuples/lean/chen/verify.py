@@ -159,6 +159,22 @@ MEAN_TARGETS = [
     "TupleTransfer.MeanSquare.window_exceptions",
     "TupleTransfer.MeanSquare.subset_rate",
     "TupleTransfer.MeanSquare.subset_mean_square",
+    "TupleTransfer.MeanSquare.PairTest.detector_second",
+    "TupleTransfer.MeanSquare.PairTest.normalizer_lower",
+    "TupleTransfer.MeanSquare.PairTest.pair_ceiling",
+    "TupleTransfer.MeanSquare.PairTest.ceiling_rms",
+    "TupleTransfer.MeanSquare.edge_power",
+    "TupleTransfer.MeanSquare.power_parts",
+    "TupleTransfer.MeanSquare.skew_norm",
+    "TupleTransfer.MeanSquare.residual_ends",
+    "TupleTransfer.MeanSquare.prime_edge_power",
+    "TupleTransfer.MeanSquare.imaginary_edge_power",
+    "TupleTransfer.MeanSquare.prime_band_power",
+    "TupleTransfer.MeanSquare.logarithmic_band_power",
+    "TupleTransfer.MeanSquare.prime_variation",
+    "TupleTransfer.MeanSquare.band_of_real",
+    "TupleTransfer.MeanSquare.count_of_real_band",
+    "TupleTransfer.MeanSquare.real_band_logarithmic",
 ]
 
 def run(*args, **kwargs):

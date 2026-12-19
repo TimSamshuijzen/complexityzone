@@ -148,8 +148,11 @@ This includes the original $b=1$. The unweighted proof uses $b=2$
 to fit the earlier numerical error allowance. The step from this
 last inequality to the prime-pair estimate has no further lower
 bound on $H$. Extending it to a power shorter than $x$ calls for
-additional control of the residual spectrum. The current proof of
-the periodic tests only handles fixed powers of the logarithm.
+additional control of the residual spectrum. The [direct prime-error
+estimates](PRIME_BANDS.md) bound the full band power linearly in $J$
+for all widths. They give an additional logarithmic saving on the
+imaginary part. A corresponding saving on the real part would suffice
+to extend the range while keeping the same model.
 
 For the exceptional-set estimate the finer uniform bound supplies
 arbitrarily large logarithmic savings for the weighted mean square.

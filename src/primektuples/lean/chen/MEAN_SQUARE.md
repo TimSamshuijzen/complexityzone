@@ -143,6 +143,8 @@ Run `lake build MeanSquare` from this directory. The namespace is
 | [`relative_rate_power`](MeanSquare/Lengths.lean) | Uniform relative rate for these lengths |
 | [`window_exceptions`](MeanSquare/Exceptions.lean) | Any fixed inverse-log exceptional fraction |
 | [`subset_mean_square`](MeanSquare/Subsets.lean) | Relative mean square over arbitrary sufficiently large selections |
+| [`prime_band_power`](MeanSquare/PrimeBands.lean) | Linear growth with the band width and a further saving on the imaginary part |
+| [`count_of_real_band`](MeanSquare/RealBands.lean) | Sufficient [real-part estimate](PRIME_BANDS.md) at every positive length through $x$ |
 | `weighted_mean_square` | Two prime log weights, normalized by $x$ |
 | `hardy_littlewood_mean_square` | Absolute mean square for the actual pair count |
 | `full_mean_square` | Specialization $H=x$ |
@@ -156,8 +158,8 @@ against the shared definitions and audits all local modules, including
 the ported proofs. See the [verification instructions](README.md#verification)
 and [source notes](MeanSquare/Vaughan/SOURCES.md).
 
-On 19 December 2026 the Lean 4.32.2 build checked 728 local declarations.
-The separate Nanoda replay of 49 selected theorems, including the
-shorter-window results, checked 79,550 declarations with their dependencies and
-reported no errors. Both checks allowed only `propext`, `Classical.choice`
-and `Quot.sound`.
+On 19 December 2026 the Lean 4.32.2 build checked 925 local declarations.
+The separate Nanoda replay of 65 selected theorems, including the
+shorter-window and prime-error band results, checked 79,753 declarations
+with their dependencies and reported no errors. Both checks allowed
+only `propext`, `Classical.choice` and `Quot.sound`.

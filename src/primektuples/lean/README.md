@@ -49,6 +49,11 @@ is $O((\log\log x/\log x)^2)$, uniformly in $H$. This is an
 unconditional result for actual prime pairs in the Lean 4.32.2 build.
 The exceptional gaps may include 2 at every scale.
 
+The [prime-error band proof](chen/PRIME_BANDS.md) gives a power
+bound linear in the width $J$ for every $J\ge1$. The imaginary
+part has an additional logarithmic saving. The real part still
+needs a saving to extend the asymptotic to $H=x^{1-\delta}$.
+
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair
 has arbitrarily large starts with both members squarefree products of
