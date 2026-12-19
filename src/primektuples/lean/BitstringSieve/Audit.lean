@@ -126,6 +126,7 @@ import BitstringSieve.SameParity
 import BitstringSieve.OddNeighbors
 import BitstringSieve.OddPhases
 import BitstringSieve.CorrelationFlow
+import BitstringSieve.InverseProjection
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2128,3 +2129,13 @@ run_cmd do
 #print axioms BitstringSieve.CorrelationFlow.final_lower
 #print axioms BitstringSieve.CorrelationFlow.delayed_derivative
 #print axioms BitstringSieve.CorrelationFlow.different_steps
+
+#print axioms BitstringSieve.InverseProjection.local_mean
+#print axioms BitstringSieve.InverseProjection.local_factor
+#print axioms BitstringSieve.InverseProjection.expansion
+#print axioms BitstringSieve.InverseProjection.omitted
+#print axioms BitstringSieve.InverseProjection.support
+#print axioms BitstringSieve.InverseProjection.nonprincipal
+#print axioms BitstringSieve.InverseProjection.two_active
+#print axioms BitstringSieve.InverseProjection.positive_pair
+#print axioms BitstringSieve.InverseProjection.decimal_gap

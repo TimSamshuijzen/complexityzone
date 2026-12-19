@@ -668,6 +668,12 @@ $\mathcal E_H(X)\to\beta_2-1=-0.03469940871\ldots$.
 The comparison constant is **not a lower bound** on the prime
 count. Controlling the actual inverse multipliers is the open step.
 
+[Conditioning on part of the preceding primorial](INVERSE_PROJECTION.md)
+gives a limsup bound of 0.7068 for the signed excess when the actual
+inverse is kept through the sixth root and the remaining unit choices
+are averaged. The difference from the full excess has a primitive
+character expansion. Its low conductors cancel in aggregate.
+
 For clarity, the signed quantity in this test for $H=\{0,2\}$ is
 $$
  \mathcal E_H(X)=\frac{1}{T_X}

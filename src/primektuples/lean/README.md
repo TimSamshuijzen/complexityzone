@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2494 |
-| Proved completely (no `sorry`) | 2494 |
+| Theorems in the project | 2506 |
+| Proved completely (no `sorry`) | 2506 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -456,6 +456,14 @@ of the signed integral at the square. Averaging over all invertible
 multipliers gives a reference term of about 0.965301 on the
 Hardy–Littlewood scale for twins. The signed difference for the
 actual inverse multipliers remains open.
+
+The [partial inverse calculation](INVERSE_PROJECTION.md) keeps the
+actual residue at each earlier prime through the sixth root. The
+projected signed excess for twins has limsup at most 0.7068. In the
+remaining sum, all single-prime terms cancel asymptotically, as do
+some families of products beyond the square root. Lean verifies the
+finite expansion and the local character identity. The sieve estimates
+are in the notes. The upper bound on the full excess remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
