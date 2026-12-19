@@ -463,6 +463,10 @@ above their square root, with the signed weight $u(m)$ kept.
 I have no proof of (12) or of an unconditional strictly
 positive constant lower bound for $D_0$ alone.
 
+The [next calculation](BALANCED_TRANSFER.md) combines the two classes
+before taking absolute values. It matches the main terms and gives a
+new form of (12) in [Section 7](BALANCED_TRANSFER.md#7-the-estimate-still-needed).
+
 ### Checks
 
 [LargeDivisor.lean](BitstringSieve/LargeDivisor.lean) checks

@@ -134,6 +134,7 @@ import BitstringSieve.SemiprimePairing
 import BitstringSieve.CofactorOverlap
 import BitstringSieve.PrimeTriple
 import BitstringSieve.LargeDivisor
+import BitstringSieve.BalancedTransfer
 
 /-!
 # Audit: no `sorry`, no extra axioms, and the open statements are definitions
@@ -2224,3 +2225,14 @@ run_cmd do
 #print axioms BitstringSieve.LargeDivisor.parity_identity
 #print axioms BitstringSieve.LargeDivisor.parity_lower
 #print axioms BitstringSieve.LargeDivisor.sign_lower
+
+#print axioms BitstringSieve.BalancedTransfer.inversion
+#print axioms BitstringSieve.BalancedTransfer.short_divisors
+#print axioms BitstringSieve.BalancedTransfer.large_prime
+#print axioms BitstringSieve.BalancedTransfer.tail_zero
+#print axioms BitstringSieve.BalancedTransfer.complete
+#print axioms BitstringSieve.BalancedTransfer.boundary
+#print axioms BitstringSieve.BalancedTransfer.weighted
+#print axioms BitstringSieve.BalancedTransfer.transfer
+#print axioms BitstringSieve.BalancedTransfer.comparison
+#print axioms BitstringSieve.BalancedTransfer.test

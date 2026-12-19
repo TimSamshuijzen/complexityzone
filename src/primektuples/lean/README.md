@@ -16,8 +16,8 @@ Lean 4.19.0 and Mathlib v4.19.0.
 
 | | |
 | --- | --- |
-| Theorems in the project | 2614 |
-| Proved completely (no `sorry`) | 2614 |
+| Theorems in the project | 2625 |
+| Proved completely (no `sorry`) | 2625 |
 | Theorems that contain or depend on a `sorry` | **0** |
 | Open statements, written as definitions (hypotheses) | 7 |
 | Axioms | Lean's three standard axioms only; no `native_decide` |
@@ -522,6 +522,13 @@ ranges have a positive difference in weighted mass. The calculation
 evaluates the contribution through the square root and cancels
 some larger moduli. A signed sum remains, so the positive main
 term alone does not give a positive lower bound for $D_0$.
+
+The [signed cofactor calculation](BALANCED_TRANSFER.md) uses Möbius
+inversion to combine neighbors with and without a prime above their
+square root. The short divisor sum cancels the previous main term.
+Equation (6) isolates two remaining sums. Removing one of them uses
+a proposed extension of a recent bilinear estimate. The bound needed
+for $V$ remains open.
 
 The [study of survival through intermediate sieve depths](SURVIVAL.md) extends the
 formalization beyond the paper. For any fixed integer `d ≥ 2`, the total number of tuples
