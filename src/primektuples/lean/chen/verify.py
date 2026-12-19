@@ -31,6 +31,18 @@ TARGETS = [
     "ChenPairs.Sieve.starts_lower",
     "ChenPairs.Sieve.semiprimes_of_finite_pairs",
     "ChenPairs.Sieve.eventual_cover_of_finite_pairs",
+    "ChenPairs.Sieve.progression_cofactor",
+    "ChenPairs.Sieve.progression_le_shift",
+    "ChenPairs.Sieve.sifted_upper",
+    "ChenPairs.Sieve.progression_upper",
+    "ChenPairs.Sieve.covered_upper",
+    "ChenPairs.Sieve.outer_upper",
+    "ChenPairs.Sieve.inner_lower",
+    "ChenPairs.Sieve.separated_lower",
+    "ChenPairs.Sieve.separated_count",
+    "ChenPairs.Sieve.separated_infinite",
+    "ChenPairs.Sieve.outer_negligible",
+    "ChenPairs.Sieve.eventual_cover_iff",
 ]
 
 

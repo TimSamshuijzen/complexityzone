@@ -24,6 +24,15 @@ half weight. If both factors exceed $x^{1/3}$ it receives the same full
 weight as a regular prime. The two classes can be separated by a further
 divisor test whose aggregate contribution is still unresolved.
 
+**Factor restrictions at gap two.** [The quotient sieve](COVERAGE.md)
+shows that the progressions with smaller prime factor above $x^{a(x)}$
+contribute $o(x/\log^2 x)$ whenever $a(x)\to1/2$. For all sufficiently
+large $x$, at least $0.003\,C_2x/\log^2x$ primes $p$ with $n=p+2\le x$
+have $n$ prime or $n=qr$ with distinct primes $q<r$ and
+$n^{1/10}<q\le n^{49/100}$. This still allows every such $n$ to be
+composite. The proof of the [coverage equivalence](ChenPairs/Coverage.lean)
+identifies the exact remaining twin prime question.
+
 ## Using the theorems
 
 Run Lean in this directory with [the pinned toolchain](lean-toolchain).
@@ -39,6 +48,11 @@ import ChenPairs
 #check ChenPairs.Sieve.tupleCount_weighted
 #check ChenPairs.Sieve.starts_lower
 #check ChenPairs.Sieve.balanced_eq_sum
+#check ChenPairs.Sieve.covered_upper
+#check ChenPairs.Sieve.outer_negligible
+#check ChenPairs.Sieve.separated_count
+#check ChenPairs.Sieve.separated_infinite
+#check ChenPairs.Sieve.eventual_cover_iff
 ~~~
 
 * `ChenPairs.shifted` translates the source infinitude theorem to
@@ -133,7 +147,7 @@ and supply it and [Nanoda](https://github.com/ammkrn/nanoda_lib) as executables.
 python3 -B verify.py --replay /path/to/lean4export /path/to/nanoda_bin
 ~~~
 
-The optional step exports the two shifted theorems and seventeen bridge
+The optional step exports the two shifted theorems and twenty-nine bridge
 theorems with their transitive proof dependencies. Nanoda checks that
 export with the same axiom allowlist. The script also checks that the
 external checker printed each requested theorem.
@@ -150,7 +164,7 @@ axioms once per name within each library.
 |---|---:|---:|
 | ChenTheorem | 9,576 | 9,571 |
 | BitstringSieve | 375 | 375 |
-| ChenPairs | 158 | 158 |
+| ChenPairs | 267 | 267 |
 
 Five names occur twice in the Chen modules. Three are equation lemmas
 and two are monotonicity lemmas for the continuous sieve errors. All five
@@ -158,7 +172,7 @@ pairs have identical types. The distinct Chen count agrees with
 [AuditAll.lean](https://github.com/lixiang90/chen_theorem/blob/11dcca8fc3ab340358503278c46d72aef072a6e7/formal/AuditAll.lean).
 
 [lean4export at 86e4a33](https://github.com/leanprover/lean4export/tree/86e4a339507466921dc8c5417c8cb1de1ce7df60)
-exported the nineteen selected theorems. Nanoda 0.4.31 checked **83,859
+exported the 31 selected theorems. Nanoda 0.4.31 checked **83,948
 declarations with no errors**. That count includes dependencies from
 Lean and Mathlib. The replay covers the selected proofs, while the
 library-wide checks above concern axiom use. The original 4.19.0

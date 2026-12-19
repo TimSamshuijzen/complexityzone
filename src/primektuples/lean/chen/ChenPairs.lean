@@ -2,6 +2,8 @@ import ChenTheorem
 import ChenPairs.Partition
 import ChenPairs.Progressions
 import ChenPairs.Results
+import ChenPairs.Coverage
+import ChenPairs.Separated
 import Lean.Util.CollectAxioms
 
 /-! # Check the shifted statements and the three imported libraries -/
@@ -65,3 +67,8 @@ run_cmd do
 #print axioms ChenPairs.Sieve.corrected_identity
 #print axioms ChenPairs.Sieve.tupleCount_weighted
 #print axioms ChenPairs.Sieve.starts_lower
+#print axioms ChenPairs.Sieve.progression_upper
+#print axioms ChenPairs.Sieve.outer_negligible
+#print axioms ChenPairs.Sieve.separated_count
+#print axioms ChenPairs.Sieve.separated_infinite
+#print axioms ChenPairs.Sieve.eventual_cover_iff

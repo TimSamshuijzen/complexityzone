@@ -157,6 +157,12 @@ progression counts without the no-mark condition, or replacing
 $q^2\le p+h$ by $q^2\le x$, discards information. The exact split does
 not prove a positive lower bound for $T$.
 
+At gap two the [quotient sieve](COVERAGE.md) uses these same exclusions
+to prove that the quotient is prime, then bounds each progression
+uniformly. The contribution from any band shrinking to exponent $1/2$
+is negligible on the scale $A$. The inner progressions can still
+account for all of $U$ in the resulting inequalities.
+
 ## Finite checks
 
 Run `python -B checks/chen_marks.py` from the parent Lean directory.
