@@ -66,7 +66,7 @@ This project proves that implication. It does not prove Dirichlet GRH:
 the package imports that statement from an external Lean proof.
 With it the [local large sieve](power/ROOT_BANDS.md) gives the
 mean-square limit and relative rate throughout
-$\sqrt{2x}\log^{80}(2x)\le H\le x$. For every fixed $\varepsilon>0$
+$\sqrt{2x}\log^{26}(2x)\le H\le x$. For every fixed $\varepsilon>0$
 this eventually includes all $x^{1/2+\varepsilon}\le H\le x$.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give

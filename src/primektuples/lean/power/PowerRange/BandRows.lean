@@ -14,7 +14,7 @@ open Spacing
 set_option linter.unusedSectionVars false
 variable [Fact RootBound]
 
-variable {N J j R i m n : ℕ} {K L T P : ℝ}
+variable {N J j R i m n : ℕ} {K G T P : ℝ}
 
 def point (N j : ℕ) (x : ℕ × ℕ) : ℝ := freq (N+1) (j+x.2) * x.1
 
@@ -49,9 +49,9 @@ private lemma step (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
 private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     (hu : (n:ℝ)*K ≤ N+1) (hl : (N:ℝ)+1 ≤ 4*K*n)
     (hi : i ∈ range J) (ht : 8*(J:ℝ)*T = K) (hT : 0 < T)
-    (hlog : 1 + log J ≤ L) (hL : 1 ≤ L) (m : ℕ) :
+    (hlog : 1 + log J ≤ G) (hL : 1 ≤ G) (m : ℕ) :
     ∑ l ∈ range J, minInvDist (2*K) (point N j (m,i) - point N j (n,l)) ≤
-      32*K*L/T * minInvDist T (freq (N+1) (j+i) * ((m:ℝ)-n)) := by
+      32*K*G/T * minInvDist T (freq (N+1) (j+i) * ((m:ℝ)-n)) := by
   let d := fun l => point N j (m,i) - point N j (n,l)
   let a := fun l => minInvDist (2*K) (d l)
   have ha l : 0 ≤ a l := minInvDist_nonneg (by positivity) _
@@ -64,7 +64,7 @@ private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     gcongr
     exact norm_sub_le _ _
   obtain ⟨c,hc,hmin⟩ := exists_min_image (range J) (fun l => ‖(d l : UnitAddCircle)‖) ⟨i,hi⟩
-  have hs : ∑ l ∈ range J, a l ≤ 20*K*L := by
+  have hs : ∑ l ∈ range J, a l ≤ 20*K*G := by
     refine (sum_le_sum (g:=fun l => 10*K * (offset l c)⁻¹) ?_).trans ?_
     · intro l hl'
       rw [← div_eq_mul_inv,le_div_iff₀ (by unfold offset; positivity)]
@@ -77,11 +77,11 @@ private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     have hh := (harmonic_offset hc).trans (mul_le_mul_of_nonneg_left hlog (by norm_num : (0:ℝ) ≤ 2))
     linarith only [mul_le_mul_of_nonneg_left hh hk.le]
   rw [mul_sub]
-  change ∑ l ∈ range J, a l ≤ 32*K*L/T * minInvDist T (d i)
+  change ∑ l ∈ range J, a l ≤ 32*K*G/T * minInvDist T (d i)
   have hL' := zero_lt_one.trans_le hL
-  have ht' : ∑ l ∈ range J, a l ≤ 32*K*L/T * T := by
+  have ht' : ∑ l ∈ range J, a l ≤ 32*K*G/T * T := by
     rw [div_mul_cancel₀ _ hT.ne']
-    linarith [show 0 ≤ K*L by positivity]
+    linarith [show 0 ≤ K*G by positivity]
   rw [minInvDist_def]
   split
   · exact ht'
@@ -104,10 +104,11 @@ private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     apply (mul_le_mul_iff_left₀ hk).mp
     have h2 := mul_le_mul_of_nonneg_right (hh.trans (add_le_add le_rfl
       (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg J)))) hT.le
-    linarith only [h2,congrArg (· * K) ht,congrArg (· * (K*L)) ht,
+    linarith only [h2,congrArg (· * K) ht,congrArg (· * (K*G)) ht,
       mul_le_mul_of_nonneg_left hL (sq_nonneg K),sq_nonneg K]
 
 -- Real height version of the difference estimate in Vaughan/ExponentialSums.
+-- Adapted from Abdulrahman Diaa, copyright (c) 2026, Apache 2.0. See ../SOURCES.md.
 private theorem sum_Ioc_minInvDist_diff_le {R₀ : ℝ} (hR : 0 ≤ R₀) (V K₀ k₁ : ℕ) (hk₁ : k₁ ∈ Ioc V K₀) (α : ℝ) :
     ∑ k₂ ∈ Ioc V K₀, minInvDist R₀ (α * ((k₁ : ℝ) - k₂)) ≤
       R₀ + 2 * ∑ h ∈ Ioc 0 K₀, minInvDist R₀ (α * h) := by
@@ -148,47 +149,54 @@ private theorem sum_Ioc_minInvDist_diff_le {R₀ : ℝ} (hR : 0 ≤ R₀) (V K�
     exact (Finset.add_sum_erase (Ioc V K₀) _ hk₁).symm
   linarith [hdiag, minInvDist_le R₀ (α * ((k₁ : ℝ) - k₁))]
 
-private lemma terms {q : ℕ} (hL : 1 ≤ L) (hr : L^16 ≤ R) (ht : L^16 ≤ T)
-    (hq : L^16 ≤ q) (hu : (q:ℝ)*L^16 ≤ 8*R*T) (hl : log q + 1 ≤ L) :
+private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^17 ≤ R) (ht : G^17 ≤ T)
+    (hq : G^17 ≤ q) (hu : (q:ℝ)*G^17 ≤ 8*R*T) (hl : log q + 1 ≤ G) :
     T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
-      100*R*T*L/L^16 := by
+      100*R*T*G/G^17 := by
   have hp := zero_lt_one.trans_le hL
   have hQ : 0 < (q:ℝ) := lt_of_lt_of_le (by positivity) hq
   have hT : 0 < T := lt_of_lt_of_le (by positivity) ht
   have hd : (↑(R/q):ℝ)*q ≤ R := by exact_mod_cast Nat.div_mul_le_self R q
-  have ha : (↑(R/q):ℝ)*L^16 ≤ R := le_trans (by gcongr) hd
-  have hb : (↑(R/q):ℝ) * q * L^16 ≤ R*T := by gcongr
-  have hc : L^16 * T ≤ R*T := by gcongr
+  have ha : (↑(R/q):ℝ)*G^17 ≤ R := le_trans (by gcongr) hd
+  have hb : (↑(R/q):ℝ) * q * G^17 ≤ R*T := by gcongr
+  have hc : G^17 * T ≤ R*T := by gcongr
   have he : T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
-      T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * L)) := by gcongr
+      T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * G)) := by gcongr
   refine he.trans ((le_div_iff₀ (by positivity)).mpr ?_)
   linarith only [mul_le_mul_of_nonneg_right ha hT.le,hc,
     mul_le_mul_of_nonneg_right hb hp.le,mul_le_mul_of_nonneg_right hu hp.le,
     le_mul_of_one_le_right (show 0 ≤ R*T by positivity) hL,show 0 ≤ R*T by positivity]
 
-structure Far (N J j : ℕ) (L P : ℝ) : Prop where
+/-- Denominator-dependent arcs. In units of the grid spacing, their
+half-width is P / q, matching Dirichlet's approximation error. -/
+def hits (N J j : ℕ) (G P : ℝ) (r : ℚ) : Prop :=
+  (r.den:ℝ) ≤ G^17 ∧ ∃ i ∈ range J, |freq (N+1) (j+i) - r| * r.den ≤ P/N
+
+structure Far (N J j : ℕ) (G P : ℝ) : Prop where
   pos : 0 < N
   band : 0 < J
-  big : 10^10 ≤ L
-  logs : log N + 1 ≤ L
-  size : L^64 ≤ P
-  width : L^16*J ≤ P
-  room : 8*(J:ℝ)*L^32 ≤ √N
+  big : 10^10 ≤ G
+  logs : log N + 1 ≤ G
+  size : G^64 ≤ P
+  width : G^17*J ≤ P
+  room : 8*(J:ℝ)*G^26 ≤ √N
   top : P ≤ N
-  away : ∀ r, ¬near (N+1) N J j (L^16) P r
+  away : ∀ r, ¬hits N J j G P r
 
-lemma Far.one (h : Far N J j L P) : 1 ≤ L := by linarith [h.big]
-lemma Far.positive (h : Far N J j L P) : 0 < L := zero_lt_one.trans_le h.one
-lemma Far.cap (h : Far N J j L P) : (J:ℝ) ≤ N :=
+lemma Far.one (h : Far N J j G P) : 1 ≤ G := by linarith [h.big]
+lemma Far.positive (h : Far N J j G P) : 0 < G := zero_lt_one.trans_le h.one
+lemma Far.cap (h : Far N J j G P) : (J:ℝ) ≤ N :=
   ((le_mul_of_one_le_left (Nat.cast_nonneg _) (one_le_pow₀ h.one)).trans h.width).trans h.top
 
 set_option maxHeartbeats 600000 in
-theorem rows (h : Far N J j L P) {S : Finset ℕ}
-    (hr : L^16 ≤ R) (hu : (R:ℝ) ≤ L^16*√N)
+/-- The row estimate works up to R = G^9 √N. Only G^17 is needed
+for both the lower denominator and the minimum widened height. -/
+theorem rows (h : Far N J j G P) {S : Finset ℕ}
+    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) {x : ℕ × ℕ} (hx : x ∈ S ×ˢ range J) :
     ∑ y ∈ S ×ˢ range J, minInvDist (2*K) (point N j x - point N j y) ≤
-      3200*N/L^14 := by
+      3200*N/G^15 := by
   obtain ⟨m,i⟩ := x
   obtain ⟨hm,hi⟩ := mem_product.mp hx
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
@@ -198,33 +206,32 @@ theorem rows (h : Far N J j L P) {S : Finset ℕ}
   have hk' : 0 < K := (mul_pos_iff_of_pos_right hr').mp (by rwa [hk])
   let T := K/(8*J)
   have ht : 8*(J:ℝ)*T = K := by unfold T;field_simp
-  have hT : L^16 ≤ T := by
+  have hT : G^17 ≤ T := by
     apply (le_div_iff₀ (by positivity : 0 < 8*(J:ℝ))).mpr
     apply (mul_le_mul_iff_left₀ hr').mp
     calc
-      _ ≤ L^16*(8*J)*(L^16*√N) := by gcongr
-      _ = 8*(J:ℝ)*L^32 * √N := by ring
+      _ ≤ G^17*(8*J)*(G^9*√N) := by gcongr
+      _ = 8*(J:ℝ)*G^26 * √N := by ring
       _ ≤ √N * √N := by gcongr;exact h.room
       _ = _ := by rw [Real.mul_self_sqrt hn.le,hk]
   have h1 := (one_le_pow₀ h.one).trans hT
   have ht' := zero_lt_one.trans_le h1
   let α := freq (N+1) (j+i)
-  have hd : 0 < L^16*J := by positivity
+  have hd : 0 < G^17*J := by positivity
   obtain ⟨r,ha,hb,hc⟩ := approximation α hd (h.width.trans h.top)
-  have hq : (1:ℝ) ≤ r.den := by exact_mod_cast r.den_pos
-  have hlow : L^16 ≤ r.den := by
+  have hlow : G^17 ≤ r.den := by
     by_contra! h'
-    exact h.away r ⟨h'.le,i,hi,((le_mul_of_one_le_right (abs_nonneg _) hq).trans hc).trans
+    exact h.away r ⟨h'.le,i,hi,hc.trans
       (div_le_div_of_nonneg_right h.width hn.le)⟩
-  have htop : (r.den:ℝ)*L^16 ≤ 8*R*T := by
+  have htop : (r.den:ℝ)*G^17 ≤ 8*R*T := by
     apply (mul_le_mul_iff_left₀ hj).mp
     rw [mul_assoc]
     refine ((le_div_iff₀ hd).mp hb).trans_eq ?_
     rw [← hk,← ht];ring
-  have hlog : log r.den + 1 ≤ L := by
+  have hlog : log r.den + 1 ≤ G := by
     have hu' := hb.trans (div_le_self hn.le
       (one_le_mul_of_one_le_of_one_le (one_le_pow₀ h.one) (by exact_mod_cast h.band)))
-    exact (add_le_add_left (Real.log_le_log (by linarith : 0 < (r.den:ℝ)) hu') _).trans h.logs
+    exact (add_le_add_left (Real.log_le_log (by exact_mod_cast r.den_pos : 0 < (r.den:ℝ)) hu') _).trans h.logs
   have hcop : Int.gcd r.num r.den = 1 := by simpa [Int.gcd] using r.reduced
   rw [Rat.cast_def] at ha
   have hsum := (sum_Ioc_minInvDist_diff_le ht'.le 0 R m (hs m hm).1 α).trans
@@ -232,7 +239,7 @@ theorem rows (h : Far N J j L P) {S : Finset ℕ}
       (sum_Ioc_minInvDist_const_le R ht'.le r.den_pos hcop ha) (by norm_num : (0:ℝ) ≤ 2))).trans
       (terms h.one hr hT hlow htop hlog))
   rw [sum_product]
-  have hlogJ : 1 + log J ≤ L := by linarith [Real.log_le_log hj h.cap,h.logs]
+  have hlogJ : 1 + log J ≤ G := by linarith [Real.log_le_log hj h.cap,h.logs]
   have hline (n) (hn' : n ∈ S) := line j hk'
     (show 2*(J:ℝ) ≤ K by nlinarith)
     (show (n:ℝ)*K ≤ N+1 by
@@ -247,7 +254,7 @@ theorem rows (h : Far N J j L P) {S : Finset ℕ}
   have he := (sum_le_sum_of_subset_of_nonneg
     (show S ⊆ Ioc 0 R from fun n h' => (hs n h').1)
     (fun n _ _ => minInvDist_nonneg ht'.le (α*((m:ℝ)-n)))).trans hsum
-  refine (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ 32*K*L/T)).trans_eq ?_
+  refine (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ 32*K*G/T)).trans_eq ?_
   rw [← hk];field_simp;norm_num
 end RootBands
 end TupleTransfer.MeanSquare

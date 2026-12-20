@@ -89,18 +89,18 @@ theorem dual (s : Finset ι) (t : Finset ℕ) (v : ι → ℕ → ℂ)
       exact (cauchy t b (fun k => ∑ x ∈ s, w x * v x k)).trans
         ((mul_le_mul_of_nonneg_left hu (by positivity)).trans_eq (by unfold E;ring))
 
-variable {N J j R D : ℕ} {K L P : ℝ}
+variable {N J j R D : ℕ} {K G P : ℝ}
 
 def inner (N j V : ℕ) (b : ℕ → ℝ) (x : ℕ × ℕ) :=
   ∑ k ∈ Ioc V (N/x.1), b k • phase (freq (N+1) (j+x.2)) (x.1*k)
 
-lemma inner_bound (h : Far N J j L P) {S : Finset ℕ}
-    (hr : L^16 ≤ R) (hu : (R:ℝ) ≤ L^16*√N)
+lemma inner_bound (h : Far N J j G P) {S : Finset ℕ}
+    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) (hd : (D:ℝ) ≤ 2*K) (hc : ∀ n ∈ S, N/n ≤ D)
     (V : ℕ) (b : ℕ → ℝ) :
     ∑ x ∈ S ×ˢ range J, ‖inner N j V b x‖^2 ≤
-      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N/L^14) := by
+      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N/G^15) := by
   let v (x : ℕ × ℕ) (k : ℕ) :=
     if k ∈ Ioc V (N/x.1) then phase (point N j x) k else (0:ℂ)
   let A (x y : ℕ × ℕ) := minInvDist (2*K) (point N j x - point N j y)
@@ -136,6 +136,7 @@ lemma inner_bound (h : Far N J j L P) {S : Finset ℕ}
       (minInvDist_mono_left ((Nat.cast_le.mpr ((Nat.sub_le W V).trans hw)).trans hd) _)
   have hsym (x y) : A x y = A y x := by unfold A;rw [← minInvDist_neg,neg_sub]
   rw [sum_congr rfl (fun x hx => congrArg (fun z : ℂ => ‖z‖^2) (he x hx))]
+  have := h.positive
   have hh := dual _ _ _ _ _ hsym ha (fun _ hx => rows h hr hu hs hk hx)
     (fun k => (b k : ℂ)) (by positivity)
   simpa only [Complex.norm_real,Real.norm_eq_abs,sq_abs] using hh
@@ -143,14 +144,15 @@ lemma inner_bound (h : Far N J j L P) {S : Finset ℕ}
 def bilinear (N j V : ℕ) (S : Finset ℕ) (a b : ℕ → ℝ) (i : ℕ) :=
   ∑ m ∈ S, a m • inner N j V b (m,i)
 
-def Moment (N : ℕ) (L : ℝ) (b : ℕ → ℝ) :=
-  ∀ D ≤ N, (∑ k ∈ Ioc 0 D, b k ^ 2) ≤ D*L^3
+def Moment (N : ℕ) (G : ℝ) (b : ℕ → ℝ) :=
+  ∀ D ≤ N, (∑ k ∈ Ioc 0 D, b k ^ 2) ≤ D*G
 
-theorem block (h : Far N J j L P) {S : Finset ℕ}
-    (hr : L^16 ≤ R) (hu : (R:ℝ) ≤ L^16*√N)
+theorem block (h : Far N J j G P) {S : Finset ℕ}
+    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
-    (V : ℕ) {a b : ℕ → ℝ} (ha : ∀ n ∈ S, |a n| ≤ L) (hb : Moment N L b) :
-    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ 6400*(N:ℝ)^2/L^9 := by
+    (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hab : A*B ≤ 8*G^4) (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
+    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ 51200*(N:ℝ)^2/G^11 := by
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
   have hl := h.positive
   have hr' : (0:ℝ) < R := lt_of_lt_of_le (by positivity) hr
@@ -167,14 +169,8 @@ theorem block (h : Far N J j L P) {S : Finset ℕ}
     linarith only [mul_le_mul_of_nonneg_left (show (R:ℝ) ≤ 2*n by exact_mod_cast ht.2) hk'.le]
   have hv := inner_bound h hr hu hs hk hd hc V b
   rw [sum_product,sum_comm] at hv
-  have hu' : ∑ m ∈ S, ‖(a m : ℂ)‖^2 ≤ R*L^2 := by
-    refine (sum_le_sum (g:=fun _ => L^2) fun m hm => ?_).trans ?_
-    · rw [Complex.norm_real,Real.norm_eq_abs]
-      gcongr;exact ha m hm
-    rw [sum_const,nsmul_eq_mul]
-    have hh := card_le_card (show S ⊆ Ioc 0 R from fun _ hm => (hs _ hm).1)
-    simp only [Nat.card_Ioc,Nat.sub_zero] at hh
-    gcongr
+  have hu' : ∑ m ∈ S, ‖(a m : ℂ)‖^2 ≤ R*A := by
+    simpa only [Complex.norm_real,Real.norm_eq_abs,sq_abs] using ha
   unfold bilinear
   simp only [Complex.real_smul]
   refine (sum_le_sum fun i _ => (cauchy S (fun m => (a m:ℂ))
@@ -183,8 +179,11 @@ theorem block (h : Far N J j L P) {S : Finset ℕ}
   rw [← mul_sum]
   have hh := (hb D (min_le_left _ _)).trans (mul_le_mul_of_nonneg_right hd (by positivity))
   refine (mul_le_mul_of_nonneg_left (hv.trans (mul_le_mul_of_nonneg_right hh
-    (by positivity))) (by positivity)).trans_eq ?_
-  rw [← hk];field_simp;ring
+    (by positivity))) (by positivity)).trans ?_
+  calc
+    _ = (A*B) * (6400*(N:ℝ)^2/G^15) := by rw [← hk];ring
+    _ ≤ 8*G^4 * (6400*(N:ℝ)^2/G^15) := by gcongr
+    _ = _ := by field_simp;ring
 
 end RootBands
 end TupleTransfer.MeanSquare

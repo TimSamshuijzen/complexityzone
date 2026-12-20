@@ -8,33 +8,36 @@ open Finset Filter Real
 noncomputable section
 namespace TupleTransfer.MeanSquare
 
-structure RootConclusions : Prop where
+structure RangeConclusions (threshold : ℕ → ℝ) : Prop where
   short_mean : ∀ᶠ N in atTop,
     Sliding.ShortMean N (RootBands.window N ((log N)^2)) ((log N)^2)
-  start : ∀ᶠ x in atTop, ∀ H : ℕ, rootThreshold x ≤ H → shortStart x ≤ H
-  real_band : ∀ᶠ x in atTop, ∀ H : ℕ, rootThreshold x ≤ H → RealBandBound x H
+  start : ∀ᶠ x in atTop, ∀ H : ℕ, threshold x ≤ H → shortStart x ≤ H
+  real_band : ∀ᶠ x in atTop, ∀ H : ℕ, threshold x ≤ H → RealBandBound x H
   above_half : ∀ ε : ℝ, 0 < ε → ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
     (x:ℝ)^(1/2+ε:ℝ) ≤ H → RealBandBound x H
-  mean_square : ∀ H : ℕ → ℕ, (∀ᶠ x in atTop, rootThreshold x ≤ H x ∧ H x ≤ x) →
+  mean_square : ∀ H : ℕ → ℕ, (∀ᶠ x in atTop, threshold x ≤ H x ∧ H x ≤ x) →
     Tendsto (fun x : ℕ =>
       (∑ h ∈ Icc 1 (H x),
         ((tupleCount {0,h} x:ℝ)*(log x)^2/x - singularSeries {0,h})^2) / (H x:ℝ))
       atTop (𝓝 0)
   relative : ∃ C : ℝ, 0 < C ∧ ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
-    rootThreshold x ≤ H → H ≤ x →
+    threshold x ≤ H → H ≤ x →
       (∑ h ∈ evenGaps H, ((tupleCount {0,h} x:ℝ)*(log x)^2/x /
         singularSeries {0,h} - 1)^2) / (#(evenGaps H):ℝ) ≤ C*(log (log x)/log x)^2
 
-theorem root_conclusions (hr : RootBound) : RootConclusions := by
+abbrev SharpConclusions := RangeConclusions sharpThreshold
+abbrev RootConclusions := RangeConclusions rootThreshold
+
+theorem sharp_conclusions (hr : RootBound) : SharpConclusions := by
   let _ : Fact RootBound := ⟨hr⟩
-  have hs := RootBands.start hr
-  have hb : ∀ᶠ x in atTop, ∀ H : ℕ, rootThreshold x ≤ H → RealBandBound x H := by
+  have hs := RootBands.sharp_start hr
+  have hb : ∀ᶠ x in atTop, ∀ H : ℕ, sharpThreshold x ≤ H → RealBandBound x H := by
     filter_upwards [hs,real_band_adaptive] with x hx hf
     exact fun H hh => hf H (hx H hh)
   refine ⟨RootBands.short_mean hr,hs,hb,?_,?_,?_⟩
   · intro ε he
-    filter_upwards [hb,RootBands.threshold_le_power he] with x hx ht
-    exact fun H hh => hx H (ht.trans hh)
+    filter_upwards [hb,RootBands.sharp_le_root,RootBands.threshold_le_power he] with x hx h1 ht
+    exact fun H hh => hx H (h1.trans (ht.trans hh))
   · intro H hH
     apply mean_square_adaptive
     filter_upwards [hs,hH] with x hx ht
@@ -44,6 +47,25 @@ theorem root_conclusions (hr : RootBound) : RootConclusions := by
   filter_upwards [hs,hc] with x hx ht
   exact fun H hh => ht H (hx H hh)
 
+/-- Recover the earlier cutoff while keeping only one analytic proof. -/
+theorem root_conclusions (hr : RootBound) : RootConclusions := by
+  let _ : Fact RootBound := ⟨hr⟩
+  have h := sharp_conclusions hr
+  have ht := RootBands.sharp_le_root
+  refine ⟨h.short_mean,RootBands.start hr,?_,h.above_half,?_,?_⟩
+  · filter_upwards [ht,h.real_band] with x hx hb
+    exact fun H hh => hb H (hx.trans hh)
+  · intro H hh
+    apply h.mean_square
+    filter_upwards [ht,hh] with x hx he
+    exact ⟨hx.trans he.1,he.2⟩
+  obtain ⟨C,hC,hc⟩ := h.relative
+  refine ⟨C,hC,?_⟩
+  filter_upwards [ht,hc] with x hx hv
+  exact fun H hh => hv H (hx.trans hh)
+
 end TupleTransfer.MeanSquare
+
+#print axioms TupleTransfer.MeanSquare.sharp_conclusions
 
 #print axioms TupleTransfer.MeanSquare.root_conclusions

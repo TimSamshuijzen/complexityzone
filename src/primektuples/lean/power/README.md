@@ -1,27 +1,29 @@
 # Prime-pair averages down to a square root times a logarithmic factor
 
 [PowerRange.lean](PowerRange.lean) assembles the proof on Lean 4.33.1.
-In the namespace `TupleTransfer.MeanSquare`, `root_range` has type
-[RootConclusions](PowerRange/RootTransfer.lean). For sufficiently large
+In the namespace `TupleTransfer.MeanSquare`, `sharp_range` has type
+[SharpConclusions](PowerRange/RootTransfer.lean). For sufficiently large
 $x$ the new cutoff is
 
 $$
- H_*(x)=\sqrt{2x}\log^{80}(2x).
+ H_*(x)=\sqrt{2x}\log^{26}(2x).
 $$
 
-* `real_band_sqrt` proves `RealBandBound x H` for every $H\ge H_*(x)$.
+* `real_band_log26` proves `RealBandBound x H` for every $H\ge H_*(x)$.
   `real_band_above_half` gives the same estimate eventually for every
   $H\ge x^{1/2+\varepsilon}$, for each fixed $\varepsilon>0$.
-* `root_range.mean_square` gives the Hardy–Littlewood mean-square limit
+* `sharp_range.mean_square` gives the Hardy–Littlewood mean-square limit
   for any $H(x)$ eventually satisfying $H_*(x)\le H(x)\le x$.
   The average is over $1\le h\le H(x)$ with the original
   `BitstringSieve.tupleCount` and `BitstringSieve.singularSeries`.
-* `root_range.relative` bounds the mean square of the **relative** error
+* `sharp_range.relative` bounds the mean square of the **relative** error
   over positive even gaps by $C(\log\log x/\log x)^2$ uniformly in that range.
 
 The [proof notes](ROOT_BANDS.md) explain how the local large sieve
-removes the cubic restriction. The logarithmic factor remains, and a
-prescribed gap such as two can remain exceptional.
+combines with a progression estimate at a length depending on the
+denominator. Together these lower the logarithmic exponent from 80
+to 26. The previous `root_range` and `real_band_sqrt` follow as
+corollaries. A prescribed gap such as two can remain exceptional.
 
 The earlier `power_range` theorem of type [Conclusions](PowerRange/Transfer.lean)
 is still available.
@@ -43,13 +45,17 @@ statement, which Lean calls `OnLine`. It does not prove the statement.
 ## How the proofs fit
 
 The [new transfer](PowerRange/RootTransfer.lean) starts from
-`power_range.progression`. Near a small rational,
-[BandScale](PowerRange/BandScale.lean) derives the sliding mean
-from the progression bound at length $\lfloor\sqrt N\log^{46}N\rfloor$.
+`power_range.progression`. Write $N=2x$ and $G=1+\log N$.
+Near a reduced rational with denominator $q\le G^{17}$,
+[BandScale](PowerRange/BandScale.lean) bounds the twisted block
+directly at length $\lfloor q\sqrt N G^8\rfloor$.
 On the other bands [BandRows](PowerRange/BandRows.lean) controls
 the spacing of product frequencies. [BandDual](PowerRange/BandDual.lean)
-and [BandVaughan](PowerRange/BandVaughan.lean) sum over the frequency
-band inside Vaughan's identity.
+and [BandVaughan](PowerRange/BandVaughan.lean) use separate second
+moments for each coefficient sequence, saving a logarithm. The two
+cutoffs keep the multiplier at most $G^9\sqrt N$.
+[BandIsolation](PowerRange/BandIsolation.lean) bounds the remaining
+periodic model terms across the whole band.
 
 The earlier [endpoint proof](../chen/MeanSquare/EndpointCancellation.lean)
 subtracts any common center before squaring the two progression
@@ -77,7 +83,8 @@ Lean 4.33.1 pin. [prepare.py](prepare.py) generates `MeanSquare/` from
 the shared sources. It replaces the use of Chen's distribution theorem
 by [root_prefix](AP/Prefix.lean), passing the new input through the
 proof as `Fact RootBound`. The instance is constructed locally in
-`conclusions_of_online` and `root_conclusions`. Both result types are formed
+`conclusions_of_online`, `sharp_conclusions` and `root_conclusions`.
+Their result types are formed
 outside that instance's scope. All steps from L-functions to prime pairs
 are checked in the same Lean environment.
 
@@ -104,13 +111,29 @@ python3 verify.py --archive /path/to/grh-port-oleans.tar.zst
 
 Append `--replay /path/to/lean4export /path/to/nanoda_bin` to either
 command for independent checks of `conclusions_of_online`,
-`root_conclusions` and `LFunction_eq_zero_re` separately. The final
+`root_conclusions` (including `sharp_conclusions`) and
+`LFunction_eq_zero_re` separately. The final
 applications and projections are checked by Lean. The GRH export is
 large and can require substantially more memory than the ordinary build.
 
 ## Verification record
 
-### Square-root range
+### Reduced logarithmic exponent
+
+On 20 December 2026 the Lean 4.33.1 build using the pinned archive
+completed 3,965 Lake jobs. The final application and axiom checks in
+`PowerRange.lean` passed for `sharp_range`, `real_band_log26` and the
+earlier results. Only `propext`, `Classical.choice` and `Quot.sound`
+were reported.
+
+A separate lean4export and Nanoda replay of `root_conclusions`,
+which now uses `sharp_conclusions`, checked **46,635 declarations
+with no errors**. The output included both transfer theorems, the
+`RootBound` premise and the definition of `sharpThreshold` with
+exponent 26. The GRH dependency was taken from the same compiled
+release independently replayed below.
+
+### Original square-root range
 
 On 20 December 2026 the Lean 4.33.1 build using
 `python3 -B verify.py --archive cache.tar.zst` completed 3,964 Lake
