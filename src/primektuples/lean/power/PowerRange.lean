@@ -21,6 +21,21 @@ theorem real_band_three_quarters_eventually : ∀ᶠ x : ℕ in atTop, ∀ H : �
     (x:ℝ)^(3/4:ℝ) ≤ H → RealBandBound x H :=
   power_range.three_quarters
 
+theorem block_range : ∃ c : ℝ, 16 ≤ c ∧ RangeConclusions (blockThreshold c) :=
+  block_conclusions power_range.progression
+
+theorem real_band_log19 : ∃ c : ℝ, 16 ≤ c ∧ ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    √((2*x:ℕ):ℝ) * (c*log (2*x:ℕ))^19 ≤ H → RealBandBound x H := by
+  obtain ⟨c,hc,h⟩ := block_range
+  exact ⟨c,hc,h.real_band⟩
+
+theorem iterated_range : RangeConclusions iteratedThreshold :=
+  iterated_conclusions power_range.progression
+
+theorem real_band_iterated : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^19 * log (log (2*x:ℕ)) ≤ H → RealBandBound x H :=
+  iterated_range.real_band
+
 theorem sharp_range : SharpConclusions :=
   sharp_conclusions power_range.progression
 
@@ -59,7 +74,8 @@ run_cmd do
   for decl in [``LFunction_eq_zero_re, ``power_range, ``selbergInput_eventually, ``real_band_power,
       ``real_band_three_quarters_eventually, ``root_range, ``real_band_sqrt,
       ``real_band_above_half, ``sharp_range, ``real_band_log20, ``log21_range,
-      ``real_band_log21, ``real_band_log26] do
+      ``real_band_log21, ``real_band_log26, ``block_range, ``real_band_log19,
+      ``iterated_range, ``real_band_iterated, ``RootBands.Switch.strict_cancel] do
     let axioms ← Lean.collectAxioms decl
     Lean.logInfo m!"'{decl}' depends on axioms: {axioms.toList}"
     let extra := axioms.filter fun ax => !allowed.contains ax

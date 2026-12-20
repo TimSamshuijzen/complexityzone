@@ -15,7 +15,7 @@ open Spacing
 set_option linter.unusedSectionVars false
 variable [Fact RootBound]
 
-variable {N J j R i m n : ℕ} {K G T P : ℝ}
+variable {N J j R i m n : ℕ} {K G T P Z : ℝ}
 
 def point (N j : ℕ) (x : ℕ × ℕ) : ℝ := freq (N+1) (j+x.2) * x.1
 
@@ -154,17 +154,18 @@ private theorem sum_Ioc_minInvDist_diff_le {R₀ : ℝ} (hR : 0 ≤ R₀) (V K�
     exact (Finset.add_sum_erase (Ioc V K₀) _ hk₁).symm
   linarith [hdiag, minInvDist_le R₀ (α * ((k₁ : ℝ) - k₁))]
 
-private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^13 ≤ R) (ht : G^13 ≤ T)
-    (hq : G^13 ≤ q) (hu : (q:ℝ)*G^13 ≤ 8*R*T) (hl : log q + 1 ≤ G) :
+private lemma terms {q : ℕ} (hL : 1 ≤ G) (hz : 1 ≤ Z) (hr : Z ≤ R) (ht : Z ≤ T)
+    (hq : Z ≤ q) (hu : (q:ℝ)*Z ≤ 8*R*T) (hl : log q + 1 ≤ G) :
     T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
-      100*R*T*G/G^13 := by
+      100*R*T*G/Z := by
   have hp := zero_lt_one.trans_le hL
+  have hg := zero_lt_one.trans_le hz
   have hQ : 0 < (q:ℝ) := lt_of_lt_of_le (by positivity) hq
   have hT : 0 < T := lt_of_lt_of_le (by positivity) ht
   have hd : (↑(R/q):ℝ)*q ≤ R := by exact_mod_cast Nat.div_mul_le_self R q
-  have ha : (↑(R/q):ℝ)*G^13 ≤ R := le_trans (by gcongr) hd
-  have hb : (↑(R/q):ℝ) * q * G^13 ≤ R*T := by gcongr
-  have hc : G^13 * T ≤ R*T := by gcongr
+  have ha : (↑(R/q):ℝ)*Z ≤ R := le_trans (by gcongr) hd
+  have hb : (↑(R/q):ℝ) * q * Z ≤ R*T := by gcongr
+  have hc : Z * T ≤ R*T := by gcongr
   have he : T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
       T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * G)) := by gcongr
   refine he.trans ((le_div_iff₀ (by positivity)).mpr ?_)
@@ -172,19 +173,20 @@ private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^13 ≤ R) (ht : G^13 ≤ T)
     mul_le_mul_of_nonneg_right hb hp.le,mul_le_mul_of_nonneg_right hu hp.le,
     le_mul_of_one_le_right (show 0 ≤ R*T by positivity) hL,show 0 ≤ R*T by positivity]
 
-private lemma short_count {q : ℕ} (hL : 1 ≤ G) (hr : G^13 ≤ R) (ht : G^13 ≤ T)
-    (hq : G^13 ≤ q) (hu : (q:ℝ)*G^13 ≤ 8*R*T) :
-    (↑(R/q)+1:ℝ)*(5+2*q/T) ≤ 32*R/G^13 := by
+private lemma short_count {q : ℕ} (hL : 1 ≤ G) (hz : 1 ≤ Z) (hr : Z ≤ R) (ht : Z ≤ T)
+    (hq : Z ≤ q) (hu : (q:ℝ)*Z ≤ 8*R*T) :
+    (↑(R/q)+1:ℝ)*(5+2*q/T) ≤ 32*R/Z := by
   have hp := zero_lt_one.trans_le hL
+  have hg := zero_lt_one.trans_le hz
   have hQ : 0 < (q:ℝ) := lt_of_lt_of_le (by positivity) hq
   have hT : 0 < T := lt_of_lt_of_le (by positivity) ht
   have hd : (↑(R/q):ℝ)*q ≤ R := by exact_mod_cast Nat.div_mul_le_self R q
-  have ha : (↑(R/q):ℝ)*G^13 ≤ R := le_trans (by gcongr) hd
-  have hb : (↑(R/q):ℝ) * q * G^13 ≤ R*T := by gcongr
-  have hc : G^13 * T ≤ R*T := by gcongr
+  have ha : (↑(R/q):ℝ)*Z ≤ R := le_trans (by gcongr) hd
+  have hb : (↑(R/q):ℝ) * q * Z ≤ R*T := by gcongr
+  have hc : Z * T ≤ R*T := by gcongr
   rw [le_div_iff₀ (by positivity)]
   apply (mul_le_mul_iff_left₀ hT).mp
-  rw [mul_right_comm _ (G^13),mul_assoc _ (5+_),add_mul 5,div_mul_cancel₀ _ hT.ne']
+  rw [mul_right_comm _ (Z),mul_assoc _ (5+_),add_mul 5,div_mul_cancel₀ _ hT.ne']
   linarith only [mul_le_mul_of_nonneg_right ha hT.le,hc,hb,hu,show 0 ≤ R*T by positivity]
 
 /-- Denominator-dependent arcs. In units of the grid spacing, their
@@ -199,7 +201,7 @@ structure Far (N J j : ℕ) (G P : ℝ) : Prop where
   logs : log N + 1 ≤ G
   size : G^64 ≤ P
   width : G^13*J ≤ P
-  room : 8*(J:ℝ)*G^20 ≤ √N
+  room : 8*(J:ℝ)*G^19 ≤ √N
   top : P ≤ N
   away : ∀ r, ¬hits N J j G P r
 
@@ -209,14 +211,14 @@ lemma Far.cap (h : Far N J j G P) : (J:ℝ) ≤ N :=
   ((le_mul_of_one_le_left (Nat.cast_nonneg _) (one_le_pow₀ h.one)).trans h.width).trans h.top
 
 set_option maxHeartbeats 600000 in
-/-- The row estimate works up to R = G^7 √N. Only G^13 is needed
-for both the lower denominator and the minimum widened height. -/
+/-- The row estimate works up to R = G^6 √N. Allow Z below the
+rational cutoff so the same estimate covers the short transition in U. -/
 theorem rows (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
+    (hz : 1 ≤ Z) (hz' : Z ≤ G^13) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) {x : ℕ × ℕ} (hx : x ∈ S ×ˢ range J) :
     ∑ y ∈ S ×ˢ range J, minInvDist (2*K) (point N j x - point N j y) ≤
-      3200*N/G^12 := by
+      3200*N*G/Z := by
   obtain ⟨m,i⟩ := x
   obtain ⟨hm,hi⟩ := mem_product.mp hx
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
@@ -230,8 +232,8 @@ theorem rows (h : Far N J j G P) {S : Finset ℕ}
     apply (le_div_iff₀ (by positivity : 0 < 8*(J:ℝ))).mpr
     apply (mul_le_mul_iff_left₀ hr').mp
     calc
-      _ ≤ G^13*(8*J)*(G^7*√N) := by gcongr
-      _ = 8*(J:ℝ)*G^20 * √N := by ring
+      _ ≤ G^13*(8*J)*(G^6*√N) := by gcongr
+      _ = 8*(J:ℝ)*G^19 * √N := by ring
       _ ≤ √N * √N := by gcongr;exact h.room
       _ = _ := by rw [Real.mul_self_sqrt hn.le,hk]
   have h1 := (one_le_pow₀ h.one).trans hT
@@ -254,10 +256,12 @@ theorem rows (h : Far N J j G P) {S : Finset ℕ}
     exact (add_le_add_left (Real.log_le_log (by exact_mod_cast r.den_pos : 0 < (r.den:ℝ)) hu') _).trans h.logs
   have hcop : Int.gcd r.num r.den = 1 := by simpa [Int.gcd] using r.reduced
   rw [Rat.cast_def] at ha
+  have hz0 := zero_lt_one.trans_le hz
+  have htop' := (mul_le_mul_of_nonneg_left hz' (Nat.cast_nonneg r.den)).trans htop
   have hsum := (sum_Ioc_minInvDist_diff_le ht'.le 0 R m (hs m hm).1 α).trans
     ((add_le_add le_rfl (mul_le_mul_of_nonneg_left
       (sum_Ioc_minInvDist_const_le R ht'.le r.den_pos hcop ha) (by norm_num : (0:ℝ) ≤ 2))).trans
-      (terms h.one hr hT hlow htop hlog))
+      (terms h.one hz hr (hz'.trans hT) (hz'.trans hlow) htop' hlog))
   rw [sum_product]
   have hlogJ : 1 + log J ≤ G := by linarith [Real.log_le_log hj h.cap,h.logs]
   have hline (n) (hn' : n ∈ S) := line j hk'
@@ -270,8 +274,8 @@ theorem rows (h : Far N J j G P) {S : Finset ℕ}
       linarith [mul_le_mul_of_nonneg_left hh hk'.le,show (1:ℝ) ≤ N by exact_mod_cast h.pos])
     hi ht ht' hlogJ m
   let C := S.filter fun n : ℕ => ‖((α*((m:ℝ)-n):ℝ) : UnitAddCircle)‖ ≤ 1/T
-  have hc' : (#C:ℝ) ≤ 32*R/G^13 := by
-    refine (crowd ht' r.den_pos hcop ha m ?_ ?_).trans (short_count h.one hr hT hlow htop)
+  have hc' : (#C:ℝ) ≤ 32*R/Z := by
+    refine (crowd ht' r.den_pos hcop ha m ?_ ?_).trans (short_count h.one hz hr (hz'.trans hT) (hz'.trans hlow) htop')
     · exact fun n hn => (mem_Ioc.mp (hs n (mem_filter.mp hn).1).1).2
     exact fun n hn => (mem_filter.mp hn).2
   refine (sum_le_sum hline).trans ?_

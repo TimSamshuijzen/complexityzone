@@ -1,8 +1,9 @@
-import PowerRange.BandDual
+import PowerRange.BandSwitch
 import PowerRange.Complement
 
-/-! Vaughan's identity with the unequal cutoffs floor G^13 and floor (√N/G^7).
-Only Type I terms with multiplier at most floor G^13 use pointwise estimates. -/
+/-! The threshold for testing small denominators is G^13. Transferring
+the signed difference of the Type I blocks down to G^12 allows the
+other Vaughan cutoff to increase to floor (√N/G^6). -/
 
 open Cslib.NumberTheory.VaughanIdentity
 open scoped ComplexConjugate ArithmeticFunction
@@ -37,21 +38,24 @@ private lemma count (U D : ℕ) (hd : D ≤ N) (hl : log N + 1 ≤ G) :
   push_cast
   linarith
 
-theorem long (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^7*√N)
+private theorem grouped {Z : ℝ} (hz : 1 ≤ Z) (hz' : Z ≤ G^13)
+    (h : Far N J j G P) (hu : (D:ℝ) ≤ G^6*√N)
     (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hab : A*B ≤ 128*G^2) (ha : Moment D A a) (hb : Moment N B b) :
-    ∑ i ∈ range J, ‖bilinear N j V (Ioc (splitAt G) D) a b i‖^2 ≤
-      3276800*(N:ℝ)^2/G^8 := by
-  let U := splitAt G
+    (ha : Moment D A a) (hb : Moment N B b) :
+    ∑ i ∈ range J, ‖bilinear N j V (Ioc (⌊Z⌋₊) D) a b i‖^2 ≤
+      (2*(log D+1))^2*((A*B)*(6400*(N:ℝ)^2*G/Z)) := by
+  let U := ⌊Z⌋₊
   let s := Icc (Nat.log 2 (U+1)) (Nat.log 2 D)
   let f := fun t => bilinear N j V (dyadicBlock U D t) a b
   have hl := h.positive
-  have hc : (#s:ℝ) ≤ 2*G := count U D hd h.logs
-  have hf (t) : ∑ i ∈ range J, ‖f t i‖^2 ≤ 819200*(N:ℝ)^2/G^10 := by
+  have hc : (#s:ℝ) ≤ 2*(log D+1) := count U D le_rfl le_rfl
+  have hz0 := zero_lt_one.trans_le hz
+  have hD := Real.log_natCast_nonneg D
+  have hf (t) : ∑ i ∈ range J, ‖f t i‖^2 ≤ (A*B)*(6400*(N:ℝ)^2*G/Z) := by
     rcases (dyadicBlock U D t).eq_empty_or_nonempty with ht|⟨m,hm⟩
     · simp [f,bilinear,ht];positivity
     let R := min D (2^(t+1)-1)
-    have hR : G^13 ≤ R := (Nat.lt_floor_add_one (G^13)).le.trans (by
+    have hR : Z ≤ R := (Nat.lt_floor_add_one Z).le.trans (by
       have hh : U < R := lt_of_le_of_lt (le_max_left _ _) (mem_Ioc.mp hm).1 |>.trans_le
         (mem_Ioc.mp hm).2
       exact_mod_cast hh)
@@ -64,12 +68,12 @@ theorem long (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^7*√N)
     have hh := sum_le_sum_of_subset_of_nonneg
       (show dyadicBlock U D t ⊆ Ioc 0 R from fun _ hn => (hs _ hn).1)
       (fun m _ _ => sq_nonneg (a m))
-    exact block h hR hu' hs V hA hB hab (hh.trans (ha R (min_le_left _ _))) hb
+    exact block h hz hz' hR hu' hs V hA hB (hh.trans (ha R (min_le_left _ _))) hb
   have he (i) : bilinear N j V (Ioc U D) a b i = ∑ t ∈ s, f t i :=
     sum_Ioc_eq_sum_dyadic U D (fun m => a m • inner N j V b (m,i))
   change ∑ i ∈ range J, ‖bilinear N j V (Ioc U D) a b i‖^2 ≤ _
   simp_rw [he]
-  have hi (i) : ‖∑ t ∈ s, f t i‖^2 ≤ (2*G) * ∑ t ∈ s, ‖f t i‖^2 := by
+  have hi (i) : ‖∑ t ∈ s, f t i‖^2 ≤ (2*(log D+1)) * ∑ t ∈ s, ‖f t i‖^2 := by
     have hh := cauchy s (fun _ => 1) (fun t => f t i)
     simp only [one_mul,norm_one,one_pow,sum_const,nsmul_eq_mul,mul_one] at hh
     exact hh.trans (mul_le_mul_of_nonneg_right hc (by positivity))
@@ -79,8 +83,23 @@ theorem long (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^7*√N)
   rw [sum_const,nsmul_eq_mul] at hh
   refine (mul_le_mul_of_nonneg_left (hh.trans (mul_le_mul_of_nonneg_right hc
     (by positivity))) (by positivity)).trans_eq ?_
-  field_simp
   ring
+
+theorem long (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^6*√N)
+    (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hab : A*B ≤ 128*G^2) (ha : Moment D A a) (hb : Moment N B b) :
+    ∑ i ∈ range J, ‖bilinear N j V (Ioc (splitAt G) D) a b i‖^2 ≤
+      3276800*(N:ℝ)^2/G^8 := by
+  have hl := h.positive
+  have he : log D + 1 ≤ G := by
+    rcases D.eq_zero_or_pos with he|he
+    · simpa [he] using h.one
+    linarith [Real.log_le_log (Nat.cast_pos.mpr he) (Nat.cast_le.mpr hd : (D:ℝ) ≤ N),h.logs]
+  have hD := Real.log_natCast_nonneg D
+  refine (grouped (one_le_pow₀ h.one) le_rfl h hu V hA hB ha hb).trans ?_
+  calc
+    _ ≤ (2*G)^2*((128*G^2)*(6400*(N:ℝ)^2*G/G^13)) := by gcongr
+    _ = _ := by field_simp;ring
 
 lemma Far.p (h : Far N J j G P) : 0 < P :=
   lt_of_lt_of_le (pow_pos h.positive _) h.size
@@ -132,8 +151,6 @@ private lemma short_sum (h : Far N J j G P) (hi : i ∈ range J)
   rw [div_lt_iff₀ (by positivity)] at hb
   linarith [mul_pos hh (Nat.cast_pos.mpr hn)]
 
-def Energy (J : ℕ) (f : ℕ → ℂ) := ∑ i ∈ range J, ‖f i‖^2
-
 lemma combine {f g : ℕ → ℂ} {A B : ℝ} (hf : Energy J f ≤ A) (hg : Energy J g ≤ B) :
     Energy J (fun i => f i + g i) ≤ 2*(A+B) := by
   refine le_trans (b:=2*(Energy J f + Energy J g)) ?_ (by gcongr)
@@ -158,7 +175,7 @@ def IsShort (N J j : ℕ) (G P : ℝ) (b : ℕ → ℝ) :=
   ∀ i ∈ range J, ∀ m ∈ Ioc 0 (splitAt G),
     ‖inner N j 0 b (m,i)‖ ≤ 2*G*(N/P)
 
-lemma typeI (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^7*√N)
+lemma typeI (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^6*√N)
     (hu' : splitAt G ≤ D) {a b : ℕ → ℝ} {C B : ℝ}
     (hc : C ≤ G) (hB : 0 ≤ B) (hab : C^2*B ≤ 128*G^2)
     (ha : ∀ n ∈ Ioc 0 D, |a n| ≤ C) (hb : Moment N B b) (hs : IsShort N J j G P b) :
@@ -186,33 +203,92 @@ lemma typeI (h : Far N J j G P) (hd : D ≤ N) (hu : (D:ℝ) ≤ G^7*√N)
   exact congrArg (Energy J) (funext fun i =>
     (sum_Ioc_consecutive (fun m => a m • inner N j 0 b (m,i)) (Nat.zero_le _) hu').symm)
 
-lemma mangoldt (h : Far N J j G P) :
+def lowerCut (G : ℝ) := ⌊G^12⌋₊
+
+def moved (N j V : ℕ) (G : ℝ) (i : ℕ) :=
+  Switch.delta N (lowerCut G) (splitAt G) V (phase (freq (N+1) (j+i)))
+
+private lemma beta_moment (h : Far N J j G P) (hV : 0 < V) :
+    Moment N (16*G) (fun k => vaughanTypeIICoeff (R:=ℝ) V k) := by
+  intro D hd
+  refine (Complement.moment hV D).trans ?_
+  have hh : log D + 1 ≤ G := by
+    rcases D.eq_zero_or_pos with he|he
+    · simpa [he] using h.one
+    linarith [Real.log_le_log (Nat.cast_pos.mpr he) (Nat.cast_le.mpr hd : (D:ℝ) ≤ N),h.logs]
+  gcongr
+
+/-- The diagonal plus the signed off-diagonal energy of the transferred
+blocks. The bound saves a logarithm relative to the final target.
+In particular, no separate large-sieve bound at multiplier G^13 V is needed. -/
+theorem signed_blocks (h : Far N J j G P) (hV : 0 < V)
+    (hs : (log (G^13)+1)^4 ≤ G) :
+    ∑ i ∈ range J, (Switch.off (Switch.scales N) (moved N j V G i) +
+      ∑ t ∈ Switch.scales N, ‖moved N j V G i t‖^2) ≤ 409600*(N:ℝ)^2/G^9 := by
+  let U := splitAt G
+  let C := log U + 1
+  have hl := h.positive
+  have hc : 0 ≤ C := by unfold C; linarith [Real.log_natCast_nonneg U]
+  have hw : G^12 ≤ G^13 := pow_le_pow_right₀ h.one (by decide)
+  have he : lowerCut G ≤ splitAt G := Nat.floor_mono hw
+  have hC : C^4 ≤ G := by
+    refine le_trans (b:=(log (G^13)+1)^4) ?_ hs
+    have hu0 : 0 < (U:ℝ) := Nat.cast_pos.mpr (Nat.floor_pos.mpr (one_le_pow₀ h.one))
+    exact pow_le_pow_left₀ hc (add_le_add_left (Real.log_le_log hu0 (split_le hl.le)) _) 4
+  have ha : Moment U (C^2) (fun m => Λ m) := by
+    intro D hd
+    refine (sum_le_sum (g:=fun _ => C^2) ?_).trans_eq (by simp)
+    intro m hm
+    have hm' := mem_Ioc.mp hm
+    refine pow_le_pow_left₀ ArithmeticFunction.vonMangoldt_nonneg ?_ _
+    exact ArithmeticFunction.vonMangoldt_le_log.trans
+      ((Real.log_le_log (Nat.cast_pos.mpr hm'.1) (Nat.cast_le.mpr (hm'.2.trans hd) :
+        (m:ℝ) ≤ U)).trans (by unfold C;linarith))
+  have hr : (U:ℝ) ≤ G^6*√N := by
+    have hh := (pow_le_pow_right₀ h.one (by decide : 13 ≤ 19)).trans
+      ((le_mul_of_one_le_left (by positivity) (show (1:ℝ) ≤ 8*J by
+        linarith [show (1:ℝ) ≤ J by exact_mod_cast h.band])).trans h.room)
+    exact (split_le hl.le).trans (hh.trans (le_mul_of_one_le_left (by positivity)
+      (one_le_pow₀ h.one)))
+  simp_rw [Switch.expand,moved,Switch.transfer he]
+  refine (grouped (one_le_pow₀ h.one) hw h hr V (sq_nonneg _) (by positivity : 0 ≤ 16*G)
+    ha (beta_moment h hV)).trans ?_
+  change (2*C)^2*(C^2*(16*G)*(6400*(N:ℝ)^2*G/G^12)) ≤ _
+  field_simp
+  nlinarith only [hC]
+
+lemma mangoldt (h : Far N J j G P) (hs : (log (G^13)+1)^4 ≤ G) :
     Energy J (fun i => ft (fun n => Λ n) N (freq (N+1) (j+i))) ≤
       10^8*(N:ℝ)^2/G^8 := by
   let U := splitAt G
-  let V := ⌊√(N:ℝ)/G^7⌋₊
+  let W := lowerCut G
+  let V := ⌊√(N:ℝ)/G^6⌋₊
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
   have hl := h.positive
   have hp := h.p
-  have hroot : G^13 ≤ √(N:ℝ)/G^7 := by
+  have hroot : G^13 ≤ √(N:ℝ)/G^6 := by
     rw [le_div_iff₀ (by positivity),← pow_add]
     refine le_trans ?_ h.room
     exact le_mul_of_one_le_left (by positivity)
       (by linarith [show (1:ℝ) ≤ J by exact_mod_cast h.band])
-  have hv : (V:ℝ) ≤ √N/G^7 := Nat.floor_le (by positivity)
+  have hv : (V:ℝ) ≤ √N/G^6 := Nat.floor_le (by positivity)
   have hv0 := hv.trans (div_le_self (Real.sqrt_nonneg _) (one_le_pow₀ h.one))
   have hv' : V ≤ N := by
     exact_mod_cast hv0.trans (Real.sqrt_le_self_iff.mpr (.inr (by exact_mod_cast h.pos)))
   have huv : U ≤ V := Nat.le_floor ((split_le h.positive.le).trans hroot)
   have hv1 : 0 < V := Nat.floor_pos.mpr ((one_le_pow₀ h.one).trans hroot)
-  have hu' : U ≤ min N (U*V) := le_min (huv.trans hv') (Nat.le_mul_of_pos_right _ hv1)
-  have hw : (↑(min N (U*V)):ℝ) ≤ G^7*√N := by
+  have hw0 : W ≤ U := Nat.floor_mono (pow_le_pow_right₀ h.one (by decide : 12 ≤ 13))
+  have hu' : U ≤ min N (W*V) := by
+    have hw1 : 0 < W := Nat.floor_pos.mpr (one_le_pow₀ h.one)
+    exact le_min (huv.trans hv') (huv.trans (Nat.le_mul_of_pos_left V hw1))
+  have hw : (↑(min N (W*V)):ℝ) ≤ G^6*√N := by
     refine (Nat.cast_le.mpr (min_le_right _ _)).trans ?_
     rw [Nat.cast_mul]
-    refine (mul_le_mul (split_le h.positive.le) hv (by positivity) (by positivity)).trans ?_
+    have hW : (W:ℝ) ≤ G^12 := Nat.floor_le (by positivity)
+    refine (mul_le_mul hW hv (by positivity) (by positivity)).trans ?_
     field_simp
-    exact h.one
-  have hhead := tiny h (f:=fun i => ∑ n ∈ Ioc 0 (min N U),
+    exact le_rfl
+  have hhead := tiny h (f:=fun i => ∑ n ∈ Ioc 0 (min N W),
       Λ n • phase (freq (N+1) (j+i)) n) (by
     intro i _
     refine (norm_sum_le _ _).trans ((sum_le_sum (g:=fun _ => G) ?_).trans ?_)
@@ -221,16 +297,17 @@ lemma mangoldt (h : Far N J j G P) :
       exact ArithmeticFunction.vonMangoldt_le_log.trans (h.log (mem_Ioc.mp hn').1
         ((mem_Ioc.mp hn').2.trans (min_le_left _ _)))
     rw [sum_const,Nat.card_Ioc,Nat.sub_zero,nsmul_eq_mul]
-    have h1 := (Nat.cast_le.mpr (min_le_right N U)).trans (split_le h.positive.le)
+    have h1 := (Nat.cast_le.mpr (min_le_right N W)).trans
+      ((Nat.cast_le.mpr hw0).trans (split_le h.positive.le))
     have h2 : G^14 ≤ G^20 := pow_le_pow_right₀ h.one (by decide)
     have h3 := le_mul_of_one_le_right (show 0 ≤ G^20 by positivity) ((one_le_div hp).mpr h.top)
     linarith only [mul_le_mul_of_nonneg_right h1 hl.le,h2,h3,pow_pos hl 14])
   have hlin := typeI h (min_le_left _ _) hw hu'
-    (a:=fun m => vaughanVonMangoldtTypeICoeff U V m) (b:=fun _ => 1)
+    (a:=fun m => vaughanVonMangoldtTypeICoeff W V m) (b:=fun _ => 1)
     (C:=G) (B:=1) le_rfl (by norm_num) (by nlinarith [sq_nonneg G])
     (by
       intro m hm
-      exact (abs_vaughanVonMangoldtTypeICoeff_le_log U V m).trans
+      exact (abs_vaughanVonMangoldtTypeICoeff_le_log W V m).trans
         (h.log (mem_Ioc.mp hm).1 ((mem_Ioc.mp hm).2.trans (min_le_left _ _))))
     (by
       intro D _
@@ -264,10 +341,10 @@ lemma mangoldt (h : Far N J j G P) :
         (fun t _ => short_sum h hi hm'.1 hm'.2 t)).trans
           (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
             (h.log ht (Nat.div_le_self _ _)) (by norm_num)) (by positivity)))
-  have ht : (↑(N/(V+1)):ℝ) ≤ G^7*√N := by
+  have ht : (↑(N/(V+1)):ℝ) ≤ G^6*√N := by
     refine Nat.cast_div_le.trans ?_
     rw [div_le_iff₀ (by positivity)]
-    have hh : √(N:ℝ)/G^7 ≤ ↑(V+1:ℕ) := by push_cast;exact (Nat.lt_floor_add_one _).le
+    have hh : √(N:ℝ)/G^6 ≤ ↑(V+1:ℕ) := by push_cast;exact (Nat.lt_floor_add_one _).le
     rw [div_le_iff₀ (by positivity)] at hh
     nlinarith only [Real.mul_self_sqrt hn.le,mul_le_mul_of_nonneg_left hh (Real.sqrt_nonneg (N:ℝ))]
   have hII := long h (Nat.div_le_self _ _) ht V (a:=fun m => Λ m)
@@ -282,22 +359,21 @@ lemma mangoldt (h : Far N J j G P) :
         _ ≤ 8 * (R:ℝ) * G := by
           have := Real.log_natCast_nonneg R
           gcongr;exact h.log he (hr.trans (Nat.div_le_self _ _))
-        _ = _ := by ring) (by
-      intro D hd
-      refine (Complement.moment hv1 D).trans ?_
-      have hh : log D + 1 ≤ G := by
-        rcases D.eq_zero_or_pos with he|he
-        · simpa [he] using h.one
-        linarith [Real.log_le_log (Nat.cast_pos.mpr he) (Nat.cast_le.mpr hd : (D:ℝ) ≤ N),h.logs]
-      have := Real.log_natCast_nonneg D
-      gcongr)
-  have hh := combine (combine (combine hhead hlin) hlog) hII
+        _ = _ := by ring) (beta_moment h hv1)
+  have hmove : Energy J (fun i => ∑ t ∈ Switch.scales N, moved N j V G i t) ≤
+      409600*(N:ℝ)^2/G^8 := by
+    have hh := signed_blocks h hv1 hs
+    simp_rw [Switch.expand] at hh
+    exact hh.trans (div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (pow_le_pow_right₀ h.one (by decide)))
+  have hh := combine (combine (combine hhead hmove) hlin) (combine hlog hII)
   refine Eq.trans_le ?_ (hh.trans ?_)
   · refine congrArg (Energy J) (funext fun i => ?_)
     rw [ft,← sum_one (fun n => (Λ n:ℂ)*phase (freq (N+1) (j+i)) n) N,
       show Icc 1 N = Ioc 0 N by ext; simp;omega]
     simp only [← Complex.real_smul,sum_Ioc_vonMangoldt_smul_eq_vaughan N U V,
-      bilinear,inner,one_smul,U,V]
+      bilinear,inner,one_smul,moved,Switch.sum_delta,Switch.part,U,W,V]
+    abel
   field_simp
   nlinarith
 

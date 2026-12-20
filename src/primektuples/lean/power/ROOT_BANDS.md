@@ -1,13 +1,13 @@
 # A local large sieve for prime-pair averages
 
 Put $N=2x$, $M=N+1$, $L=(\log N)^2$, and write $e(t)=\exp(2\pi i t)$.
-For $P_x(h)=\#\{p\le x:p,\ p+h\text{ prime}\}$ the conclusion is
+Let $P_x(h)=\#\{p\le x:p,\ p+h\text{ prime}\}$. There is a fixed $c\ge16$ such that
 
 $$
  \frac1H\sum_{1\le h\le H}
  \left(\frac{P_x(h)\log^2 x}{x}-\mathfrak S(\{0,h\})\right)^2
  \longrightarrow 0
- \qquad \left(\sqrt N(16\log N)^{20}\le H\le x\right).
+ \qquad \left(\sqrt N(c\log N)^{19}\le H\le x\right).
 $$
 
 The [Lean statement](PowerRange/RootTransfer.lean) allows $H$ to depend
@@ -44,12 +44,17 @@ $\sqrt N\log^{80}N$.
 
 The next version reduced the exponent to 26. It used the cutoff
 $(1+\log N)^{17}$ for the rational approximation and the short
-Type I terms. The present argument lowers that shared exponent to 13.
-Put $G=16\log N$. The parameters are
+Type I terms. The complementary-divisor and spacing estimates in
+Sections 3 and 4 lowered that shared exponent to 13 and the gap
+exponent to 20. The new estimate in Section 6 keeps the denominator
+cutoff and transfers a signed group of dyadic blocks to a different
+range of multipliers. This lowers the gap exponent to 19.
+
+Put $G=c\log N$. The parameters are
 
 $$
- Q=G^{13},\qquad P=\sqrt N/G^7,\qquad
- Y_q=\lfloor q\sqrt N G^7/32\rfloor,\qquad 8JG^{20}\le\sqrt N.
+ Q=G^{13},\qquad P=\sqrt N/G^6,\qquad
+ Y_q=\lfloor q\sqrt N G^6/32\rfloor,\qquad 8JG^{19}\le\sqrt N.
 $$
 
 These choices give $QJ\le P$ and $32(P/q)Y_q\le N$.
@@ -78,11 +83,13 @@ $$
 eventually in $N$,
 
 $$
- |\Delta(t;q,a)|\le \sqrt N(\log N)^3.
+ |\Delta(t;q,a)|\le \sqrt N G^2.
 $$
 
 For reduced classes and $t>\sqrt N$ this follows from the existing
-$C\sqrt N\log^2 N$ estimate once $\log N\ge C$. For $t\le\sqrt N$
+$C\sqrt N\log^2 N$ estimate with $c=\max(16,C)$. Keeping this
+constant saves the logarithm previously used to absorb $C$.
+For $t\le\sqrt N$
 we use the trivial bound. In a non-reduced class every contributing
 prime divides $q$, so all such primes are at most $\sqrt N$.
 
@@ -91,15 +98,15 @@ of the band lies within $2P/(qN)$ of $r$. For $Y=Y_q$ we get
 $16|\alpha_i-r|Y\le1$ throughout the band. The
 [sliding block](../chen/MeanSquare/ShortProgressions.lean) of $w-F_L$
 twisted by $r$ differs from a sum of $q$ twisted endpoint differences
-by at most $8L^{48}$. Each difference is bounded by $2\sqrt N G^3$.
+by at most $8L^{48}$. Each difference is bounded by $2\sqrt N G^2$.
 Consequently every block, including one meeting a boundary, satisfies
 
 $$
- |B_t|\le 4q\sqrt N G^3\le \frac{Y}{16L^2}.
+ |B_t|\le 4q\sqrt N G^2\le \frac{Y}{16L^2}.
 $$
 
-The second inequality uses $64q\sqrt N G^3 L^2\le Y_q$, including
-the floor. Indeed $G^2=256L$ and the unrounded length is at least
+The second inequality uses $64q\sqrt N G^2 L^2\le Y_q$, including
+the floor. Indeed $G^2\ge256L$ and the unrounded length is at least
 twice the required bound eventually. Applying [Gallagher's inequality](../chen/MeanSquare/WindowTransform.lean)
 directly gives a band energy at most
 
@@ -116,7 +123,7 @@ between endpoints.
 
 The key change is to sum over the band *inside* the bilinear estimate.
 Take a dyadic block $S\subseteq(R/2,R]$ with
-$Q\le R\le G^7\sqrt N$, and put $K=N/R$. For $m\in S$, $i<J$ set
+$Q\le R\le G^6\sqrt N$, and put $K=N/R$. For $m\in S$, $i<J$ set
 
 $$
  \beta_{m,i}=m\alpha_i,\qquad
@@ -163,8 +170,8 @@ $$
 
 The lower bound follows because an approximation with $q\le Q$
 would satisfy $q|\alpha_i-a/q|\le QJ/N\le P/N$. We have $R\ge Q$
-by construction and $T=N/(8RJ)\ge Q$ by $R\le G^7\sqrt N$ and
-$8JG^{20}\le\sqrt N$. Applying the existing
+by construction and $T=N/(8RJ)\ge Q$ by $R\le G^6\sqrt N$ and
+$8JG^{19}\le\sqrt N$. Applying the existing
 [Vaughan spacing lemma](../chen/MeanSquare/Vaughan/ExponentialSums.lean)
 to positive and negative differences, retaining the diagonal, gives
 
@@ -306,28 +313,117 @@ in absolute value.
 
 One block costs at most $819200 N^2/G^{10}$. Summing at most $2G$ blocks
 by Cauchy–Schwarz costs at most $3276800 N^2/G^8$ in total.
+For the short transition in Section 6 we use a version of this estimate
+that keeps the lower multiplier threshold $Z$ and the coefficient
+moments explicit. With $1\le Z\le Q$, $Z\le R\le G^6\sqrt N$, the
+last row bound in Section 3 becomes $3200NG/Z$. The same proof works
+since $q,T\ge Q\ge Z$ and $qZ\le8RT$. The resulting energy bound
+for $Z<m\le D$ is
 
-[BandVaughan](PowerRange/BandVaughan.lean) uses Vaughan's identity
-with $U=\lfloor Q\rfloor$, $V=\lfloor\sqrt N/G^7\rfloor$.
+$$
+ 4(1+\log D)^2 AB\cdot6400N^2G/Z. \tag{1}
+$$
+
+The block count here depends on $D$, which can be much smaller than $N$.
+
+## 6. Signed cancellation between dyadic blocks
+
+The three integer cutoffs are
+
+$$
+ U=\lfloor G^{13}\rfloor,\quad W=\lfloor G^{12}\rfloor,\quad
+ V=\lfloor\sqrt N/G^6\rfloor.
+$$
+
+Raising $V$ makes $N/(V+1)$ small enough for Section 3. It also
+makes the upper limit $UV$ on the linear Type I multiplier as large
+as $G^7\sqrt N$. The row estimate only reaches $G^6\sqrt N$.
+[BandSwitch](PowerRange/BandSwitch.lean) treats the part of Type I
+that changes when $U$ is lowered to $W$. This part involves
+multipliers throughout the range, including the ones beyond the
+reach of the row estimate.
+
+### The exact identity
+
+Write $a_b(m)=-\sum_{rd=m,\,r\le b,\,d\le V}\Lambda(r)\mu(d)$.
+For any complex test function $f$ let
+
+$$
+ A_t(b;f)=\sum_{\substack{2^t\le m<2^{t+1}\\m\le N}}
+ \left(1_{m\le b}\Lambda(m) f(m)
+ + a_b(m)\sum_{k\le N/m} f(mk)\right),\qquad
+ F_t(f)=A_t(U;f)-A_t(W;f).
+$$
+
+The initial segment is included. Subtracting Vaughan's identity at
+the two cutoffs cancels its common logarithmic Type I term and gives
+
+$$
+ \sum_t F_t(f)
+   =\sum_{W<r\le U}\Lambda(r)
+     \sum_{V<k\le N/r}\beta_V(k)f(rk). \tag{2}
+$$
+
+To see where the different scales enter, fix $r$ in this interval.
+For $k>1$ the term at $rk$ receives contributions at the multipliers
+$rd$ for $d\mid k$, $d\le V$. The multiplier $r$ and each $rd$
+with $d\ge2$ belong to different dyadic blocks. For $1<k\le V$
+the full Möbius divisor sum vanishes. At $k=1$ the initial segment
+cancels the divisor $d=1$.
+
+### What cancels in the energy
+
+Let $E(f)=\sum_t|F_t(f)|^2$ and let
+
+$$
+ X(f)=\sum_t\sum_{u\ne t}\Re\big(F_t(f)\overline{F_u(f)}\big).
+$$
+
+The sum uses ordered pairs. If $f$ vanishes for
+$(W+1)(V+1)\le n\le N$, the right side of (2) is zero.
+Thus $X(f)=-E(f)$ on this entire initial interval, with the original
+frequency grid unchanged. For a strict example take $f=1_{\{2p\}}$
+with $p\ge5$ prime, $1\le W<p\le U$, $p\le V$ and $2p\le N$.
+The block containing $p$ contributes $-\log p$, so $X(f)\le-(\log p)^2$.
+Lean checks this family in `Switch.strict_cancel`.
+
+For the full phases $f_i(n)=e(\alpha_i n)$ there is no assumption
+that $X(f_i)$ is negative. Away from the tested small denominators,
+[the signed estimate](PowerRange/BandVaughan.lean) is
+
+$$
+ \sum_{i<J}\big(X(f_i)+E(f_i)\big)
+ \le 409600N^2/G^9. \tag{3}
+$$
+
+Indeed (2) has outer multipliers only in $(W,U]$. In (1) take
+$Z=G^{12}$, $D=U$, $A=(1+\log U)^2$ from the pointwise bound on
+$\Lambda$, and $B=16G$ from Section 4. The resulting bound is
+$409600(1+\log U)^4N^2/G^{10}$. Eventually
+$(1+\log(G^{13}))^4\le G$, giving (3). Taking absolute values
+before the signed sum in (2) would lose this restriction.
+
+### Finishing Vaughan's identity
+
+The remaining multipliers all meet the upper bound in Section 3.
 
 | Sum | Upper bound on the multiplier | Inner coefficient |
 | --- | --- | --- |
-| Linear Type I | $UV$ | $1$ |
+| Linear Type I at $W$ | $WV\le G^6\sqrt N$ | $1$ |
 | Logarithmic Type I | $V$ | $\log k$ |
-| Type II | $\lfloor N/(V+1)\rfloor$ | Vaughan's truncated Möbius divisor sum for $k>V$ |
+| Type II above $U$ | $\lfloor N/(V+1)\rfloor\le G^6\sqrt N$ | $\beta_V(k)$ for $k>V$ |
+| Transferred terms | $U$ | $\beta_V(k)$ for $k>V$ |
 
-The cutoffs keep the largest multipliers close. We have
-$UV\le G^6\sqrt N$ and $N/(V+1)\le G^7\sqrt N$. This is where the proof gains room for
-crowded frequencies, since every block has $K\ge\sqrt N/G^7$. In Type I
-the smaller multipliers satisfy $\|m\alpha_i\|>P/N$ by rounding
-$m\alpha_i$ to the nearest integer. Geometric sums and partial
-summation suffice there. Including the initial segment gives
+For the first two sums, multipliers $m\le U$ satisfy
+$\|m\alpha_i\|>P/N$ by rounding $m\alpha_i$ to the nearest integer.
+Geometric sums and partial summation suffice there. Including the
+initial segment at $W$ gives
 
 $$
- \sum_{i<J}|\widehat\Lambda(\alpha_i)|^2 \le 10^8N^2/G^8.
+ \sum_{i<J}|\widehat\Lambda(\alpha_i)|^2\le10^8N^2/G^8.
 $$
 
-## 6. The remaining model terms
+## 7. The remaining model terms
 
 Separating the model radius from $Q$ introduces a new issue. A product
 $D_s=\prod_{p\in s}p$ between $Q$ and $L^{16}$ can still be resonant
@@ -374,29 +470,43 @@ $$
  (4(16+10^8)+16)\frac{N^2}{G^8}\le\frac{N^2}{4L^4}.
 $$
 
-The factor 16 in $G=16\log N$ absorbs the numerical constants here
-and in the sliding length without spending an extra logarithm.
+The condition $c\ge16$ absorbs the numerical constants here and in
+the sliding length without spending an extra logarithm.
 
-## 7. The gap length and the next obstruction
+## 8. The gap length and the next obstruction
 
 [BandScale](PowerRange/BandScale.lean) checks that the integer width
-satisfies $8JG^{20}\le\sqrt N$ for $H\ge\sqrt N(16\log N)^{20}$
+satisfies $8JG^{19}\le\sqrt N$ for $H\ge\sqrt N(c\log N)^{19}$
 eventually. The spare factor in $16H(J-1)\le N+1$ pays for rounding.
 The [adaptive transfer](../chen/MeanSquare/Adaptive.lean) then yields
-the two prime-pair statements. For $\log N\ge16^{20}$ this includes
-the simpler range $H\ge\sqrt N\log^{21} N$. The improvement over
-$\sqrt N\log^{26}N$ is asymptotic. The proof gives no numerical
-starting value for $x$.
+both prime-pair statements. Neither $c$ nor a numerical starting
+value for $x$ is supplied. For $\log\log N\ge c^{19}$ the explicit
+threshold $\sqrt N\log^{19}N\log\log N$ also suffices.
 
-Two constraints meet at exponent 20. The product-frequency estimate
-needs $T\ge Q$, costing $7+13$ powers of $G$. The progression argument
-needs $QJ\le P$, also costing $13+7$. With these proofs, the exponent
-13 in $Q$ pays for one harmonic sum, two powers from the coefficient
-moments, two from combining dyadic blocks and eight from the target
-energy. One next question is whether the off-diagonal terms between
-dyadic blocks can be controlled in aggregate, saving one of the two
-powers lost when combining blocks. This would require new estimates
-on the cross terms.
+The table gives the powers of $G$ used in each version. The old
+scale was $16\log N$, and the new one is $c\log N$.
+
+| Quantity | Earlier bound | Current bound |
+| --- | --- | --- |
+| Denominator limit $Q$ | $G^{13}$ | $G^{13}$ |
+| Progression error divided by $\sqrt N$ | $G^3$ | $G^2$ |
+| Maximum long multiplier divided by $\sqrt N$ | $G^7$ | $G^6$ |
+| Sufficient gap length divided by $\sqrt N$ | $G^{20}$ | $G^{19}$ |
+
+Two constraints meet at exponent 19. The product-frequency estimate
+needs $T\ge Q$, costing $6+13$ powers of $G$. The progression argument
+needs $QJ\le P$, also costing $13+6$. Both improvements were necessary.
+Keeping the progression constant alone would still leave $UV$ too
+large. The cancellation in (2) allows the larger $V$ without paying
+for all the newly exposed large multipliers.
+
+The cancellation applies to the cutoff difference. The long
+bilinear sums still use Cauchy–Schwarz over the remaining blocks.
+One next question is whether the close multipliers in Section 3
+can be treated as a group using the phases along each progression
+before summing absolute values. That could reduce the harmonic loss
+in the denominator cutoff. The distant multipliers would need a
+matching estimate.
 
 The theorem concerns a mean square. A fixed exceptional gap, including
 two, can persist throughout these averages.

@@ -1,7 +1,7 @@
 import PowerRange.BandIsolation
 
 /-! The resonant case uses a q-dependent sliding length. The test for
-q ≤ G^13 has radius P/(qN), where G = 16 log N and P = √N/G^7. -/
+q ≤ G^13 has radius P/(qN), where G = c log N and P = √N/G^6. -/
 
 open Cslib.NumberTheory.VaughanIdentity
 open scoped ComplexConjugate ArithmeticFunction
@@ -74,20 +74,24 @@ private lemma small_class {q t a : ℕ} (ht : t ≤ N)
 
 def Prefixes (N : ℕ) (L G : ℝ) :=
   ∀ t ≤ N, ∀ q : ℕ, 0 < q → q ≤ radius L → ∀ a ∈ range q,
-    |deviation t q a| ≤ √(N:ℝ)*G^3
+    |deviation t q a| ≤ √(N:ℝ)*G^2
 
 theorem prefixes (hr : RootBound) :
-    ∀ᶠ N in atTop, Prefixes N ((log N)^2) (log N) := by
+    ∃ c : ℝ, 16 ≤ c ∧ ∀ᶠ N in atTop, Prefixes N ((log N)^2) (c*log N) := by
   obtain ⟨C,hC,hθ⟩ := hr.theta
-  filter_upwards [ready,log_large C,log_large 1] with N h hc hg
+  let c := max 16 C
+  have hc : 16 ≤ c := le_max_left _ _
+  have hc1 : 1 ≤ c := by linarith
+  refine ⟨c,hc,?_⟩
+  filter_upwards [ready,log_large 1] with N h hg
   have hl := zero_lt_one.trans_le hg
   intro t ht q hq hqr a _
   have h1 : (1:ℝ) ≤ N := by exact_mod_cast h.pos
   have hq' := ((Nat.cast_le.mpr hqr).trans (radius_le _)).trans (h.below (by decide))
-  have hs : √(N:ℝ)*log N + √(N:ℝ) ≤ √N*(log N)^3 := by
-    have hh := h.log_le.trans (pow_le_pow_right₀ hg (by decide : 2 ≤ 3))
+  have hs : √(N:ℝ)*log N + √(N:ℝ) ≤ √N*(c*log N)^2 := by
     rw [← mul_add_one]
-    exact mul_le_mul_of_nonneg_left hh (Real.sqrt_nonneg _)
+    exact mul_le_mul_of_nonneg_left (h.log_le.trans
+      (pow_le_pow_left₀ hl.le (le_mul_of_one_le_left hl.le hc1) 2)) (Real.sqrt_nonneg _)
   rw [deviation,rate_eq hq]
   split_ifs with ha
   · rw [← mul_div_assoc,mul_one]
@@ -102,8 +106,9 @@ theorem prefixes (hr : RootBound) :
       omega
     have hqn : q ≤ N := by exact_mod_cast hq'.trans (Real.sqrt_le_self_iff.mpr (.inr h1))
     refine (hθ N hg t q a ht' ht hq hqn ha).trans ?_
-    rw [mul_comm C,show (log N)^3 = log N * (log N)^2 by ring,← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc (by positivity)) (by positivity)
+    have hh : C ≤ c^2 := (le_max_right _ _ : C ≤ c).trans (le_self_pow₀ hc1 (by decide))
+    rw [mul_pow,mul_comm C,mul_assoc]
+    gcongr
   rw [mul_zero,sub_zero,abs_of_nonneg (progressionTheta_nonneg _ _ _)]
   exact (small_class ht hq hq' (.inr ha)).trans
     ((le_add_of_nonneg_right (Real.sqrt_nonneg _)).trans hs)
@@ -111,7 +116,8 @@ theorem prefixes (hr : RootBound) :
 -- The former uniform short-mean conclusion remains available.
 theorem short_mean (hr : RootBound) :
     ∀ᶠ N in atTop, ShortMean N (window N ((log N)^2)) ((log N)^2) := by
-  filter_upwards [ready,prefixes hr,log_large 1] with N h he hg
+  obtain ⟨c,hc,h⟩ := prefixes hr
+  filter_upwards [ready,h,log_large 1,log_large (c^2)] with N h he hg hg'
   let L := (log N)^2
   have hl := zero_lt_one.trans_le h.one
   apply mean_of_prefixes h.pos h.one
@@ -122,63 +128,85 @@ theorem short_mean (hr : RootBound) :
     exact le_trans (by ring_nf;exact le_rfl : _ ≤ 4*√N*L^22) h.lower
   refine le_trans ?_ hu
   unfold L
-  rw [← pow_mul]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hg (by decide)) (by positivity)
+  rw [← pow_mul,mul_pow]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  exact (mul_le_mul_of_nonneg_right hg' (sq_nonneg _)).trans
+    (by rw [← pow_succ'];exact pow_le_pow_right₀ hg (by decide))
 
 variable {G P : ℝ} {r : ℚ} {j : ℕ}
 
-def arcSize (N : ℕ) := √(N:ℝ)/(16*log N)^7
+def arcSize (c : ℝ) (N : ℕ) := √(N:ℝ)/(c*log N)^6
 
-lemma planned : ∀ᶠ N in atTop, Plan N ((log N)^2) (16*log N) (arcSize N) := by
-  filter_upwards [log_large (16^13), log_small 220 (16^220) (by positivity),
-    eventually_gt_atTop 0] with N hl hs hn
+private lemma slow_growth : ∀ᶠ G : ℝ in atTop, (log (G^13) + 1)^4 ≤ G := by
+  have ht := (isLittleO_log_rpow_rpow_atTop (4:ℕ) (by norm_num : (0:ℝ) < 1)).def
+    (by norm_num : (0:ℝ) < 1/14^4)
+  filter_upwards [ht,Real.tendsto_log_atTop.eventually_ge_atTop 1,
+    eventually_gt_atTop 0] with G h hg hp
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.rpow_natCast, Real.rpow_one,
+    abs_of_nonneg (by positivity),abs_of_nonneg hp.le] at h
+  rw [Real.log_pow,Nat.cast_ofNat]
+  refine le_trans (b:=(14*log G)^4) ?_ ?_
+  · exact pow_le_pow_left₀ (by linarith) (by linarith) 4
+  rw [mul_pow];linarith only [h]
+
+lemma planned {c : ℝ} (hc : 16 ≤ c) :
+    ∀ᶠ N in atTop, Plan N ((log N)^2) (c*log N) (arcSize c N) := by
+  have hc' : 0 < c := by linarith
+  have ht : Tendsto (fun n : ℕ => c*log n) atTop atTop :=
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop hc'
+  filter_upwards [log_large (c^13), log_large (4*c),log_large (10^10),
+    log_small 220 (c^220) (by positivity),ht.eventually slow_growth,
+    eventually_gt_atTop 0] with N hl hb hg hs hslow hn
   have hp : 0 < log N := by linarith
-  refine ⟨hn,by linarith,by linarith,by nlinarith,by nlinarith,by nlinarith,?_,?_,?_⟩
-  · have hh : (16:ℝ)^13 ≤ (log N)^19 := hl.trans (le_self_pow₀ (by linarith) (by decide))
+  have ha : 16*log N ≤ c*log N := by gcongr
+  have hu := pow_le_pow_left₀ (by positivity) ha 2
+  refine ⟨hn,by linarith,by linarith,?_,by nlinarith,by nlinarith,?_,hslow,?_,?_⟩
+  · nlinarith [mul_le_mul_of_nonneg_right hb hp.le]
+  · have hh : c^13 ≤ (log N)^19 := hl.trans (le_self_pow₀ (by linarith) (by decide))
     rw [mul_pow,← pow_mul]
     exact (mul_le_mul_of_nonneg_right hh (by positivity)).trans_eq (by ring)
   · rw [mul_pow];exact hs
   exact div_mul_cancel₀ _ (by positivity)
 
 /-- At denominator q the usable sliding interval grows in proportion to q. -/
-def span (N : ℕ) (G : ℝ) (q : ℕ) := ⌊(q:ℝ)*√N*G^7/32⌋₊
+def span (N : ℕ) (G : ℝ) (q : ℕ) := ⌊(q:ℝ)*√N*G^6/32⌋₊
 
 lemma span_bounds (a : Plan N L G P) (hq : (r.den:ℝ) ≤ G^13) :
     span N G r.den ≤ N ∧ 32*(P/r.den)*span N G r.den ≤ (N:ℝ) ∧
-    64*((r.den:ℝ)*√N*G^3)*L^2 ≤ span N G r.den := by
+    64*((r.den:ℝ)*√N*G^2)*L^2 ≤ span N G r.den := by
   have hg := a.g
   have hp := a.p
   have hd : (1:ℝ) ≤ r.den := by exact_mod_cast r.den_pos
   have hd' := zero_lt_one.trans_le hd
-  have hu : (span N G r.den:ℝ) ≤ r.den*√N*G^7/32 := Nat.floor_le (by positivity)
+  have hu : (span N G r.den:ℝ) ≤ r.den*√N*G^6/32 := Nat.floor_le (by positivity)
   have he := Real.mul_self_sqrt (Nat.cast_nonneg (α:=ℝ) N)
   refine ⟨?_,?_,?_⟩
-  · have hh : (r.den:ℝ)*G^7 ≤ √N :=
+  · have hh : (r.den:ℝ)*G^6 ≤ √N :=
       (mul_le_mul_of_nonneg_right hq (by positivity)).trans (by rw [← pow_add];exact a.power (by decide))
     apply Nat.cast_le (α:=ℝ) |>.mp
     refine hu.trans ((div_le_self (by positivity) (by norm_num)).trans ?_)
     linarith only [he,mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg (N:ℝ))]
   · refine (mul_le_mul_of_nonneg_left hu (by positivity)).trans_eq ?_
     calc
-      _ = (P*G^7)*√N := by field_simp
+      _ = (P*G^6)*√N := by field_simp
       _ = _ := by rw [a.height,he]
-  have h1 : 64 ≤ (r.den:ℝ)*√N*G^7 := by
+  have h1 : 64 ≤ (r.den:ℝ)*√N*G^6 := by
     refine le_trans (b:=G) (by linarith [a.big]) ?_
-    exact (le_self_pow₀ a.one (by decide : 7 ≠ 0)).trans
+    exact (le_self_pow₀ a.one (by decide : 6 ≠ 0)).trans
       (le_mul_of_one_le_left (by positivity) (one_le_mul_of_one_le_of_one_le hd a.n))
   have hh := pow_le_pow_left₀ (show 0 ≤ 256*L by have := a.l;positivity) a.slack 2
   unfold span
-  linarith only [Nat.lt_floor_add_one ((r.den:ℝ)*√N*G^7/32),h1,
-    mul_le_mul_of_nonneg_left hh (show 0 ≤ (r.den:ℝ)*√N*G^3 by positivity)]
+  linarith only [Nat.lt_floor_add_one ((r.den:ℝ)*√N*G^6/32),h1,
+    mul_le_mul_of_nonneg_left hh (show 0 ≤ (r.den:ℝ)*√N*G^2 by positivity)]
 
 lemma block_bound (a : Plan N L G P) (h : Prefixes N L G)
     (hr : r.den ≤ radius L) (t Y : ℕ) :
-    ‖Sliding.block (residual L) N Y r t‖ ≤ 4*((r.den:ℝ)*√N*G^3) := by
+    ‖Sliding.block (residual L) N Y r t‖ ≤ 4*((r.den:ℝ)*√N*G^2) := by
   have hg := a.g
   have hd : (1:ℝ) ≤ r.den := by exact_mod_cast r.den_pos
-  have ht : ‖twist N Y t r‖ ≤ 2*((r.den:ℝ)*√N*G^3) := by
+  have ht : ‖twist N Y t r‖ ≤ 2*((r.den:ℝ)*√N*G^2) := by
     refine (norm_sum_le _ _).trans ((sum_le_sum
-      (g:=fun _ => 2*(√(N:ℝ)*G^3)) ?_).trans_eq ?_)
+      (g:=fun _ => 2*(√(N:ℝ)*G^2)) ?_).trans_eq ?_)
     · intro u hu
       rw [norm_mul,phase_norm,mul_one,Complex.norm_real,Real.norm_eq_abs,changeIn,two_mul]
       exact (abs_sub _ _).trans (add_le_add (h _ (min_le_left _ _) _ r.den_pos hr u hu)
@@ -187,8 +215,8 @@ lemma block_bound (a : Plan N L G P) (h : Prefixes N L G)
   have hv : L^48 ≤ √N := by
     refine (pow_le_pow_left₀ (zero_le_one.trans a.l) a.upper 48).trans ?_
     rw [← pow_mul];exact a.power (by decide)
-  have hu : 4 ≤ (r.den:ℝ)*G^3 := by
-    have hh : 4 ≤ G^3 := le_trans (by linarith [a.big] : 4 ≤ G) (le_self_pow₀ a.one (by decide))
+  have hu : 4 ≤ (r.den:ℝ)*G^2 := by
+    have hh : 4 ≤ G^2 := le_trans (by linarith [a.big] : 4 ≤ G) (le_self_pow₀ a.one (by decide))
     exact hh.trans (le_mul_of_one_le_left (by positivity) hd)
   refine (norm_le_norm_sub_add _ (twist N Y t r)).trans ?_
   linarith only [block_error hr N Y t,ht,hv,mul_le_mul_of_nonneg_right hu (Real.sqrt_nonneg (N:ℝ))]
@@ -233,7 +261,7 @@ theorem resonant (a : Plan N L G P) (h : Prefixes N L G)
   have he (t : ℕ) : ‖Sliding.block (residual L) N Y r t‖^2 ≤ ((Y:ℝ)/(16*L^2))^2 := by
     refine pow_le_pow_left₀ (norm_nonneg _) ((block_bound a h hq' t Y).trans ?_) _
     rw [le_div_iff₀ (by positivity)]
-    exact le_trans (by ring_nf;exact le_rfl : _ ≤ 64*((r.den:ℝ)*√N*G^3)*L^2) hY
+    exact le_trans (by ring_nf;exact le_rfl : _ ≤ 64*((r.den:ℝ)*√N*G^2)*L^2) hY
   have hs := sum_le_sum (s:=range (2*(N+1))) (fun t _ => he t)
   rw [sum_const,card_range,nsmul_eq_mul] at hs
   have hc' : ((2*(N+1):ℕ):ℝ) ≤ 4*N := by exact_mod_cast (show 2*(N+1) ≤ 4*N by omega)
@@ -243,23 +271,28 @@ theorem resonant (a : Plan N L G P) (h : Prefixes N L G)
   field_simp
   ring
 
-theorem bands (a : Plan N L G P) (hj : 0 < J) (hw : 8*(J:ℝ)*G^20 ≤ √N)
+theorem bands (a : Plan N L G P) (hj : 0 < J) (hw : 8*(J:ℝ)*G^19 ≤ √N)
     (h : Prefixes N L G) (j : ℕ) :
     localEnergy (N+1) N J j (residual L) ≤ (N:ℝ)^2/(4*L^4) := by
   have hg := a.g
   have hw' : G^13*J ≤ P := by
-    apply (mul_le_mul_iff_left₀ (show 0 < G^7 by positivity)).mp
+    apply (mul_le_mul_iff_left₀ (show 0 < G^6 by positivity)).mp
     rw [a.height]
     linarith only [hw,Real.sqrt_nonneg (N:ℝ)]
   by_cases he : ∃ r, hits N J j G P r
   · obtain ⟨r,hr⟩ := he
     exact resonant a h hw' hr
   have hu : G^64 ≤ P := by
-    apply (mul_le_mul_iff_left₀ (show 0 < G^7 by positivity)).mp
+    apply (mul_le_mul_iff_left₀ (show 0 < G^6 by positivity)).mp
     rw [a.height,← pow_add];exact a.power (by decide)
   exact far_energy a ⟨a.pos,hj,a.big,a.logs,hu,hw',hw,a.top,not_exists.mp he⟩
 
 end RootBands
+
+def blockThreshold (c : ℝ) (x : ℕ) : ℝ := √((2*x:ℕ):ℝ) * (c*log (2*x:ℕ))^19
+
+def iteratedThreshold (x : ℕ) : ℝ :=
+  √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^19 * log (log (2*x:ℕ))
 
 def sharpThreshold (x : ℕ) : ℝ := √((2*x:ℕ):ℝ) * (16*log (2*x:ℕ))^20
 
@@ -270,11 +303,11 @@ set_option linter.unusedSectionVars false
 variable [Fact RootBound]
 variable {x H : ℕ}
 
-lemma width_le (hx : 2 ≤ x) (h : Plan (2*x) (scale 2 x) (16*log (2*x:ℕ)) (arcSize (2*x)))
-    (hh : sharpThreshold x ≤ H) :
-    8*(width x H:ℝ)*(16*log (2*x:ℕ))^20 ≤ √((2*x:ℕ):ℝ) := by
+lemma width_le {c : ℝ} (hx : 2 ≤ x) (h : Plan (2*x) (scale 2 x) (c*log (2*x:ℕ)) (arcSize c (2*x)))
+    (hh : blockThreshold c x ≤ H) :
+    8*(width x H:ℝ)*(c*log (2*x:ℕ))^19 ≤ √((2*x:ℕ):ℝ) := by
   let N := 2*x
-  let G := 16*log N
+  let G := c*log N
   let W := (↑(width x H - 1:ℕ):ℝ)
   have hn : (0:ℝ) < N := by
     unfold N
@@ -289,49 +322,72 @@ lemma width_le (hx : 2 ≤ x) (h : Plan (2*x) (scale 2 x) (16*log (2*x:ℕ)) (ar
     unfold W;exact_mod_cast width_ok x H
   have hw' : 0 ≤ W := by unfold W;positivity
   have ht := (mul_le_mul_of_nonneg_left hh (show 0 ≤ 16*W by positivity)).trans (hw.trans hM)
-  change 16*W*(√(N:ℝ)*G^20) ≤ _ at ht
-  have hb : 16*W*G^20 ≤ 5/4*√N := by
+  change 16*W*(√(N:ℝ)*G^19) ≤ _ at ht
+  have hb : 16*W*G^19 ≤ 5/4*√N := by
     apply (mul_le_mul_iff_left₀ (Real.sqrt_pos.mpr hn)).mp
     rw [mul_assoc (5/4:ℝ),Real.mul_self_sqrt hn.le]
     linarith only [ht]
   have hg : 10^10 ≤ G := h.big
-  have ha : 64*G^20 ≤ √N := by
-    refine le_trans ?_ (h.power (k:=21) (by decide))
-    change 64*G^20 ≤ G^21
-    rw [pow_succ' G 20]
+  have ha : 64*G^19 ≤ √N := by
+    refine le_trans ?_ (h.power (k:=20) (by decide))
+    change 64*G^19 ≤ G^20
+    rw [pow_succ' G 19]
     have : 0 < G := by linarith
     gcongr;linarith
   have h1 : (width x H:ℝ) = W + 1 := by
     unfold W
     rw [Nat.cast_sub (show 1 ≤ width x H from Nat.succ_pos _),Nat.cast_one,sub_add_cancel]
   rw [h1]
-  change 8*(W+1)*G^20 ≤ √N
+  change 8*(W+1)*G^19 ≤ √N
   linarith only [hb,ha,Real.sqrt_nonneg (N:ℝ)]
 
-lemma sharp_start (hr : RootBound) :
-    ∀ᶠ x in atTop, ∀ H : ℕ, sharpThreshold x ≤ H → shortStart x ≤ H := by
-  filter_upwards [double_limit.eventually planned,double_limit.eventually (prefixes hr),
+lemma block_start (hr : RootBound) :
+    ∃ c : ℝ, 16 ≤ c ∧ ∀ᶠ x in atTop, ∀ H : ℕ, blockThreshold c x ≤ H → shortStart x ≤ H := by
+  obtain ⟨c,hc,hpre⟩ := prefixes hr
+  refine ⟨c,hc,?_⟩
+  filter_upwards [double_limit.eventually (planned hc),double_limit.eventually hpre,
     eventually_ge_atTop 2] with x h hm hx
   intro H hh
-  have hg : 0 < log (2*x:ℕ) := by linarith [h.big]
+  have hg : 0 < c*log (2*x:ℕ) := h.g
   have hx' : 0 < x := by omega
   have hp : 0 < H := by
-    have he : 0 < sharpThreshold x := by unfold sharpThreshold;positivity
+    have he : 0 < blockThreshold c x := by unfold blockThreshold;positivity
     exact_mod_cast he.trans_le hh
   have he : width x H ≤ x := by
     rw [width,← Nat.lt_iff_add_one_le,Nat.div_lt_iff_lt_mul (by positivity)]
     have := Nat.mul_le_mul_left x (show 16 ≤ 16*H by omega)
     omega
-  have hm' : Prefixes (2*x) (scale 2 x) (16*log (2*x:ℕ)) := by
-    intro t ht q hq hu b hb
-    exact (hm t ht q hq hu b hb).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ hg.le (by linarith) 3) (by positivity))
   apply start_of_quiet hp (Nat.succ_pos _) he _ le_rfl
   intro j _
-  refine (bands h (Nat.succ_pos _) (width_le hx h hh) hm' j).trans_eq ?_
+  refine (bands h (Nat.succ_pos _) (width_le hx h hh) hm j).trans_eq ?_
   unfold scale
   push_cast
   ring
+
+lemma block_le_iterated (c : ℝ) : ∀ᶠ x : ℕ in atTop, blockThreshold c x ≤ iteratedThreshold x := by
+  have ht : Tendsto (fun n : ℕ => log (log n)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  filter_upwards [double_limit.eventually (ht.eventually_ge_atTop (c^19))] with x hx
+  have hg := Real.log_natCast_nonneg (2*x)
+  unfold blockThreshold iteratedThreshold
+  rw [mul_pow,mul_comm (c^19),← mul_assoc]
+  exact mul_le_mul_of_nonneg_left hx (by positivity)
+
+lemma iterated_le_sharp : ∀ᶠ x in atTop, iteratedThreshold x ≤ sharpThreshold x := by
+  filter_upwards [double_limit.eventually (log_large 1)] with x hx
+  have hg := zero_lt_one.trans_le hx
+  unfold iteratedThreshold sharpThreshold
+  rw [mul_assoc, mul_pow]
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (Real.log_le_self hg.le) (by positivity)) (by positivity)).trans ?_
+  rw [← pow_succ]
+  exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (by positivity) (by norm_num)) (by positivity)
+
+lemma sharp_start (hr : RootBound) :
+    ∀ᶠ x in atTop, ∀ H : ℕ, sharpThreshold x ≤ H → shortStart x ≤ H := by
+  obtain ⟨c,_,hb⟩ := block_start hr
+  filter_upwards [hb,block_le_iterated c,iterated_le_sharp] with x hs ht hu
+  exact fun H hh => hs H (ht.trans (hu.trans hh))
 
 lemma sharp_le_log21 : ∀ᶠ x in atTop,
     sharpThreshold x ≤ √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^21 := by

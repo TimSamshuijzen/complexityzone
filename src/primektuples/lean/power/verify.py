@@ -70,6 +70,18 @@ def replay(exporter, nanoda, module, target, show):
             raise SystemExit(f"Missing theorem in external checker output {target}")
 
 
+def replay_blocks(exporter, nanoda):
+    replay(exporter, nanoda, "PowerRange.RootTransfer", "TupleTransfer.MeanSquare.root_conclusions",
+           ["TupleTransfer.MeanSquare.sharp_conclusions", "TupleTransfer.MeanSquare.RootBound",
+            "TupleTransfer.MeanSquare.SharpConclusions", "TupleTransfer.MeanSquare.sharpThreshold",
+            "TupleTransfer.MeanSquare.log21_conclusions", "TupleTransfer.MeanSquare.RootBands.Complement.moment",
+            "TupleTransfer.MeanSquare.RootBands.crowd", "TupleTransfer.MeanSquare.block_conclusions",
+            "TupleTransfer.MeanSquare.blockThreshold", "TupleTransfer.MeanSquare.iteratedThreshold",
+            "TupleTransfer.MeanSquare.RootBands.signed_blocks", "TupleTransfer.MeanSquare.RootBands.Switch.transfer"])
+    replay(exporter, nanoda, "PowerRange.BandSwitch", "TupleTransfer.MeanSquare.RootBands.Switch.strict_cancel",
+           ["TupleTransfer.MeanSquare.RootBands.Switch.cancel"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="pinned grh-port-oleans.tar.zst")
@@ -88,11 +100,7 @@ def main():
     if binaries:
         replay(*binaries, "PowerRange.Transfer", "TupleTransfer.MeanSquare.conclusions_of_online",
                ["TupleTransfer.MeanSquare.OnLine"])
-        replay(*binaries, "PowerRange.RootTransfer", "TupleTransfer.MeanSquare.root_conclusions",
-               ["TupleTransfer.MeanSquare.sharp_conclusions", "TupleTransfer.MeanSquare.RootBound",
-                "TupleTransfer.MeanSquare.SharpConclusions", "TupleTransfer.MeanSquare.sharpThreshold",
-                "TupleTransfer.MeanSquare.log21_conclusions", "TupleTransfer.MeanSquare.RootBands.Complement.moment",
-                "TupleTransfer.MeanSquare.RootBands.crowd"])
+        replay_blocks(*binaries)
         replay(*binaries, "GRHPort", "LFunction_eq_zero_re", ["DirichletLZerosOnLine"])
 
 

@@ -89,18 +89,18 @@ theorem dual (s : Finset ι) (t : Finset ℕ) (v : ι → ℕ → ℂ)
       exact (cauchy t b (fun k => ∑ x ∈ s, w x * v x k)).trans
         ((mul_le_mul_of_nonneg_left hu (by positivity)).trans_eq (by unfold E;ring))
 
-variable {N J j R D : ℕ} {K G P : ℝ}
+variable {N J j R D : ℕ} {K G P Z : ℝ}
 
 def inner (N j V : ℕ) (b : ℕ → ℝ) (x : ℕ × ℕ) :=
   ∑ k ∈ Ioc V (N/x.1), b k • phase (freq (N+1) (j+x.2)) (x.1*k)
 
 lemma inner_bound (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
+    (hz : 1 ≤ Z) (hz' : Z ≤ G^13) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) (hd : (D:ℝ) ≤ 2*K) (hc : ∀ n ∈ S, N/n ≤ D)
     (V : ℕ) (b : ℕ → ℝ) :
     ∑ x ∈ S ×ˢ range J, ‖inner N j V b x‖^2 ≤
-      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N/G^12) := by
+      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N*G/Z) := by
   let v (x : ℕ × ℕ) (k : ℕ) :=
     if k ∈ Ioc V (N/x.1) then phase (point N j x) k else (0:ℂ)
   let A (x y : ℕ × ℕ) := minInvDist (2*K) (point N j x - point N j y)
@@ -137,7 +137,8 @@ lemma inner_bound (h : Far N J j G P) {S : Finset ℕ}
   have hsym (x y) : A x y = A y x := by unfold A;rw [← minInvDist_neg,neg_sub]
   rw [sum_congr rfl (fun x hx => congrArg (fun z : ℂ => ‖z‖^2) (he x hx))]
   have := h.positive
-  have hh := dual _ _ _ _ _ hsym ha (fun _ hx => rows h hr hu hs hk hx)
+  have hz0 := zero_lt_one.trans_le hz
+  have hh := dual _ _ _ _ _ hsym ha (fun _ hx => rows h hz hz' hr hu hs hk hx)
     (fun k => (b k : ℂ)) (by positivity)
   simpa only [Complex.norm_real,Real.norm_eq_abs,sq_abs] using hh
 
@@ -148,13 +149,14 @@ def Moment (N : ℕ) (G : ℝ) (b : ℕ → ℝ) :=
   ∀ D ≤ N, (∑ k ∈ Ioc 0 D, b k ^ 2) ≤ D*G
 
 theorem block (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
+    (hz : 1 ≤ Z) (hz' : Z ≤ G^13) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hab : A*B ≤ 128*G^2) (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
-    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ 819200*(N:ℝ)^2/G^10 := by
+    (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
+    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ (A*B) * (6400*(N:ℝ)^2*G/Z) := by
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
   have hl := h.positive
+  have hz0 := zero_lt_one.trans_le hz
   have hr' : (0:ℝ) < R := lt_of_lt_of_le (by positivity) hr
   let K := (N:ℝ)/R
   let D := min N ⌊2*K⌋₊
@@ -167,7 +169,7 @@ theorem block (h : Far N J j G P) {S : Finset ℕ}
     refine le_min (Nat.div_le_self _ _) (Nat.le_floor (Nat.cast_div_le.trans ?_))
     rw [div_le_iff₀ hp,← hk]
     linarith only [mul_le_mul_of_nonneg_left (show (R:ℝ) ≤ 2*n by exact_mod_cast ht.2) hk'.le]
-  have hv := inner_bound h hr hu hs hk hd hc V b
+  have hv := inner_bound h hz hz' hr hu hs hk hd hc V b
   rw [sum_product,sum_comm] at hv
   have hu' : ∑ m ∈ S, ‖(a m : ℂ)‖^2 ≤ R*A := by
     simpa only [Complex.norm_real,Real.norm_eq_abs,sq_abs] using ha
@@ -180,10 +182,7 @@ theorem block (h : Far N J j G P) {S : Finset ℕ}
   have hh := (hb D (min_le_left _ _)).trans (mul_le_mul_of_nonneg_right hd (by positivity))
   refine (mul_le_mul_of_nonneg_left (hv.trans (mul_le_mul_of_nonneg_right hh
     (by positivity))) (by positivity)).trans ?_
-  calc
-    _ = (A*B) * (6400*(N:ℝ)^2/G^12) := by rw [← hk];ring
-    _ ≤ 128*G^2 * (6400*(N:ℝ)^2/G^12) := by gcongr
-    _ = _ := by field_simp;ring
+  exact le_of_eq (by rw [← hk];ring)
 
 end RootBands
 end TupleTransfer.MeanSquare

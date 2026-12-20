@@ -25,8 +25,9 @@ structure Plan (N : ℕ) (L G P : ℝ) : Prop where
   upper : L ≤ G^2
   slack : 256*L ≤ G^2
   contains : G^13 ≤ L^16
+  slow : (log (G^13) + 1)^4 ≤ G
   growth : G^220 ≤ √N
-  height : P*G^7 = √N
+  height : P*G^6 = √N
 
 lemma Plan.one (a : Plan N L G P) : 1 ≤ G := by linarith [a.big]
 lemma Plan.g (a : Plan N L G P) : 0 < G := zero_lt_one.trans_le a.one
@@ -35,7 +36,7 @@ lemma Plan.n (a : Plan N L G P) : 1 ≤ √(N:ℝ) :=
   Real.one_le_sqrt.mpr (by exact_mod_cast a.pos)
 lemma Plan.p (a : Plan N L G P) : 0 < P := by
   have := a.g
-  exact (mul_pos_iff_of_pos_right (show 0 < G^7 by positivity)).mp
+  exact (mul_pos_iff_of_pos_right (show 0 < G^6 by positivity)).mp
     (by rw [a.height];linarith [a.n])
 lemma Plan.small (a : Plan N L G P) : P ≤ √N :=
   (le_mul_of_one_le_right a.p.le (one_le_pow₀ a.one)).trans_eq a.height
@@ -66,11 +67,11 @@ private lemma peak_close (a : Plan N L G P) (hs : s ∈ family (radius L))
   have he := (mul_le_mul_of_nonneg_right hx (norm_nonneg (ft (term s) N α))).trans
     (period_ft (term_per s) (mem_family.mp hs).1.bound N α)
   have he' := (mul_lt_mul_of_pos_left hb (show 0 < 2*(P/N) by positivity)).trans_le he
-  have ht : 2*(P/N)*(√(N:ℝ)*G^70) = 2*G^63 := by
+  have ht : 2*(P/N)*(√(N:ℝ)*G^70) = 2*G^64 := by
     calc
-      _ = 2*((P*G^7)*√N/N)*G^63 := by ring
+      _ = 2*((P*G^6)*√N/N)*G^64 := by ring
       _ = _ := by rw [a.height,Real.mul_self_sqrt (by positivity),div_self (by positivity)];ring
-  linarith only [he',ht,a.modulus hs,pow_le_pow_right₀ a.one (by decide : 32 ≤ 63)]
+  linarith only [he',ht,a.modulus hs,pow_le_pow_right₀ a.one (by decide : 32 ≤ 64)]
 
 private lemma subset_of_peaks (a : Plan N L G P) (h : Far N J j G P)
     (hs : s ∈ family (radius L)) (ht : t ∈ family (radius L))
@@ -256,7 +257,7 @@ theorem far_energy (a : Plan N L G P) (h : Far N J j G P) :
     field_simp
     nlinarith only [hh]
   have hb' : Energy J (fun i => -B i) ≤ 8*(N:ℝ)^2/G^8 := by simpa [Energy] using hb
-  have hh : Energy J f ≤ 10^8*(N:ℝ)^2/G^8 := mangoldt h
+  have hh : Energy J f ≤ 10^8*(N:ℝ)^2/G^8 := mangoldt h a.slow
   refine Eq.trans_le ?_ ((combine (combine hd hh) hb').trans ?_)
   · change Energy J (fun i => ft (residual L) N (α i)) = _
     exact congrArg (Energy J) (funext fun i => by dsimp [d];abel)

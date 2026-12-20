@@ -1,31 +1,43 @@
 # Prime-pair averages down to a square root times a logarithmic factor
 
 [PowerRange.lean](PowerRange.lean) assembles the proof on Lean 4.33.1.
-In the namespace `TupleTransfer.MeanSquare`, `sharp_range` has type
-[SharpConclusions](PowerRange/RootTransfer.lean). For sufficiently large
-$x$ the new cutoff is
+Put $N=2x$. In the namespace `TupleTransfer.MeanSquare`, `block_range`
+gives a constant $c\ge16$ and all the
+[range conclusions](PowerRange/RootTransfer.lean) for the cutoff
 
 $$
- H_*(x)=\sqrt{2x}(16\log(2x))^{20}.
+ H_c(x)=\sqrt N(c\log N)^{19}.
 $$
 
-* `real_band_log20` proves `RealBandBound x H` for every $H\ge H_*(x)$.
+The proof passes through a bound for the signed cross terms between
+dyadic blocks in Vaughan's identity. It takes $c$ from the existing
+progression estimate, so there is no numerical value for $c$ here.
+For a cutoff with no unspecified constant use
+
+$$
+ H_*(x)=\sqrt N\log^{19}N\log\log N.
+$$
+
+Eventually $H_c(x)\le H_*(x)$, and $H_*(x)/(\sqrt N\log^{20}N)$
+tends to zero.
+
+* `real_band_log19` gives `RealBandBound x H` eventually for every
+  $H\ge H_c(x)$ for some fixed $c\ge16$. `real_band_iterated` gives
+  the explicit version for $H\ge H_*(x)$.
   `real_band_above_half` gives the same estimate eventually for every
   $H\ge x^{1/2+\varepsilon}$, for each fixed $\varepsilon>0$.
-* `sharp_range.mean_square` gives the Hardy–Littlewood mean-square limit
+* `iterated_range.mean_square` gives the Hardy–Littlewood mean-square limit
   for any $H(x)$ eventually satisfying $H_*(x)\le H(x)\le x$.
   The average is over $1\le h\le H(x)$ with the original
   `BitstringSieve.tupleCount` and `BitstringSieve.singularSeries`.
-* `sharp_range.relative` bounds the mean square of the **relative** error
+* `iterated_range.relative` bounds the mean square of the **relative** error
   over positive even gaps by $C(\log\log x/\log x)^2$ uniformly in that range.
-* `log21_range` and `real_band_log21` give the same conclusions with
-  the simpler cutoff $\sqrt{2x}\log^{21}(2x)$ for sufficiently large $x$.
 
-The [proof notes](ROOT_BANDS.md) explain the reduction from exponent
-26 to 20 with an explicit constant. The new threshold divided by the
-old one is $16^{20}/\log^6(2x)$, so the improvement is asymptotic.
-The earlier `real_band_log26`, `root_range` and `real_band_sqrt` follow
-as corollaries. A prescribed gap such as two can remain exceptional.
+The [proof notes](ROOT_BANDS.md#6-signed-cancellation-between-dyadic-blocks)
+explain which cross terms cancel. The earlier `sharp_range` and
+`real_band_log20` still use the exponent 20. They and the older ranges
+follow from the new result. A prescribed gap such as two can remain
+exceptional.
 
 The earlier `power_range` theorem of type [Conclusions](PowerRange/Transfer.lean)
 is still available.
@@ -47,10 +59,10 @@ statement, which Lean calls `OnLine`. It does not prove the statement.
 ## How the proofs fit
 
 The [new transfer](PowerRange/RootTransfer.lean) starts from
-`power_range.progression`. Put $N=2x$ and $G=16\log N$.
+`power_range.progression`. Put $N=2x$ and $G=c\log N$.
 Near a reduced rational with denominator $q\le G^{13}$,
 [BandScale](PowerRange/BandScale.lean) bounds the twisted block
-directly at length $\lfloor q\sqrt N G^7/32\rfloor$.
+directly at length $\lfloor q\sqrt N G^6/32\rfloor$.
 On the other bands [BandRows](PowerRange/BandRows.lean) applies a
 [direct count](PowerRange/Crowding.lean) to the closest multipliers
 and a reciprocal-distance estimate to the rest.
@@ -60,8 +72,11 @@ least prime factor. The resulting Type II coefficient has second
 moment at most $16D(1+\log D)$ up to $D$, uniformly in the positive
 cutoff. [BandDual](PowerRange/BandDual.lean) and
 [BandVaughan](PowerRange/BandVaughan.lean) use this and separate
-bounds for the two Type I coefficients. The cutoffs keep each
-multiplier at most $G^7\sqrt N$.
+bounds for the two Type I coefficients. [BandSwitch](PowerRange/BandSwitch.lean)
+combines the initial segment with the change in the linear Type I
+term as its cutoff moves from $\lfloor G^{13}\rfloor$ to
+$\lfloor G^{12}\rfloor$. This keeps the multipliers in the long
+bilinear sums at most $G^6\sqrt N$.
 [BandIsolation](PowerRange/BandIsolation.lean) strengthens the variance
 estimate for the one possible exceptional periodic term.
 
@@ -90,12 +105,10 @@ This package builds the shared argument again on the GRH port's
 Lean 4.33.1 pin. [prepare.py](prepare.py) generates `MeanSquare/` from
 the shared sources. It replaces the use of Chen's distribution theorem
 by [root_prefix](AP/Prefix.lean), passing the new input through the
-proof as `Fact RootBound`. The instance is constructed locally in
-`conclusions_of_online`, `sharp_conclusions`, `log21_conclusions` and
-`root_conclusions`. The compatibility proof of `real_band_log26`
-uses the same instance locally. Their result types are formed outside
-the scope of the instance. All steps from L-functions to prime pairs
-are checked in the same Lean environment.
+proof as `Fact RootBound`. The final assembly supplies that estimate
+from `power_range.progression`. Its use as a local instance leaves
+no implicit progression hypothesis in `block_range` or `iterated_range`.
+Lean checks every step from L-functions to prime pairs in the same environment.
 
 ## Reproduce
 
@@ -120,12 +133,38 @@ python3 verify.py --archive /path/to/grh-port-oleans.tar.zst
 
 Append `--replay /path/to/lean4export /path/to/nanoda_bin` to either
 command for independent checks of `conclusions_of_online`,
-`root_conclusions` (including `sharp_conclusions` and `log21_conclusions`) and
+`root_conclusions` (including `block_conclusions` and `signed_blocks`),
+`RootBands.Switch.strict_cancel` and
 `LFunction_eq_zero_re` separately. The final
 applications and projections are checked by Lean. The GRH export is
 large and can require substantially more memory than the ordinary build.
 
 ## Verification record
+
+### Signed dyadic blocks and exponent 19
+
+The Lean 4.33.1 build using `python3 -B verify.py --archive cache.tar.zst`
+completed 3,968 Lake jobs. The final assembly and axiom checks passed
+for `block_range`, `real_band_log19`, `iterated_range`,
+`real_band_iterated`, `RootBands.Switch.strict_cancel` and the earlier
+results. Lean reported only `propext`, `Classical.choice` and
+`Quot.sound`. This run reused the pinned GRH compiled release and the
+previous independent checks of the GRH and progression proofs below.
+The staging copy matched the project sources apart from line endings
+and an extra blank line at the end of `AP/Prefix.lean`.
+
+On 20 December 2026 lean4export and Nanoda independently checked
+**46,733 declarations with no errors** for `root_conclusions`.
+The output included `block_conclusions`, the definitions of
+`blockThreshold` and `iteratedThreshold`, the signed estimate
+`RootBands.signed_blocks` and the identity `RootBands.Switch.transfer`.
+The threshold constant is quantified inside the conclusion.
+The transfer has the single premise `RootBound`.
+
+A separate replay of `RootBands.Switch.strict_cancel`, including
+`RootBands.Switch.cancel`, checked **19,662 declarations with no errors**.
+These two theorems have no progression hypothesis. The declaration
+counts overlap in their dependencies.
 
 ### Short complementary divisors and the exponent 20
 

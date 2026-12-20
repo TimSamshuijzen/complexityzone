@@ -28,16 +28,19 @@ structure RangeConclusions (threshold : ℕ → ℝ) : Prop where
 abbrev SharpConclusions := RangeConclusions sharpThreshold
 abbrev RootConclusions := RangeConclusions rootThreshold
 
-theorem sharp_conclusions (hr : RootBound) : SharpConclusions := by
+theorem block_conclusions (hr : RootBound) :
+    ∃ c : ℝ, 16 ≤ c ∧ RangeConclusions (blockThreshold c) := by
   let _ : Fact RootBound := ⟨hr⟩
-  have hs := RootBands.sharp_start hr
-  have hb : ∀ᶠ x in atTop, ∀ H : ℕ, sharpThreshold x ≤ H → RealBandBound x H := by
+  obtain ⟨c,hc,hs⟩ := RootBands.block_start hr
+  refine ⟨c,hc,?_⟩
+  have hb : ∀ᶠ x in atTop, ∀ H : ℕ, blockThreshold c x ≤ H → RealBandBound x H := by
     filter_upwards [hs,real_band_adaptive] with x hx hf
     exact fun H hh => hf H (hx H hh)
   refine ⟨RootBands.short_mean hr,hs,hb,?_,?_,?_⟩
   · intro ε he
-    filter_upwards [hb,RootBands.sharp_le_root,RootBands.threshold_le_power he] with x hx h1 ht
-    exact fun H hh => hx H (h1.trans (ht.trans hh))
+    filter_upwards [hb,RootBands.block_le_iterated c,RootBands.iterated_le_sharp,
+      RootBands.sharp_le_root,RootBands.threshold_le_power he] with x hx h0 h1 h2 ht
+    exact fun H hh => hx H (h0.trans (h1.trans (h2.trans (ht.trans hh))))
   · intro H hH
     apply mean_square_adaptive
     filter_upwards [hs,hH] with x hx ht
@@ -65,6 +68,15 @@ theorem RangeConclusions.mono {f g : ℕ → ℝ} (h : RangeConclusions f)
   filter_upwards [ht,hc] with x hx hv
   exact fun H hh => hv H (hx.trans hh)
 
+theorem iterated_conclusions (hr : RootBound) : RangeConclusions iteratedThreshold := by
+  let _ : Fact RootBound := ⟨hr⟩
+  obtain ⟨c,_,hb⟩ := block_conclusions hr
+  exact hb.mono (RootBands.block_le_iterated c)
+
+theorem sharp_conclusions (hr : RootBound) : SharpConclusions := by
+  let _ : Fact RootBound := ⟨hr⟩
+  exact (iterated_conclusions hr).mono RootBands.iterated_le_sharp
+
 theorem log21_conclusions (hr : RootBound) :
     RangeConclusions (fun x => √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^21) := by
   let _ : Fact RootBound := ⟨hr⟩
@@ -79,6 +91,9 @@ theorem root_conclusions (hr : RootBound) : RootConclusions := by
 
 end TupleTransfer.MeanSquare
 
+#print axioms TupleTransfer.MeanSquare.block_conclusions
+#print axioms TupleTransfer.MeanSquare.RootBands.Switch.cancel
+#print axioms TupleTransfer.MeanSquare.RootBands.signed_blocks
 #print axioms TupleTransfer.MeanSquare.sharp_conclusions
 
 #print axioms TupleTransfer.MeanSquare.root_conclusions
