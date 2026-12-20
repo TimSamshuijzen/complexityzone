@@ -31,9 +31,13 @@ def prepare():
             visit(dep)
         if name == "MeanSquare.Distribution":
             source = use_prefix(source)
-        if name == "MeanSquare.Distribution" or uses_prefix.intersection(deps):
+        # Spacing and the initial Fourier lemmas are purely finite. Keep
+        # their statements usable without a progression estimate.
+        if name != "MeanSquare.Spacing" and (
+                name == "MeanSquare.Distribution" or uses_prefix.intersection(deps)):
             uses_prefix.add(name)
-            marker = "namespace TupleTransfer.MeanSquare\n"
+            marker = ("def err (N n : ℕ) := residual (log N) n\n"
+                      if name == "MeanSquare.Fourier" else "namespace TupleTransfer.MeanSquare\n")
             assert source.count(marker) == 1, name
             source = source.replace(marker, marker +
                 "\nset_option linter.unusedSectionVars false\n"

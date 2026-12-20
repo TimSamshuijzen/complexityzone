@@ -66,11 +66,13 @@ The project proves the implication and imports the Dirichlet GRH
 theorem from an external Lean proof.
 With it the [local large sieve](power/ROOT_BANDS.md) gives the
 mean-square limit and relative rate throughout
-$\sqrt{2x}(c\log(2x))^{19}\le H\le x$ for a fixed $c\ge16$.
+$\sqrt{2x}(c\log(2x))^{18}\le H\le x$ for a fixed $c\ge64$.
+The [phase estimate](power/ROOT_BANDS.md#3-away-from-the-small-denominators)
+keeps nearby frequencies together and restores the exact cutoff $N/m$.
 The [signed dyadic identity](power/PowerRange/BandSwitch.lean)
 cancels the small cofactors before applying the
 [Type II moment](power/PowerRange/Complement.lean) to the remainder.
-An explicit sufficient cutoff is $\sqrt{2x}\log^{19}(2x)\log\log(2x)$.
+An explicit sufficient cutoff is $\sqrt{2x}\log^{18}(2x)\log\log(2x)$.
 For every fixed $\varepsilon>0$ this eventually includes all
 $x^{1/2+\varepsilon}\le H\le x$.
 

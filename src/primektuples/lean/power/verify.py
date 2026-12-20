@@ -77,6 +77,9 @@ def replay_blocks(exporter, nanoda):
             "TupleTransfer.MeanSquare.log21_conclusions", "TupleTransfer.MeanSquare.RootBands.Complement.moment",
             "TupleTransfer.MeanSquare.RootBands.crowd", "TupleTransfer.MeanSquare.block_conclusions",
             "TupleTransfer.MeanSquare.blockThreshold", "TupleTransfer.MeanSquare.iteratedThreshold",
+            "TupleTransfer.MeanSquare.log19_conclusions", "TupleTransfer.MeanSquare.RootBands.rectangle",
+            "TupleTransfer.MeanSquare.RootBands.progression", "TupleTransfer.MeanSquare.RootBands.BlockData.sharp",
+            "TupleTransfer.MeanSquare.RootBands.inner_bound", "TupleTransfer.MeanSquare.RootBands.mangoldt",
             "TupleTransfer.MeanSquare.RootBands.signed_blocks", "TupleTransfer.MeanSquare.RootBands.Switch.transfer"])
     replay(exporter, nanoda, "PowerRange.BandSwitch", "TupleTransfer.MeanSquare.RootBands.Switch.strict_cancel",
            ["TupleTransfer.MeanSquare.RootBands.Switch.cancel"])

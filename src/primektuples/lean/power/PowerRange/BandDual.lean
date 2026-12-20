@@ -1,7 +1,6 @@
-import PowerRange.BandRows
+import PowerRange.PhaseEndpoints
 
-/-! A finite large sieve with a different upper summation limit in
-each row. Intersections of the supports are still intervals. -/
+/-! Duality for the sharply truncated progressions. -/
 
 open Cslib.NumberTheory.VaughanIdentity
 open scoped ComplexConjugate ArithmeticFunction
@@ -10,56 +9,13 @@ noncomputable section
 namespace TupleTransfer.MeanSquare
 namespace RootBands
 open Spacing
-set_option linter.unusedSectionVars false
-variable [Fact RootBound]
 
 variable {ι : Type*}
 
-lemma cauchy (s : Finset ι) (a b : ι → ℂ) :
-    ‖∑ x ∈ s, a x * b x‖^2 ≤ (∑ x ∈ s, ‖a x‖^2) * ∑ x ∈ s, ‖b x‖^2 := by
-  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2).trans ?_
-  simp_rw [norm_mul]
-  exact sum_mul_sq_le_sq_mul_sq _ _ _
-
-private lemma schur (s : Finset ι) (t : Finset ℕ) (v : ι → ℕ → ℂ)
-    (A : ι → ι → ℝ) (B : ℝ) (hs : ∀ x y, A x y = A y x)
-    (ha : ∀ x ∈ s, ∀ y ∈ s, ‖∑ k ∈ t, v x k * conj (v y k)‖ ≤ A x y)
-    (hb : ∀ x ∈ s, ∑ y ∈ s, A x y ≤ B) (w : ι → ℂ) :
-    ∑ k ∈ t, ‖∑ x ∈ s, w x * v x k‖^2 ≤ (∑ x ∈ s, ‖w x‖^2) * B := by
-  let f := fun x y => ‖w x‖^2 * A x y
-  have he : ∑ k ∈ t, ‖∑ x ∈ s, w x * v x k‖^2 =
-      ∑ x ∈ s, ∑ y ∈ s, (w x * conj (w y) * ∑ k ∈ t, v x k * conj (v y k)).re := by
-    have hh (z : ℂ) : ‖z‖^2 = (z * conj z).re := by
-      rw [Complex.mul_conj,Complex.normSq_eq_norm_sq,Complex.ofReal_re]
-    simp_rw [hh,map_sum,map_mul,sum_mul,mul_sum,Complex.re_sum]
-    rw [sum_comm]
-    refine sum_congr rfl fun x _ => ?_
-    rw [sum_comm]
-    exact sum_congr rfl fun y _ => sum_congr rfl fun k _ => congrArg Complex.re (by ring)
-  have he' : ∑ x ∈ s, ∑ y ∈ s, f x y ≤ (∑ x ∈ s, ‖w x‖^2) * B := by
-    rw [sum_mul]
-    refine sum_le_sum fun x hx => ?_
-    unfold f
-    rw [← mul_sum]
-    exact mul_le_mul_of_nonneg_left (hb x hx) (sq_nonneg _)
-  rw [he]
-  refine le_trans (b:=∑ x ∈ s, ∑ y ∈ s, (f x y + f y x)/2) ?_ ?_
-  · refine sum_le_sum fun x hx => sum_le_sum fun y hy => ?_
-    refine (Complex.re_le_norm _).trans ?_
-    rw [norm_mul,norm_mul,Complex.norm_conj]
-    refine (mul_le_mul_of_nonneg_left (ha x hx y hy) (by positivity)).trans ?_
-    unfold f
-    rw [hs y x]
-    have hn := (norm_nonneg _).trans (ha x hx y hy)
-    linarith only [mul_nonneg (sq_nonneg (‖w x‖ - ‖w y‖)) hn]
-  simp_rw [← sum_div,sum_add_distrib]
-  rw [sum_comm (f:=fun x y => f y x)]
-  linarith
-
 theorem dual (s : Finset ι) (t : Finset ℕ) (v : ι → ℕ → ℂ)
-    (A : ι → ι → ℝ) (B : ℝ) (hs : ∀ x y, A x y = A y x)
-    (ha : ∀ x ∈ s, ∀ y ∈ s, ‖∑ k ∈ t, v x k * conj (v y k)‖ ≤ A x y)
-    (hb : ∀ x ∈ s, ∑ y ∈ s, A x y ≤ B) (b : ℕ → ℂ) (hB : 0 ≤ B) :
+    (B : ℝ) (bound : ∀ w : ι → ℂ,
+      ∑ k ∈ t, ‖∑ x ∈ s, w x * v x k‖^2 ≤ (∑ x ∈ s, ‖w x‖^2) * B)
+    (b : ℕ → ℂ) (hB : 0 ≤ B) :
     ∑ x ∈ s, ‖∑ k ∈ t, b k * v x k‖^2 ≤ (∑ k ∈ t, ‖b k‖^2) * B := by
   let u := fun x => ∑ k ∈ t, b k * v x k
   let w := fun x => conj (u x)
@@ -78,7 +34,7 @@ theorem dual (s : Finset ι) (t : Finset ℕ) (v : ι → ℕ → ℂ)
   rcases hn.eq_or_lt with h0|hp
   · change E ≤ _
     rw [← h0];positivity
-  have hu := schur s t v A B hs ha hb w
+  have hu := bound w
   simp only [w,Complex.norm_conj] at hu
   change E ≤ _
   apply (mul_le_mul_iff_right₀ hp).mp
@@ -95,51 +51,46 @@ def inner (N j V : ℕ) (b : ℕ → ℝ) (x : ℕ × ℕ) :=
   ∑ k ∈ Ioc V (N/x.1), b k • phase (freq (N+1) (j+x.2)) (x.1*k)
 
 lemma inner_bound (h : Far N J j G P) {S : Finset ℕ}
-    (hz : 1 ≤ Z) (hz' : Z ≤ G^13) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
+    (hz : 1 ≤ Z) (hz' : Z ≤ G^12) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) (hd : (D:ℝ) ≤ 2*K) (hc : ∀ n ∈ S, N/n ≤ D)
     (V : ℕ) (b : ℕ → ℝ) :
     ∑ x ∈ S ×ˢ range J, ‖inner N j V b x‖^2 ≤
-      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N*G/Z) := by
+      (∑ k ∈ Ioc 0 D, b k ^ 2) * (1000000*N/Z) := by
   let v (x : ℕ × ℕ) (k : ℕ) :=
     if k ∈ Ioc V (N/x.1) then phase (point N j x) k else (0:ℂ)
-  let A (x y : ℕ × ℕ) := minInvDist (2*K) (point N j x - point N j y)
   have he (x) (hx : x ∈ S ×ˢ range J) :
       inner N j V b x = ∑ k ∈ Ioc 0 D, (b k : ℂ)*v x k := by
     have hh := hc x.1 (mem_product.mp hx).1
     simp only [v,mul_ite,mul_zero,← sum_filter]
     refine sum_congr (ext fun k => by simp only [mem_filter,mem_Ioc];omega) fun k _ => ?_
     simp only [point,Complex.real_smul,phase,Nat.cast_mul,mul_assoc]
-  have ha (x) (hx : x ∈ S ×ˢ range J) (y) (_hy : y ∈ S ×ˢ range J) :
-      ‖∑ k ∈ Ioc 0 D, v x k * conj (v y k)‖ ≤ A x y := by
-    let W := min (N/x.1) (N/y.1)
-    have hw := (min_le_left (N/x.1) (N/y.1)).trans (hc x.1 (mem_product.mp hx).1)
-    have he' : ∑ k ∈ Ioc 0 D, v x k * conj (v y k) =
-        ∑ k ∈ Ioc V W, phase (point N j x - point N j y) k := by
-      have hh k : v x k * conj (v y k) =
-          if k ∈ Ioc V W then phase (point N j x - point N j y) k else 0 := by
-        have hmem : k ∈ Ioc V W ↔ k ∈ Ioc V (N/x.1) ∧ k ∈ Ioc V (N/y.1) := by
-          simp only [W,mem_Ioc,le_min_iff];tauto
-        simp only [v,hmem,← Complex.star_def]
-        by_cases hx' : k ∈ Ioc V (N/x.1)
-        · by_cases hy' : k ∈ Ioc V (N/y.1)
-          · simp only [hx',hy',if_true,and_self,phase,e,Circle.star_addChar,← Circle.coe_mul,
-              ← Real.fourierChar.map_add_eq_mul,add_mul,neg_mul,sub_eq_add_neg]
-          · simp [hy']
-        · simp [hx']
-      simp_rw [hh]
-      rw [← sum_filter]
-      refine sum_congr (ext fun k => ?_) fun k _ => rfl
-      simp only [mem_filter,mem_Ioc,W];omega
-    rw [he']
-    exact (norm_sum_Ioc_fourierChar_le_minInvDist V W _).trans
-      (minInvDist_mono_left ((Nat.cast_le.mpr ((Nat.sub_le W V).trans hw)).trans hd) _)
-  have hsym (x y) : A x y = A y x := by unfold A;rw [← minInvDist_neg,neg_sub]
-  rw [sum_congr rfl (fun x hx => congrArg (fun z : ℂ => ‖z‖^2) (he x hx))]
-  have := h.positive
   have hz0 := zero_lt_one.trans_le hz
-  have hh := dual _ _ _ _ _ hsym ha (fun _ hx => rows h hz hz' hr hu hs hk hx)
-    (fun k => (b k : ℂ)) (by positivity)
+  have hj : (1:ℝ) ≤ J := by exact_mod_cast h.band
+  obtain ⟨T,ht,hj',ht',hcount⟩ := geometry h hz hz' hr hu hs hk
+  let H := ⌊K/Z⌋₊
+  have hk' : 1 ≤ K := by nlinarith
+  have hw : Z ≤ K := by nlinarith [le_self_pow₀ hz (by decide : 2 ≠ 0)]
+  have hw' : 1 ≤ K/Z := (one_le_div hz0).mpr hw
+  have hH : (1:ℝ) ≤ H := by exact_mod_cast Nat.floor_pos.mpr hw'
+  have hL : K ≤ 2*H*Z := (div_le_iff₀ hz0).mp
+    (by linarith [show K/Z < H+1 from Nat.lt_floor_add_one _])
+  have data : BlockData N J j R D H S K T Z :=
+    ⟨h.band,hk',ht,hj',ht',hz,hr,hk,h.pos,hd,(le_div_iff₀ hz0).mp
+      (Nat.floor_le (by linarith : 0 ≤ K/Z)),hL,hs,hc,hcount⟩
+  have bound (w : ℕ × ℕ → ℂ) :
+      ∑ k ∈ Ioc 0 D, ‖∑ x ∈ S ×ˢ range J, w x * v x k‖^2 ≤
+        (∑ x ∈ S ×ˢ range J, ‖w x‖^2) * (1000000*N/Z) := by
+    rw [sum_product (s:=S) (t:=range J)]
+    refine le_trans ?_ (data.sharp w)
+    refine sum_le_sum fun k hk => ?_
+    rw [sum_product]
+    by_cases hV : V < k
+    · simp only [v,mem_Ioc,hV,true_and,mul_ite,mul_zero,← ite_sum_zero,packet]
+      exact le_rfl
+    simp [v,mem_Ioc,hV]
+  rw [sum_congr rfl (fun x hx => congrArg (fun z : ℂ => ‖z‖^2) (he x hx))]
+  have hh := dual _ _ _ _ bound (fun k => (b k : ℂ)) (by positivity)
   simpa only [Complex.norm_real,Real.norm_eq_abs,sq_abs] using hh
 
 def bilinear (N j V : ℕ) (S : Finset ℕ) (a b : ℕ → ℝ) (i : ℕ) :=
@@ -149,11 +100,11 @@ def Moment (N : ℕ) (G : ℝ) (b : ℕ → ℝ) :=
   ∀ D ≤ N, (∑ k ∈ Ioc 0 D, b k ^ 2) ≤ D*G
 
 theorem block (h : Far N J j G P) {S : Finset ℕ}
-    (hz : 1 ≤ Z) (hz' : Z ≤ G^13) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
+    (hz : 1 ≤ Z) (hz' : Z ≤ G^12) (hr : Z ≤ R) (hu : (R:ℝ) ≤ G^6*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
-    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ (A*B) * (6400*(N:ℝ)^2*G/Z) := by
+    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ (A*B) * (2000000*(N:ℝ)^2/Z) := by
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
   have hl := h.positive
   have hz0 := zero_lt_one.trans_le hz

@@ -23,9 +23,9 @@ structure Plan (N : ℕ) (L G P : ℝ) : Prop where
   logs : log N + 1 ≤ G
   lower : 4*G ≤ L
   upper : L ≤ G^2
-  slack : 256*L ≤ G^2
-  contains : G^13 ≤ L^16
-  slow : (log (G^13) + 1)^4 ≤ G
+  slack : 4096*L ≤ G^2
+  contains : G^12 ≤ L^16
+  slow : (log (G^12) + 1)^4 ≤ G
   growth : G^220 ≤ √N
   height : P*G^6 = √N
 
@@ -122,8 +122,8 @@ private lemma subset_of_peaks (a : Plan N L G P) (h : Far N J j G P)
       have hh : 68 ≤ G^6 := le_trans (by linarith [a.big] : 68 ≤ G) (le_self_pow₀ a.one (by decide))
       linarith only [mul_le_mul_of_nonneg_right hh (show 0 ≤ √(N:ℝ)*G^64 by positivity)]
 
-private lemma variance_eighth (hs : Good s) :
-    (D s:ℝ)^5 * main s 0 ^ 8 ≤ if 2 ∈ s then 32 else 1 := by
+private lemma variance_cube (hs : Good s) :
+    (D s:ℝ)^2 * main s 0 ^ 3 ≤ (if 2 ∈ s then 4 else 1) * (if 3 ∈ s then 2 else 1) := by
   induction s using Finset.induction_on with
   | empty => simp [D,main]
   | @insert p s hn ih =>
@@ -136,19 +136,24 @@ private lemma variance_eighth (hs : Good s) :
     · subst p
       simp only [if_neg hn] at ht
       norm_num [u,localWeight]
-      linarith
-    have hu : (p:ℝ)^5 * u p 0 ^ 8 ≤ 1 := by
-      have h : (3:ℝ) ≤ p := by exact_mod_cast (show 3 ≤ p from by have := hp.two_le; omega)
+      split_ifs at ht ⊢ <;> linarith
+    by_cases he' : p = 3
+    · subst p
+      simp only [if_neg hn] at ht
+      norm_num [u,localWeight]
+      split_ifs at ht ⊢ <;> linarith
+    have hu : (p:ℝ)^2 * u p 0 ^ 3 ≤ 1 := by
+      have h : (4:ℝ) ≤ p := by exact_mod_cast (show 4 ≤ p from by have := hp.two_le; omega)
       have hd : 0 < (p:ℝ)-1 := by linarith
       simp only [u,localWeight,dvd_zero,if_true,neg_neg]
       field_simp
-      have hy : 0 ≤ (p:ℝ) - 3 := by linarith
-      have aux (y : ℝ) (hy : 0 ≤ y) : (y+3)^5 ≤ (y+2)^8 := by
+      have hy : 0 ≤ (p:ℝ) - 4 := by linarith
+      have aux (y : ℝ) (hy : 0 ≤ y) : (y+4)^2 ≤ (y+3)^3 := by
         apply sub_nonneg.mp
         ring_nf
         positivity
       linarith only [aux _ hy]
-    simp only [mem_insert,Ne.symm he,false_or]
+    simp only [mem_insert,Ne.symm he,Ne.symm he',false_or]
     have hm : 0 ≤ main s 0 := by
       rw [← term_variance (hs.sub (subset_insert p s))]
       positivity
@@ -158,7 +163,7 @@ private lemma peak_energy (a : Plan N L G P) (ht : s ∈ family (radius L))
     (hd : splitAt G < D s) : energy N (term s) ≤ 4*((N:ℝ)/G^8) := by
   have hs := (mem_family.mp ht).1
   have hg := a.g
-  have h1 : G^13 ≤ (D s:ℝ) := le_of_lt (Nat.lt_of_floor_lt hd)
+  have h1 : G^12 ≤ (D s:ℝ) := le_of_lt (Nat.lt_of_floor_lt hd)
   have h3 : (D s:ℝ) ≤ N/G^8 := by
     rw [le_div_iff₀ (by positivity)]
     refine (mul_le_mul_of_nonneg_right (a.modulus ht) (by positivity)).trans ?_
@@ -166,14 +171,14 @@ private lemma peak_energy (a : Plan N L G P) (ht : s ∈ family (radius L))
     exact (a.power (by decide)).trans (Real.sqrt_le_self_iff.mpr (.inr (by exact_mod_cast a.pos)))
   have hm : main s 0 ≤ 2/G^8 := by
     rw [le_div_iff₀ (by positivity)]
-    apply le_of_pow_le_pow_left₀ (by decide : 8 ≠ 0) (by norm_num)
+    apply le_of_pow_le_pow_left₀ (by decide : 3 ≠ 0) (by norm_num)
     rw [mul_pow,← pow_mul,mul_comm]
     have hn : 0 ≤ main s 0 := by rw [← term_variance hs];positivity
-    have hu : G^(8*8) ≤ (D s:ℝ)^5 :=
-      (pow_le_pow_right₀ a.one (by decide : 8*8 ≤ 13*5)).trans
-        (by rw [pow_mul];exact pow_le_pow_left₀ (by positivity) h1 5)
-    refine (mul_le_mul_of_nonneg_right hu (by positivity)).trans ((variance_eighth hs).trans ?_)
-    split <;> norm_num
+    have hu : G^(8*3) ≤ (D s:ℝ)^2 :=
+      (pow_le_pow_right₀ a.one (by decide : 8*3 ≤ 12*2)).trans
+        (by rw [pow_mul];exact pow_le_pow_left₀ (by positivity) h1 2)
+    refine (mul_le_mul_of_nonneg_right hu (by positivity)).trans ((variance_cube hs).trans ?_)
+    split_ifs <;> norm_num
   have hf : Per (D s) (fun n => term s n ^ 2) :=
     fun _ _ he => congrArg (· ^ 2) (term_per s he)
   have hb (n) : |term s n ^ 2| ≤ 1 := by
@@ -257,12 +262,12 @@ theorem far_energy (a : Plan N L G P) (h : Far N J j G P) :
     field_simp
     nlinarith only [hh]
   have hb' : Energy J (fun i => -B i) ≤ 8*(N:ℝ)^2/G^8 := by simpa [Energy] using hb
-  have hh : Energy J f ≤ 10^8*(N:ℝ)^2/G^8 := mangoldt h a.slow
+  have hh : Energy J f ≤ 10^11*(N:ℝ)^2/G^8 := mangoldt h a.slow
   refine Eq.trans_le ?_ ((combine (combine hd hh) hb').trans ?_)
   · change Energy J (fun i => ft (residual L) N (α i)) = _
     exact congrArg (Energy J) (funext fun i => by dsimp [d];abel)
   refine le_trans ?_ (div_le_div_of_nonneg_left (sq_nonneg (N:ℝ))
-    (by positivity) (show 4*L^4 ≤ 4*(G^2/256)^4 by gcongr;linarith [a.slack]))
+    (by positivity) (show 4*L^4 ≤ 4*(G^2/4096)^4 by gcongr;linarith [a.slack]))
   field_simp
   norm_num
 

@@ -58,7 +58,7 @@ and give no prescribed gap.
 in the Lean 4.33.1 package uses the same progression estimate. It sums
 the squares over each band within Vaughan's identity, removing the
 condition $3P^3<N$ from the estimate away from small denominators.
-An explicit sufficient range is $\sqrt N\log^{19}N\log\log N\le H\le x$.
+An explicit sufficient range is $\sqrt N\log^{18}N\log\log N\le H\le x$.
 The argument below gives criterion (1) from finite prefix data.
 
 ## 1. Summing a band away from small denominators

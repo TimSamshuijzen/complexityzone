@@ -26,7 +26,7 @@ That statement is imported from an external Lean proof and is not
 proved in this project. The [local large sieve](../power/ROOT_BANDS.md)
 uses the same progression bound at a shorter length. Both the absolute
 and relative results hold for
-$\sqrt{2x}\log^{19}(2x)\log\log(2x)\le H\le x$ for sufficiently large $x$.
+$\sqrt{2x}\log^{18}(2x)\log\log(2x)\le H\le x$ for sufficiently large $x$.
 This covers each fixed power $x^{1/2+\varepsilon}$ with
 $0<\varepsilon\le1/2$.
 
@@ -159,7 +159,7 @@ correlation. The separate Lean 4.33.1 power ranges use Dirichlet GRH.
 ## Lean entry points
 
 For the square-root range use the [separate build](../power/README.md#reproduce).
-Its [entry point](../power/PowerRange.lean) provides `real_band_log19`,
+Its [entry point](../power/PowerRange.lean) provides `real_band_log18`,
 `real_band_iterated`, `real_band_above_half`,
 `iterated_range.mean_square` and `iterated_range.relative`.
 

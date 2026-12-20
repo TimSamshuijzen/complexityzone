@@ -1,13 +1,13 @@
 # A local large sieve for prime-pair averages
 
 Put $N=2x$, $M=N+1$, $L=(\log N)^2$, and write $e(t)=\exp(2\pi i t)$.
-Let $P_x(h)=\#\{p\le x:p,\ p+h\text{ prime}\}$. There is a fixed $c\ge16$ such that
+Let $P_x(h)=\#\{p\le x:p,\ p+h\text{ prime}\}$. There is a fixed $c\ge64$ such that
 
 $$
  \frac1H\sum_{1\le h\le H}
  \left(\frac{P_x(h)\log^2 x}{x}-\mathfrak S(\{0,h\})\right)^2
  \longrightarrow 0
- \qquad \left(\sqrt N(c\log N)^{19}\le H\le x\right).
+ \qquad \left(\sqrt N(c\log N)^{18}\le H\le x\right).
 $$
 
 The [Lean statement](PowerRange/RootTransfer.lean) allows $H$ to depend
@@ -44,17 +44,17 @@ $\sqrt N\log^{80}N$.
 
 The next version reduced the exponent to 26. It used the cutoff
 $(1+\log N)^{17}$ for the rational approximation and the short
-Type I terms. The complementary-divisor and spacing estimates in
-Sections 3 and 4 lowered that shared exponent to 13 and the gap
-exponent to 20. The new estimate in Section 6 keeps the denominator
-cutoff and transfers a signed group of dyadic blocks to a different
-range of multipliers. This lowers the gap exponent to 19.
+Type I terms. Complementary divisors and spacing then lowered the shared
+exponent to 13 and the gap exponent to 20. The signed transfer in
+Section 6 and the progression estimate with its constant retained
+brought the gap exponent to 19. The phase estimate in Section 3
+lowers the shared exponent to 12 and the gap exponent to 18.
 
 Put $G=c\log N$. The parameters are
 
 $$
- Q=G^{13},\qquad P=\sqrt N/G^6,\qquad
- Y_q=\lfloor q\sqrt N G^6/32\rfloor,\qquad 8JG^{19}\le\sqrt N.
+ Q=G^{12},\qquad P=\sqrt N/G^6,\qquad
+ Y_q=\lfloor q\sqrt N G^6/32\rfloor,\qquad 8JG^{18}\le\sqrt N.
 $$
 
 These choices give $QJ\le P$ and $32(P/q)Y_q\le N$.
@@ -87,7 +87,7 @@ $$
 $$
 
 For reduced classes and $t>\sqrt N$ this follows from the existing
-$C\sqrt N\log^2 N$ estimate with $c=\max(16,C)$. Keeping this
+$C\sqrt N\log^2 N$ estimate with $c=\max(64,C)$. Keeping this
 constant saves the logarithm previously used to absorb $C$.
 For $t\le\sqrt N$
 we use the trivial bound. In a non-reduced class every contributing
@@ -106,7 +106,7 @@ $$
 $$
 
 The second inequality uses $64q\sqrt N G^2 L^2\le Y_q$, including
-the floor. Indeed $G^2\ge256L$ and the unrounded length is at least
+the floor. Indeed $G^2\ge4096L$ and the unrounded length is at least
 twice the required bound eventually. Applying [Gallagher's inequality](../chen/MeanSquare/WindowTransform.lean)
 directly gives a band energy at most
 
@@ -121,90 +121,151 @@ between endpoints.
 
 ## 3. Away from the small denominators
 
-The key change is to sum over the band *inside* the bilinear estimate.
-Take a dyadic block $S\subseteq(R/2,R]$ with
-$Q\le R\le G^6\sqrt N$, and put $K=N/R$. For $m\in S$, $i<J$ set
+The pointwise geometric sum estimate has a harmonic tail. The new
+argument keeps each progression of product frequencies together
+and averages over translations **before** taking absolute values.
+The average gives a product of two geometric sums. The gain survives
+the different upper endpoints in Vaughan's identity.
+
+Take $1\le Z\le Q$, $Z\le R\le G^6\sqrt N$, $K=N/R$, and a set
+$S$ of positive integers in $[R/2,R]$. Usually $Z=Q$. Put
 
 $$
- \beta_{m,i}=m\alpha_i,\qquad
- v_{m,i}(k)=1_{V_0<k\le N/m}\,e(k\beta_{m,i}).
+ \beta_{m,i}=m\alpha_i,\qquad U_m=\lfloor N/m\rfloor,\qquad
+ D=\min(N,\lfloor 2K\rfloor),\qquad
+ v_{m,i}(k)=1_{V_0<k\le U_m}\,e(k\beta_{m,i}).
 $$
 
 Here $V_0$ is zero for Type I and $V$ for Type II.
-All rows have support in $k\le\min(N,\lfloor2K\rfloor)$. The overlap
-of two supports is still an interval. A geometric sum therefore bounds
-the absolute inner product by $D_{2K}(\beta_{m,i}-\beta_{n,l})$, where
+For arbitrary complex coefficients write
 
 $$
- D_A(z)=\min(A,1/(2\|z\|_{\mathbb R/\mathbb Z})),\qquad D_A(0)=A.
+ P_m(k)=\sum_{i<J}w_{m,i}e(k\beta_{m,i}),\qquad
+ b_m=\sum_{i<J}|w_{m,i}|^2 .
 $$
 
-### Sum over frequencies first
-
-[BandRows](PowerRange/BandRows.lean) fixes $(m,i)$ and $n$, then sums
-over $l$. With $T=K/(8J)$ and $z_n=\alpha_i(m-n)$ the result is
+We prove the following dual estimate with the original upper endpoints.
 
 $$
- \sum_{l<J} D_{2K}(\beta_{m,i}-\beta_{n,l})
- \le 20KG\,1_{\|z_n\|\le 1/T}+4J D_T(z_n).
+ \sum_{1\le k\le D}\left|\sum_{m\in S,\ k\le U_m}P_m(k)\right|^2
+ \le 10^6\frac{N}{Z}\sum_{m\in S} b_m .
 $$
 
-The step $n/M$ lies between $1/(4K)$ and $1/K$, and the segment
-has length at most $1/2$. Choose the index $c$ closest on the circle
-to $\beta_{m,i}$. The triangle inequality gives
-$|l-c|\le8K\|\beta_{m,i}-\beta_{n,l}\|$. Summing the resulting harmonic
-bound costs at most $20KG$. We charge that cost only
-to $n$ with $\|z_n\|\le1/T$. Otherwise moving along the progression
-changes the point by at most $J/K=1/(8T)$, so each distance stays
-above $\|z_n\|/2$. This gives the second term with no harmonic sum
-over $l$.
+Discarding $k\le V_0$ can only decrease this sum. The previous
+absolute row estimate cost $3200NG/Z$. The Lean lemmas below apply
+directly to finite sums. None takes a progression estimate as input.
 
-### Sum over multipliers
+| Lean result | Purpose |
+| --- | --- |
+| [`rectangle`](PowerRange/PhaseSieve.lean) | Bound the product of two geometric sums |
+| [`progression`](PowerRange/PhaseSieve.lean) | Control a full progression of frequencies |
+| [`BlockData.averaged`](PowerRange/PhaseBlocks.lean) | Sum the translated rectangles over all multipliers |
+| [`BlockData.sharp`](PowerRange/PhaseEndpoints.lean) | Recover the exact endpoints |
+| [`inner_bound`](PowerRange/BandDual.lean) | Apply the estimate to the original bilinear form |
 
-For this fixed $i$, Dirichlet approximation at scale $QJ$ gives
-a reduced $a/q$ with
+### A single progression
 
-$$
- |\alpha_i-a/q|\le q^{-2},\qquad Q<q\le N/(QJ)=8RT/Q.
-$$
-
-The lower bound follows because an approximation with $q\le Q$
-would satisfy $q|\alpha_i-a/q|\le QJ/N\le P/N$. We have $R\ge Q$
-by construction and $T=N/(8RJ)\ge Q$ by $R\le G^6\sqrt N$ and
-$8JG^{19}\le\sqrt N$. Applying the existing
-[Vaughan spacing lemma](../chen/MeanSquare/Vaughan/ExponentialSums.lean)
-to positive and negative differences, retaining the diagonal, gives
+Let $D_A(z)=\min(A,1/(2\|z\|_{\mathbb R/\mathbb Z}))$ with $D_A(0)=A$.
+The identity behind [PhaseSieve](PowerRange/PhaseSieve.lean) is
 
 $$
- \sum_{n\in S}D_T(\alpha_i(m-n))
- \le T+8(\lfloor R/q\rfloor+1)(T+q(1+\log q))
- \le \frac{100RTG}{Q}.
+ \sum_{h=1}^B\sum_{k=1}^F e((h+k)z)
+ =\left(\sum_{h=1}^B e(hz)\right)\left(\sum_{k=1}^F e(kz)\right).
 $$
 
-For the indicator term, [Crowding](PowerRange/Crowding.lean) counts
-nearby multipliers directly. In the block $b=\lfloor n/q\rfloor$
-put $n_0=qb$ and assign $n$ the integer
+Its absolute value is at most $D_B(z)D_F(z)$. To bound the energy of
+$P_m$ on $1\le k\le d\le4K$, use $B=\lceil K\rceil$, $F=d+B$
+and replace $w_{m,i}$ by $w_{m,i}e(-B\beta_{m,i})$. For every $h$
+the new rectangle includes the original interval, at indices $k+B-h$.
+
+Take $z=\beta_{m,i}-\beta_{m,l}$. The step $m/M$ is in
+$[1/(4K),1/K]$ and $2J\le K$, so $\|z\|\ge |i-l|/(4K)$.
+Each geometric sum is bounded by $10K/(1+|i-l|)$, including on the
+diagonal. The sum of $(1+|i-l|)^{-2}$ over $l$ is at most 4 by
+telescoping. The finite Schur estimate and division by $B$ give
+
+$$
+ \sum_{k=1}^d |P_m(k)|^2 \le 800K b_m.
+$$
+
+This is where the earlier harmonic sum over $l$ disappears.
+
+### Count nearby progressions
+
+[BandRows](PowerRange/BandRows.lean) sets
+$J'=\max(J,G^{24})$ and $T=K/(8J')$. Only the approximation and
+the separation test use $J'$. The sums still contain exactly $J$
+frequencies. Eventually $QJ'\le P$ and $T\ge Q$.
+Dirichlet approximation at $\alpha_0$ gives a reduced $a/q$ with
+
+$$
+ q|\alpha_0-a/q|\le QJ'/N,\qquad
+ |\alpha_0-a/q|\le q^{-2},\qquad Q<q\le N/(QJ')=8RT/Q .
+$$
+
+The lower bound follows because the small-denominator test failed.
+For fixed $m$ let $z_n=\alpha_0(m-n)$. Call $n$ nearby when
+$\|z_n\|\le1/T$. [Crowding](PowerRange/Crowding.lean) counts these
+multipliers in blocks $b=\lfloor n/q\rfloor$. With $n_0=qb$, the label
 
 $$
  q\,\mathrm{round}(z_n)+an-
- \mathrm{round}\big(q\alpha_i m+(a-q\alpha_i)n_0\big).
+ \mathrm{round}\big(q\alpha_0 m+(a-q\alpha_0)n_0\big)
 $$
 
-This differs from zero by at most $q/T+2$. Rounding $z_n$ costs
-at most $q/T$ after scaling. The drift over the block is at most
-$|a-q\alpha_i||n-n_0|\le1$, and the final rounding costs at most
-$1/2$. Within this block the label determines $an\bmod q$, hence
-$n\bmod q$, hence $n$. Therefore
+has absolute value at most $q/T+2$. Within each block the label
+determines $an\bmod q$ and hence $n$. Since $q,T,R\ge Z$
+and $qZ\le8RT$, the count is at most
 
 $$
- \#\{n\in S:\|z_n\|\le1/T\}
- \le(\lfloor R/q\rfloor+1)(5+2q/T)\le32R/Q.
+ (\lfloor R/q\rfloor+1)(5+2q/T)\le32R/Z.
 $$
 
-The two terms in the row bound now cost at most
-$20KG\cdot32R/Q+4J\cdot100RTG/Q\le3200N/G^{12}$.
-The two harmonic sums enter additively. This saves one power of $G$
-in the shared cutoff.
+### Average the upper endpoint
+
+Now set $B=\lfloor K/Z\rfloor$, so $K/(2Z)\le B\le K/Z$.
+[PhaseBlocks](PowerRange/PhaseBlocks.lean) estimates
+
+$$
+ \sum_{h=1}^B\sum_{k=1}^{D+B}
+ \left|\sum_{m\in S,\ k\le U_m+B}P_m(h+k)\right|^2.
+$$
+
+For a pair $m,n$ the common length is $\min(U_m,U_n)+B$,
+independent of $h$. For nearby pairs apply the single-progression
+estimate to the two whole sums. Since $D+2B\le4K$, the absolute
+inner product costs at most $800KB(b_m+b_n)$.
+
+For the other pairs both frequencies are within $J/K\le1/(8T)$
+of their own centres. Thus $\|\beta_{m,i}-\beta_{n,l}\|\ge1/(2T)$.
+Each rectangular kernel is bounded by $4T^2$. Expanding and using
+$|w_{m,i}w_{n,l}|\le |w_{m,i}|^2+|w_{n,l}|^2$ gives the cost
+$4JT^2(b_m+b_n)$. The extra width in the approximation ensures
+$8Z^2T\le K$, so $4JT^2 Z\le BK$. Even counting all $R$ possible
+multipliers now suffices. The sum of the coefficients of $b_m+b_n$
+in one row is at most
+
+$$
+ 800KB\cdot32R/Z+4JT^2R\le26000BN/Z .
+$$
+
+Symmetry gives the total bound $52000BN\sum_m b_m/Z$.
+
+### Restore the exact cutoff
+
+[PhaseEndpoints](PowerRange/PhaseEndpoints.lean) applies this bound
+with $w_{m,i}e(-B\beta_{m,i})$ and restricts to indices $k+B-h$ for
+$1\le k\le D$. The resulting upper cutoff is $k\le U_m+h$.
+The excess consists precisely of $U_m<k\le U_m+h$.
+
+For fixed $k,h$, let $n$ and $m$ be the smallest and largest
+multipliers in this excess, if any. Then $N<kn$ and $km\le N+BR$.
+In particular $k\ge K$ and $m-n\le BR/K\le R/Z$.
+There are at most $2R/Z$ such multipliers since $R\ge Z$.
+Cauchy–Schwarz over just these multipliers and the single-progression
+bound give an error energy of at most $1600N\sum_m b_m/Z$ per shift.
+Using $|u-v|^2\le2|u|^2+2|v|^2$ and averaging over $h$ proves the
+claimed sharp cutoff estimate.
 
 ## 4. A single logarithm in the Type II moment
 
@@ -284,18 +345,18 @@ one dyadic block to the next.
 
 ## 5. From the rows to the primes
 
-[BandDual](PowerRange/BandDual.lean) proves the finite Schur estimate
-and its dual. In particular,
+[BandDual](PowerRange/BandDual.lean) applies duality to the sharp cutoff estimate
+from Section 3. At $Z=Q$ this gives
 
 $$
  \sum_{m\in S,\,i<J}\left|\sum_k b_k v_{m,i}(k)\right|^2
- \le \frac{3200N}{G^{12}}\sum_k |b_k|^2 .
+ \le \frac{10^6N}{G^{12}}\sum_k |b_k|^2 .
 $$
 
 Use separate second moments for the two coefficient sequences.
 Suppose $\sum_{m\in S}|a_m|^2\le RA$ and
 $\sum_{k\le D}|b_k|^2\le DB$ for $D\le N$. Cauchy–Schwarz in $m$
-and the row bound cost $3200R A N D B/G^{12}$ per block with
+and the dual bound cost $10^6R A N D B/G^{12}$ per block with
 $D\le2K$. We use $AB\le128G^2$ in all three sums.
 
 | Sum | $A$ | $B$ |
@@ -311,17 +372,17 @@ Section 4 controls the inner coefficient. In each Type I sum one
 coefficient is bounded by one, and only the other costs a logarithm
 in absolute value.
 
-One block costs at most $819200 N^2/G^{10}$. Summing at most $2G$ blocks
-by Cauchy–Schwarz costs at most $3276800 N^2/G^8$ in total.
+One block costs at most $256\cdot10^6 N^2/G^{10}$. Summing at most
+$2G$ blocks by Cauchy–Schwarz costs at most $1024\cdot10^6 N^2/G^8$
+in total.
 For the short transition in Section 6 we use a version of this estimate
 that keeps the lower multiplier threshold $Z$ and the coefficient
 moments explicit. With $1\le Z\le Q$, $Z\le R\le G^6\sqrt N$, the
-last row bound in Section 3 becomes $3200NG/Z$. The same proof works
-since $q,T\ge Q\ge Z$ and $qZ\le8RT$. The resulting energy bound
+dual bound in Section 3 costs $10^6N/Z$. The resulting energy bound
 for $Z<m\le D$ is
 
 $$
- 4(1+\log D)^2 AB\cdot6400N^2G/Z. \tag{1}
+ 4(1+\log D)^2 AB\cdot2\cdot10^6N^2/Z. \tag{1}
 $$
 
 The block count here depends on $D$, which can be much smaller than $N$.
@@ -331,17 +392,16 @@ The block count here depends on $D$, which can be much smaller than $N$.
 The three integer cutoffs are
 
 $$
- U=\lfloor G^{13}\rfloor,\quad W=\lfloor G^{12}\rfloor,\quad
+ U=\lfloor G^{12}\rfloor,\quad W=\lfloor G^{11}\rfloor,\quad
  V=\lfloor\sqrt N/G^6\rfloor.
 $$
 
-Raising $V$ makes $N/(V+1)$ small enough for Section 3. It also
-makes the upper limit $UV$ on the linear Type I multiplier as large
-as $G^7\sqrt N$. The row estimate only reaches $G^6\sqrt N$.
-[BandSwitch](PowerRange/BandSwitch.lean) treats the part of Type I
-that changes when $U$ is lowered to $W$. This part involves
-multipliers throughout the range, including the ones beyond the
-reach of the row estimate.
+At these parameters both $N/(V+1)$ and $UV$ are at most
+$G^6\sqrt N$. The previous cutoff $U=\lfloor G^{13}\rfloor$ required
+a signed transfer to meet this bound. We retain the
+[transfer](PowerRange/BandSwitch.lean) for the transition from $U$
+to $W$, which places the remaining linear Type I terms below
+$G^5\sqrt N$ and saves a further factor of $G$ on the transition.
 
 ### The exact identity
 
@@ -393,14 +453,14 @@ that $X(f_i)$ is negative. Away from the tested small denominators,
 
 $$
  \sum_{i<J}\big(X(f_i)+E(f_i)\big)
- \le 409600N^2/G^9. \tag{3}
+ \le 128\cdot10^6N^2/G^9. \tag{3}
 $$
 
 Indeed (2) has outer multipliers only in $(W,U]$. In (1) take
-$Z=G^{12}$, $D=U$, $A=(1+\log U)^2$ from the pointwise bound on
+$Z=G^{11}$, $D=U$, $A=(1+\log U)^2$ from the pointwise bound on
 $\Lambda$, and $B=16G$ from Section 4. The resulting bound is
-$409600(1+\log U)^4N^2/G^{10}$. Eventually
-$(1+\log(G^{13}))^4\le G$, giving (3). Taking absolute values
+$128\cdot10^6(1+\log U)^4N^2/G^{10}$. Eventually
+$(1+\log(G^{12}))^4\le G$, giving (3). Taking absolute values
 before the signed sum in (2) would lose this restriction.
 
 ### Finishing Vaughan's identity
@@ -409,7 +469,7 @@ The remaining multipliers all meet the upper bound in Section 3.
 
 | Sum | Upper bound on the multiplier | Inner coefficient |
 | --- | --- | --- |
-| Linear Type I at $W$ | $WV\le G^6\sqrt N$ | $1$ |
+| Linear Type I at $W$ | $WV\le G^5\sqrt N$ | $1$ |
 | Logarithmic Type I | $V$ | $\log k$ |
 | Type II above $U$ | $\lfloor N/(V+1)\rfloor\le G^6\sqrt N$ | $\beta_V(k)$ for $k>V$ |
 | Transferred terms | $U$ | $\beta_V(k)$ for $k>V$ |
@@ -420,7 +480,7 @@ Geometric sums and partial summation suffice there. Including the
 initial segment at $W$ gives
 
 $$
- \sum_{i<J}|\widehat\Lambda(\alpha_i)|^2\le10^8N^2/G^8.
+ \sum_{i<J}|\widehat\Lambda(\alpha_i)|^2\le10^{11}N^2/G^8.
 $$
 
 ## 7. The remaining model terms
@@ -449,17 +509,18 @@ two products gives $t\subseteq s$ as well.
 
 For the exceptional term the
 [variance over a period](../chen/MeanSquare/TermEnergy.lean) is
-$A_s=\prod_{p\in s}(p-1)^{-1}$. The previous bound on $D_sA_s^2$
-loses too much once $Q$ is smaller than $G^{16}$. Instead
-[BandIsolation](PowerRange/BandIsolation.lean) proves
+$A_s=\prod_{p\in s}(p-1)^{-1}$. The previous bound $D_s^5 A_s^8\le32$
+would give only $O(G^{-15/2})$ at $Q=G^{12}$.
+[BandIsolation](PowerRange/BandIsolation.lean) now proves
 
-$$
- D_s^5 A_s^8\le32.
-$$
+$
+ D_s^2 A_s^3\le8.
+$
 
-Indeed $p^5\le(p-1)^8$ for $p\ge3$, and the prime 2 costs at most
-$32$. Since $D_s>G^{13}$ and $13\cdot5\ge8\cdot8$, this gives
-$A_s\le2/G^8$. The incomplete period costs at most $2D_s$, with
+Indeed $p^2\le(p-1)^3$ for $p\ge4$. The factors for 2 and 3
+cost at most 4 and 2 respectively, each occurring at most once.
+Since $D_s>G^{12}$ this gives $A_s\le2/G^8$. The incomplete period
+costs at most $2D_s$, with
 $D_s\le G^{32}\le N/G^8$ eventually. Parseval bounds the contribution
 to the band by $8N^2/G^8$. All the other model terms combined contribute
 at most $\sqrt N G^{102}$ in norm per frequency. Together with the
@@ -467,46 +528,46 @@ prime-power error this costs at most $16N^2/G^8$ in squared norm over
 the band. Combining the three estimates gives
 
 $$
- (4(16+10^8)+16)\frac{N^2}{G^8}\le\frac{N^2}{4L^4}.
+ (4(16+10^{11})+16)\frac{N^2}{G^8}\le\frac{N^2}{4L^4}.
 $$
 
-The condition $c\ge16$ absorbs the numerical constants here and in
+The condition $c\ge64$ absorbs the numerical constants here and in
 the sliding length without spending an extra logarithm.
 
 ## 8. The gap length and the next obstruction
 
 [BandScale](PowerRange/BandScale.lean) checks that the integer width
-satisfies $8JG^{19}\le\sqrt N$ for $H\ge\sqrt N(c\log N)^{19}$
+satisfies $8JG^{18}\le\sqrt N$ for $H\ge\sqrt N(c\log N)^{18}$
 eventually. The spare factor in $16H(J-1)\le N+1$ pays for rounding.
 The [adaptive transfer](../chen/MeanSquare/Adaptive.lean) then yields
 both prime-pair statements. Neither $c$ nor a numerical starting
-value for $x$ is supplied. For $\log\log N\ge c^{19}$ the explicit
-threshold $\sqrt N\log^{19}N\log\log N$ also suffices.
+value for $x$ is supplied. For $\log\log N\ge c^{18}$ the explicit
+threshold $\sqrt N\log^{18}N\log\log N$ also suffices.
 
-The table gives the powers of $G$ used in each version. The old
-scale was $16\log N$, and the new one is $c\log N$.
+The explicit threshold is eventually smaller than
+$\sqrt N\log^{19}N$. The transfer also gives this latter range
+directly as `log19_range`.
 
-| Quantity | Earlier bound | Current bound |
+| Quantity | Previous bound | Current bound |
 | --- | --- | --- |
-| Denominator limit $Q$ | $G^{13}$ | $G^{13}$ |
-| Progression error divided by $\sqrt N$ | $G^3$ | $G^2$ |
-| Maximum long multiplier divided by $\sqrt N$ | $G^7$ | $G^6$ |
-| Sufficient gap length divided by $\sqrt N$ | $G^{20}$ | $G^{19}$ |
+| Denominator limit $Q$ | $G^{13}$ | $G^{12}$ |
+| Dual energy per unit coefficient mass | $3200NG/Z$ | $10^6 N/Z$ |
+| Progression error divided by $\sqrt N$ | $G^2$ | $G^2$ |
+| Maximum long multiplier divided by $\sqrt N$ | $G^6$ | $G^6$ |
+| Sufficient gap length divided by $\sqrt N$ | $G^{19}$ | $G^{18}$ |
 
-Two constraints meet at exponent 19. The product-frequency estimate
-needs $T\ge Q$, costing $6+13$ powers of $G$. The progression argument
-needs $QJ\le P$, also costing $13+6$. Both improvements were necessary.
-Keeping the progression constant alone would still leave $UV$ too
-large. The cancellation in (2) allows the larger $V$ without paying
-for all the newly exposed large multipliers.
+Two constraints meet at exponent 18. The separation estimate needs
+$T\ge Q$ and the progression argument needs $QJ\le P$. Both cost
+$12+6$ powers of $G$. The numerical constants in the new bound are
+larger, so the improvement is asymptotic.
 
-The cancellation applies to the cutoff difference. The long
-bilinear sums still use Cauchy–Schwarz over the remaining blocks.
-One next question is whether the close multipliers in Section 3
-can be treated as a group using the phases along each progression
-before summing absolute values. That could reduce the harmonic loss
-in the denominator cutoff. The distant multipliers would need a
-matching estimate.
+The remaining $G^{12}$ comes from $G^8$ for the band target, $G^2$
+for the coefficient moments and $G^2$ for summing the long dyadic
+blocks. The single-progression estimate no longer costs a logarithm.
+A next question is whether one can sum the long blocks with a smaller
+loss while controlling the isolated model term for the resulting
+smaller $Q$. The latter issue matters because $D_s^2 A_s^3\le8$
+is just sufficient at the present exponent.
 
 The theorem concerns a mean square. A fixed exceptional gap, including
 two, can persist throughout these averages.
