@@ -21,6 +21,7 @@
     --wash: #fff5b8;
     --sheet: #3a74c4;
     --sheet-line: #1e4a8a;
+    --done: #c3e0c2;
     --display: Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     --math: Cambria, "STIX Two Text", "Iowan Old Style", Georgia, serif;
@@ -126,10 +127,18 @@
     color: var(--quiet); font-size: 12px; pointer-events: none; transition: opacity .8s;
   }
   #hint.seen { opacity: 0; }
-  /* Reset view and the sheet's switch sit in the corner of the floor */
-  .corner { position: absolute; right: clamp(16px, 2.4vw, 36px); bottom: 12px; display: flex; gap: 8px; }
-  .corner .pill { background: var(--ground); }
+  /* Reset view and the two switches sit in the corner of the floor */
+  .corner {
+    position: absolute; left: clamp(16px, 2.4vw, 36px); right: clamp(16px, 2.4vw, 36px); bottom: 12px;
+    display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 8px; pointer-events: none;
+  }
+  .corner .pill { background: var(--ground); pointer-events: auto; }
   .corner .pill:active { background: var(--wash); }
+  .corner .pill:disabled { color: var(--faint); border-color: var(--rule); cursor: default; }
+  .corner .pill:disabled .swatch { opacity: .25; }
+  #squarefree svg { fill: currentColor; stroke: none; }
+  #squarefree[aria-pressed="false"] { color: var(--quiet); }
+  #squarefree[aria-pressed="true"] { border-color: var(--ink); background: var(--paper); }
   #theory .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--sheet); background: var(--sheet); opacity: .65; }
   #theory[aria-pressed="false"] { color: var(--quiet); }
   #theory[aria-pressed="false"] .swatch { background: none; opacity: .5; }
@@ -157,7 +166,7 @@
 <header>
   <div class="intro">
     <h1>Multisets</h1>
-    <p>The integers from 2 to <i>n</i>, each one a cube. Row <i>r</i> holds the numbers whose largest prime factor is the <i>r</i>th prime. Column <i>k</i> holds the numbers with <i>k</i> prime factors, counted with repetition. Numbers that share a row and a column are stacked, the smallest at the bottom. The blue sheet is where number theory expects the tops of the towers, with every prime beyond 5 smoothed into a density.</p>
+    <p>The integers from 2 to <i>n</i>, each one a cube. Row <i>r</i> holds the numbers whose largest prime factor is the <i>r</i>th prime. Column <i>k</i> holds the numbers with <i>k</i> prime factors, counted with repetition. Numbers that share a row and a column are stacked, the smallest at the bottom. The blue sheet is where number theory expects the tops of the towers, with every prime beyond 5 smoothed into a density. Shown alone, the squarefree numbers, those without a repeated prime factor, stack up to Pascal's triangle: a tower turns green once it is complete.</p>
   </div>
   <div class="equation">
     <output id="factors" for="n"></output>
@@ -192,6 +201,10 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5 8 3l6 3.5v6L8 16l-6-3.5zM2 6.5 8 10l6-3.5M8 10v6" transform="translate(0 -1.5)"/></svg>
       <span>Reset view</span>
     </button>
+    <button id="squarefree" class="pill" type="button" aria-pressed="false" title="Only the numbers without a repeated prime factor. Row r, column k holds C(r − 1, k − 1) of them in the end, an entry of Pascal's triangle. A tower turns green once it is complete.">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3" r="1.6"/><circle cx="5.4" cy="8" r="1.6"/><circle cx="10.6" cy="8" r="1.6"/><circle cx="2.8" cy="13" r="1.6"/><circle cx="8" cy="13" r="1.6"/><circle cx="13.2" cy="13" r="1.6"/></svg>
+      <span>Squarefree only</span>
+    </button>
     <button id="theory" class="pill" type="button" aria-pressed="true" title="The heights that number theory expects: the primes 2, 3 and 5 as they are, every other prime as a smooth density. Dickman's function along the rows, Landau's along the columns.">
       <span class="swatch" aria-hidden="true"></span>
       <span>Dickman–Landau sheet</span>
@@ -215,6 +228,7 @@ const tip = document.getElementById('tip');
 const hint = document.getElementById('hint');
 const resetButton = document.getElementById('reset');
 const theory = document.getElementById('theory');
+const freeButton = document.getElementById('squarefree');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------------------------------------------------------------------------------------------------
@@ -255,9 +269,19 @@ const primesUpTo = new Uint32Array(MAX + 1);   // the number of primes up to m
 const primeAt = new Uint32Array(ROWS + 1);     // primeAt[r] is the rth prime
 const members = [];                            // members[cell] lists the numbers of a cell, smallest first
 const spots = new Uint32Array(4 * (MAX - 1));  // per cube: column, row, level, number
+const NEVER = 0xffff;   // the upper half of a level is the n that completes the tower. MAX is below this one.
+
+// The squarefree numbers have an arrangement of their own, for when they stand alone: number m is then
+// on top of the levelFree[m] smaller squarefree numbers of its cell. Such a number is the rth prime times
+// k - 1 different smaller primes. So cell (k, r) holds C(r - 1, k - 1) of them in the end, an entry of
+// Pascal's triangle, and the last one is the product of the k largest primes up to the rth.
+const squarefree = new Uint8Array(MAX + 1);    // 1 for a number without a repeated prime factor
+const levelFree = new Uint16Array(MAX + 1);
+const freeUpTo = new Uint32Array(MAX + 1);     // the number of squarefree numbers from 2 to m
+const membersFree = [];
 {
   const rank = new Uint32Array(MAX + 1);       // rank[p] is r for the rth prime p
-  for (let m = 2, count = 0; m <= MAX; m++) {
+  for (let m = 2, count = 0, free = 0; m <= MAX; m++) {
     const factors = factorize(m);
     const k = factors.length;
     const p = factors[k - 1];
@@ -270,10 +294,43 @@ const spots = new Uint32Array(4 * (MAX - 1));  // per cube: column, row, level, 
     const stack = members[cell] ??= [];
     cellOf[m] = cell;
     levelOf[m] = stack.length;
-    spots.set([k, rank[p], stack.length, m], 4 * (m - 2));
+    spots.set([k, rank[p], stack.length + NEVER * 65536, m], 4 * (m - 2));
     stack.push(m);
+    if (factors.every((q, i) => q !== factors[i + 1])) {
+      const bare = membersFree[cell] ??= [];
+      squarefree[m] = 1;
+      levelFree[m] = bare.length;
+      bare.push(m);
+      free++;
+    }
+    freeUpTo[m] = free;
   }
 }
+const spotsFree = new Uint32Array(4 * freeUpTo[MAX]);
+for (let m = 2, i = 0; m <= MAX; m++) {
+  if (!squarefree[m]) continue;
+  const k = cellOf[m] % GRID_W, r = Math.floor(cellOf[m] / GRID_W);
+  let last = 1;
+  for (let j = 0; j < k && last <= MAX; j++) last *= primeAt[r - j];
+  spotsFree.set([k, r, levelFree[m] + (last <= MAX ? last : NEVER) * 65536, m], 4 * i++);
+}
+
+// What stands on the floor: all the numbers, or the squarefree numbers alone. The numbers up to n take
+// upTo[n] cubes and cols(n) columns.
+const everything = {
+  spots, levels: levelOf, members, only: null,
+  upTo: Uint32Array.from({ length: MAX + 1 }, (_, m) => Math.max(m - 1, 0)),
+  cols: n => 31 - Math.clz32(n),
+};
+const squarefrees = {
+  spots: spotsFree, levels: levelFree, members: membersFree, only: squarefree, upTo: freeUpTo,
+  cols: n => {   // column k begins at the product of the first k primes
+    let k = 0;
+    for (let product = 1; product * primeAt[k + 1] <= n; k++) product *= primeAt[k + 1];
+    return k;
+  },
+};
+let stock = everything;
 
 // ---------------------------------------------------------------------------------------------------
 // The scene
@@ -451,6 +508,7 @@ const MARK = ${colour('mark')};
 const WASH = ${colour('wash')};
 const SHEET = ${colour('sheet')};
 const SHEET_LINE = ${colour('sheet-line')};
+const DONE = ${colour('done')};
 
 const DROP_TIME = ${DROP_TIME};
 const DROP_HEIGHT = 2.6;
@@ -473,6 +531,7 @@ const NOW = 1u;
 const SHARES = 2u;
 const PRIME = 4u;
 const HOVER = 8u;
+const COMPLETE = 16u;
 
 fn turned(p: vec2f) -> vec2f {
   return vec2f(p.x * S.textTurn.x - p.y * S.textTurn.y, p.x * S.textTurn.y + p.y * S.textTurn.x);
@@ -633,12 +692,14 @@ struct CubeOut {
   let fallen = clamp(age / DROP_TIME, 0.0, 1.0);
   let grown = select(0.0, mix(0.4, 1.0, smoothstep(0.0, 0.5, fallen)), age >= 0.0);
   let corner = (in.corner - vec3f(0.0, 0.5, 0.0)) * grown + vec3f(0.0, 0.5, 0.0);
-  let foot = vec3f(f32(in.spot.x), f32(in.spot.z) * CUBE + DROP_HEIGHT * (1.0 - fallen * fallen), f32(in.spot.y));
+  // The lower half of spot.z is the level of the cube. The upper half is the n that completes its tower.
+  let level = in.spot.z & 0xffffu;
+  let foot = vec3f(f32(in.spot.x), f32(level) * CUBE + DROP_HEIGHT * (1.0 - fallen * fallen), f32(in.spot.y));
   out.world = foot + corner * CUBE;
   out.clip = S.viewProj * vec4f(out.world, 1.0);
   // Only the two highest cubes of a tower show their tops, the second one while the first is still
   // falling. The other tops are inside the tower, and are moved out of the picture.
-  if (in.normal.y > 0.5 && in.spot.z + 2u < textureLoad(heights, vec2i(in.spot.xy), 0).r) {
+  if (in.normal.y > 0.5 && level + 2u < textureLoad(heights, vec2i(in.spot.xy), 0).r) {
     out.clip = vec4f(0.0, 0.0, -1.0, 1.0);
   }
   out.uv = select(in.uv, turned(in.uv - 0.5) + 0.5, in.normal.y > 0.5);
@@ -650,6 +711,7 @@ struct CubeOut {
   if (in.spot.x == S.nCol && in.spot.y == S.nRow) { flags |= SHARES; }
   if (in.spot.x == 1u) { flags |= PRIME; }
   if (in.spot.w == S.hover) { flags |= HOVER; }
+  if (S.n >= (in.spot.z >> 16u)) { flags |= COMPLETE; }
   out.flags = flags;
   return out;
 }
@@ -661,9 +723,11 @@ struct CubeOut {
   let dy = dpdy(in.uv);
   let fw = max(abs(dx) + abs(dy), vec2f(1e-5));
 
-  // Paper with ink digits. The primes of column 1 are slate, and n is yellow on a pale yellow tower.
+  // Paper with ink digits. A complete tower of squarefree numbers is pale green, the primes of column 1
+  // are slate, and n is yellow on a pale yellow tower.
   var body = PAPER;
   var ink = INK;
+  if ((in.flags & COMPLETE) != 0u) { body = DONE; }
   if ((in.flags & PRIME) != 0u) { body = SLATE; ink = PAPER; }
   if ((in.flags & SHARES) != 0u) { body = WASH; ink = INK; }
   if ((in.flags & NOW) != 0u) { body = MARK; ink = INK; }
@@ -837,7 +901,7 @@ function drawGlyphs() {
 }
 
 let device, context, format, colourTarget, depthTarget;
-let cubePipeline, floorPipeline, sheetPipeline, bindGroup, sceneBuffer, heightTexture, cornerBuffer, spotBuffer, birthBuffer;
+let cubePipeline, floorPipeline, sheetPipeline, bindGroup, sceneBuffer, heightTexture, cornerBuffer, birthBuffer;
 let sheetBuffer, sheetIndexBuffer;
 let glyphAdvance = 0.55;
 const sceneData = new ArrayBuffer(144);
@@ -877,7 +941,8 @@ async function start() {
     return made;
   };
   cornerBuffer = buffer(new Float32Array(corners), GPUBufferUsage.VERTEX);
-  spotBuffer = buffer(spots, GPUBufferUsage.VERTEX);
+  everything.buffer = buffer(spots, GPUBufferUsage.VERTEX);
+  squarefrees.buffer = buffer(spotsFree, GPUBufferUsage.VERTEX);
   birthBuffer = buffer(births, GPUBufferUsage.VERTEX);
   sceneBuffer = buffer(sceneData, GPUBufferUsage.UNIFORM);
   sheetBuffer = device.createBuffer({ size: sheetData.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
@@ -1290,12 +1355,12 @@ function draw(now) {
     depthStencilAttachment: { view: depthTarget.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' },
   });
   pass.setBindGroup(0, bindGroup);
-  if (shown > 1) {
+  if (stock.upTo[shown]) {
     pass.setVertexBuffer(0, cornerBuffer);
-    pass.setVertexBuffer(1, spotBuffer);
+    pass.setVertexBuffer(1, stock.buffer);
     pass.setVertexBuffer(2, birthBuffer);
     pass.setPipeline(cubePipeline);
-    pass.draw(30, shown - 1);
+    pass.draw(30, stock.upTo[shown]);
   }
   pass.setPipeline(floorPipeline);
   pass.draw(6);
@@ -1347,7 +1412,7 @@ function sheetRows(n) {
 // out, each with the slope of the sheet for the light. Columns past cols fold onto the rim.
 function buildSheet() {
   sheetCount = 0;
-  if (!device || !sheetOn || cols < 2) return;
+  if (!device || !sheetOn || stock !== everything || cols < 2) return;   // the sheet is for all the numbers
   const reach = sheetRows(shown);
   if (!reach) return;
   let v = 0;
@@ -1377,23 +1442,30 @@ function buildSheet() {
   sheetCount = 6 * COLS * (reach + 1);
 }
 
-// Show the numbers from 2 to n. The cubes are in the order of their numbers, so only the count changes,
-// and with it the heights of the towers, which the floor and the shadows need.
+// Show the numbers from 2 to n, or the squarefree ones among them. The cubes are in the order of their
+// numbers, so only the count changes, and with it the heights of the towers, which the floor and the
+// shadows need.
 function show(n) {
   const now = performance.now() / 1000;
   const from = Math.max(shown, 1);
+  const { levels, upTo, only } = stock;
   if (n > from) {
     const spread = Math.min(0.4, (n - from) * 0.004);   // seconds between the first new cube and the last
     for (let m = from + 1; m <= n; m++) {
-      heights[cellOf[m]] = levelOf[m] + 1;
-      births[m - 2] = calm ? -1e6 : now + spread * (m - from - 1) / (n - from);
+      if (only && !only[m]) continue;
+      heights[cellOf[m]] = levels[m] + 1;
+      births[upTo[m] - 1] = calm ? -1e6 : now + spread * (m - from - 1) / (n - from);
     }
-    device?.queue.writeBuffer(birthBuffer, 4 * (from - 1), births, from - 1, n - from);
-    if (!calm) settled = Math.max(settled, now + spread + DROP_TIME + 0.05);
+    if (upTo[n] > upTo[from]) {
+      device?.queue.writeBuffer(birthBuffer, 4 * upTo[from], births, upTo[from], upTo[n] - upTo[from]);
+      if (!calm) settled = Math.max(settled, now + spread + DROP_TIME + 0.05);
+    }
   }
-  for (let m = from; m > n; m--) heights[cellOf[m]] = levelOf[m];
+  for (let m = from; m > n; m--) {
+    if (!only || only[m]) heights[cellOf[m]] = levels[m];
+  }
   shown = n;
-  cols = 31 - Math.clz32(n);
+  cols = stock.cols(n);
   rows = primesUpTo[n];
 
   // Column 0 of the heights tells the shadows how tall the towers near each row are. A ray that is
@@ -1469,7 +1541,7 @@ function pick(px, py) {
     const hit = heights[cell] && inside([x - HALF, 0, z - HALF], [x + HALF, heights[cell] * CUBE, z + HALF]);
     if (hit) {
       const level = Math.floor((eye[1] + hit[0] * dir[1]) / CUBE - 1e-4);
-      return members[cell][clamp(level, 0, heights[cell] - 1)];
+      return stock.members[cell][clamp(level, 0, heights[cell] - 1)];
     }
     if (Math.min(nextX, nextZ) > span[1]) break;
     if (nextX < nextZ) {
@@ -1494,7 +1566,15 @@ function point() {
   tip.hidden = !number;
   if (!number) return;
   const factors = factorize(number);
-  tip.innerHTML = `<b>${number}</b> ` + (factors.length > 1 ? `<span>=</span> ${factors.join(' <span>×</span> ')}` : '<span>prime</span>');
+  let text = `<b>${number}</b> ` + (factors.length > 1 ? `<span>=</span> ${factors.join(' <span>×</span> ')}` : '<span>prime</span>');
+  if (stock === squarefrees) {
+    // Its place among the squarefree numbers of its cell, of which there are C(r - 1, k - 1) in the end.
+    const k = factors.length, r = Math.floor(cellOf[number] / GRID_W);
+    let all = 1;
+    for (let i = 1; i < k; i++) all = all * (r - k + i) / i;
+    text += ` <span>·</span> ${levelFree[number] + 1} <span>of</span> C(${r - 1}, ${k - 1}) <span>=</span> ${all}`;
+  }
+  tip.innerHTML = text;
   const right = pointer[0] + 16 + tip.offsetWidth > canvas.clientWidth;
   tip.style.translate = `${right ? pointer[0] - 12 - tip.offsetWidth : pointer[0] + 16}px ${Math.max(pointer[1] - 30, 4)}px`;
 }
@@ -1636,12 +1716,26 @@ theory.addEventListener('click', () => {
   invalidate();
 });
 
+// The squarefree numbers alone, or all the numbers again. The cubes fall anew.
+freeButton.addEventListener('click', () => {
+  stock = stock === everything ? squarefrees : everything;
+  freeButton.setAttribute('aria-pressed', stock === squarefrees);
+  theory.disabled = stock === squarefrees;
+  const n = shown;
+  heights.fill(0);
+  shown = 0;
+  show(n);
+});
+
 // Fly to the cube of n.
 where.addEventListener('click', () => {
   take(0.3);
   const cell = cellOf[shown];
   goal.x = cell % GRID_W;
-  goal.y = (levelOf[shown] + 0.5) * CUBE;
+  // Among the squarefree numbers alone, a number with a repeated factor has no cube. The view then
+  // goes to the top of its cell.
+  const level = stock.only && !stock.only[shown] ? heights[cell] : stock.levels[shown];
+  goal.y = (level + 0.5) * CUBE;
   goal.z = Math.floor(cell / GRID_W);
   goal.dist = clamp(goal.dist, 8, 22);
   invalidate();

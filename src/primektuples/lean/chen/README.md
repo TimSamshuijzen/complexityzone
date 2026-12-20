@@ -194,8 +194,9 @@ for $q\le\log^{32}(2x)$. [EndpointCancellation](MeanSquare/EndpointCancellation.
 proves that a square-root progression estimate implies the required
 short-interval variance bound. The [Lean 4.33.1 package](../power/README.md)
 derives that estimate from the Riemann hypothesis for Dirichlet
-$L$-functions, which it imports from an external Lean proof. This
-gives the range $H\ge16(2x)^{2/3}\log^{32}(2x)$ for the real band.
+$L$-functions, which it imports from an external Lean proof. The
+[local large sieve](../power/ROOT_BANDS.md) extends the real-band
+estimate to $H\ge\sqrt{2x}\log^{80}(2x)$ with this same input.
 For the mean-square limit and relative rate one also requires $H\le x$.
 
 ## Verification

@@ -54,6 +54,13 @@ The [Lean 4.32.2 package](MeanSquare.lean) checks the implication from
 the square-root progression estimate. Both arguments concern averages
 and give no prescribed gap.
 
+**Square-root range.** A [second argument](../power/ROOT_BANDS.md)
+in the Lean 4.33.1 package uses the same progression estimate. It sums
+the squares over each band within Vaughan's identity, removing the
+condition $3P^3<N$ from the estimate away from small denominators.
+The resulting range is $\sqrt N\log^{80}N\le H\le x$. The argument
+below still gives the separate criterion (1) from finite prefix data.
+
 ## 1. Summing a band away from small denominators
 
 Let $w(n)=1_{\mathbb P}(n)\log n$, $F_L$ be the periodic

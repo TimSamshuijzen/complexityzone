@@ -1,29 +1,40 @@
-# A fixed power range for the mean square over gaps
+# Prime-pair averages down to a square root times a logarithmic factor
 
 [PowerRange.lean](PowerRange.lean) assembles the proof on Lean 4.33.1.
-In the namespace `TupleTransfer.MeanSquare` the theorem `power_range`
-has type [Conclusions](PowerRange/Transfer.lean). It gives all of the
-following without a hypothesis on short intervals.
+In the namespace `TupleTransfer.MeanSquare`, `root_range` has type
+[RootConclusions](PowerRange/RootTransfer.lean). For sufficiently large
+$x$ the new cutoff is
+
+$$
+ H_*(x)=\sqrt{2x}\log^{80}(2x).
+$$
+
+* `real_band_sqrt` proves `RealBandBound x H` for every $H\ge H_*(x)$.
+  `real_band_above_half` gives the same estimate eventually for every
+  $H\ge x^{1/2+\varepsilon}$, for each fixed $\varepsilon>0$.
+* `root_range.mean_square` gives the Hardy–Littlewood mean-square limit
+  for any $H(x)$ eventually satisfying $H_*(x)\le H(x)\le x$.
+  The average is over $1\le h\le H(x)$ with the original
+  `BitstringSieve.tupleCount` and `BitstringSieve.singularSeries`.
+* `root_range.relative` bounds the mean square of the **relative** error
+  over positive even gaps by $C(\log\log x/\log x)^2$ uniformly in that range.
+
+The [proof notes](ROOT_BANDS.md) explain how the local large sieve
+removes the cubic restriction. The logarithmic factor remains, and a
+prescribed gap such as two can remain exceptional.
+
+The earlier `power_range` theorem of type [Conclusions](PowerRange/Transfer.lean)
+is still available.
 
 * `selbergInput_eventually` proves the reduced-class variance estimate at
   the single length $Y=\lfloor N^{2/3}\rfloor$ for all sufficiently large $N$.
 * `real_band_power` proves `RealBandBound x H` eventually for every
   $H\ge 16(2x)^{2/3}\log^{32}(2x)$. In particular,
   `real_band_three_quarters_eventually` allows every $H\ge x^{3/4}$.
-* `power_range.mean_square` gives the Hardy–Littlewood mean-square
-  limit for any $H(x)$ eventually between the first threshold and $x$.
-  The average is over $1\le h\le H(x)$, with the original
-  `BitstringSieve.tupleCount` and `BitstringSieve.singularSeries`.
-* `power_range.relative` bounds the mean square of the **relative** error
-  over positive even gaps by $C(\log\log x/\log x)^2$ uniformly
-  in that same range.
-
-These are results for averages. The exceptional set can contain a
-prescribed gap such as two.
 
 **Dependency.** The proof uses the Riemann hypothesis for Dirichlet
-$L$-functions ([Dirichlet GRH](../DIRICHLET_BOUNDS.md#1-which-result-is-available)):
-every zero of $L(s,\chi)$ with $0<\Re s<1$ has $\Re s=1/2$. This
+$L$-functions ([Dirichlet GRH](../DIRICHLET_BOUNDS.md#1-which-result-is-available)).
+Every zero of $L(s,\chi)$ with $0<\Re s<1$ has $\Re s=1/2$. This
 project proves the implication `conclusions_of_online` from that
 statement, which Lean calls `OnLine`. It does not prove the statement.
 `power_range` takes it from the theorem `LFunction_eq_zero_re` of an
@@ -31,7 +42,16 @@ statement, which Lean calls `OnLine`. It does not prove the statement.
 
 ## How the proofs fit
 
-The [endpoint proof](../chen/MeanSquare/EndpointCancellation.lean)
+The [new transfer](PowerRange/RootTransfer.lean) starts from
+`power_range.progression`. Near a small rational,
+[BandScale](PowerRange/BandScale.lean) derives the sliding mean
+from the progression bound at length $\lfloor\sqrt N\log^{46}N\rfloor$.
+On the other bands [BandRows](PowerRange/BandRows.lean) controls
+the spacing of product frequencies. [BandDual](PowerRange/BandDual.lean)
+and [BandVaughan](PowerRange/BandVaughan.lean) sum over the frequency
+band inside Vaughan's identity.
+
+The earlier [endpoint proof](../chen/MeanSquare/EndpointCancellation.lean)
 subtracts any common center before squaring the two progression
 errors. Their cross term is kept exactly in `Sliding.endpoint_identity`.
 The [variance calculation](../chen/POWER_WINDOWS.md#3-the-short-interval-estimate)
@@ -57,7 +77,7 @@ Lean 4.33.1 pin. [prepare.py](prepare.py) generates `MeanSquare/` from
 the shared sources. It replaces the use of Chen's distribution theorem
 by [root_prefix](AP/Prefix.lean), passing the new input through the
 proof as `Fact RootBound`. The instance is constructed locally in
-`conclusions_of_online`. The declarations in `Conclusions` are formed
+`conclusions_of_online` and `root_conclusions`. Both result types are formed
 outside that instance's scope. All steps from L-functions to prime pairs
 are checked in the same Lean environment.
 
@@ -83,12 +103,30 @@ python3 verify.py --archive /path/to/grh-port-oleans.tar.zst
 ```
 
 Append `--replay /path/to/lean4export /path/to/nanoda_bin` to either
-command for two independent kernel checks. They cover
-`conclusions_of_online` and `LFunction_eq_zero_re` separately. The last
-application and projections are checked by Lean. The second export is
+command for independent checks of `conclusions_of_online`,
+`root_conclusions` and `LFunction_eq_zero_re` separately. The final
+applications and projections are checked by Lean. The GRH export is
 large and can require substantially more memory than the ordinary build.
 
 ## Verification record
+
+### Square-root range
+
+On 20 December 2026 the Lean 4.33.1 build using
+`python3 -B verify.py --archive cache.tar.zst` completed 3,964 Lake
+jobs and checked the final application in `PowerRange.lean`.
+The axiom audit reported only `propext`, `Classical.choice` and
+`Quot.sound` for `root_range`, `real_band_sqrt` and
+`real_band_above_half`.
+
+A separate lean4export and Nanoda replay of
+`TupleTransfer.MeanSquare.root_conclusions` checked **46,587 declarations
+with no errors**. Its statement has the single premise `RootBound`.
+Lean supplies that premise using `power_range.progression`.
+This run reused the pinned GRH release and the independent checks
+of the progression and GRH proofs recorded below.
+
+### Original power range
 
 For the local check on 19–20 December 2026, the Lean toolchain was 4.33.1
 on Linux. The build used the pinned GRH **compiled release**. Its

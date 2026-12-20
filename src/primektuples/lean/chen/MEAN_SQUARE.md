@@ -18,14 +18,17 @@ uses root-mean-square discrepancies for $q\le\log^{32}(2x)$. It
 unconditionally certifies at least $k^{43}$ neighboring frequencies
 eventually, where $k$ is the measured progression level.
 
-**Fixed power range.** The [Lean 4.33.1 proof](../power/README.md)
+**Power ranges.** The [Lean 4.33.1 proof](../power/README.md)
 derives the prime variance estimate at length
 $\lfloor(2x)^{2/3}\rfloor$ from the Riemann hypothesis for Dirichlet
 $L$-functions ([Dirichlet GRH](../DIRICHLET_BOUNDS.md#1-which-result-is-available)).
 That statement is imported from an external Lean proof and is not
-proved in this project. With it both the absolute and relative results
-hold uniformly over
-$16(2x)^{2/3}\log^{32}(2x)\le H\le x$ for sufficiently large $x$.
+proved in this project. The [local large sieve](../power/ROOT_BANDS.md)
+uses the same progression bound at a shorter length. Both the absolute
+and relative results hold for
+$\sqrt{2x}\log^{80}(2x)\le H\le x$ for sufficiently large $x$.
+This covers each fixed power $x^{1/2+\varepsilon}$ with
+$0<\varepsilon\le1/2$.
 
 **Fixed logarithmic intervals and subsets.** The [nearby-frequency proof](SHORT_WINDOWS.md)
 now gives the absolute and relative results for every fixed nonnegative
@@ -79,9 +82,9 @@ are external comparisons.
 
 The proof uses cancellation of the prime exponential sum away from
 small denominators and orthogonality in the variable $h$. Keeping one
-gap fixed loses that orthogonality. There is no assumption about
-parity equidistribution, RH, GRH or any fixed-shift correlation.
-The fixed power range above is the one exception: it uses Dirichlet GRH.
+gap fixed loses that orthogonality. The Lean 4.32.2 results use no
+assumption about parity equidistribution, RH, GRH or any fixed-shift
+correlation. The separate Lean 4.33.1 power ranges use Dirichlet GRH.
 
 ## How the proof works
 
@@ -155,8 +158,12 @@ The fixed power range above is the one exception: it uses Dirichlet GRH.
 
 ## Lean entry points
 
-Run `lake build MeanSquare` from this directory. The namespace is
-`TupleTransfer.MeanSquare`.
+For the square-root range use the [separate build](../power/README.md#reproduce).
+Its [entry point](../power/PowerRange.lean) provides `real_band_sqrt`,
+`real_band_above_half`, `root_range.mean_square` and `root_range.relative`.
+
+For the table below run `lake build MeanSquare` from this directory.
+Both builds use the namespace `TupleTransfer.MeanSquare`.
 
 | Theorem | Conclusion |
 |---|---|

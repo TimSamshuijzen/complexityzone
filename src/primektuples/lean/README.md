@@ -64,9 +64,10 @@ estimate in Lean 4.33.1 from the Riemann hypothesis for Dirichlet
 $L$-functions ([Dirichlet GRH](DIRICHLET_BOUNDS.md#1-which-result-is-available)).
 This project proves that implication. It does not prove Dirichlet GRH:
 the package imports that statement from an external Lean proof.
-With it the mean-square limit and relative rate hold throughout
-$16(2x)^{2/3}\log^{32}(2x)\le H\le x$, eventually including all
-$x^{3/4}\le H\le x$.
+With it the [local large sieve](power/ROOT_BANDS.md) gives the
+mean-square limit and relative rate throughout
+$\sqrt{2x}\log^{80}(2x)\le H\le x$. For every fixed $\varepsilon>0$
+this eventually includes all $x^{1/2+\varepsilon}\le H\le x$.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair

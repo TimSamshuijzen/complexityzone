@@ -80,7 +80,7 @@ def main():
     os.chdir(HERE)
     prepare()
     if archive:
-        run("lake", "build", "PowerRange.Transfer")
+        run("lake", "build", "PowerRange.Transfer", "PowerRange.RootTransfer")
         unpack(archive)
         run("lake", "env", "lean", "-o", OUTPUT, "PowerRange.lean")
     else:
@@ -88,6 +88,8 @@ def main():
     if binaries:
         replay(*binaries, "PowerRange.Transfer", "TupleTransfer.MeanSquare.conclusions_of_online",
                ["TupleTransfer.MeanSquare.OnLine"])
+        replay(*binaries, "PowerRange.RootTransfer", "TupleTransfer.MeanSquare.root_conclusions",
+               ["TupleTransfer.MeanSquare.RootBound", "TupleTransfer.MeanSquare.RootConclusions"])
         replay(*binaries, "GRHPort", "LFunction_eq_zero_re", ["DirichletLZerosOnLine"])
 
 

@@ -59,6 +59,14 @@ on the distribution module. The final statement and its proof have no
 such parameter. The seven BitstringSieve modules are read directly from
 the parent directory.
 
+[BandRows](PowerRange/BandRows.lean) adapts the difference-sum proof
+in [ExponentialSums](../chen/MeanSquare/Vaughan/ExponentialSums.lean)
+to a nonnegative real truncation height. The logarithmic block count in
+[BandVaughan](PowerRange/BandVaughan.lean) uses the same source.
+These fragments are copyright (c) 2026 Abdulrahman Diaa, under
+[Apache 2.0](../chen/MeanSquare/Vaughan/LICENSE).
+See also the [notice](../chen/MeanSquare/Vaughan/NOTICE).
+
 ## Optional low-memory export
 
 The [patch](expr-table.patch) applies to
