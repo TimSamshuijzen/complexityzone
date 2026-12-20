@@ -95,12 +95,12 @@ def inner (N j V : ℕ) (b : ℕ → ℝ) (x : ℕ × ℕ) :=
   ∑ k ∈ Ioc V (N/x.1), b k • phase (freq (N+1) (j+x.2)) (x.1*k)
 
 lemma inner_bound (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
+    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) (hd : (D:ℝ) ≤ 2*K) (hc : ∀ n ∈ S, N/n ≤ D)
     (V : ℕ) (b : ℕ → ℝ) :
     ∑ x ∈ S ×ˢ range J, ‖inner N j V b x‖^2 ≤
-      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N/G^15) := by
+      (∑ k ∈ Ioc 0 D, b k ^ 2) * (3200*N/G^12) := by
   let v (x : ℕ × ℕ) (k : ℕ) :=
     if k ∈ Ioc V (N/x.1) then phase (point N j x) k else (0:ℂ)
   let A (x y : ℕ × ℕ) := minInvDist (2*K) (point N j x - point N j y)
@@ -148,11 +148,11 @@ def Moment (N : ℕ) (G : ℝ) (b : ℕ → ℝ) :=
   ∀ D ≤ N, (∑ k ∈ Ioc 0 D, b k ^ 2) ≤ D*G
 
 theorem block (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
+    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (V : ℕ) {a b : ℕ → ℝ} {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hab : A*B ≤ 8*G^4) (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
-    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ 51200*(N:ℝ)^2/G^11 := by
+    (hab : A*B ≤ 128*G^2) (ha : ∑ m ∈ S, a m ^ 2 ≤ R*A) (hb : Moment N B b) :
+    ∑ i ∈ range J, ‖bilinear N j V S a b i‖^2 ≤ 819200*(N:ℝ)^2/G^10 := by
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
   have hl := h.positive
   have hr' : (0:ℝ) < R := lt_of_lt_of_le (by positivity) hr
@@ -181,8 +181,8 @@ theorem block (h : Far N J j G P) {S : Finset ℕ}
   refine (mul_le_mul_of_nonneg_left (hv.trans (mul_le_mul_of_nonneg_right hh
     (by positivity))) (by positivity)).trans ?_
   calc
-    _ = (A*B) * (6400*(N:ℝ)^2/G^15) := by rw [← hk];ring
-    _ ≤ 8*G^4 * (6400*(N:ℝ)^2/G^15) := by gcongr
+    _ = (A*B) * (6400*(N:ℝ)^2/G^12) := by rw [← hk];ring
+    _ ≤ 128*G^2 * (6400*(N:ℝ)^2/G^12) := by gcongr
     _ = _ := by field_simp;ring
 
 end RootBands

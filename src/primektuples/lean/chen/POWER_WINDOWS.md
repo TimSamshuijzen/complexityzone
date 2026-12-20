@@ -58,7 +58,7 @@ and give no prescribed gap.
 in the Lean 4.33.1 package uses the same progression estimate. It sums
 the squares over each band within Vaughan's identity, removing the
 condition $3P^3<N$ from the estimate away from small denominators.
-The resulting range is $\sqrt N\log^{26}N\le H\le x$. The argument
+The resulting range is $\sqrt N(16\log N)^{20}\le H\le x$. The argument
 below still gives the separate criterion (1) from finite prefix data.
 
 ## 1. Summing a band away from small denominators

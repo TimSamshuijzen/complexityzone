@@ -49,15 +49,19 @@
   h1 { margin: 0; font: 600 22px/1.2 var(--display); letter-spacing: .01em; }
   i { font-family: var(--math); font-size: 1.1em; }
 
-  .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 36px; margin: 14px 0 4px; }
+  /* The line with n has the same height at every n, so the floor does not move while n slides.
+     A factorisation too long for the line is set smaller: see fitLine. */
+  .equation { display: flex; align-items: center; gap: 8px 24px; min-height: 36px; margin: 14px 0 4px; }
   #factors {
-    font: 400 clamp(21px, 2.3vw, 28px)/1.3 var(--display);
+    --size: clamp(21px, 2.3vw, 28px);
+    flex: 1; min-width: 0; height: calc(var(--size) * 1.3); white-space: nowrap;
+    font: 400 calc(var(--size) * var(--fit, 1))/calc(var(--size) * 1.3) var(--display);
     font-variant-numeric: lining-nums tabular-nums;
   }
-  #factors i { color: var(--quiet); }
+  #factors i { color: var(--quiet); line-height: 0; }   /* the other typeface does not make the line taller */
   #factors span { color: var(--faint); margin: 0 .1em; }
   #factors mark { padding: .04em .22em; border-radius: 3px; background: var(--mark); color: inherit; font-weight: 600; }
-  #factors small { margin-left: .5em; color: var(--quiet); font: 14px var(--body); }
+  #factors small { margin-left: .5em; color: var(--quiet); font: 14px/0 var(--body); }
   .pill {
     display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px;
     border: 1px solid var(--rule); border-radius: 17px; background: none; color: inherit;
@@ -67,7 +71,7 @@
   .pill:hover { border-color: var(--ink); }
   .pill:active { background: var(--wash); }
   .pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  #where { margin-left: auto; }
+  #where { flex: none; }
 
   /* The slider is a ruler from 1 to 10000. The floor holds everything to the left of the thumb. */
   .ruler { --thumb: 22px; position: relative; padding-bottom: 18px; }
@@ -163,7 +167,8 @@
 
   @media (max-width: 640px) {
     header { padding-top: 14px; }
-    #where { margin-left: 0; }
+    .equation { flex-direction: column; align-items: flex-start; }   /* the button has a line of its own */
+    #factors { flex: none; align-self: stretch; }
     #hint { display: none; }
   }
   @media (max-height: 560px) {
@@ -1518,8 +1523,10 @@ function show(n) {
   else text += `<small>${k === 1 ? 'prime' : 'no prime factors'}</small>`;
   factorsOut.innerHTML = text;
   input.style.setProperty('--f', (n - 1) / (MAX - 1));
-  where.hidden = k === 0 || !device;   // the number 1 is not on the floor
+  where.hidden = !device;
+  where.style.visibility = k > 0 ? '' : 'hidden';   // the number 1 is not on the floor. The button keeps its place.
   if (k > 0) where.lastElementChild.textContent = `row ${Math.floor(cellOf[n] / GRID_W)} · column ${k}`;
+  fitLine();
 
   slide(anchor);   // fewer rows may pull the view back
   if (whole && device) {
@@ -1738,6 +1745,15 @@ theory.addEventListener('click', () => {
   buildSheet();
   invalidate();
 });
+
+// The line with n is one line at every n. A factorisation too long for it is set smaller.
+function fitLine() {
+  factorsOut.style.removeProperty('--fit');
+  const room = factorsOut.clientWidth;
+  const need = factorsOut.scrollWidth;
+  if (need > room) factorsOut.style.setProperty('--fit', (room - 1) / need);
+}
+addEventListener('resize', fitLine);
 
 // The text about the page. A click beside it closes it.
 document.getElementById('info').addEventListener('click', () => about.showModal());

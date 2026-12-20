@@ -23,9 +23,10 @@ structure Plan (N : ℕ) (L G P : ℝ) : Prop where
   logs : log N + 1 ≤ G
   lower : 4*G ≤ L
   upper : L ≤ G^2
-  contains : G^17 ≤ L^16
+  slack : 256*L ≤ G^2
+  contains : G^13 ≤ L^16
   growth : G^220 ≤ √N
-  height : P*G^9 = √N
+  height : P*G^7 = √N
 
 lemma Plan.one (a : Plan N L G P) : 1 ≤ G := by linarith [a.big]
 lemma Plan.g (a : Plan N L G P) : 0 < G := zero_lt_one.trans_le a.one
@@ -34,7 +35,7 @@ lemma Plan.n (a : Plan N L G P) : 1 ≤ √(N:ℝ) :=
   Real.one_le_sqrt.mpr (by exact_mod_cast a.pos)
 lemma Plan.p (a : Plan N L G P) : 0 < P := by
   have := a.g
-  exact (mul_pos_iff_of_pos_right (show 0 < G^9 by positivity)).mp
+  exact (mul_pos_iff_of_pos_right (show 0 < G^7 by positivity)).mp
     (by rw [a.height];linarith [a.n])
 lemma Plan.small (a : Plan N L G P) : P ≤ √N :=
   (le_mul_of_one_le_right a.p.le (one_le_pow₀ a.one)).trans_eq a.height
@@ -65,11 +66,11 @@ private lemma peak_close (a : Plan N L G P) (hs : s ∈ family (radius L))
   have he := (mul_le_mul_of_nonneg_right hx (norm_nonneg (ft (term s) N α))).trans
     (period_ft (term_per s) (mem_family.mp hs).1.bound N α)
   have he' := (mul_lt_mul_of_pos_left hb (show 0 < 2*(P/N) by positivity)).trans_le he
-  have ht : 2*(P/N)*(√(N:ℝ)*G^70) = 2*G^61 := by
+  have ht : 2*(P/N)*(√(N:ℝ)*G^70) = 2*G^63 := by
     calc
-      _ = 2*((P*G^9)*√N/N)*G^61 := by ring
+      _ = 2*((P*G^7)*√N/N)*G^63 := by ring
       _ = _ := by rw [a.height,Real.mul_self_sqrt (by positivity),div_self (by positivity)];ring
-  linarith only [he',ht,a.modulus hs,pow_le_pow_right₀ a.one (by decide : 32 ≤ 61)]
+  linarith only [he',ht,a.modulus hs,pow_le_pow_right₀ a.one (by decide : 32 ≤ 63)]
 
 private lemma subset_of_peaks (a : Plan N L G P) (h : Far N J j G P)
     (hs : s ∈ family (radius L)) (ht : t ∈ family (radius L))
@@ -120,10 +121,73 @@ private lemma subset_of_peaks (a : Plan N L G P) (h : Far N J j G P)
       have hh : 68 ≤ G^6 := le_trans (by linarith [a.big] : 68 ≤ G) (le_self_pow₀ a.one (by decide))
       linarith only [mul_le_mul_of_nonneg_right hh (show 0 ≤ √(N:ℝ)*G^64 by positivity)]
 
+private lemma variance_eighth (hs : Good s) :
+    (D s:ℝ)^5 * main s 0 ^ 8 ≤ if 2 ∈ s then 32 else 1 := by
+  induction s using Finset.induction_on with
+  | empty => simp [D,main]
+  | @insert p s hn ih =>
+    have hp := hs p (mem_insert_self _ _)
+    have ht := ih (hs.sub (subset_insert p s))
+    rw [show D (insert p s) = p * D s from prod_insert hn,
+      show main (insert p s) 0 = u p 0 * main s 0 from prod_insert hn,Nat.cast_mul,mul_pow,mul_pow,
+      mul_mul_mul_comm]
+    by_cases he : p = 2
+    · subst p
+      simp only [if_neg hn] at ht
+      norm_num [u,localWeight]
+      linarith
+    have hu : (p:ℝ)^5 * u p 0 ^ 8 ≤ 1 := by
+      have h : (3:ℝ) ≤ p := by exact_mod_cast (show 3 ≤ p from by have := hp.two_le; omega)
+      have hd : 0 < (p:ℝ)-1 := by linarith
+      simp only [u,localWeight,dvd_zero,if_true,neg_neg]
+      field_simp
+      have hy : 0 ≤ (p:ℝ) - 3 := by linarith
+      have aux (y : ℝ) (hy : 0 ≤ y) : (y+3)^5 ≤ (y+2)^8 := by
+        apply sub_nonneg.mp
+        ring_nf
+        positivity
+      linarith only [aux _ hy]
+    simp only [mem_insert,Ne.symm he,false_or]
+    have hm : 0 ≤ main s 0 := by
+      rw [← term_variance (hs.sub (subset_insert p s))]
+      positivity
+    exact (mul_le_of_le_one_left (by positivity) hu).trans ht
+
+private lemma peak_energy (a : Plan N L G P) (ht : s ∈ family (radius L))
+    (hd : splitAt G < D s) : energy N (term s) ≤ 4*((N:ℝ)/G^8) := by
+  have hs := (mem_family.mp ht).1
+  have hg := a.g
+  have h1 : G^13 ≤ (D s:ℝ) := le_of_lt (Nat.lt_of_floor_lt hd)
+  have h3 : (D s:ℝ) ≤ N/G^8 := by
+    rw [le_div_iff₀ (by positivity)]
+    refine (mul_le_mul_of_nonneg_right (a.modulus ht) (by positivity)).trans ?_
+    rw [← pow_add]
+    exact (a.power (by decide)).trans (Real.sqrt_le_self_iff.mpr (.inr (by exact_mod_cast a.pos)))
+  have hm : main s 0 ≤ 2/G^8 := by
+    rw [le_div_iff₀ (by positivity)]
+    apply le_of_pow_le_pow_left₀ (by decide : 8 ≠ 0) (by norm_num)
+    rw [mul_pow,← pow_mul,mul_comm]
+    have hn : 0 ≤ main s 0 := by rw [← term_variance hs];positivity
+    have hu : G^(8*8) ≤ (D s:ℝ)^5 :=
+      (pow_le_pow_right₀ a.one (by decide : 8*8 ≤ 13*5)).trans
+        (by rw [pow_mul];exact pow_le_pow_left₀ (by positivity) h1 5)
+    refine (mul_le_mul_of_nonneg_right hu (by positivity)).trans ((variance_eighth hs).trans ?_)
+    split <;> norm_num
+  have hf : Per (D s) (fun n => term s n ^ 2) :=
+    fun _ _ he => congrArg (· ^ 2) (term_per s he)
+  have hb (n) : |term s n ^ 2| ≤ 1 := by
+    rw [abs_pow]
+    simpa using pow_le_pow_left₀ (abs_nonneg _) (hs.bound n) 2
+  have he := (abs_le.mp (period_error hs.pos hf hb N)).2
+  rw [term_variance hs] at he
+  rw [energy,sum_one]
+  simp only [div_eq_mul_inv] at hm h3 ⊢
+  linarith only [he,h3,mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg N)]
+
 /-- Even when J is nearly a square root, there is only one possible
 exceptional term. Its product exceeds the smaller Vaughan cutoff. -/
 theorem single (a : Plan N L G P) (h : Far N J j G P) :
-    ∃ B : ℕ → ℂ, Energy J B ≤ 8*(N:ℝ)^2/(4*G)^8 ∧
+    ∃ B : ℕ → ℂ, Energy J B ≤ 8*(N:ℝ)^2/G^8 ∧
       ∀ i ∈ range J, ‖ft (model (radius L)) N (freq (N+1) (j+i)) - B i‖ ≤ √(N:ℝ)*G^102 := by
   have hg := a.g
   have hn := a.pos
@@ -146,22 +210,11 @@ theorem single (a : Plan N L G P) (h : Far N J j G P) :
         (subset_of_peaks a h ht hs ht' hv))
     refine ⟨fun i => ft (term t) N (freq (N+1) (j+i)),?_,?_⟩
     · obtain ⟨i,hi,hb⟩ := ht'
-      obtain ⟨htg,htd⟩ := mem_family.mp ht
+      obtain ⟨htg,_⟩ := mem_family.mp ht
       have hh : splitAt G < D t :=
         lt_of_not_ge fun hd => (h.distant hi htg.pos hd).not_ge (peak_close a ht hb)
-      have hd : radius (4*G) < D t := by
-        refine lt_of_le_of_lt (Nat.floor_mono ?_) hh
-        rw [mul_pow,show G^17 = G*G^16 by ring]
-        have h4 : 4^16 ≤ G := by linarith [a.big]
-        gcongr
-      have hN : L^132 ≤ N := by
-        have hh := pow_le_pow_left₀ (zero_le_one.trans a.l) a.upper 132
-        rw [← pow_mul] at hh
-        refine hh.trans ((pow_le_pow_right₀ a.one (by decide : 2*132 ≤ 220*2)).trans ?_)
-        rw [pow_mul]
-        exact (pow_le_pow_left₀ (by positivity) a.growth 2).trans_eq (Real.sq_sqrt (by positivity))
       have hc : J ≤ N := by exact_mod_cast h.cap
-      have hf := term_energy htg (by linarith [a.one] : 1 ≤ 4*G) a.lower hN hd htd
+      have hf := peak_energy a ht hh
       have hm : (↑(N+1:ℕ):ℝ) ≤ 2*N := by exact_mod_cast (show N+1 ≤ 2*N by omega)
       exact (localEnergy_le (term t) j (Nat.lt_succ_self N) (hc.trans (Nat.le_succ N))).trans
         ((mul_le_mul hm hf (by unfold energy;positivity) (by positivity)).trans_eq (by ring))
@@ -193,24 +246,24 @@ theorem far_energy (a : Plan N L G P) (h : Far N J j G P) :
     have he' : ‖ft (model (radius L)) N (α i) - B i‖ ≤ √(N:ℝ)*G^102 := he i hi
     unfold f
     linarith only [hh,he',show 0 ≤ √(N:ℝ)*G^102 by positivity]
-  have hd : Energy J d ≤ 16*(N:ℝ)^2/G^9 := by
+  have hd : Energy J d ≤ 16*(N:ℝ)^2/G^8 := by
     refine (sum_le_sum (fun i hi => pow_le_pow_left₀ (norm_nonneg _) (hv i hi) 2)).trans ?_
     rw [sum_const,card_range,nsmul_eq_mul,mul_pow,mul_pow,sq_sqrt (by positivity)]
     have hj := ((le_mul_of_one_le_left (Nat.cast_nonneg J) (one_le_pow₀ a.one)).trans
       h.width).trans a.small
-    have hh := (mul_le_mul hj (a.power (k:=213) (by decide)) (by positivity)
+    have hh := (mul_le_mul hj (a.power (k:=212) (by decide)) (by positivity)
       (by positivity)).trans_eq (Real.mul_self_sqrt (by positivity))
     field_simp
     nlinarith only [hh]
-  have hb' : Energy J (fun i => -B i) ≤ 8*(N:ℝ)^2/(4*G)^8 := by simpa [Energy] using hb
-  have hh : Energy J f ≤ 10^7*(N:ℝ)^2/G^9 := mangoldt h
+  have hb' : Energy J (fun i => -B i) ≤ 8*(N:ℝ)^2/G^8 := by simpa [Energy] using hb
+  have hh : Energy J f ≤ 10^8*(N:ℝ)^2/G^8 := mangoldt h
   refine Eq.trans_le ?_ ((combine (combine hd hh) hb').trans ?_)
   · change Energy J (fun i => ft (residual L) N (α i)) = _
     exact congrArg (Energy J) (funext fun i => by dsimp [d];abel)
   refine le_trans ?_ (div_le_div_of_nonneg_left (sq_nonneg (N:ℝ))
-    (by positivity) (show 4*L^4 ≤ 4*(G^2)^4 by gcongr;exact a.upper))
+    (by positivity) (show 4*L^4 ≤ 4*(G^2/256)^4 by gcongr;linarith [a.slack]))
   field_simp
-  nlinarith [a.big]
+  norm_num
 
 end RootBands
 end TupleTransfer.MeanSquare

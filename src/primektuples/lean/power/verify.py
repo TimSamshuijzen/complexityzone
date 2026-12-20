@@ -90,7 +90,9 @@ def main():
                ["TupleTransfer.MeanSquare.OnLine"])
         replay(*binaries, "PowerRange.RootTransfer", "TupleTransfer.MeanSquare.root_conclusions",
                ["TupleTransfer.MeanSquare.sharp_conclusions", "TupleTransfer.MeanSquare.RootBound",
-                "TupleTransfer.MeanSquare.SharpConclusions", "TupleTransfer.MeanSquare.sharpThreshold"])
+                "TupleTransfer.MeanSquare.SharpConclusions", "TupleTransfer.MeanSquare.sharpThreshold",
+                "TupleTransfer.MeanSquare.log21_conclusions", "TupleTransfer.MeanSquare.RootBands.Complement.moment",
+                "TupleTransfer.MeanSquare.RootBands.crowd"])
         replay(*binaries, "GRHPort", "LFunction_eq_zero_re", ["DirichletLZerosOnLine"])
 
 

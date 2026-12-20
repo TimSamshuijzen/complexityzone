@@ -6,10 +6,10 @@ In the namespace `TupleTransfer.MeanSquare`, `sharp_range` has type
 $x$ the new cutoff is
 
 $$
- H_*(x)=\sqrt{2x}\log^{26}(2x).
+ H_*(x)=\sqrt{2x}(16\log(2x))^{20}.
 $$
 
-* `real_band_log26` proves `RealBandBound x H` for every $H\ge H_*(x)$.
+* `real_band_log20` proves `RealBandBound x H` for every $H\ge H_*(x)$.
   `real_band_above_half` gives the same estimate eventually for every
   $H\ge x^{1/2+\varepsilon}$, for each fixed $\varepsilon>0$.
 * `sharp_range.mean_square` gives the Hardy–Littlewood mean-square limit
@@ -18,12 +18,14 @@ $$
   `BitstringSieve.tupleCount` and `BitstringSieve.singularSeries`.
 * `sharp_range.relative` bounds the mean square of the **relative** error
   over positive even gaps by $C(\log\log x/\log x)^2$ uniformly in that range.
+* `log21_range` and `real_band_log21` give the same conclusions with
+  the simpler cutoff $\sqrt{2x}\log^{21}(2x)$ for sufficiently large $x$.
 
-The [proof notes](ROOT_BANDS.md) explain how the local large sieve
-combines with a progression estimate at a length depending on the
-denominator. Together these lower the logarithmic exponent from 80
-to 26. The previous `root_range` and `real_band_sqrt` follow as
-corollaries. A prescribed gap such as two can remain exceptional.
+The [proof notes](ROOT_BANDS.md) explain the reduction from exponent
+26 to 20 with an explicit constant. The new threshold divided by the
+old one is $16^{20}/\log^6(2x)$, so the improvement is asymptotic.
+The earlier `real_band_log26`, `root_range` and `real_band_sqrt` follow
+as corollaries. A prescribed gap such as two can remain exceptional.
 
 The earlier `power_range` theorem of type [Conclusions](PowerRange/Transfer.lean)
 is still available.
@@ -45,17 +47,23 @@ statement, which Lean calls `OnLine`. It does not prove the statement.
 ## How the proofs fit
 
 The [new transfer](PowerRange/RootTransfer.lean) starts from
-`power_range.progression`. Write $N=2x$ and $G=1+\log N$.
-Near a reduced rational with denominator $q\le G^{17}$,
+`power_range.progression`. Put $N=2x$ and $G=16\log N$.
+Near a reduced rational with denominator $q\le G^{13}$,
 [BandScale](PowerRange/BandScale.lean) bounds the twisted block
-directly at length $\lfloor q\sqrt N G^8\rfloor$.
-On the other bands [BandRows](PowerRange/BandRows.lean) controls
-the spacing of product frequencies. [BandDual](PowerRange/BandDual.lean)
-and [BandVaughan](PowerRange/BandVaughan.lean) use separate second
-moments for each coefficient sequence, saving a logarithm. The two
-cutoffs keep the multiplier at most $G^9\sqrt N$.
-[BandIsolation](PowerRange/BandIsolation.lean) bounds the remaining
-periodic model terms across the whole band.
+directly at length $\lfloor q\sqrt N G^7/32\rfloor$.
+On the other bands [BandRows](PowerRange/BandRows.lean) applies a
+[direct count](PowerRange/Crowding.lean) to the closest multipliers
+and a reciprocal-distance estimate to the rest.
+
+[Complement](PowerRange/Complement.lean) pairs Möbius divisors at the
+least prime factor. The resulting Type II coefficient has second
+moment at most $16D(1+\log D)$ up to $D$, uniformly in the positive
+cutoff. [BandDual](PowerRange/BandDual.lean) and
+[BandVaughan](PowerRange/BandVaughan.lean) use this and separate
+bounds for the two Type I coefficients. The cutoffs keep each
+multiplier at most $G^7\sqrt N$.
+[BandIsolation](PowerRange/BandIsolation.lean) strengthens the variance
+estimate for the one possible exceptional periodic term.
 
 The earlier [endpoint proof](../chen/MeanSquare/EndpointCancellation.lean)
 subtracts any common center before squaring the two progression
@@ -83,9 +91,10 @@ Lean 4.33.1 pin. [prepare.py](prepare.py) generates `MeanSquare/` from
 the shared sources. It replaces the use of Chen's distribution theorem
 by [root_prefix](AP/Prefix.lean), passing the new input through the
 proof as `Fact RootBound`. The instance is constructed locally in
-`conclusions_of_online`, `sharp_conclusions` and `root_conclusions`.
-Their result types are formed
-outside that instance's scope. All steps from L-functions to prime pairs
+`conclusions_of_online`, `sharp_conclusions`, `log21_conclusions` and
+`root_conclusions`. The compatibility proof of `real_band_log26`
+uses the same instance locally. Their result types are formed outside
+the scope of the instance. All steps from L-functions to prime pairs
 are checked in the same Lean environment.
 
 ## Reproduce
@@ -111,14 +120,35 @@ python3 verify.py --archive /path/to/grh-port-oleans.tar.zst
 
 Append `--replay /path/to/lean4export /path/to/nanoda_bin` to either
 command for independent checks of `conclusions_of_online`,
-`root_conclusions` (including `sharp_conclusions`) and
+`root_conclusions` (including `sharp_conclusions` and `log21_conclusions`) and
 `LFunction_eq_zero_re` separately. The final
 applications and projections are checked by Lean. The GRH export is
 large and can require substantially more memory than the ordinary build.
 
 ## Verification record
 
-### Reduced logarithmic exponent
+### Short complementary divisors and the exponent 20
+
+On 20 December 2026 the Lean 4.33.1 build using
+`python3 -B verify.py --archive cache.tar.zst` completed 3,967 Lake jobs.
+The final assembly and axiom checks passed for `sharp_range`,
+`real_band_log20`, `log21_range`, `real_band_log21`, `real_band_log26`
+and the earlier results. Lean reported only `propext`, `Classical.choice`
+and `Quot.sound`. This run reused the pinned GRH compiled release
+and the earlier independent checks of the progression and GRH proofs
+recorded below.
+
+For the updated transfer, lean4export and Nanoda independently checked
+**46,705 declarations with no errors** in the proof of
+`TupleTransfer.MeanSquare.root_conclusions`. The output included
+`sharp_conclusions`, the definition of `sharpThreshold` with the factor
+16 and exponent 20, and `log21_conclusions`. Each transfer has the
+single premise `RootBound`. The printed statements of
+`RootBands.Complement.moment` and `RootBands.crowd` require no such
+premise. The replay permitted only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+### Earlier reduction to exponent 26
 
 On 20 December 2026 the Lean 4.33.1 build using the pinned archive
 completed 3,965 Lake jobs. The final application and axiom checks in

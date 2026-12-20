@@ -1,4 +1,5 @@
 import MeanSquare.EndpointCancellation
+import PowerRange.Crowding
 
 /-! Local spacing for the product frequencies (j+i)m/(N+1).
 First sum along a progression in i, then use a single Dirichlet
@@ -49,9 +50,10 @@ private lemma step (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
 private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     (hu : (n:ℝ)*K ≤ N+1) (hl : (N:ℝ)+1 ≤ 4*K*n)
     (hi : i ∈ range J) (ht : 8*(J:ℝ)*T = K) (hT : 0 < T)
-    (hlog : 1 + log J ≤ G) (hL : 1 ≤ G) (m : ℕ) :
+    (hlog : 1 + log J ≤ G) (m : ℕ) :
     ∑ l ∈ range J, minInvDist (2*K) (point N j (m,i) - point N j (n,l)) ≤
-      32*K*G/T * minInvDist T (freq (N+1) (j+i) * ((m:ℝ)-n)) := by
+      (if ‖((freq (N+1) (j+i) * ((m:ℝ)-n) : ℝ) : UnitAddCircle)‖ ≤ 1/T
+       then 20*K*G else 0) + 4*(J:ℝ) * minInvDist T (freq (N+1) (j+i) * ((m:ℝ)-n)) := by
   let d := fun l => point N j (m,i) - point N j (n,l)
   let a := fun l => minInvDist (2*K) (d l)
   have ha l : 0 ≤ a l := minInvDist_nonneg (by positivity) _
@@ -77,17 +79,18 @@ private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
     have hh := (harmonic_offset hc).trans (mul_le_mul_of_nonneg_left hlog (by norm_num : (0:ℝ) ≤ 2))
     linarith only [mul_le_mul_of_nonneg_left hh hk.le]
   rw [mul_sub]
-  change ∑ l ∈ range J, a l ≤ 32*K*G/T * minInvDist T (d i)
-  have hL' := zero_lt_one.trans_le hL
-  have ht' : ∑ l ∈ range J, a l ≤ 32*K*G/T * T := by
-    rw [div_mul_cancel₀ _ hT.ne']
-    linarith [show 0 ≤ K*G by positivity]
-  rw [minInvDist_def]
+  change ∑ l ∈ range J, a l ≤
+    (if ‖(d i : UnitAddCircle)‖ ≤ 1/T then 20*K*G else 0) + 4*(J:ℝ)*minInvDist T (d i)
   split
-  · exact ht'
+  · exact hs.trans (le_add_of_nonneg_right
+      (mul_nonneg (by positivity) (minInvDist_nonneg hT.le _)))
   next hn =>
-    rw [mul_min_of_nonneg _ _ (by positivity)]
-    refine le_min ht' ?_
+    rw [zero_add]
+    have hp := lt_of_le_of_lt (by positivity : 0 ≤ 1/T) (not_le.mp hn)
+    have hv := (div_lt_iff₀ hT).mp (not_le.mp hn)
+    have hj' : 2*(J:ℝ) ≤ ‖(d i : UnitAddCircle)‖ * K := by
+      rw [← ht]
+      linarith only [mul_le_mul_of_nonneg_right hv.le (Nat.cast_nonneg J),Nat.cast_nonneg (α:=ℝ) J]
     have h1 (l) (hl' : l ∈ range J) :
         a l * ‖(d i : UnitAddCircle)‖ * K ≤ K + a l * J := by
       have hh : ‖(d i : UnitAddCircle)‖ * K ≤ ‖(d l : UnitAddCircle)‖ * K + J := by
@@ -97,15 +100,17 @@ private lemma line (j : ℕ) (hk : 0 < K) (hj : 2*(J:ℝ) ≤ K)
           (norm_add_le (d l : UnitAddCircle)
             ((point N j (n,l)-point N j (n,i) : ℝ) : UnitAddCircle)) hk.le]
       linarith only [mul_le_mul_of_nonneg_left hh (ha l),mul_le_mul_of_nonneg_right (hb l) hk.le]
-    have hh := sum_le_sum h1
-    rw [← sum_mul,← sum_mul,sum_add_distrib,← sum_mul,sum_const,card_range,nsmul_eq_mul] at hh
-    have hp := norm_pos_iff.mpr hn
-    rw [← mul_div_assoc,mul_one,le_div_iff₀ (by positivity),le_div_iff₀ hT]
-    apply (mul_le_mul_iff_left₀ hk).mp
-    have h2 := mul_le_mul_of_nonneg_right (hh.trans (add_le_add le_rfl
-      (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg J)))) hT.le
-    linarith only [h2,congrArg (· * K) ht,congrArg (· * (K*G)) ht,
-      mul_le_mul_of_nonneg_left hL (sq_nonneg K),sq_nonneg K]
+    have hu' (l) (hl' : l ∈ range J) : a l ≤ 4*minInvDist T (d i) := by
+      have hh : a l * ‖(d i : UnitAddCircle)‖ ≤ 2 := by
+        apply (mul_le_mul_iff_left₀ hk).mp
+        linarith only [h1 l hl',mul_le_mul_of_nonneg_left hj' (ha l)]
+      rw [minInvDist_def,if_neg (norm_pos_iff.mp hp),mul_min_of_nonneg _ _ (by norm_num : (0:ℝ) ≤ 4)]
+      refine le_min ?_ ?_
+      · apply (mul_le_mul_iff_left₀ hp).mp
+        linarith only [hh,hv]
+      rw [← mul_div_assoc,le_div_iff₀ (by positivity)]
+      linarith only [hh]
+    exact (sum_le_sum hu').trans_eq (by rw [sum_const,card_range,nsmul_eq_mul];ring)
 
 -- Real height version of the difference estimate in Vaughan/ExponentialSums.
 -- Adapted from Abdulrahman Diaa, copyright (c) 2026, Apache 2.0. See ../SOURCES.md.
@@ -149,17 +154,17 @@ private theorem sum_Ioc_minInvDist_diff_le {R₀ : ℝ} (hR : 0 ≤ R₀) (V K�
     exact (Finset.add_sum_erase (Ioc V K₀) _ hk₁).symm
   linarith [hdiag, minInvDist_le R₀ (α * ((k₁ : ℝ) - k₁))]
 
-private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^17 ≤ R) (ht : G^17 ≤ T)
-    (hq : G^17 ≤ q) (hu : (q:ℝ)*G^17 ≤ 8*R*T) (hl : log q + 1 ≤ G) :
+private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^13 ≤ R) (ht : G^13 ≤ T)
+    (hq : G^13 ≤ q) (hu : (q:ℝ)*G^13 ≤ 8*R*T) (hl : log q + 1 ≤ G) :
     T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
-      100*R*T*G/G^17 := by
+      100*R*T*G/G^13 := by
   have hp := zero_lt_one.trans_le hL
   have hQ : 0 < (q:ℝ) := lt_of_lt_of_le (by positivity) hq
   have hT : 0 < T := lt_of_lt_of_le (by positivity) ht
   have hd : (↑(R/q):ℝ)*q ≤ R := by exact_mod_cast Nat.div_mul_le_self R q
-  have ha : (↑(R/q):ℝ)*G^17 ≤ R := le_trans (by gcongr) hd
-  have hb : (↑(R/q):ℝ) * q * G^17 ≤ R*T := by gcongr
-  have hc : G^17 * T ≤ R*T := by gcongr
+  have ha : (↑(R/q):ℝ)*G^13 ≤ R := le_trans (by gcongr) hd
+  have hb : (↑(R/q):ℝ) * q * G^13 ≤ R*T := by gcongr
+  have hc : G^13 * T ≤ R*T := by gcongr
   have he : T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * (log q + 1))) ≤
       T + 2 * (4 * (↑(R/q) + 1:ℝ) * (T + q * G)) := by gcongr
   refine he.trans ((le_div_iff₀ (by positivity)).mpr ?_)
@@ -167,10 +172,25 @@ private lemma terms {q : ℕ} (hL : 1 ≤ G) (hr : G^17 ≤ R) (ht : G^17 ≤ T)
     mul_le_mul_of_nonneg_right hb hp.le,mul_le_mul_of_nonneg_right hu hp.le,
     le_mul_of_one_le_right (show 0 ≤ R*T by positivity) hL,show 0 ≤ R*T by positivity]
 
+private lemma short_count {q : ℕ} (hL : 1 ≤ G) (hr : G^13 ≤ R) (ht : G^13 ≤ T)
+    (hq : G^13 ≤ q) (hu : (q:ℝ)*G^13 ≤ 8*R*T) :
+    (↑(R/q)+1:ℝ)*(5+2*q/T) ≤ 32*R/G^13 := by
+  have hp := zero_lt_one.trans_le hL
+  have hQ : 0 < (q:ℝ) := lt_of_lt_of_le (by positivity) hq
+  have hT : 0 < T := lt_of_lt_of_le (by positivity) ht
+  have hd : (↑(R/q):ℝ)*q ≤ R := by exact_mod_cast Nat.div_mul_le_self R q
+  have ha : (↑(R/q):ℝ)*G^13 ≤ R := le_trans (by gcongr) hd
+  have hb : (↑(R/q):ℝ) * q * G^13 ≤ R*T := by gcongr
+  have hc : G^13 * T ≤ R*T := by gcongr
+  rw [le_div_iff₀ (by positivity)]
+  apply (mul_le_mul_iff_left₀ hT).mp
+  rw [mul_right_comm _ (G^13),mul_assoc _ (5+_),add_mul 5,div_mul_cancel₀ _ hT.ne']
+  linarith only [mul_le_mul_of_nonneg_right ha hT.le,hc,hb,hu,show 0 ≤ R*T by positivity]
+
 /-- Denominator-dependent arcs. In units of the grid spacing, their
 half-width is P / q, matching Dirichlet's approximation error. -/
 def hits (N J j : ℕ) (G P : ℝ) (r : ℚ) : Prop :=
-  (r.den:ℝ) ≤ G^17 ∧ ∃ i ∈ range J, |freq (N+1) (j+i) - r| * r.den ≤ P/N
+  (r.den:ℝ) ≤ G^13 ∧ ∃ i ∈ range J, |freq (N+1) (j+i) - r| * r.den ≤ P/N
 
 structure Far (N J j : ℕ) (G P : ℝ) : Prop where
   pos : 0 < N
@@ -178,8 +198,8 @@ structure Far (N J j : ℕ) (G P : ℝ) : Prop where
   big : 10^10 ≤ G
   logs : log N + 1 ≤ G
   size : G^64 ≤ P
-  width : G^17*J ≤ P
-  room : 8*(J:ℝ)*G^26 ≤ √N
+  width : G^13*J ≤ P
+  room : 8*(J:ℝ)*G^20 ≤ √N
   top : P ≤ N
   away : ∀ r, ¬hits N J j G P r
 
@@ -189,14 +209,14 @@ lemma Far.cap (h : Far N J j G P) : (J:ℝ) ≤ N :=
   ((le_mul_of_one_le_left (Nat.cast_nonneg _) (one_le_pow₀ h.one)).trans h.width).trans h.top
 
 set_option maxHeartbeats 600000 in
-/-- The row estimate works up to R = G^9 √N. Only G^17 is needed
+/-- The row estimate works up to R = G^7 √N. Only G^13 is needed
 for both the lower denominator and the minimum widened height. -/
 theorem rows (h : Far N J j G P) {S : Finset ℕ}
-    (hr : G^17 ≤ R) (hu : (R:ℝ) ≤ G^9*√N)
+    (hr : G^13 ≤ R) (hu : (R:ℝ) ≤ G^7*√N)
     (hs : ∀ n ∈ S, n ∈ Ioc 0 R ∧ R ≤ 2*n)
     (hk : K*(R:ℝ) = N) {x : ℕ × ℕ} (hx : x ∈ S ×ˢ range J) :
     ∑ y ∈ S ×ˢ range J, minInvDist (2*K) (point N j x - point N j y) ≤
-      3200*N/G^15 := by
+      3200*N/G^12 := by
   obtain ⟨m,i⟩ := x
   obtain ⟨hm,hi⟩ := mem_product.mp hx
   have hn : (0:ℝ) < N := by exact_mod_cast h.pos
@@ -206,24 +226,24 @@ theorem rows (h : Far N J j G P) {S : Finset ℕ}
   have hk' : 0 < K := (mul_pos_iff_of_pos_right hr').mp (by rwa [hk])
   let T := K/(8*J)
   have ht : 8*(J:ℝ)*T = K := by unfold T;field_simp
-  have hT : G^17 ≤ T := by
+  have hT : G^13 ≤ T := by
     apply (le_div_iff₀ (by positivity : 0 < 8*(J:ℝ))).mpr
     apply (mul_le_mul_iff_left₀ hr').mp
     calc
-      _ ≤ G^17*(8*J)*(G^9*√N) := by gcongr
-      _ = 8*(J:ℝ)*G^26 * √N := by ring
+      _ ≤ G^13*(8*J)*(G^7*√N) := by gcongr
+      _ = 8*(J:ℝ)*G^20 * √N := by ring
       _ ≤ √N * √N := by gcongr;exact h.room
       _ = _ := by rw [Real.mul_self_sqrt hn.le,hk]
   have h1 := (one_le_pow₀ h.one).trans hT
   have ht' := zero_lt_one.trans_le h1
   let α := freq (N+1) (j+i)
-  have hd : 0 < G^17*J := by positivity
+  have hd : 0 < G^13*J := by positivity
   obtain ⟨r,ha,hb,hc⟩ := approximation α hd (h.width.trans h.top)
-  have hlow : G^17 ≤ r.den := by
+  have hlow : G^13 ≤ r.den := by
     by_contra! h'
     exact h.away r ⟨h'.le,i,hi,hc.trans
       (div_le_div_of_nonneg_right h.width hn.le)⟩
-  have htop : (r.den:ℝ)*G^17 ≤ 8*R*T := by
+  have htop : (r.den:ℝ)*G^13 ≤ 8*R*T := by
     apply (mul_le_mul_iff_left₀ hj).mp
     rw [mul_assoc]
     refine ((le_div_iff₀ hd).mp hb).trans_eq ?_
@@ -248,13 +268,21 @@ theorem rows (h : Far N J j G P) {S : Finset ℕ}
     (show (N:ℝ)+1 ≤ 4*K*n by
       have hh : (R:ℝ) ≤ 2*n := by exact_mod_cast (hs n hn').2
       linarith [mul_le_mul_of_nonneg_left hh hk'.le,show (1:ℝ) ≤ N by exact_mod_cast h.pos])
-    hi ht ht' hlogJ h.one m
+    hi ht ht' hlogJ m
+  let C := S.filter fun n : ℕ => ‖((α*((m:ℝ)-n):ℝ) : UnitAddCircle)‖ ≤ 1/T
+  have hc' : (#C:ℝ) ≤ 32*R/G^13 := by
+    refine (crowd ht' r.den_pos hcop ha m ?_ ?_).trans (short_count h.one hr hT hlow htop)
+    · exact fun n hn => (mem_Ioc.mp (hs n (mem_filter.mp hn).1).1).2
+    exact fun n hn => (mem_filter.mp hn).2
   refine (sum_le_sum hline).trans ?_
-  rw [← mul_sum]
+  rw [sum_add_distrib,← sum_filter,sum_const,nsmul_eq_mul,← mul_sum]
   have he := (sum_le_sum_of_subset_of_nonneg
     (show S ⊆ Ioc 0 R from fun n h' => (hs n h').1)
     (fun n _ _ => minInvDist_nonneg ht'.le (α*((m:ℝ)-n)))).trans hsum
-  refine (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ 32*K*G/T)).trans_eq ?_
-  rw [← hk];field_simp;norm_num
+  refine (add_le_add (mul_le_mul_of_nonneg_right hc' (show 0 ≤ 20*K*G by positivity))
+    (mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ 4*(J:ℝ)))).trans ?_
+  rw [← hk]
+  field_simp
+  nlinarith only [ht,hk'.le]
 end RootBands
 end TupleTransfer.MeanSquare

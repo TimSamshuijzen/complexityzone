@@ -24,9 +24,23 @@ theorem real_band_three_quarters_eventually : ∀ᶠ x : ℕ in atTop, ∀ H : �
 theorem sharp_range : SharpConclusions :=
   sharp_conclusions power_range.progression
 
-theorem real_band_log26 : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
-    √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^26 ≤ H → RealBandBound x H :=
+theorem real_band_log20 : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    √((2*x:ℕ):ℝ) * (16*log (2*x:ℕ))^20 ≤ H → RealBandBound x H :=
   sharp_range.real_band
+
+theorem log21_range : RangeConclusions (fun x => √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^21) :=
+  log21_conclusions power_range.progression
+
+theorem real_band_log21 : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^21 ≤ H → RealBandBound x H :=
+  log21_range.real_band
+
+theorem real_band_log26 : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
+    √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^26 ≤ H → RealBandBound x H := by
+  let _ : Fact RootBound := ⟨power_range.progression⟩
+  filter_upwards [real_band_log21,double_limit.eventually (log_large 1)] with x hb hx
+  exact fun H hh => hb H ((mul_le_mul_of_nonneg_left
+    (pow_le_pow_right₀ hx (by decide : 21 ≤ 26)) (by positivity)).trans hh)
 
 theorem root_range : RootConclusions :=
   root_conclusions power_range.progression
@@ -44,7 +58,8 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for decl in [``LFunction_eq_zero_re, ``power_range, ``selbergInput_eventually, ``real_band_power,
       ``real_band_three_quarters_eventually, ``root_range, ``real_band_sqrt,
-      ``real_band_above_half, ``sharp_range, ``real_band_log26] do
+      ``real_band_above_half, ``sharp_range, ``real_band_log20, ``log21_range,
+      ``real_band_log21, ``real_band_log26] do
     let axioms ← Lean.collectAxioms decl
     Lean.logInfo m!"'{decl}' depends on axioms: {axioms.toList}"
     let extra := axioms.filter fun ax => !allowed.contains ax

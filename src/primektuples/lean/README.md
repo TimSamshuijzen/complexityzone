@@ -62,12 +62,16 @@ root-mean-square errors for $q\le\log^{32}(2x)$. The separate
 [power-range proof](power/README.md) derives the short-interval
 estimate in Lean 4.33.1 from the Riemann hypothesis for Dirichlet
 $L$-functions ([Dirichlet GRH](DIRICHLET_BOUNDS.md#1-which-result-is-available)).
-This project proves that implication. It does not prove Dirichlet GRH:
-the package imports that statement from an external Lean proof.
+The project proves the implication and imports the Dirichlet GRH
+theorem from an external Lean proof.
 With it the [local large sieve](power/ROOT_BANDS.md) gives the
 mean-square limit and relative rate throughout
-$\sqrt{2x}\log^{26}(2x)\le H\le x$. For every fixed $\varepsilon>0$
-this eventually includes all $x^{1/2+\varepsilon}\le H\le x$.
+$\sqrt{2x}(16\log(2x))^{20}\le H\le x$. The
+[Type II moment](power/PowerRange/Complement.lean) and a
+[direct count of nearby multipliers](power/PowerRange/Crowding.lean)
+reduce the shared denominator cutoff. The result eventually includes
+$\sqrt{2x}\log^{21}(2x)\le H\le x$ and, for every fixed $\varepsilon>0$,
+all $x^{1/2+\varepsilon}\le H\le x$.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair

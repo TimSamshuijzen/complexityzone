@@ -47,12 +47,13 @@ theorem sharp_conclusions (hr : RootBound) : SharpConclusions := by
   filter_upwards [hs,hc] with x hx ht
   exact fun H hh => ht H (hx H hh)
 
-/-- Recover the earlier cutoff while keeping only one analytic proof. -/
-theorem root_conclusions (hr : RootBound) : RootConclusions := by
-  let _ : Fact RootBound := ⟨hr⟩
-  have h := sharp_conclusions hr
-  have ht := RootBands.sharp_le_root
-  refine ⟨h.short_mean,RootBands.start hr,?_,h.above_half,?_,?_⟩
+/-- A larger threshold preserves each of the conclusions, including the
+uniform relative estimate with the same constant. -/
+theorem RangeConclusions.mono {f g : ℕ → ℝ} (h : RangeConclusions f)
+    (ht : ∀ᶠ x in atTop, f x ≤ g x) : RangeConclusions g := by
+  refine ⟨h.short_mean,?_,?_,h.above_half,?_,?_⟩
+  · filter_upwards [ht,h.start] with x hx hs
+    exact fun H hh => hs H (hx.trans hh)
   · filter_upwards [ht,h.real_band] with x hx hb
     exact fun H hh => hb H (hx.trans hh)
   · intro H hh
@@ -63,6 +64,18 @@ theorem root_conclusions (hr : RootBound) : RootConclusions := by
   refine ⟨C,hC,?_⟩
   filter_upwards [ht,hc] with x hx hv
   exact fun H hh => hv H (hx.trans hh)
+
+theorem log21_conclusions (hr : RootBound) :
+    RangeConclusions (fun x => √((2*x:ℕ):ℝ) * (log (2*x:ℕ))^21) := by
+  let _ : Fact RootBound := ⟨hr⟩
+  exact (sharp_conclusions hr).mono RootBands.sharp_le_log21
+
+/-- Recover the earlier cutoff while keeping only one analytic proof. -/
+theorem root_conclusions (hr : RootBound) : RootConclusions := by
+  let _ : Fact RootBound := ⟨hr⟩
+  apply (log21_conclusions hr).mono
+  filter_upwards [double_limit.eventually (log_large 1)] with x hx
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hx (by decide : 21 ≤ 80)) (by positivity)
 
 end TupleTransfer.MeanSquare
 
