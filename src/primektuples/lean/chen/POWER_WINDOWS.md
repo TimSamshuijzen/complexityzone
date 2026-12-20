@@ -47,6 +47,8 @@ establishes the first term of (1) alone for all sufficiently large $x$.
 This includes **every** $H\ge x^{3/4}$, by
 [`threshold_le`](MeanSquare/PowerScale.lean). For $H\le x$ this gives
 the unweighted mean-square limit and the relative rate over even gaps.
+That proof uses the Riemann hypothesis for Dirichlet $L$-functions,
+which it imports from an external Lean proof.
 See the [build and dependency record](../power/README.md).
 The [Lean 4.32.2 package](MeanSquare.lean) checks the implication from
 the square-root progression estimate. Both arguments concern averages
@@ -189,8 +191,9 @@ The sufficient condition $4L^{20}E\le Y$ leaves a factor of two to
 spare in (4), since $q\le L^{16}$. This is
 `Sliding.interior_of_center`.
 
-The [Dirichlet zero theorem and progression estimate](../power/SOURCES.md)
-give an error $C\sqrt t\log^2(2qt)$ for the sum of von Mangoldt
+Under the Riemann hypothesis for Dirichlet $L$-functions, the
+[progression estimate](../power/SOURCES.md)
+gives an error $C\sqrt t\log^2(2qt)$ for the sum of von Mangoldt
 weights over a reduced residue class. [RootBound](MeanSquare/RootBound.lean)
 removes proper prime powers at cost at most $2\sqrt t\log t$. For
 $2\le t\le N$ and $q\le N$ one has $\log(2qt)\le3\log N$.
@@ -235,5 +238,6 @@ Run `lake build MeanSquare` in this directory. The namespace is
 checks the RMS range and the endpoint argument up to `selberg_of_root`.
 The [replay targets](verify.py) include the relevant theorems.
 The [separate power package](../power/README.md) supplies the required
-progression estimate and checks the resulting power range. See the
+progression estimate from the Riemann hypothesis for Dirichlet
+$L$-functions and checks the resulting power range. See the
 [verification record](README.md#verification).

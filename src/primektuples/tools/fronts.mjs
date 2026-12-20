@@ -149,10 +149,18 @@ export const FRONTS = [
   },
   {
     id: "shortgaps", region: "transfer", name: "Shorter gap averages and frequency bands", short: "Shorter gap averages", color: "#d6336c",
-    blurb: "Takes the averages of the previous front to shorter ranges of gaps, in the same library. A band is a sum of J neighbouring Fourier coefficients of the centered prime error, with J = 1 + ⌊(2x + 1)/(16H)⌋ for the gaps up to H. For all large x and every width J ≥ 1, the total power of the bands is at most an absolute constant times M²x²J with M = 2x + 1, and the imaginary parts save a further power of log x. So one estimate on the real parts, RealBandBound, gives the mean-square bound at every length H ≤ x. It is proved for every H ≥ H₀(x), an endpoint defined by a finite Fourier test of the prime weight alone, and H₀(x)·(log x)^A/x → 0 for every fixed A. Hence for all H₀(x) ≤ H ≤ x the mean over the gaps h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0, and on the even gaps the relative mean square is at most C·(log log x/log x)². A second unconditional cutoff is the larger of 16·log³²(2x)·(2x)^(2/3) and a log-power multiple of the root-mean-square error of prime sums in progressions with moduli up to log³²(2x). No power saving is proved: nothing here puts H₀(x) below x^(1−δ). One conditional theorem names what is missing. A variance estimate for primes in progressions over intervals of length ⌊(2x)^(2/3)⌋, with moduli up to log³²(2x), would give the band estimate for every H ≥ 16·log³²(2x)·(2x)^(2/3), which includes every H ≥ x^(3/4) for large x. That estimate is a hypothesis and is not proved here. All of this averages over the gap, so no fixed gap is settled.",
+    blurb: "Takes the averages of the previous front to shorter ranges of gaps, in the same library. A band is a sum of J neighbouring Fourier coefficients of the centered prime error, with J = 1 + ⌊(2x + 1)/(16H)⌋ for the gaps up to H. For all large x and every width J ≥ 1, the total power of the bands is at most an absolute constant times M²x²J with M = 2x + 1, and the imaginary parts save a further power of log x. So one estimate on the real parts, RealBandBound, gives the mean-square bound at every length H ≤ x. It is proved for every H ≥ H₀(x), an endpoint defined by a finite Fourier test of the prime weight alone, and H₀(x)·(log x)^A/x → 0 for every fixed A. Hence for all H₀(x) ≤ H ≤ x the mean over the gaps h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0, and on the even gaps the relative mean square is at most C·(log log x/log x)². A second unconditional cutoff is the larger of 16·log³²(2x)·(2x)^(2/3) and a log-power multiple of the root-mean-square error of prime sums in progressions with moduli up to log³²(2x). No power saving is proved in this library: nothing here puts H₀(x) below x^(1−δ). One conditional theorem names what is missing. A variance estimate for primes in progressions over intervals of length ⌊(2x)^(2/3)⌋, with moduli up to log³²(2x), would give the band estimate for every H ≥ 16·log³²(2x)·(2x)^(2/3), which includes every H ≥ x^(3/4) for large x. That estimate stays a hypothesis here. A second conditional theorem reduces it to a bound of square-root size: if the von Mangoldt sum up to t over each reduced residue class mod q is within C·√t·log²(2qt) of t/φ(q), then the variance estimate holds at the length ⌊N^(2/3)⌋ for all large N. The next front takes that bound from the Riemann hypothesis for Dirichlet L-functions. All of this averages over the gap, so no fixed gap is settled.",
     notes: ["chen/PRIME_BANDS", "chen/ADAPTIVE_WINDOWS", "chen/POWER_WINDOWS"],
     // The summary table of MEAN_SQUARE links these too, and that note ranks first.
-    modules: ["Adaptive", "SignedBands", "RealBands", "RmsRange", "RmsComparison", "Selberg"].map((s) => "MeanSquare." + s),
+    // POWER_WINDOWS no longer links PowerWindows, so the module named after it is listed as well.
+    modules: ["Adaptive", "SignedBands", "RealBands", "RmsRange", "RmsComparison", "Selberg", "PowerWindows"].map((s) => "MeanSquare." + s),
+  },
+  {
+    id: "powerrange", region: "transfer", name: "A power range, from the zeros of Dirichlet L-functions", short: "Power range", color: "#e8590c",
+    blurb: "A separate package on Lean 4.33.1 that takes the gap averages of the two previous fronts down to a fixed power of x. It rests on the Riemann hypothesis for Dirichlet L-functions, stated here as OnLine: for every Dirichlet character χ, every zero of L(s, χ) with 0 < Re s < 1 has Re s = 1/2. This project proves the implication from OnLine, and it does not prove OnLine. Given OnLine, a ported estimate bounds the error of the von Mangoldt sum over each reduced residue class by C·√t·log²(2qt), and the previous front turns that bound into the variance estimate it needed. Three results follow from OnLine. For all large x the band estimate holds for every H ≥ 16·log³²(2x)·(2x)^(2/3), which includes every H ≥ x^(3/4). For every H from that threshold up to x, the mean over the gaps 1 ≤ h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0, where P(h) counts the primes p ≤ x with p + h prime. In the same range, the mean square of the relative error over the even gaps up to H is at most C·(log log x/log x)². The root file then applies the implication to LFunction_eq_zero_re, a theorem of the outside package luizfneves404/grh-port that states OnLine. That package is a port to Lean 4.33.1 of the Lean proof of the Riemann hypothesis and of its form for Dirichlet L-functions that Levent Alpöge released with Claude in November 2026. So the final theorem power_range has no hypothesis in Lean, and its proof depends on that outside proof, which is not part of this project and is not drawn on this map. The progression estimate is a port of one file of CGandGameEngineLearner/goldbach-proofs and is not drawn either. All of this averages over the gap, so no fixed gap is settled: the exceptional gaps can include 2.",
+    notes: ["power/README", "power/SOURCES"],
+    // POWER_WINDOWS links the root file too, and that note ranks first.
+    modules: ["PowerRange"],
   },
   {
     id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
@@ -218,6 +226,9 @@ export const LANDMARKS = [
   ["MeanSquare.Adaptive", "mean_square_adaptive", "Hardy–Littlewood in mean square over the gaps h ≤ H, for every H from the endpoint H₀(x) to x"],
   ["MeanSquare.Adaptive", "shortStart_limit", "The endpoint falls below x/(log x)^A for every fixed A: H₀(x)·(log x)^A/x → 0"],
   ["MeanSquare.Selberg", "real_band_of_selberg", "A variance estimate for primes in short intervals ⇒ the band estimate for every H ≥ 16·log³²(2x)·(2x)^(2/3)"],
+  ["MeanSquare.EndpointCancellation", "selberg_of_root", "A square-root error bound for primes in progressions ⇒ the variance estimate at the length ⌊N^(2/3)⌋"],
+  ["PowerRange.Transfer", "conclusions_of_online", "The Riemann hypothesis for Dirichlet L-functions ⇒ Hardy–Littlewood in mean square for 16·log³²(2x)·(2x)^(2/3) ≤ H ≤ x"],
+  ["PowerRange", "power_range", "The same with no hypothesis in Lean: the statement on the zeros is a theorem of the imported grh-port"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];
 // The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").
@@ -274,23 +285,29 @@ export function snapshot() {
   const head = git("log", "-1", "--format=%h %aI", "--", ".").trim().split(" ");
 
   const modules = [];
-  for (const [pkg, base] of [
+  // The third entry marks a library whose root file is a module of the map too (id = the library).
+  for (const [pkg, base, root] of [
     ["BitstringSieve", ""],
     ["TupleTransfer", "transfer"],
     ["ChenPairs", "chen"],
     ["ExplicitCutoff", "chen"],
     ["MeanSquare", "chen"],
     ["TupleGaps", "gaps"],
+    ["PowerRange", "power", true],
+    ["AP", "power"],
   ]) {
-    const folder = join(ROOT, base, pkg);
-    for (const f of readdirSync(folder)
+    const files = readdirSync(join(ROOT, base, pkg))
       .filter((f) => f.endsWith(".lean"))
-      .sort()) {
-      const rel = posix.join(base, pkg, f);
-      const src = read(join(folder, f));
+      .sort()
+      .map((f) => [pkg + "." + f.slice(0, -5), posix.join(base, pkg, f)]);
+    if (root) files.push([pkg, posix.join(base, pkg + ".lean")]);
+    for (const [id, rel] of files) {
+      // A port of one file of goldbach-proofs; the map does not draw it.
+      if (id === "AP.Progression") continue;
+      const src = read(join(ROOT, rel));
       const header = (src.match(/\/-!([\s\S]*?)-\//) || [, ""])[1].trim();
       modules.push({
-        id: pkg + "." + f.slice(0, -5),
+        id,
         pkg,
         imports: [...src.matchAll(/^import\s+(\S+)/gm)].map((m) => m[1]),
         header,
@@ -302,7 +319,7 @@ export function snapshot() {
   }
 
   const notes = [];
-  for (const base of ["", "transfer", "chen", "gaps"]) {
+  for (const base of ["", "transfer", "chen", "gaps", "power"]) {
     for (const f of readdirSync(join(ROOT, base))
       .filter((f) => f.endsWith(".md"))
       .sort()) {
@@ -315,7 +332,9 @@ export function snapshot() {
         if (!t.startsWith("..")) links.add(t.slice(0, -3));
       }
       const lean = new Set();
-      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|ExplicitCutoff|MeanSquare|TupleGaps)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      for (const m of src.matchAll(/(BitstringSieve|TupleTransfer|ChenPairs|ExplicitCutoff|MeanSquare|TupleGaps|PowerRange|AP)\/([A-Za-z0-9]+)\.lean/g)) lean.add(m[1] + "." + m[2]);
+      // A link to the root file of the power-range library.
+      if (/[(/]PowerRange\.lean/.test(src)) lean.add("PowerRange");
       notes.push({ id: rel.slice(0, -3), title: title ? title[1].trim() : f, links: [...links], lean: [...lean] });
     }
   }
@@ -390,7 +409,7 @@ export function assignFronts(D) {
   // Primary note of each module: the note named like it, else the note its header cites,
   // else the earliest study that links to it.
   nodes.forEach((n) => {
-    const base = n.pkg === "TupleTransfer" ? "transfer/" : ["ChenPairs", "ExplicitCutoff", "MeanSquare"].includes(n.pkg) ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : "";
+    const base = n.pkg === "TupleTransfer" ? "transfer/" : ["ChenPairs", "ExplicitCutoff", "MeanSquare"].includes(n.pkg) ? "chen/" : n.pkg === "TupleGaps" ? "gaps/" : ["PowerRange", "AP"].includes(n.pkg) ? "power/" : "";
     const header = n.m.notes.filter((x) => noteById.has(x));
     const cands = [...new Set([...header, ...(linkers.get(n.id) || [])])];
     const named = base + snake(n.short.replace(/^Mixed(?=[A-Z])/, ""));
@@ -399,9 +418,10 @@ export function assignFronts(D) {
     // A front can claim a study before its note is written: by the module named after it,
     // or by a header that already cites it.
     n.claim = frontOfNote.get(named) || n.m.notes.map((x) => frontOfNote.get(x)).find(Boolean) || null;
-    // A module that a front names in `modules` keeps a study only from that front's own notes.
+    // A module that a front names in `modules` keeps a study only from that front's own notes:
+    // one that links to it, or the note named like it.
     const pin = frontOfModule.get(n.id);
-    const own = pin ? [id, ...header, ...sorted].find((c) => c && frontOfNote.get(c) === pin) || null : id;
+    const own = pin ? [id, ...header, ...sorted, named].find((c) => c && noteById.has(c) && frontOfNote.get(c) === pin) || null : id;
     n.note = own ? noteById.get(own) : null;
   });
   // A study that no front names joins the front of the first grouped study it links to.

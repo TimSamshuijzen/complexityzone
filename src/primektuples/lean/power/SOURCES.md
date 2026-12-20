@@ -18,6 +18,12 @@ of a divided difference locally. The statement of
 
 ## Dirichlet L-functions
 
+The power range uses the Riemann hypothesis for Dirichlet
+$L$-functions: every zero of $L(s,\chi)$ with $0<\Re s<1$ has
+$\Re s=1/2$. This project does not prove that statement. It imports
+an external Lean proof of it. See
+[which result is available](../DIRICHLET_BOUNDS.md#1-which-result-is-available).
+
 The external Lake dependency is [grh-port at 88a6922](https://github.com/luizfneves404/grh-port/tree/88a692271d095487f7baff924376d13a45ad551d).
 It credits the proof to Levent Alpöge with Claude and the Lean 4.33.1
 port to luizfneves404 with Claude. See its

@@ -40,6 +40,12 @@ const PKGS = [
   ["MeanSquare", join(LEAN, "chen", "MeanSquare"), "lean/chen/MeanSquare/"],
   // The 50-tuple package. Its other import, PrimeGapsLib, is fetched by lake and not drawn.
   ["TupleGaps", join(LEAN, "gaps", "TupleGaps"), "lean/gaps/TupleGaps/"],
+  // The power-range package. Its root file PowerRange.lean states the final theorems, so it is
+  // read too, as the module "PowerRange" (the fourth entry). Its other import, the proof of the
+  // Riemann hypothesis for Dirichlet L-functions in grh-port, is fetched by lake and not drawn.
+  ["PowerRange", join(LEAN, "power", "PowerRange"), "lean/power/PowerRange/", true],
+  // Its second library. AP/Progression.lean, a port of one file of goldbach-proofs, is not drawn.
+  ["AP", join(LEAN, "power", "AP"), "lean/power/AP/"],
   // Imported by the transfer; only the declarations that the project cites are kept.
   ["Multisets", join(LEAN, "..", "..", "multisets", "lean", "Multisets"), "../multisets/lean/Multisets/"],
 ];
@@ -100,14 +106,16 @@ const KEYWORDS = new Set(
 );
 
 const modules = new Map();
-for (const [pkg, folder, url] of PKGS) {
-  for (const f of readdirSync(folder)
+for (const [pkg, folder, url, root] of PKGS) {
+  const files = readdirSync(folder)
     .filter((f) => f.endsWith(".lean"))
-    .sort()) {
-    const id = pkg + "." + f.slice(0, -5);
-    if (id === "BitstringSieve.Audit") continue;
-    const src = read(join(folder, f));
-    modules.set(id, { id, pkg, url: url + f, src, imports: [...src.matchAll(/^import\s+(\S+)/gm)].map((m) => m[1]) });
+    .sort()
+    .map((f) => [pkg + "." + f.slice(0, -5), join(folder, f), url + f]);
+  if (root) files.push([pkg, folder + ".lean", url.slice(0, -1) + ".lean"]);
+  for (const [id, path, link] of files) {
+    if (id === "BitstringSieve.Audit" || id === "AP.Progression") continue;
+    const src = read(path);
+    modules.set(id, { id, pkg, url: link, src, imports: [...src.matchAll(/^import\s+(\S+)/gm)].map((m) => m[1]) });
   }
 }
 const closure = new Map();

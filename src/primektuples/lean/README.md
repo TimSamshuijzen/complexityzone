@@ -59,9 +59,12 @@ every fixed $A$. The [separation proof](chen/POWER_WINDOWS.md)
 raises the unconditional width certified from the progression level
 $k$ from $k^7$ to $k^{43}$. It also gives a sufficient cutoff using
 root-mean-square errors for $q\le\log^{32}(2x)$. The separate
-[power-range proof](power/README.md) establishes the short-interval
-estimate in Lean 4.33.1 using the imported Dirichlet zero theorem.
-It gives the mean-square limit and relative rate throughout
+[power-range proof](power/README.md) derives the short-interval
+estimate in Lean 4.33.1 from the Riemann hypothesis for Dirichlet
+$L$-functions ([Dirichlet GRH](DIRICHLET_BOUNDS.md#1-which-result-is-available)).
+This project proves that implication. It does not prove Dirichlet GRH:
+the package imports that statement from an external Lean proof.
+With it the mean-square limit and relative rate hold throughout
 $16(2x)^{2/3}\log^{32}(2x)\le H\le x$, eventually including all
 $x^{3/4}\le H\le x$.
 
@@ -438,8 +441,10 @@ $(\log X)^{2+\epsilon}$ choices per moving offset, with one
 offset fixed. At the largest scales the weighted estimate
 holds for any $X^{.4984}$ primitive characters per index for
 the original separated prime weights. The full fixed-shift
-estimate remains open. The external analytic proofs of RH and
-Dirichlet GRH are not imported into this Lean project.
+estimate remains open. These applications are paper deductions.
+They do not import the external Lean proofs of RH and Dirichlet GRH.
+Only the separate [power-range package](power/README.md) imports
+the Dirichlet statement.
 
 The [centered neighboring correlations](NEIGHBOR_CORRELATIONS.md)
 give a mean-square Hardy–Littlewood estimate under Dirichlet GRH

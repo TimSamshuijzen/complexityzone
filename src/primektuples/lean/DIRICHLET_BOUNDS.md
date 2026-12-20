@@ -29,6 +29,8 @@ on human understanding.
 
 We state the dependencies explicitly. Our local Lean 4.19 project
 does not import the external Lean 4.33.1 or 4.35.0 developments.
+The separate [power-range package](power/README.md) on Lean 4.33.1
+does import the Dirichlet statement, for the result described there.
 The deductions using analytic number theory below are paper proofs.
 They require no hypothesis about Artin or automorphic $L$-functions.
 

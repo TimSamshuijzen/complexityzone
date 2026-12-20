@@ -21,6 +21,14 @@ following without a hypothesis on short intervals.
 These are results for averages. The exceptional set can contain a
 prescribed gap such as two.
 
+**Dependency.** The proof uses the Riemann hypothesis for Dirichlet
+$L$-functions ([Dirichlet GRH](../DIRICHLET_BOUNDS.md#1-which-result-is-available)):
+every zero of $L(s,\chi)$ with $0<\Re s<1$ has $\Re s=1/2$. This
+project proves the implication `conclusions_of_online` from that
+statement, which Lean calls `OnLine`. It does not prove the statement.
+`power_range` takes it from the theorem `LFunction_eq_zero_re` of an
+[external Lean proof](SOURCES.md#dirichlet-l-functions).
+
 ## How the proofs fit
 
 The [endpoint proof](../chen/MeanSquare/EndpointCancellation.lean)
@@ -32,8 +40,9 @@ cross term when $Y=\lfloor N^{2/3}\rfloor$. The proof uses center zero
 in this application. It needs no stochastic assumption about the
 two endpoints and gives no extra cancellation theorem at shorter lengths.
 
-The square-root bound comes from the proof of the Dirichlet zero statement
-in `GRHPort` and a port of the progression estimate from goldbach-proofs.
+The square-root bound comes from Dirichlet GRH and a port of the
+progression estimate from goldbach-proofs. Dirichlet GRH is the
+theorem `LFunction_eq_zero_re` of the external package `GRHPort`.
 See [sources and modifications](SOURCES.md).
 [Transfer.lean](PowerRange/Transfer.lean) spells out the premise
 `OnLine` in terms of Mathlib's L-functions. [PowerRange.lean](PowerRange.lean)

@@ -19,9 +19,12 @@ unconditionally certifies at least $k^{43}$ neighboring frequencies
 eventually, where $k$ is the measured progression level.
 
 **Fixed power range.** The [Lean 4.33.1 proof](../power/README.md)
-supplies the prime variance estimate at length
-$\lfloor(2x)^{2/3}\rfloor$ using the Dirichlet zero theorem.
-It gives both the absolute and relative results uniformly over
+derives the prime variance estimate at length
+$\lfloor(2x)^{2/3}\rfloor$ from the Riemann hypothesis for Dirichlet
+$L$-functions ([Dirichlet GRH](../DIRICHLET_BOUNDS.md#1-which-result-is-available)).
+That statement is imported from an external Lean proof and is not
+proved in this project. With it both the absolute and relative results
+hold uniformly over
 $16(2x)^{2/3}\log^{32}(2x)\le H\le x$ for sufficiently large $x$.
 
 **Fixed logarithmic intervals and subsets.** The [nearby-frequency proof](SHORT_WINDOWS.md)
@@ -78,6 +81,7 @@ The proof uses cancellation of the prime exponential sum away from
 small denominators and orthogonality in the variable $h$. Keeping one
 gap fixed loses that orthogonality. There is no assumption about
 parity equidistribution, RH, GRH or any fixed-shift correlation.
+The fixed power range above is the one exception: it uses Dirichlet GRH.
 
 ## How the proof works
 

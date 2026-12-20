@@ -193,7 +193,8 @@ $k^{43}$. A second cutoff uses root-mean-square prefix errors only
 for $q\le\log^{32}(2x)$. [EndpointCancellation](MeanSquare/EndpointCancellation.lean)
 proves that a square-root progression estimate implies the required
 short-interval variance bound. The [Lean 4.33.1 package](../power/README.md)
-supplies that estimate using the imported Dirichlet zero theorem and
+derives that estimate from the Riemann hypothesis for Dirichlet
+$L$-functions, which it imports from an external Lean proof. This
 gives the range $H\ge16(2x)^{2/3}\log^{32}(2x)$ for the real band.
 For the mean-square limit and relative rate one also requires $H\le x$.
 
