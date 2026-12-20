@@ -59,8 +59,9 @@
   #brand { width: 50px; height: 38px; margin-right: 10px; stroke-width: 1.45; overflow: visible }
   h1, h2, h3, p { margin: 0 }
   h1 { font-weight: 620; font-size: clamp(21px, 1.65vw, 26px); letter-spacing: -.8px; line-height: 1.2 }
-  .site { font: 13px var(--mono); letter-spacing: -.2px; padding: 0 2px; text-decoration: none; color: var(--quiet) }
-  .site:hover { color: var(--mint) }
+  .site { font: 14px var(--mono); letter-spacing: .04em; padding: 0 2px; text-decoration: none; color: #80cccc }
+  .site:hover { text-decoration: underline }
+  #siteLine { margin: 0 14px 0 10px }
   .space { margin-left: auto }
   #help { gap: 9px; font-size: 14px }
   #exit { display: none }
@@ -215,7 +216,7 @@
     .info { left: 2.2% }
   }
   @media (max-width: 1060px) {
-    .bar .switch span, .site, #siteLine { display: none }
+    .bar .switch span { display: none }
     .switch button { width: 38px; padding: 0 }
     .bar { gap: 8px }
     #signals button { padding: 0 8px; gap: 6px }
@@ -256,9 +257,13 @@
     .matrix .listen { width: 33px; padding: 0 }
     .matrix .listen span { display: none }
   }
+  @media (max-width: 720px) {
+    #help span { display: none }
+    #help { width: 38px; padding: 0 }
+  }
   @media (max-width: 650px) {
     .app { --pad: 12px; min-height: 640px }
-    header { height: 57px; gap: 0 }
+    header { height: auto; flex-wrap: wrap; gap: 0; padding-bottom: 6px }
     #brand { width: 38px; margin-right: 7px }
     h1 { font-size: 19px }
     .bar { display: block; position: relative; padding: 10px 0 }
@@ -269,6 +274,8 @@
     .bar .switch { position: absolute; bottom: 10px; right: 0; width: calc(25% - 4px); height: 45px; gap: 0 }
     .bar .switch button { flex: 1; height: 100%; width: auto }
     header .line, #help span { display: none }
+    .site { height: 24px; margin-bottom: -4px; font-size: 12px }
+    #siteLine { display: block; flex-basis: 100%; height: 0; margin: 0 }
     #help, header .icon { width: 35px; padding: 0 }
     main { border-radius: 12px }
     .lane .info { inset: 10px 12px auto; gap: 9px }
@@ -320,7 +327,7 @@
   }
   @media (max-height: 650px) and (max-width: 650px) {
     .app { min-height: 594px }
-    header { height: 46px }
+    header { padding-bottom: 1px }
     .bar { padding: 6px 0 }
     .bar .switch { bottom: 6px }
     footer { padding: 6px 3px 8px; row-gap: 2px }
@@ -371,6 +378,8 @@
 </svg>
 <div class="app">
   <header>
+    <a class="site" href="https://complexity.zone">complexity.zone</a>
+    <span id="siteLine" class="line"></span>
     <svg id="brand" viewBox="0 0 60 40" aria-hidden="true">
       <defs><linearGradient id="ribbon" x1="0" x2="1" y1=".15" y2=".85">
         <stop stop-color="#4ec6ba"/><stop offset=".42" stop-color="#9bfbe2"/><stop offset=".68" stop-color="#ffd59a"/><stop offset="1" stop-color="#ff9953"/>
@@ -378,8 +387,6 @@
       <g stroke="url(#ribbon)"></g>
     </svg>
     <h1>Möbius Inversion</h1>
-    <span id="siteLine" class="line"></span>
-    <a class="site" href="https://complexity.zone/">complexity.zone</a>
     <button id="help" class="space" title="How it works" aria-label="How it works" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24"><path d="M12 6C8.5 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg>
       <span>How it works</span>
