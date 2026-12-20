@@ -59,8 +59,9 @@ option { background: var(--raised); color: var(--ink) }
 header { height: clamp(68px,8.35vh,94px); flex: none; gap: 5px; position: relative }
 header::after { content: ""; height: 1px; position: absolute; bottom: 0; left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); background: var(--line); z-index: -1 }
 #brand { width: 41px; height: 41px; margin-right: 7px; stroke-width: 1.75 }
-.site { color: var(--dim); text-decoration: none; font: 12px var(--mono); padding: 6px 0 }
-.site:hover { color: var(--purple) }
+.site { color: #80cccc; text-decoration: none; font: 14px var(--mono); letter-spacing: .04em; padding: 6px 2px; margin-right: 7px }
+.site:hover { text-decoration: underline }
+#brandLine { margin: 0 13px 0 0 }
 nav { height: 100%; gap: clamp(8px,1.45vw,32px); position: absolute; left: 50%; transform: translateX(-50%) }
 nav button { height: 100%; padding: 0 7px; font-size: 14px; border-radius: 0; border: none; border-bottom: 2px solid transparent; color: var(--dim) }
 nav button:hover { background: none }
@@ -210,11 +211,14 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
 .actions { margin-top: 17px; gap: 6px }
 #notice { position: fixed; bottom: 15%; left: 50%; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #35394e; box-shadow: 0 3px 14px #0006; z-index: 10 }
 @media(max-width:1350px){
-  header .site, #brandLine { display: none }
   .choice { padding: 0 12px }
   .panel { padding-right: 7px }
   .pair { gap: 8px }
   .limit { margin-left: 13px }
+}
+@media(min-width:901px) and (max-width:1350px){
+  nav { position: static; transform: none; margin: 0 auto }
+  #guideBtn { margin-left: 0 }
 }
 @media(max-width:1100px){
   .app { --pad: 19px }
@@ -263,7 +267,9 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
   .app { --pad: 12px; min-height: 660px }
   #brand { width: 33px; height: 33px; margin-right: 3px }
   h1 { font-size: 19px }
-  header { gap: 3px }
+  header { gap: 0 3px; flex-wrap: wrap; align-content: center }
+  .site { font-size: 12px; padding: 4px 2px; margin: 0 0 -2px }
+  #brandLine { display: block; flex-basis: 100%; height: 0; margin: 0 }
   nav { gap: 0; justify-content: space-between }
   nav button { gap: 5px; padding: 0 3px }
   nav svg { width: 16px }
@@ -354,7 +360,7 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
 }
 @media(max-width:730px) and (max-height:785px) {
   .app { min-height: 567px }
-  header { height: 80px; padding-bottom: 34px }
+  header { height: 90px; padding-bottom: 34px }
   nav { height: 34px }
   .pair { gap: 5px 4px; padding: 7px 0 }
   .panel { height: 61px }
@@ -367,10 +373,11 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
 }
 @media(min-width:620px) and (max-height:545px) {
   .app { --pad: 10px; min-height: 375px }
-  header { height: 42px; padding: 0; gap: 1px }
+  header { height: 42px; padding: 0; gap: 1px; flex-wrap: nowrap }
   #brand { width: 31px; margin-right: 4px }
   h1 { font-size: 17px }
-  header .site, header .sep, #guideBtn span, nav svg { display: none }
+  .site { font-size: 12px; padding: 4px 2px; margin: 0 7px 0 0 }
+  header .sep, #brandLine, #guideBtn span, nav svg { display: none }
   nav { position: static; transform: none; margin: auto; width: auto; height: 100%; gap: 3px }
   nav button { font-size: 12px; padding: 0 6px }
   #guideBtn { width: 34px; padding: 0; margin: 0 }
@@ -413,6 +420,7 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
   #pieces div { grid-template-columns: 50px 1fr 66px; font-size: 11px }
   .picker { max-height: 60dvh }
 }
+@media(min-width:620px) and (max-width:700px) and (max-height:545px) { #brand { display: none } }
 @media(prefers-reduced-motion: reduce) { * { transition: none !important } }
 </style>
 </head>
@@ -428,10 +436,10 @@ dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
 </svg>
 <div class="app">
   <header>
+    <a href="https://complexity.zone" class="site">complexity.zone</a>
+    <span id="brandLine" class="sep"></span>
     <svg id="brand" viewBox="-23 -23 46 46" aria-hidden="true"></svg>
     <h1>Dirichlet Inverse</h1>
-    <span id="brandLine" class="sep"></span>
-    <a href="https://complexity.zone/" class="site">complexity.zone</a>
     <nav aria-label="View">
       <button data-view="construction" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><circle cx="16" cy="7" r="4"/><path d="m10 14 6-7"/></svg>Construction</button>
       <button data-view="spectrum" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Spectrum</button>
