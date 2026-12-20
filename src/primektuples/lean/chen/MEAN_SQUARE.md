@@ -16,10 +16,13 @@ a fixed power saving in $x$.
 **Separated rational frequencies.** The [new progression cutoff](POWER_WINDOWS.md)
 uses root-mean-square discrepancies for $q\le\log^{32}(2x)$. It
 unconditionally certifies at least $k^{43}$ neighboring frequencies
-eventually, where $k$ is the measured progression level. For
-$H\ge16(2x)^{2/3}\log^{32}(2x)$, the remaining sufficient hypothesis
-is a prime variance estimate for intervals of length
-$\lfloor(2x)^{2/3}\rfloor$.
+eventually, where $k$ is the measured progression level.
+
+**Fixed power range.** The [Lean 4.33.1 proof](../power/README.md)
+supplies the prime variance estimate at length
+$\lfloor(2x)^{2/3}\rfloor$ using the Dirichlet zero theorem.
+It gives both the absolute and relative results uniformly over
+$16(2x)^{2/3}\log^{32}(2x)\le H\le x$ for sufficiently large $x$.
 
 **Fixed logarithmic intervals and subsets.** The [nearby-frequency proof](SHORT_WINDOWS.md)
 now gives the absolute and relative results for every fixed nonnegative

@@ -1,0 +1,28 @@
+name = "PowerWindows"
+version = "0.1.0"
+defaultTargets = ["PowerRange"]
+
+[[require]]
+name = "GRH"
+git = "https://github.com/luizfneves404/grh-port.git"
+rev = "88a692271d095487f7baff924376d13a45ad551d"
+
+[[lean_lib]]
+name = "BitstringSieve"
+srcDir = ".."
+roots = [
+  "BitstringSieve.Basic", "BitstringSieve.Sieve", "BitstringSieve.Counting",
+  "BitstringSieve.Density", "BitstringSieve.SieveBound", "BitstringSieve.Border",
+  "BitstringSieve.SingularSeries"
+]
+
+[[lean_lib]]
+name = "AP"
+roots = ["AP.Prefix", "AP.Progression"]
+
+[[lean_lib]]
+name = "MeanSquare"
+globs = ["MeanSquare.+"]
+
+[[lean_lib]]
+name = "PowerRange"

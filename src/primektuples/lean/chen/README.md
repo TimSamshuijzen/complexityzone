@@ -190,9 +190,12 @@ counts in progressions.
 [Separating rational frequencies](POWER_WINDOWS.md) raises the
 unconditional width certified by the progression data from $k^7$ to
 $k^{43}$. A second cutoff uses root-mean-square prefix errors only
-for $q\le\log^{32}(2x)$. A fixed power saving remains conditional.
-The proof gives the range $H\ge 16(2x)^{2/3}\log^{32}(2x)$ assuming
-a single short-interval variance estimate for those moduli.
+for $q\le\log^{32}(2x)$. [EndpointCancellation](MeanSquare/EndpointCancellation.lean)
+proves that a square-root progression estimate implies the required
+short-interval variance bound. The [Lean 4.33.1 package](../power/README.md)
+supplies that estimate using the imported Dirichlet zero theorem and
+gives the range $H\ge16(2x)^{2/3}\log^{32}(2x)$ for the real band.
+For the mean-square limit and relative rate one also requires $H\le x$.
 
 ## Verification
 
@@ -266,10 +269,11 @@ library-wide checks above concern axiom use. The original 4.19.0
 package also passed a fresh `lake build BitstringSieve.Main` covering
 all twelve source modules through that target.
 
-The [mean-square audit](MeanSquare.lean) separately checked 1,301 local
-declarations, including 1,138 theorem declarations. These counts include
+The [mean-square audit](MeanSquare.lean) separately checked 1,322 local
+declarations, including 1,156 theorem declarations. These counts include
 the ported proofs and generated lemmas. The independent replay of all
-123 selected mean-square theorems with their dependencies checked
-**80,070 declarations with no errors**. The three standard axioms above
-were the only ones present. The default build passed with all three
-integration targets enabled.
+129 selected mean-square theorems with their dependencies checked
+**80,090 declarations with no errors**. The three standard axioms above
+were the only ones present. The latest check ran `lake build MeanSquare`.
+The [power-range check](../power/README.md#verification-record) uses a
+separate toolchain.

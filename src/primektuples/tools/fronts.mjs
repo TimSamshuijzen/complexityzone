@@ -144,8 +144,15 @@ export const FRONTS = [
   },
   {
     id: "meansquare", region: "transfer", name: "Hardy–Littlewood for almost all gaps", short: "Almost all gaps", color: "#ffc9d6",
-    blurb: "Unconditional theorems for actual prime pairs, in a library of the Chen package on Lean 4.32.2. Write P(h) for the number of primes p ≤ x with p + h prime. For every fixed A and every length H with x/(log x)^A ≤ H ≤ x, the mean over the gaps 1 ≤ h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0. On the even gaps up to H the mean square of the relative error is at most C·(log log x/log x)², with one constant C for every A and H, and a bound of the same form holds over any selection of at least x/(log x)^A even gaps up to x. For every fixed B, all but a share (log x)^(−B) of the even gaps up to H have relative error below (96 + 7/𝔖({0, 2}))·log log x/log x. The proof combines the Bombieri–Vinogradov theorem of the Chen formalization with a ported Vaughan estimate for the exponential sum over primes, and it relies on averaging over h. A single gap may be exceptional at every x, so no fixed gap gets an asymptotic, gap two included.",
+    blurb: "Unconditional theorems for actual prime pairs, in a library of the Chen package on Lean 4.32.2. Write P(h) for the number of primes p ≤ x with p + h prime. For every fixed A and every length H with x/(log x)^A ≤ H ≤ x, the mean over the gaps 1 ≤ h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0. On the even gaps up to H the mean square of the relative error is at most C·(log log x/log x)², with one constant C for every A and H, and a bound of the same form holds over any selection of at least x/(log x)^A even gaps up to x. For every fixed B, all but a share (log x)^(−B) of the even gaps up to H have relative error below (96 + 7/𝔖({0, 2}))·log log x/log x. The proof combines the Bombieri–Vinogradov theorem of the Chen formalization with a ported Vaughan estimate for the exponential sum over primes, and it relies on averaging over h. A single gap may be exceptional at every x, so no fixed gap gets an asymptotic, gap two included. The next front takes the range of H lower.",
     notes: ["chen/MEAN_SQUARE", "chen/SHORT_WINDOWS"],
+  },
+  {
+    id: "shortgaps", region: "transfer", name: "Shorter gap averages and frequency bands", short: "Shorter gap averages", color: "#d6336c",
+    blurb: "Takes the averages of the previous front to shorter ranges of gaps, in the same library. A band is a sum of J neighbouring Fourier coefficients of the centered prime error, with J = 1 + ⌊(2x + 1)/(16H)⌋ for the gaps up to H. For all large x and every width J ≥ 1, the total power of the bands is at most an absolute constant times M²x²J with M = 2x + 1, and the imaginary parts save a further power of log x. So one estimate on the real parts, RealBandBound, gives the mean-square bound at every length H ≤ x. It is proved for every H ≥ H₀(x), an endpoint defined by a finite Fourier test of the prime weight alone, and H₀(x)·(log x)^A/x → 0 for every fixed A. Hence for all H₀(x) ≤ H ≤ x the mean over the gaps h ≤ H of (P(h)·log²x/x − 𝔖({0, h}))² tends to 0, and on the even gaps the relative mean square is at most C·(log log x/log x)². A second unconditional cutoff is the larger of 16·log³²(2x)·(2x)^(2/3) and a log-power multiple of the root-mean-square error of prime sums in progressions with moduli up to log³²(2x). No power saving is proved: nothing here puts H₀(x) below x^(1−δ). One conditional theorem names what is missing. A variance estimate for primes in progressions over intervals of length ⌊(2x)^(2/3)⌋, with moduli up to log³²(2x), would give the band estimate for every H ≥ 16·log³²(2x)·(2x)^(2/3), which includes every H ≥ x^(3/4) for large x. That estimate is a hypothesis and is not proved here. All of this averages over the gap, so no fixed gap is settled.",
+    notes: ["chen/PRIME_BANDS", "chen/ADAPTIVE_WINDOWS", "chen/POWER_WINDOWS"],
+    // The summary table of MEAN_SQUARE links these too, and that note ranks first.
+    modules: ["Adaptive", "SignedBands", "RealBands", "RmsRange", "RmsComparison", "Selberg"].map((s) => "MeanSquare." + s),
   },
   {
     id: "chen", region: "chen", name: "Shifted Chen for every admissible pair", short: "Shifted Chen", color: "#c9a7ff",
@@ -208,6 +215,9 @@ export const LANDMARKS = [
   ["TupleTransfer.ConsecutiveGaps", "many_next_two_log", "A positive proportion of the even gaps below ⌈2 log x⌉ each occur ≥ x/(4 log²x) times between consecutive primes"],
   ["MeanSquare.Lengths", "mean_square_power", "Prime pairs: Hardy–Littlewood in mean square over the gaps h ≤ H, for x/(log x)^A ≤ H ≤ x"],
   ["MeanSquare.Exceptions", "window_exceptions", "All but a (log x)^(−B) share of the even gaps h ≤ H: relative error O(log log x/log x)"],
+  ["MeanSquare.Adaptive", "mean_square_adaptive", "Hardy–Littlewood in mean square over the gaps h ≤ H, for every H from the endpoint H₀(x) to x"],
+  ["MeanSquare.Adaptive", "shortStart_limit", "The endpoint falls below x/(log x)^A for every fixed A: H₀(x)·(log x)^A/x → 0"],
+  ["MeanSquare.Selberg", "real_band_of_selberg", "A variance estimate for primes in short intervals ⇒ the band estimate for every H ≥ 16·log³²(2x)·(2x)^(2/3)"],
   ["TupleTransfer.SignedDivisors", "twins", "The designated fixed-gap hypothesis ⇒ infinitely many twins"],
 ];
 // The open statements of BitstringSieve/Main.lean, from strong to weak (README, "The hypothesis").
@@ -389,7 +399,10 @@ export function assignFronts(D) {
     // A front can claim a study before its note is written: by the module named after it,
     // or by a header that already cites it.
     n.claim = frontOfNote.get(named) || n.m.notes.map((x) => frontOfNote.get(x)).find(Boolean) || null;
-    n.note = id && !frontOfModule.has(n.id) ? noteById.get(id) : null;
+    // A module that a front names in `modules` keeps a study only from that front's own notes.
+    const pin = frontOfModule.get(n.id);
+    const own = pin ? [id, ...header, ...sorted].find((c) => c && frontOfNote.get(c) === pin) || null : id;
+    n.note = own ? noteById.get(own) : null;
   });
   // A study that no front names joins the front of the first grouped study it links to.
   const frontOfAnyNote = (id) => {

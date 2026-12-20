@@ -1,0 +1,96 @@
+--- a/Export.lean
++++ b/Export.lean
+@@ -32,10 +32,45 @@
+ structure Context where
+   env : Environment
+
++/- Fixed-capacity open addressing for the expression table. Empty slots have
++zero code. Occupied codes store part of the hash and the one-based index.
++Every candidate is checked using the same Expr equality as HashMap. -/
++def exprSlots : Nat := 134217728
++
++structure ExprTable where
++  keys : Array Expr
++  codes : Array Nat
++  size : Nat
++  deriving Inhabited
++
++def newExprTable (capacity : Nat) : ExprTable :=
++  ⟨Array.replicate capacity (mkBVar 0), Array.replicate capacity 0, 0⟩
++
++def exprHash (e : Expr) : Nat := ((mixHash 173 (hash e)) >>> 32).toNat
++
++partial def ExprTable.slot (t : ExprTable) (e : Expr) (h i : Nat) : Nat :=
++  let v := t.codes[i]!
++  if v == 0 || (v / exprSlots == h && t.keys[i]! == e) then i
++  else t.slot e h ((i+1+2*(h%100003)) % exprSlots)
++
++def ExprTable.findIdx? (t : ExprTable) (e : Expr) : Option Nat :=
++  let h := exprHash e
++  let v := t.codes[t.slot e h (h % exprSlots)]!
++  if v == 0 then none else some (v % exprSlots - 1)
++
++def ExprTable.add (t : ExprTable) (e : Expr) : ExprTable :=
++  let h := exprHash e
++  let i := t.slot e h (h % exprSlots)
++  let n := t.size + 1
++  if n >= exprSlots || t.codes[i]! != 0 then
++    panic! "expression table insertion failed"
++  else
++    ⟨t.keys.set! i e, t.codes.set! i (h * exprSlots + n), n⟩
++
+ structure State where
+   visitedNames : HashMap Name Nat := HashMap.emptyWithCapacity 200000 |>.insert .anonymous 0
+   visitedLevels : HashMap Level Nat := HashMap.emptyWithCapacity 1000 |>.insert .zero 0
+-  visitedExprs : HashMap Expr Nat := HashMap.emptyWithCapacity 10000000
++  visitedExprs : ExprTable := default
+   visitedConstants : NameHashSet := {}
+   noMDataExprs : HashMap Expr Expr := HashMap.emptyWithCapacity 100000
+   exportMData : Bool := false
+@@ -47,8 +82,10 @@
+
+ abbrev M := ReaderT Context <| StateT State IO
+
+-def M.run (env : Environment) (act : M α) : IO α :=
+-  StateT.run' (s := {}) do
++def M.run (env : Environment) (act : M α) : IO α := do
++  let cap := ((← IO.getEnv "EXPORT_EXPR_SLOTS").bind String.toNat?).getD exprSlots
++  if cap != exprSlots then throw (IO.userError "wrong expression table capacity")
++  StateT.run' (s := { visitedExprs := newExprTable cap }) do
+     ReaderT.run (r := { env }) do
+       act
+
+@@ -92,6 +129,15 @@
+   modify fun st => setM st ((getM st).insert x idx)
+   return idx
+
++def getExprIdx (e : Expr) (rec : M Json) : M Nat := do
++  if let some idx := (← get).visitedExprs.findIdx? e then
++    return idx
++  let s ← rec
++  let idx := (← get).visitedExprs.size
++  IO.println (s.setObjVal! "ie" idx).compress
++  modify fun st => { st with visitedExprs := st.visitedExprs.add e }
++  return idx
++
+ def dumpName (n : Name) : M Nat := getIdx n "in" (·.visitedNames) ({ · with visitedNames := · }) do
+   match n with
+   | .anonymous => unreachable!
+@@ -155,7 +201,7 @@
+ mutual
+
+ partial def dumpExprAux (e : Expr) : M Nat := do
+-  getIdx e "ie" (·.visitedExprs) ({ · with visitedExprs := · }) do
++  getExprIdx e do
+     match e with
+     | .fvar .. | .mvar .. => panic! "cannot export free variables or metavariables"
+     | .mdata a e' =>
+--- a/Main.lean
++++ b/Main.lean
+@@ -16,3 +16,6 @@
+     for c in constants do
+       modify (fun st => { st with noMDataExprs := {} })
+       dumpConstant c
++    -- Flush the complete stream before releasing the large expression table.
++    (← IO.getStdout).flush
++    IO.Process.exit 0

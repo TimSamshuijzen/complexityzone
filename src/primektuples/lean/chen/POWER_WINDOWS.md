@@ -42,15 +42,15 @@ $H_D\le H\le x$. The previous lower endpoint defined by the exact Fourier
 test remains available. The improvement concerns how much width can be
 certified from the progression data.
 
-**Conditional fixed power.** [PowerWindows](MeanSquare/PowerWindows.lean)
-proves that the first term of (1) alone suffices under the single-length
-test `powerMean N` below. [`real_band_of_selberg`](MeanSquare/Selberg.lean)
-gives the same implication from an ordinary short-interval variance
-estimate. This range eventually includes **every** $H\ge x^{3/4}$, by
-[`threshold_le`](MeanSquare/PowerScale.lean). Neither short-interval
-hypothesis has been proved here at that length. The available bound on
-$D(N)$ also leaves open whether the second term of (1) admits a fixed
-power saving. The results concern averages and give no prescribed gap.
+**Fixed power.** The [Lean 4.33.1 proof](../power/PowerRange.lean)
+establishes the first term of (1) alone for all sufficiently large $x$.
+This includes **every** $H\ge x^{3/4}$, by
+[`threshold_le`](MeanSquare/PowerScale.lean). For $H\le x$ this gives
+the unweighted mean-square limit and the relative rate over even gaps.
+See the [build and dependency record](../power/README.md).
+The [Lean 4.32.2 package](MeanSquare.lean) checks the implication from
+the square-root progression estimate. Both arguments concern averages
+and give no prescribed gap.
 
 ## 1. Summing a band away from small denominators
 
@@ -148,7 +148,7 @@ using (3) just at that rational. At the cube-root scale,
 range forces a unique nearby reduced rational with $q\le Q$ failing (3).
 This implication concerns the sufficient local test (2).
 
-## 3. The missing short-interval estimate
+## 3. The short-interval estimate
 
 For the power range choose $B=N^{1/3}$ and $Y=\lfloor N^{2/3}\rfloor$.
 The hypothesis `powerMean N` is (3) for all reduced rationals of
@@ -170,16 +170,38 @@ $q$ in the squared twist. Outside that interval at most $3Y$ terms can
 contribute, and $|Z_t|\le2L^{17}Y$. Their total cost fits in the
 remaining half of (3) because $24L^{42}Y\le N$.
 
-At $q=1$ the left side of (4) is already a short-interval variance
-for ordinary primes. The verified `theta_power` gives
-$|\Delta(t;q,a)|\le N/(\log N)^A$ for each fixed $A$ in this modulus
-range, eventually. Taking the two prefix errors separately at that
-precision is insufficient for (4) when $Y=\lfloor N^{2/3}\rfloor$.
-The next estimate must control increments, including the correlation
-between the prefix errors at $t$ and $t-Y$, or bound (3) directly.
-No bound on prime pairs is assumed in either test.
+The estimate from Chen gives $|\Delta(t;q,a)|\le N/(\log N)^A$
+for any fixed $A$ in this modulus range, eventually. Two such bounds
+alone are too large for (4). The
+[endpoint calculation](MeanSquare/EndpointCancellation.lean)
+keeps the common error visible. For any center $b=b(t,q,a)$, put
 
-## 4. How the unconditional cutoff follows
+$$
+ u=\Delta(t;q,a)-b,\qquad v=\Delta(t-Y;q,a)-b.
+$$
+
+The summand is $(u-v)^2=u^2+v^2-2uv$. The theorem
+`Sliding.endpoint_identity` proves the summed identity, including
+the factor $q$. Thus a large drift shared by both endpoints cancels.
+If both centered errors are at most $E$ in absolute value, the
+left side of (4) is at most $N(2qE)^2$ by counting times and classes.
+The sufficient condition $4L^{20}E\le Y$ leaves a factor of two to
+spare in (4), since $q\le L^{16}$. This is
+`Sliding.interior_of_center`.
+
+The [Dirichlet zero theorem and progression estimate](../power/SOURCES.md)
+give an error $C\sqrt t\log^2(2qt)$ for the sum of von Mangoldt
+weights over a reduced residue class. [RootBound](MeanSquare/RootBound.lean)
+removes proper prime powers at cost at most $2\sqrt t\log t$. For
+$2\le t\le N$ and $q\le N$ one has $\log(2qt)\le3\log N$.
+Hence we can take $b=0$ and $E=(2+9C)\sqrt N\log^2 N$ at **both**
+endpoints. Indeed $t-Y\ge Y\ge2$ in (4) for large $N$. Now
+$4L^{20}E/Y=O(N^{-1/6}\log^{42}N)$ tends to zero.
+`selberg_of_root` checks the floor and logarithmic losses explicitly.
+This proof covers even the worst sign of the cross term. It gives
+no separate positive lower bound for the covariance.
+
+## 4. How the RMS cutoff follows
 
 At a variable scale $B$, [PrefixMass](MeanSquare/PrefixMass.lean)
 bounds the left side of (4) by $4ND(N)^2$ by summing both prefix
@@ -210,7 +232,8 @@ $4096L^{36}\le k$.
 
 Run `lake build MeanSquare` in this directory. The namespace is
 `TupleTransfer.MeanSquare`. [MeanSquare.lean](MeanSquare.lean)
-checks both the unconditional RMS range and the implication from
-`selbergInput` at $H\ge x^{3/4}$. The [replay targets](verify.py)
-include both statements' underlying theorems. See the
+checks the RMS range and the endpoint argument up to `selberg_of_root`.
+The [replay targets](verify.py) include the relevant theorems.
+The [separate power package](../power/README.md) supplies the required
+progression estimate and checks the resulting power range. See the
 [verification record](README.md#verification).

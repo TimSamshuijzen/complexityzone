@@ -58,8 +58,12 @@ from prime Fourier data satisfies $H_0(x)=o(x/(\log x)^A)$ for
 every fixed $A$. The [separation proof](chen/POWER_WINDOWS.md)
 raises the unconditional width certified from the progression level
 $k$ from $k^7$ to $k^{43}$. It also gives a sufficient cutoff using
-root-mean-square errors for $q\le\log^{32}(2x)$. A fixed power saving
-remains conditional on a short-interval estimate.
+root-mean-square errors for $q\le\log^{32}(2x)$. The separate
+[power-range proof](power/README.md) establishes the short-interval
+estimate in Lean 4.33.1 using the imported Dirichlet zero theorem.
+It gives the mean-square limit and relative rate throughout
+$16(2x)^{2/3}\log^{32}(2x)\le H\le x$, eventually including all
+$x^{3/4}\le H\le x$.
 
 The [pair results and input ledger](transfer/PAIR_RESULTS.md) give
 two unconditional theorems in that build. Every fixed admissible pair

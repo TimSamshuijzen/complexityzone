@@ -9,6 +9,12 @@ import Multisets.PeakTests
 import Multisets.ProductWindows
 import Multisets.MovingTransfer
 import Multisets.PrimeIntervals
+import Multisets.Parity
+import Multisets.Patterns
+import Multisets.CellProduct
+import Multisets.Weights
+import Multisets.Towers
+import Multisets.Reciprocals
 
 /-!
 # Proof audit
@@ -156,3 +162,42 @@ run_cmd do
 #print axioms Multisets.PrimeFourier.product_window_bound
 #print axioms Multisets.PrimeFourier.middleTests_of_windows
 #print axioms Multisets.Tests.row_nine_distance_two
+#print axioms Multisets.InCell.unique
+#print axioms Multisets.exists_cell
+#print axioms Multisets.cell_eq_image
+#print axioms Multisets.smooth_card
+#print axioms Multisets.cell_disjoint
+#print axioms Multisets.InCell.mul
+#print axioms Multisets.InCell.of_dvd
+#print axioms Multisets.InCell.gcd_lcm
+#print axioms Multisets.inCell_iff_rows
+#print axioms Multisets.inCell_iff_ofRows
+#print axioms Multisets.rows_mul
+#print axioms Multisets.odd_eq_image_shift
+#print axioms Multisets.card_odd
+#print axioms Multisets.card_filter_dvd
+#print axioms Multisets.card_filter_dvd_mul
+#print axioms Multisets.squarefree_card
+#print axioms Multisets.squarefree_diagonal
+#print axioms Multisets.sum_moebius_cell
+#print axioms Multisets.sum_moebius_row
+#print axioms Multisets.antidiagonal_card
+#print axioms Multisets.column_card_sum
+#print axioms Multisets.row_card_sum
+#print axioms Multisets.rectangle_card
+#print axioms Multisets.knight_card
+#print axioms Multisets.diagonal_card
+#print axioms Multisets.diagonal_card_sub
+#print axioms Multisets.prod_cell
+#print axioms Multisets.prod_cell_pow
+#print axioms Multisets.sum_cell_pascal
+#print axioms Multisets.columnSeries_mul_prod
+#print axioms Multisets.sum_cell_two
+#print axioms Multisets.tower_card_sum
+#print axioms Multisets.tower_card_tail
+#print axioms Multisets.tower_card_two
+#print axioms Multisets.tower_eq_cell_iff
+#print axioms Multisets.tower_eq_empty_iff
+#print axioms Multisets.tower_card_total
+#print axioms Multisets.hasSum_row_succ
+#print axioms Multisets.hasSum_row_two

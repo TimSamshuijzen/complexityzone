@@ -3,10 +3,12 @@
 This Lean 4.19.0 / Mathlib v4.19.0 project formalizes the
 [Multisets visualization](../index.html). It covers the first-sum theorem,
 [six further properties](#six-further-properties),
-[five properties related to twin primes](#five-properties-related-to-twin-primes)
-and the [distance-two study](#one-and-two-columns-from-the-sum).
-All statements concern the full grid. The slider can hide entries above the
-selected cutoff.
+[five properties related to twin primes](#five-properties-related-to-twin-primes),
+the [distance-two study](#one-and-two-columns-from-the-sum) and the
+[structure of the grid](#the-structure-of-the-grid).
+The statements concern the full grid, except for the
+[towers below the slider](#10-the-towers-below-the-slider). The slider can
+hide entries above the selected cutoff.
 
 ## The sum of the first two entries
 
@@ -381,6 +383,180 @@ $26g+161g=187g$ with $g=23\cdot 2^6$, including the absence of a
 distance-one representation. Run `python3 check_grid.py` to reproduce
 the larger finite counts in the note. The Python check is independent
 of the Lean build.
+
+## The structure of the grid
+
+The populations of the cells are the entries of Pascal's triangle
+([cell populations](#5-cell-populations)). The ten files of this section
+prove 132 theorems about the structure behind that fact. Write $p_r$ for
+the prime of row $r$ and $C(r,k)$ for the cell in row $r$, column $k$.
+Run `python3 check_structure.py` to check the statements on small cases.
+
+### 1. The rows up to a given row
+
+[Smooth.lean](Multisets/Smooth.lean) defines `smooth r k`, the products of
+`k` primes from the first `r` rows. For `k ≥ 1` these are the numbers of
+column `k` in the rows up to `r` (`smooth_eq_biUnion`). Every cell is a
+copy of such a set, multiplied by the row prime (`cell_eq_image`):
+
+$$
+C(r,k+1) = p_r \cdot \mathrm{smooth}(r,k).
+$$
+
+One more row adds one cell: `smooth (r + 1) (k + 1)` is the disjoint union
+of `smooth r (k + 1)` and `C(r + 1, k + 1)` (`smooth_succ`,
+`smooth_disjoint`). This is Pascal's rule as a statement about sets. The
+count is the number of multisets of size `k` from `r` rows (`smooth_card`).
+Every number from 2 on lies in exactly one cell (`exists_cell`,
+`InCell.unique`, `cell_disjoint`). Row one holds the powers of two
+(`cell_row_one`) and column one holds the primes (`cell_col_one`).
+
+### 2. Products, divisors, gcd and lcm
+
+[Arithmetic.lean](Multisets/Arithmetic.lean) gives the position of a
+product. If `a` lies in cell $(r,k)$ and `b` in cell $(s,l)$, then `a * b`
+lies in cell $(\max(r,s),\ k+l)$ (`InCell.mul`). The converse holds for
+every way to write a number as a product (`InCell.split`). A power `a ^ j`
+stays in the row, in column `k * j` (`InCell.pow`). Every divisor other
+than 1 lies in the rectangle of the rows up to `r` and the columns up to
+`k` (`InCell.of_dvd`). For two numbers of one row, the gcd and the lcm stay
+in that row and their columns add up to `k + l` (`InCell.gcd_lcm`).
+
+### 3. Numbers as multisets of rows
+
+[Rows.lean](Multisets/Rows.lean) makes the name of the page exact. The
+multiset `rows n` holds the row of each prime factor of `n`, as often as
+the prime divides `n`. The map `ofRows` takes a multiset of positive
+integers back to its number, and the two maps undo each other
+(`ofRows_rows`, `rows_ofRows`, `ofRows_inj`). The column of a number
+is the size of its multiset and the row is the largest element
+(`inCell_iff_rows`, `inCell_iff_ofRows`). Numbers multiply as their
+multisets add (`rows_mul`, `ofRows_add`).
+
+The map `shift` adds one to every element: it replaces each prime factor by
+the next prime. It respects products (`shift_mul`) and moves each number
+one row back in the same column (`InCell.shift`). The odd numbers of a cell
+are exactly the shifted numbers of the cell in the row before it
+(`odd_eq_image_shift`). The odd numbers of the grid are therefore a copy of
+the whole grid.
+
+### 4. Multiples of a prime, even and odd numbers
+
+[Parity.lean](Multisets/Parity.lean) proves that for a prime `q` below
+$p_r$, the multiples of `q` in $C(r,k+1)$ are `q` times the numbers of
+$C(r,k)$ (`filter_dvd_eq_image`). Each such prime therefore divides equally
+many numbers of the cell (`card_filter_dvd`), a share of
+
+$$
+\frac{k}{r+k-1}
+$$
+
+of the cell (`card_filter_dvd_mul`). The multiples of $p_r^2$ have the same
+count (`card_filter_sq_dvd`). With `q = 2`, Pascal's rule becomes a split
+of the cell: the even numbers are as many as the cell to the left holds
+(`card_even`) and the odd numbers are as many as the cell in the row before
+holds (`card_odd`).
+
+### 5. Squarefree numbers
+
+[Squarefree.lean](Multisets/Squarefree.lean) proves `squarefree_card`:
+
+$$
+|\{n \in C(r,k) : n \text{ squarefree}\}| = \binom{r-1}{k-1}.
+$$
+
+The squarefree numbers form Pascal's triangle in its usual orientation. A
+cell with $k > r$ holds no squarefree number (`not_squarefree`). On the
+diagonal, cell $(r,r)$ holds exactly one squarefree number, the primorial
+$p_1 p_2 \cdots p_r$ (`squarefree_diagonal`, `rowPrimorial_eq`). The Möbius
+function adds up to $(-1)^k \binom{r-1}{k-1}$ over a cell
+(`sum_moebius_cell`). Over the columns 1 to $r$ of row $r$, which hold all
+its squarefree numbers, it adds up to 0 from the second row on
+(`sum_moebius_row`).
+
+### 6. Lines through the triangle
+
+[Patterns.lean](Multisets/Patterns.lean) counts the numbers on lines of
+cells.
+
+| Cells | Numbers | Theorem |
+| --- | --- | --- |
+| The line $r + k = d + 2$ | $2^d$ | `antidiagonal_card` |
+| Column $k$, rows 1 to $r$ | $\lvert C(r,k+1)\rvert$ | `column_card_sum` |
+| Row $r$, columns 1 to $k$ | $\lvert C(r+1,k)\rvert$ | `row_card_sum` |
+| Rows 1 to $r$, columns 1 to $k$ | $\binom{r+k}{k} - 1$ | `rectangle_card` |
+| The line $r + 2k = m + 3$ | The Fibonacci number $F_{m+1}$ | `knight_card` |
+| The diagonal cell $(r+1,r+1)$ | $(r+1)$ times the Catalan number $\mathrm{Cat}_r$ | `diagonal_card` |
+
+The diagonal cell $(r+1,r+1)$ holds $\mathrm{Cat}_r$ numbers more than cell
+$(r+2,r)$ (`diagonal_card_sub`).
+
+### 7. The product of a cell
+
+[CellProduct.lean](Multisets/CellProduct.lean) proves `prod_cell`: the
+numbers of a cell multiply to
+
+$$
+\prod_{n \in C(r,k+1)} n
+= p_r^{\binom{r+k-1}{k}} \cdot (p_1 p_2 \cdots p_r)^{\binom{r+k-1}{r}}.
+$$
+
+Every prime up to $p_r$ occurs equally often in the second factor. The
+geometric mean of the cell is $p_r \cdot (p_1 p_2 \cdots p_r)^{k/r}$. The
+theorem `prod_cell_pow` states this without roots.
+
+### 8. Weighted sums and the Euler product
+
+[Weights.lean](Multisets/Weights.lean) gives every number a weight `f n`
+with `f (a * b) = f a * f b`, in any commutative ring. The sums of the
+weights obey Pascal's rule with the weights of the row primes as
+coefficients (`sum_smooth_mul`, `sum_cell_mul`, `sum_cell_pascal`). Let
+$S_k$ be the sum of the weights over `smooth r k`. As formal power series
+(`columnSeries_mul_prod`),
+
+$$
+\Bigl(\sum_{k \ge 0} S_k X^k\Bigr) \prod_{i=1}^{r} \bigl(1 - f(p_i)\,X\bigr) = 1.
+$$
+
+This is a finite Euler product. With `f n = n` it gives the sums of the
+numbers of row two (`sum_cell_two`):
+
+$$
+\sum_{n \in C(2,k+1)} n = 3^{k+2} - 3 \cdot 2^{k+1}.
+$$
+
+### 9. The reciprocals of a row
+
+[Reciprocals.lean](Multisets/Reciprocals.lean) adds the reciprocals of all
+numbers of a row, over all columns (`hasSum_row_succ`):
+
+$$
+\sum_{n \text{ in row } r+1} \frac{1}{n}
+= \frac{1}{p_{r+1} - 1} \prod_{i=1}^{r} \frac{1}{1 - 1/p_i}.
+$$
+
+The proof uses Mathlib's Euler product for the numbers without large prime
+factors. The reciprocals of row one add up to 1, those of row two also to
+1 and those of row three to 3/4 (`hasSum_row_one`, `hasSum_row_two`,
+`hasSum_row_three`).
+
+### 10. The towers below the slider
+
+[Towers.lean](Multisets/Towers.lean) takes the cutoff `n` of the slider
+into account. The set `tower n r k` holds the numbers of cell $(r,k)$ up to
+`n`, and $H_n(r,k)$ is its size.
+
+- `tower_card_sum`: $H_n(r,k+2) = \sum_{s \le r} H_{\lfloor n/p_r \rfloor}(s,k+1)$.
+  The tower is a copy of the rows up to its own in a smaller grid.
+- `tower_card_tail`: if $n < p_r^2$, then $H_n(r,k+1)$ is the number of
+  $m \le n/p_r$ with exactly `k` prime factors. Past the square root of `n`,
+  a row shows the column totals of the grid with cutoff $n/p_r$.
+- `tower_card_two`: $H_n(r,2) = \min(r,\ \pi(n/p_r))$.
+- `tower_eq_cell_iff`: the tower is complete exactly from $n = p_r^k$ on.
+- `tower_eq_empty_iff`: the tower is empty exactly while $n < 2^{k-1} p_r$.
+- `tower_succ_of_mem`, `tower_succ_of_not_mem`: one step of the slider adds
+  one number to one tower.
+- `tower_card_total`: the towers hold $n - 1$ numbers together.
 
 ## Build
 

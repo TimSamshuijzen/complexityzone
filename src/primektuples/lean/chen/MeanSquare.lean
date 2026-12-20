@@ -1,5 +1,6 @@
 import MeanSquare.Subsets
 import MeanSquare.RmsComparison
+import MeanSquare.EndpointCancellation
 import Lean.Util.CollectAxioms
 
 /-!
@@ -29,7 +30,7 @@ open TupleTransfer.MeanSquare in
 example : ∀ᶠ x : ℕ in atTop, ∀ H : ℕ,
     Sliding.rmsThreshold x ≤ H → RealBandBound x H := real_band_rms
 
--- The fixed power range still requires the short-interval estimate.
+-- The 4.33 assembly in ../power discharges this hypothesis.
 open TupleTransfer.MeanSquare in
 example : ∀ᶠ x : ℕ in atTop, selbergInput (2*x) →
     ∀ H : ℕ, (x:ℝ)^(3/4:ℝ) ≤ H → RealBandBound x H := by
@@ -144,6 +145,12 @@ run_cmd do
 #print axioms TupleTransfer.MeanSquare.Sliding.ShortMean.of_interior
 #print axioms TupleTransfer.MeanSquare.power_mean_of_selberg
 #print axioms TupleTransfer.MeanSquare.real_band_of_selberg
+#print axioms TupleTransfer.MeanSquare.RootBound.theta_diff
+#print axioms TupleTransfer.MeanSquare.RootBound.theta
+#print axioms TupleTransfer.MeanSquare.Sliding.endpoint_identity
+#print axioms TupleTransfer.MeanSquare.Sliding.interval_variance
+#print axioms TupleTransfer.MeanSquare.Sliding.interior_of_center
+#print axioms TupleTransfer.MeanSquare.selberg_of_root
 #print axioms TupleTransfer.MeanSquare.Sliding.variance_mass
 #print axioms TupleTransfer.MeanSquare.Sliding.interior_of_rms
 #print axioms TupleTransfer.MeanSquare.Sliding.start_of_rms

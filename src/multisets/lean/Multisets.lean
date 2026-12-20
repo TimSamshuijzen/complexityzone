@@ -66,5 +66,15 @@ import Multisets.PeakModel
 import Multisets.PeakTests
 import Multisets.ProgressionWindows
 import Multisets.ProductWindows
+import Multisets.Smooth
+import Multisets.Arithmetic
+import Multisets.Rows
+import Multisets.Parity
+import Multisets.Squarefree
+import Multisets.Patterns
+import Multisets.CellProduct
+import Multisets.Weights
+import Multisets.Towers
+import Multisets.Reciprocals
 import Multisets.Tests
 import Multisets.Audit
