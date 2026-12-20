@@ -22,6 +22,7 @@
     --sheet: #3a74c4;
     --sheet-line: #1e4a8a;
     --done: #c3e0c2;
+    --frame: #e2231a;
     --display: Bahnschrift, "DIN Alternate", "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     --math: Cambria, "STIX Two Text", "Iowan Old Style", Georgia, serif;
@@ -51,10 +52,9 @@
 
   /* The line with n has the same height at every n, so the floor does not move while n slides.
      A factorisation too long for the line is set smaller: see fitLine. */
-  .equation { display: flex; align-items: center; gap: 8px 24px; min-height: 36px; margin: 14px 0 4px; }
   #factors {
     --size: clamp(21px, 2.3vw, 28px);
-    flex: 1; min-width: 0; height: calc(var(--size) * 1.3); white-space: nowrap;
+    display: block; height: calc(var(--size) * 1.3); margin: 14px 0 4px; white-space: nowrap;
     font: 400 calc(var(--size) * var(--fit, 1))/calc(var(--size) * 1.3) var(--display);
     font-variant-numeric: lining-nums tabular-nums;
   }
@@ -71,7 +71,6 @@
   .pill:hover { border-color: var(--ink); }
   .pill:active { background: var(--wash); }
   .pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  #where { flex: none; }
 
   /* The slider is a ruler from 1 to 10000. The floor holds everything to the left of the thumb. */
   .ruler { --thumb: 22px; position: relative; padding-bottom: 18px; }
@@ -167,13 +166,11 @@
 
   @media (max-width: 640px) {
     header { padding-top: 14px; }
-    .equation { flex-direction: column; align-items: flex-start; }   /* the button has a line of its own */
-    #factors { flex: none; align-self: stretch; }
     #hint { display: none; }
   }
   @media (max-height: 560px) {
     header { padding-top: 10px; }
-    .equation { margin-top: 6px; }
+    #factors { margin-top: 6px; }
   }
 </style>
 </head>
@@ -186,13 +183,7 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg>
     </button>
   </div>
-  <div class="equation">
-    <output id="factors" for="n"></output>
-    <button id="where" class="pill" type="button" title="Fly to n">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1v3.5M8 11.5V15M1 8h3.5M11.5 8H15"/></svg>
-      <span></span>
-    </button>
-  </div>
+  <output id="factors" for="n"></output>
   <div class="ruler">
     <input id="n" type="range" min="1" max="10000" value="100" step="1" aria-label="n">
     <div class="ticks" aria-hidden="true">
@@ -207,7 +198,7 @@
   <div class="ruler along">
     <label for="p">View at prime</label>
     <output id="prime" for="p">2</output>
-    <input id="p" type="range" min="1" max="1" value="1" step="1" autocomplete="off" title="Slide the view along the primes. The view zooms and turns at this prime.">
+    <input id="p" type="range" min="1" max="1" value="1" step="1" autocomplete="off" title="Slide the view along the primes. The view zooms and turns at this prime, which has the red border.">
   </div>
 </header>
 <main>
@@ -239,6 +230,7 @@
     <p>The integers from 2 to <i>n</i>, each one a cube. Row <i>r</i> holds the numbers whose largest prime factor is the <i>r</i>th prime. Column <i>k</i> holds the numbers with <i>k</i> prime factors, counted with repetition. Numbers that share a row and a column are stacked, the smallest at the bottom.</p>
     <p>The blue sheet is where number theory expects the tops of the towers, with every prime beyond 5 smoothed into a density.</p>
     <p>Shown alone, the squarefree numbers, those without a repeated prime factor, stack up to Pascal's triangle: a tower turns green once it is complete.</p>
+    <p>The view turns around the prime with the red border, and zooms at it. The View at prime slider chooses that prime.</p>
     <form method="dialog"><button class="pill" type="submit">Close</button></form>
   </div>
 </dialog>
@@ -249,7 +241,6 @@ const MAX = Number(input.max);
 const factorsOut = document.getElementById('factors');
 const primeInput = document.getElementById('p');
 const primeOut = document.getElementById('prime');
-const where = document.getElementById('where');
 const canvas = document.getElementById('view');
 const tip = document.getElementById('tip');
 const hint = document.getElementById('hint');
@@ -517,7 +508,7 @@ struct Scene {
   cols: u32,              // columns and rows in use
   rows: u32,
   steps: u32,             // cells that a shadow ray may cross
-  spare: u32,
+  anchor: u32,            // row of the prime with the red border
 };
 @group(0) @binding(0) var<uniform> S: Scene;
 @group(0) @binding(1) var heights: texture_2d<u32>;          // cubes in each cell
@@ -537,6 +528,7 @@ const WASH = ${colour('wash')};
 const SHEET = ${colour('sheet')};
 const SHEET_LINE = ${colour('sheet-line')};
 const DONE = ${colour('done')};
+const FRAME = ${colour('frame')};
 
 const DROP_TIME = ${DROP_TIME};
 const DROP_HEIGHT = 2.6;
@@ -554,6 +546,8 @@ const CREVICE = 0.16;        // darkening of walls that face another tower
 const SOFT = 0.03;           // widening of a shadow edge per unit of distance from what casts it
 const HAZE = 0.88;
 const SHEET_ALPHA = 0.42;    // how much of the view the sheet covers
+const FRAME_WIDTH = 0.07;    // width of the red border, as a part of a cube face
+const GHOST = 0.5;           // how much of the red border shows through what is in front of it
 
 const NOW = 1u;
 const SHARES = 2u;
@@ -781,6 +775,41 @@ struct CubeOut {
   return vec4f(lit(colour, in.normal, sun, in.world), 1.0);
 }
 
+// ---- The red border ----
+
+// The prime that the view zooms at and turns around has a red border on its faces. It is drawn twice:
+// in full where the cube shows, and faintly through whatever is in front of it.
+struct FrameOut {
+  @builtin(position) clip: vec4f,
+  @location(0) uv: vec2f,
+};
+
+@vertex fn frameVertex(@location(0) corner: vec3f, @location(2) uv: vec2f) -> FrameOut {
+  var out: FrameOut;
+  out.clip = S.viewProj * vec4f(vec3f(1.0, 0.0, f32(S.anchor)) + corner * CUBE, 1.0);
+  out.clip.z *= 1.0005;   // a hair nearer than the faces of the cube, which are in the same place
+  out.uv = uv;
+  return out;
+}
+
+// Coverage of the border on a face. Far away it stays a pixel and a half wide, so that the cube can
+// still be found.
+fn border(uv: vec2f) -> f32 {
+  let fw = max(abs(dpdx(uv)) + abs(dpdy(uv)), vec2f(1e-5));
+  let e = min(uv, 1.0 - uv);
+  let width = max(vec2f(FRAME_WIDTH), 1.5 * fw);
+  let cover = 1.0 - smoothstep(width - fw, width + fw, e);
+  return max(cover.x, cover.y);
+}
+
+@fragment fn frameFragment(in: FrameOut) -> @location(0) vec4f {
+  return vec4f(FRAME, border(in.uv));
+}
+
+@fragment fn ghostFragment(in: FrameOut) -> @location(0) vec4f {
+  return vec4f(FRAME, GHOST * border(in.uv));
+}
+
 // ---- The floor ----
 
 struct FloorOut {
@@ -929,7 +958,8 @@ function drawGlyphs() {
 }
 
 let device, context, format, colourTarget, depthTarget;
-let cubePipeline, floorPipeline, sheetPipeline, bindGroup, sceneBuffer, heightTexture, cornerBuffer, birthBuffer;
+let cubePipeline, floorPipeline, sheetPipeline, framePipeline, ghostPipeline;
+let bindGroup, sceneBuffer, heightTexture, cornerBuffer, birthBuffer;
 let sheetBuffer, sheetIndexBuffer;
 let glyphAdvance = 0.55;
 const sceneData = new ArrayBuffer(144);
@@ -1049,6 +1079,7 @@ async function start() {
     fragment: { module, entryPoint: 'floorFragment', targets: [{ format }] },
   });
   // The sheet is see-through, and leaves the depth to what is behind it.
+  const blend = { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
   sheetPipeline = device.createRenderPipeline({
     ...shared,
     depthStencil: { ...shared.depthStencil, depthWriteEnabled: false },
@@ -1060,11 +1091,24 @@ async function start() {
         { shaderLocation: 2, offset: 24, format: 'float32' },
       ] }],
     },
-    fragment: {
-      module, entryPoint: 'sheetFragment',
-      targets: [{ format, blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } }],
-    },
+    fragment: { module, entryPoint: 'sheetFragment', targets: [{ format, blend }] },
   });
+  // The red border uses the faces of the cubes. Its second drawing is in front of everything.
+  const frame = (entryPoint, depthCompare) => device.createRenderPipeline({
+    ...shared,
+    depthStencil: { format: 'depth32float', depthWriteEnabled: false, depthCompare },
+    vertex: {
+      module, entryPoint: 'frameVertex',
+      buffers: [{ arrayStride: 32, attributes: [
+        { shaderLocation: 0, offset: 0, format: 'float32x3' },
+        { shaderLocation: 2, offset: 24, format: 'float32x2' },
+      ] }],
+    },
+    fragment: { module, entryPoint, targets: [{ format, blend }] },
+    primitive: { cullMode: 'back' },
+  });
+  framePipeline = frame('frameFragment', 'greater');
+  ghostPipeline = frame('ghostFragment', 'always');
 
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -1073,7 +1117,7 @@ async function start() {
 // Without WebGPU the page still factors n.
 function sorry() {
   device = null;
-  canvas.hidden = hint.hidden = resetButton.hidden = freeButton.hidden = theory.hidden = tip.hidden = where.hidden = primeInput.parentElement.hidden = true;
+  canvas.hidden = hint.hidden = resetButton.hidden = freeButton.hidden = theory.hidden = tip.hidden = primeInput.parentElement.hidden = true;
   document.getElementById('sorry').hidden = false;
 }
 
@@ -1281,7 +1325,7 @@ function zoom(view, factor, fixed) {
 }
 
 // The floor point that the view zooms at and turns around: the foot of the prime that the second
-// slider is on, as long as it is in the picture.
+// slider is on, as long as it is in the picture. That prime has a red border.
 function primeSpot(view) {
   if (!rows) return null;
   const { forward, right, up, eye } = frameOf(view);
@@ -1371,7 +1415,7 @@ function draw(now) {
   sceneFloats[26] = 5 * fogNear + 250;
   sceneFloats[27] = glyphAdvance;
   const cell = shown > 1 ? cellOf[shown] : 0;
-  sceneInts.set([shown, cell % GRID_W, Math.floor(cell / GRID_W), hovered, cols, rows, steps, 0], 28);
+  sceneInts.set([shown, cell % GRID_W, Math.floor(cell / GRID_W), hovered, cols, rows, steps, anchor], 28);
   device.queue.writeBuffer(sceneBuffer, 0, sceneData);
 
   const encoder = device.createCommandEncoder();
@@ -1392,12 +1436,22 @@ function draw(now) {
   }
   pass.setPipeline(floorPipeline);
   pass.draw(6);
+  // The red border of the prime that the second slider is on: in full under the sheet, and faintly
+  // over everything.
+  const border = pipeline => {
+    if (!rows) return;
+    pass.setVertexBuffer(0, cornerBuffer);
+    pass.setPipeline(pipeline);
+    pass.draw(30);
+  };
+  border(framePipeline);
   if (sheetCount) {
     pass.setPipeline(sheetPipeline);
     pass.setVertexBuffer(0, sheetBuffer);
     pass.setIndexBuffer(sheetIndexBuffer, 'uint32');
     pass.drawIndexed(sheetCount);
   }
+  border(ghostPipeline);
   pass.end();
   device.queue.submit([encoder.finish()]);
 }
@@ -1523,9 +1577,6 @@ function show(n) {
   else text += `<small>${k === 1 ? 'prime' : 'no prime factors'}</small>`;
   factorsOut.innerHTML = text;
   input.style.setProperty('--f', (n - 1) / (MAX - 1));
-  where.hidden = !device;
-  where.style.visibility = k > 0 ? '' : 'hidden';   // the number 1 is not on the floor. The button keeps its place.
-  if (k > 0) where.lastElementChild.textContent = `row ${Math.floor(cellOf[n] / GRID_W)} · column ${k}`;
   fitLine();
 
   slide(anchor);   // fewer rows may pull the view back
@@ -1770,20 +1821,6 @@ freeButton.addEventListener('click', () => {
   heights.fill(0);
   shown = 0;
   show(n);
-});
-
-// Fly to the cube of n.
-where.addEventListener('click', () => {
-  take(0.3);
-  const cell = cellOf[shown];
-  goal.x = cell % GRID_W;
-  // Among the squarefree numbers alone, a number with a repeated factor has no cube. The view then
-  // goes to the top of its cell.
-  const level = stock.only && !stock.only[shown] ? heights[cell] : stock.levels[shown];
-  goal.y = (level + 0.5) * CUBE;
-  goal.z = Math.floor(cell / GRID_W);
-  goal.dist = clamp(goal.dist, 8, 22);
-  invalidate();
 });
 
 input.addEventListener('input', () => show(input.valueAsNumber));

@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101117">
+<meta name="description" content="Build one wave from copies of another. Explore the Dirichlet inverse with animated wheels, editable Fourier spectra and a divisor table.">
+<title>Dirichlet Inverse · complexity.zone</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310131c'/%3E%3Cg fill='none' stroke='%23ae9dff' stroke-width='2'%3E%3Cellipse cx='16' cy='16' rx='7' ry='13'/%3E%3Cellipse cx='16' cy='16' rx='7' ry='13' transform='rotate(60 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='7' ry='13' transform='rotate(120 16 16)'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101117; --sheet: #0a0d14; --raised: #181b24; --line: #2b303d;
+  --ink: #f3f5fc; --soft: #bcc3d2; --dim: #949eaf;
+  --purple: #b19dff; --mint: #65efd3; --amber: #ffba79; --rose: #ff8ea2;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --math: "Cambria Math", "Times New Roman", serif;
+  --pad: clamp(20px, 3.1vw, 72px); --radius: 15px;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI Variable Text","Segoe UI", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+h1,h2,h3,p { margin: 0 }
+h1,h2,h3 { font-weight: 610; line-height: 1.2; letter-spacing: -.03em }
+h1 { font-size: clamp(21px,1.62vw,28px) }
+h2 { font-size: 21px }
+h3 { font-size: 16px }
+button,input,select { color: inherit; margin: 0; font: inherit; font-variant-numeric: tabular-nums }
+button,a,select,input { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button,select {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 8px; height: 36px;
+  padding: 0 12px; color: var(--soft); background: transparent; border: 1px solid transparent;
+  white-space: nowrap; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500;
+  transition: background .14s, color .14s, border-color .14s;
+}
+button:hover,select:hover { color: var(--ink); background: #ffffff0f }
+button:active { background: #ffffff1b }
+button:disabled, input:disabled { opacity: .43; pointer-events: none }
+:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px }
+svg { flex-shrink: 0; fill: none; stroke: currentColor; width: 18px; height: 18px;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; pointer-events: none }
+.icon { width: 36px; padding: 0 }
+.box, select { background: #ffffff04; border-color: #363b49 }
+select { padding: 0 7px; font-weight: 450; font-size: 13px; height: 32px }
+option { background: var(--raised); color: var(--ink) }
+.row, header, nav, .pair, .panel, .bar, footer, .transport, .flip, .number, .choice, .tabs, .tweaks { display: flex; align-items: center }
+.push { margin-left: auto }
+.sep { height: 22px; width: 1px; background: var(--line); margin: 0 8px }
+.dim { color: var(--dim) }
+.num, .number input { font: 14px var(--mono); letter-spacing: -.02em }
+.math { font: italic 17px var(--math) }
+.purple { color: var(--purple) }
+.amber { color: var(--amber) }
+.mint { color: var(--mint) }
+.warn { color: var(--rose) }
+.eyebrow { color: var(--dim); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em }
+.app { min-height: 720px; height: 100vh; height: 100dvh; max-width: 2240px; margin: auto;
+  padding: 0 var(--pad) env(safe-area-inset-bottom); display: flex; flex-direction: column; user-select: none }
+header { height: clamp(68px,8.35vh,94px); flex: none; gap: 5px; position: relative }
+header::after { content: ""; height: 1px; position: absolute; bottom: 0; left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); background: var(--line); z-index: -1 }
+#brand { width: 41px; height: 41px; margin-right: 7px; stroke-width: 1.75 }
+.site { color: var(--dim); text-decoration: none; font: 12px var(--mono); padding: 6px 0 }
+.site:hover { color: var(--purple) }
+nav { height: 100%; gap: clamp(8px,1.45vw,32px); position: absolute; left: 50%; transform: translateX(-50%) }
+nav button { height: 100%; padding: 0 7px; font-size: 14px; border-radius: 0; border: none; border-bottom: 2px solid transparent; color: var(--dim) }
+nav button:hover { background: none }
+nav button[aria-pressed=true] { border-color: var(--purple); color: #c8bbff }
+#guideBtn { font-size: 13px }
+#exit, :fullscreen #enter { display: none }
+:fullscreen #exit { display: block }
+.pair { flex: none; gap: clamp(8px, 1vw, 18px); padding: clamp(16px,2.4vh,30px) 0 }
+.panel { min-width: 0; flex: 1 1 0; border-radius: 12px; border: 1px solid #303441; background: #171922;
+  padding: 0 11px 0 0; gap: 2px; height: clamp(76px,9vh,98px); position: relative }
+#source { --accent: var(--purple) }
+#target { --accent: var(--amber) }
+.choice { flex: 1; min-width: 0; text-align: left; height: 100%; justify-content: flex-start; padding: 0 clamp(10px,1.3vw,24px); gap: 10px; border-radius: 11px; color: var(--ink) }
+.choice:hover,.choice[aria-expanded=true] { background: #ffffff05 }
+.choice .eyebrow { color: var(--accent); display: block; margin-bottom: 3px }
+.name { display: flex; align-items: center; font-weight: 580; letter-spacing: -.02em; font-size: clamp(17px,1.28vw,22px); gap: 9px }
+.name svg { width: 16px; height: 16px; color: var(--soft) }
+.spark { flex: 1; min-width: 36px; width: 0; max-width: 195px; height: 42px; margin-left: auto; color: var(--accent); stroke-width: 1.75 }
+.panel .sep { margin: 0 5px; height: 32px }
+.panel .icon { width: 33px; height: 34px; color: #a6aebf }
+.panel .icon:hover { color: var(--accent) }
+#swap { width: 38px; height: 38px; border-radius: 50%; color: var(--soft) }
+#swap svg { width: 21px; height: 21px }
+.limit { width: 23%; margin-left: clamp(12px,1.9vw,38px) }
+.limit .row { font-weight: 500; justify-content: space-between; margin-bottom: 4px }
+.number { border: 1px solid #383d4b; border-radius: 8px; background: #ffffff05 }
+.number button { height: 27px; width: 28px; padding: 0; border-radius: 6px }
+.number svg { width: 14px; height: 14px }
+.number input { background: none; border: none; width: 37px; text-align: center; padding: 0; color: var(--ink) }
+input[type=number] { appearance: textfield }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none }
+input[type=range] { appearance: none; height: 22px; width: 100%; background: none; padding: 0; cursor: pointer; display: block;
+  --fill: var(--purple); --track: linear-gradient(to right, var(--fill) var(--progress), #373c49 var(--progress)) }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--track); border-radius: 4px }
+input[type=range]::-moz-range-track { height: 4px; background: var(--track); border-radius: 4px }
+input[type=range]::-webkit-slider-thumb { appearance: none; background: var(--fill); height: 14px; width: 14px; border-radius: 50%; margin-top: -5px; box-shadow: 0 0 0 3px var(--bg) }
+input[type=range]::-moz-range-thumb { background: var(--fill); height: 14px; width: 14px; border: none; border-radius: 50% }
+input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #b19dff22 }
+.floating { position: absolute; z-index: 8; padding: 10px; border-radius: 14px; background: #1a1d27; border: 1px solid #383e4f; box-shadow: 0 16px 70px #000b }
+.picker { width: min(475px, 91vw); max-height: min(70dvh,520px); overflow: auto; top: calc(100% + 9px); left: 0 }
+.picker .eyebrow { padding: 6px 10px 8px }
+.presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px }
+.presets button { justify-content: flex-start; height: 43px; padding: 0 10px; gap: 13px }
+.presets .spark { width: 47px; height: 26px; flex: none; margin: 0; stroke-width: 1.45 }
+.presets button[aria-pressed=true] { color: var(--accent); background: #ffffff0b }
+.presets .saved { color: var(--accent) }
+.editOption { width: 100%; margin-top: 6px; justify-content: flex-start; border-radius: 0; border-top: 1px solid var(--line); padding: 19px 14px 14px }
+main { min-height: 0; flex: 1; border-radius: var(--radius); background: var(--sheet); border: 1px solid var(--line); overflow: hidden }
+.view { height: 100%; min-height: 0; display: flex; flex-direction: column }
+.bar { gap: clamp(10px,1.35vw,25px); padding: 0 clamp(14px,1.7vw,32px); min-height: clamp(54px,7vh,75px); flex: none }
+.bar h2 { font-size: 17px; font-weight: 590 }
+.bar h2 span { color: var(--dim); font-weight: 450; font-size: 14px; margin-left: 9px }
+#construction { background: radial-gradient(ellipse 32% 60% at 20% 39%, #8a79ff0e, transparent) }
+#construction .bar { position: relative; z-index: 1 }
+.legend { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--soft); margin-left: auto }
+.legend span { display: flex; align-items: center; gap: 8px }
+.key { width: 24px; height: 0; display: block; border-top: 2px solid var(--mint) }
+.key.goal { border-top: 2px dashed var(--amber) }
+.key.src { border-color: var(--purple) }
+#listen { height: 33px; font-size: 13px }
+[data-sound][aria-pressed=true] { background: #65efd31a; color: var(--mint); border-color: #65efd369 }
+[data-sound][aria-pressed=true] .speaker, [data-sound][aria-pressed=false] .mute { display: none }
+.stage { flex: 1; min-height: 0; position: relative }
+canvas { display: block; width: 100%; height: 100%; touch-action: pan-y }
+.stage canvas, .plot canvas { position: absolute; inset: 0 }
+#scope { cursor: ew-resize }
+#settingsBox { position: relative }
+#display { right: 0; top: calc(100% + 8px); padding: 12px 18px; width: 225px; max-height: min(230px,46dvh); overflow: auto }
+#display label { display: flex; height: 39px; align-items: center; justify-content: space-between; cursor: pointer }
+#display input { width: 31px; height: 18px; border-radius: 15px; appearance: none; background: #444957; padding: 3px; cursor: pointer }
+#display input:checked { background: var(--purple) }
+#display input:before { content: ""; display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff }
+#display input:checked:before { background: var(--sheet); transform: translateX(13px) }
+.stats { display: grid; grid-template-columns: 1.55fr 1fr; height: clamp(153px,20.2vh,240px); background: #10121a; border-top: 1px solid var(--line); flex: none }
+.metric { min-width: 0; display: flex; flex-direction: column; padding: clamp(12px,1.9vh,24px) clamp(14px,1.8vw,33px) 9px; gap: 8px }
+.metric + .metric { border-left: 1px solid var(--line) }
+.metric .row { gap: 9px; font-weight: 530; height: 22px }
+.metric .num { font-size: 13px; font-weight: 400 }
+#rms { font-size: 16px }
+.plot { position: relative; flex: 1; min-height: 0 }
+.plot canvas { cursor: crosshair }
+.tip { position: absolute; pointer-events: none; z-index: 2; padding: 6px 9px; background: #212530fa; color: #fafaff; border-radius: 6px; font: 12px var(--mono); white-space: nowrap; border: 1px solid #393f50; box-shadow: 0 3px 14px #0007 }
+footer { gap: clamp(14px,2vw,40px); flex: none; padding: clamp(16px,2.65vh,36px) .25% }
+.transport { gap: 10px }
+.primary { background: var(--purple); color: #100e20; font-weight: 650 }
+.primary:hover { color: #18132a; background: #ccbeff }
+#play { height: 46px; width: 46px; border-radius: 50%; margin-right: 3px }
+#play svg { fill: currentColor; stroke: none; width: 21px; height: 21px }
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .run { display: none }
+footer .sep { margin: 0; height: 31px }
+#scrubLabel { font-weight: 500; white-space: nowrap; color: var(--soft) }
+#scrub { flex: 1; min-width: 0; --fill: #cfcbec }
+#position { flex: none; text-align: right; min-width: 48px }
+#prev,#next { width: 31px }
+.flip { gap: 4px }
+#status { font-size: 13px; gap: 10px; color: var(--soft); max-width: 29% }
+#status svg { color: var(--mint) }
+#status.warning svg { color: var(--rose) }
+#status.warning { color: var(--rose) }
+.tools { display: flex; align-items: center; gap: 12px; margin-left: auto }
+.tools .row { gap: 7px; color: var(--dim); font-size: 13px }
+.tools .box { height: 31px; font-size: 13px }
+#spectrum .stage { margin: 0 15px }
+#spec { cursor: crosshair }
+.tweaks { padding: clamp(13px,2vh,28px) clamp(14px,2vw,32px); background: #13161f; border-top: 1px solid var(--line); gap: 2.2vw; justify-content: space-between }
+.tweaks label, .tweaks .field { font-size: 13px; display: grid; gap: 7px; font-weight: 500; min-width: 0; align-self: start }
+.tweaks output { font: 16px var(--mono); display: flex; align-items: center; height: 30px }
+.coef { background: #0c0f16; border: 1px solid #444959; height: 33px; width: clamp(94px,10vw,148px); border-radius: 6px; font: 14px var(--mono); padding: 0 7px }
+#spectrum .tweaks > .box { font-size: 13px }
+#cancel .bar, #spectrum .bar { border-bottom: 1px solid var(--line) }
+#cancelBody { display: grid; grid-template-columns: minmax(0,1fr) clamp(255px,23%,400px); min-height: 0; flex: 1 }
+#matrix { overflow: auto; scrollbar-color: #3a4150 transparent; scrollbar-width: thin }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font: 13px var(--mono); text-align: center; cursor: pointer }
+th,td { height: 34px; min-width: 57px; padding: 5px 6px; border-right: 1px solid #ffffff0f; border-bottom: 1px solid #ffffff0f; font-weight: 400 }
+th { color: #b6bfcf; background: #151922; position: sticky; z-index: 1 }
+th:first-child { left: 0; z-index: 2; min-width: 77px }
+thead th { top: 0; height: 39px }
+tfoot th { background: #1a1e29; bottom: 0; color: var(--mint); height: 35px }
+tfoot tr:first-child th { bottom: 35px; color: var(--amber) }
+td.blank { color: #3c4353 }
+td.pos { background: #a38afc1a; color: #c3b4ff }
+td.neg { background: #ff927317; color: #ffba97 }
+td.off { color: #596173 }
+td.zero { color: #697083 }
+th.focus, td.focus { box-shadow: inset 1px 0 #b9a2ff80, inset -1px 0 #b9a2ff80; background-color: #27263d }
+th.focus { background-color: #3a335e }
+tr.now td { border-bottom-color: var(--purple) }
+tr.now th { background: #b19dff; color: #111424 }
+tbody tr:hover td { background: #ffffff10 }
+#detail { border-left: 1px solid var(--line); padding: clamp(15px,1.7vw,32px); background: #11141d; overflow: auto }
+#detail h3 { margin-bottom: 14px }
+#detail p, .note { color: var(--dim); font-size: 13px; line-height: 1.55 }
+#pieces { margin: 18px 0; font: 13px var(--mono) }
+#pieces div { display: grid; grid-template-columns: 63px 1fr 78px; align-items: center; min-height: 28px }
+#pieces i { height: 100%; background: linear-gradient(90deg, transparent calc(50% - .5px), #485066 0 calc(50% + .5px), transparent 0); position: relative }
+#pieces b { position: absolute; top: 34%; height: 32%; border-radius: 2px }
+#detail .row { justify-content: space-between; margin: 8px 0; font-size: 13px }
+#equation { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 13px; word-break: break-word }
+dialog { width: min(94vw,620px); max-width: 100%; margin: auto; max-height: 90dvh; overflow: auto; border: 1px solid #393f51; background: #171a24; color: var(--ink); padding: clamp(19px,2.4vw,36px); border-radius: 16px; box-shadow: 0 18px 90px #000b }
+dialog::backdrop { background: #04060bc4; backdrop-filter: blur(7px) }
+dialog .close { margin: -4px -6px -4px auto }
+dialog h2 { font-size: 24px }
+dialog h3 { margin: 20px 0 6px; color: var(--purple) }
+dialog p { color: var(--soft); line-height: 1.6; margin: 10px 0 }
+.formula { font: 19px/1.65 var(--math); padding: 14px 5px; background: var(--sheet); border: 1px solid var(--line); border-radius: 9px; text-align: center; margin: 15px 0 }
+#draw { display: block; width: 100%; height: clamp(156px,33vh,270px); background: var(--sheet); border-radius: 7px; cursor: crosshair; touch-action: none }
+.actions { margin-top: 17px; gap: 6px }
+#notice { position: fixed; bottom: 15%; left: 50%; transform: translateX(-50%); padding: 12px 18px; border-radius: 10px; background: #35394e; box-shadow: 0 3px 14px #0006; z-index: 10 }
+@media(max-width:1350px){
+  header .site, #brandLine { display: none }
+  .choice { padding: 0 12px }
+  .panel { padding-right: 7px }
+  .pair { gap: 8px }
+  .limit { margin-left: 13px }
+}
+@media(max-width:1100px){
+  .app { --pad: 19px }
+  .panel .sep, #guideBtn span, header .sep { display: none }
+  #guideBtn { width: 36px; padding: 0 }
+  nav { gap: 5px; left: 53% }
+  nav button { font-size: 13px }
+  .panel .icon { width: 29px }
+  .limit .row { font-size: 13px }
+  .choice { gap: 5px; padding-right: 7px }
+  .name { font-size: 16px; gap: 5px }
+  .limit { width: 24%; margin-left: 7px }
+  .picker { width: min(440px, 85vw) }
+  #target .picker { right: 0; left: auto }
+  footer { gap: 15px }
+  .transport { gap: 5px }
+  .stats { grid-template-columns: 1.35fr 1fr }
+  #status { font-size: 12px }
+  .tools { gap: 6px }
+  .tweaks { gap: 12px }
+  .bar h2 { font-size: 16px }
+  .bar h2 span { font-size: 13px; margin-left: 5px }
+  .bar { gap: 10px }
+  .legend { gap: 14px }
+}
+@media(max-width:900px){
+  .app { --pad: 14px }
+  header { height: 101px; padding-bottom: 42px }
+  nav { height: 42px; bottom: 0; justify-content: center; left: 50%; gap: 16px; width: 100% }
+  #status, #statusLine { display: none }
+  .panel { height: 68px }
+  .panel .spark { display: none }
+  .limit { width: 27% }
+  .name { font-size: 15px }
+  .limit .row { gap: 5px; line-height: 1.15 }
+  .tweaks { display: grid; grid-template-columns: repeat(4,1fr) }
+  .tweaks .number { width: fit-content }
+  .tweaks > .box { grid-area: 1 / 4 }
+  .tweaks .field:not(:first-child) { grid-row: 2 }
+  .bar h2 span, .legend .wheelKey, .tools .less { display: none }
+  .bar h2 { font-size: 15px }
+  .picker { width: min(417px, 90vw) }
+  #target .picker { right: -25% }
+}
+@media(max-width:730px){
+  .app { --pad: 12px; min-height: 660px }
+  #brand { width: 33px; height: 33px; margin-right: 3px }
+  h1 { font-size: 19px }
+  header { gap: 3px }
+  nav { gap: 0; justify-content: space-between }
+  nav button { gap: 5px; padding: 0 3px }
+  nav svg { width: 16px }
+  .pair { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 9px 5px; padding: 11px 0 }
+  .panel { height: 76px; padding: 0; display: grid; grid-template-columns: 1fr 29px; grid-template-rows: 1fr 1fr; align-items: center; gap: 0 }
+  .choice { grid-row: span 2; height: 100%; padding: 0 2px 0 9px; overflow: hidden }
+  .eyebrow { font-size: 10px }
+  .name { font-size: 14px; gap: 2px; white-space: normal; line-height: 1.12 }
+  .name svg { width: 13px }
+  .panel .icon { width: 28px; justify-self: end; margin-right: 3px }
+  .panel .icon svg { width: 16px; height: 16px }
+  #swap { width: 32px; height: 32px }
+  #swap svg { width: 17px; height: 17px }
+  .limit { width: 100%; grid-column: 1/-1; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 14px }
+  .limit .row { display: contents }
+  .limit label { white-space: nowrap; font-size: 13px }
+  .limit .number { order: 2 }
+  .number input { font-size: 13px; width: 31px }
+  .number button { width: 24px }
+  .picker { width: min(calc(100vw - 26px),450px); top: calc(100% + 6px); max-height: 66dvh }
+  #target .picker { right: 0 }
+  .presets button { font-size: 13px; gap: 7px; padding: 0 5px; height: 38px }
+  .presets .spark { display: block; width: 35px }
+  .bar { min-height: 47px; gap: 6px; padding: 0 10px }
+  .bar h2 { font-size: 14px }
+  .legend { gap: 10px; font-size: 12px; margin-left: 0 }
+  .legend span { gap: 4px }
+  .key { width: 15px }
+  #construction h2, #construction .sep { display: none }
+  #listen { margin-left: auto; padding: 0 8px }
+  #settings { width: 30px }
+  .stats { height: 137px; grid-template-columns: 1fr 1fr }
+  .metric { padding: 9px 8px 5px; gap: 2px }
+  .metric .row { font-size: 12px; gap: 3px }
+  .metric .num, #rms { font-size: 12px }
+  #maxWeight, .metric .math { display: none }
+  footer { padding: 13px 0 15px; gap: 9px; flex-wrap: wrap }
+  #scrubLabel { order: -3; font-size: 13px }
+  #scrub { order: -2; flex: 1 1 55% }
+  #position { order: -1 }
+  .transport { flex: 1 1 65%; gap: 9px }
+  #play { width: 38px; height: 38px }
+  footer .sep { display: none }
+  #spectrum .bar h2,#cancel .bar h2 { display: none }
+  .tools { width: 100%; justify-content: space-between }
+  .tools .row { font-size: 12px; gap: 3px }
+  .tools .box, .tools select { padding: 0 4px; font-size: 12px }
+  .tweaks { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 11px; padding: 12px }
+  .tweaks label,.tweaks .field { font-size: 12px; gap: 3px }
+  .tweaks .field output { font-size: 13px; height: 21px }
+  .tweaks > .box { grid-area: 3 / 1 / 4 / -1; height: 28px }
+  .coef { width: 100%; height: 30px; font-size: 13px; padding: 0 4px }
+  #spectrum .stage { margin: 0 5px }
+  #cancelBody { display: flex; flex-direction: column }
+  #matrix { flex: 1 }
+  #detail { border-left: none; border-top: 1px solid var(--line); max-height: 39%; padding: 12px }
+  #detail h3 { font-size: 14px; margin-bottom: 5px }
+  #detail p { font-size: 12px }
+  #pieces { margin: 6px 0 }
+  #pieces div { min-height: 20px }
+  th,td { min-width: 46px; font-size: 11px; padding: 3px; height: 26px }
+  th:first-child { min-width: 59px }
+  .formula { font-size: 16px }
+}
+@media(max-width:390px){
+  .app { --pad: 8px }
+  nav svg, #listen span { display: none }
+  .name { font-size: 13px }
+  .panel .icon { margin-right: 1px }
+  .choice { padding-left: 6px }
+  .presets .spark { width: 29px }
+  .legend { font-size: 11px }
+  .bar { padding: 0 7px }
+  .tweaks { gap: 6px }
+  header .icon, #guideBtn { width: 31px }
+}
+@media(max-height:795px) and (min-width:731px){
+  .app { min-height: 640px }
+  header { height: 58px }
+  .pair { padding: 13px 0 }
+  .panel { height: 66px }
+  .stats { height: 144px }
+  .bar { min-height: 50px }
+  footer { padding: 13px 0 }
+}
+@media(max-height:795px) and (min-width:731px) and (max-width:900px){
+  header { height: 90px }
+}
+@media(max-width:730px) and (max-height:785px) {
+  .app { min-height: 567px }
+  header { height: 80px; padding-bottom: 34px }
+  nav { height: 34px }
+  .pair { gap: 5px 4px; padding: 7px 0 }
+  .panel { height: 61px }
+  .panel .icon { height: 28px }
+  .stats { height: clamp(95px,16vh,120px) }
+  .metric { padding: 5px 8px 2px }
+  .bar { min-height: 42px }
+  footer { padding: 7px 0; row-gap: 4px }
+  .tweaks { padding: 8px; gap: 6px }
+}
+@media(min-width:620px) and (max-height:545px) {
+  .app { --pad: 10px; min-height: 375px }
+  header { height: 42px; padding: 0; gap: 1px }
+  #brand { width: 31px; margin-right: 4px }
+  h1 { font-size: 17px }
+  header .site, header .sep, #guideBtn span, nav svg { display: none }
+  nav { position: static; transform: none; margin: auto; width: auto; height: 100%; gap: 3px }
+  nav button { font-size: 12px; padding: 0 6px }
+  #guideBtn { width: 34px; padding: 0; margin: 0 }
+  .pair { display: flex; padding: 6px 0; gap: 4px }
+  .panel { height: 48px; display: flex; gap: 0 }
+  .panel .icon { width: 25px; padding: 0 }
+  .panel .spark, .panel .sep, #statusLine, #status, footer .sep, .legend .wheelKey, .bar h2 { display: none }
+  .choice { padding: 0 5px 0 8px }
+  .choice .eyebrow { font-size: 9px; margin: 0 }
+  .name { font-size: 13px }
+  .limit { display: block; width: 27% }
+  .limit .row { display: flex; gap: 4px; margin: 0 }
+  .limit label { font-size: 11px; white-space: normal }
+  .limit button { height: 20px; width: 21px }
+  .limit input { font-size: 12px }
+  #construction { display: grid; grid-template-columns: minmax(0,1fr) 25%; grid-template-rows: 37px minmax(0,1fr) }
+  #construction .stats { grid-column: 2; grid-row: 1 / 3; grid-template: repeat(2, minmax(0, 1fr)) / 1fr; height: 100%; border-left: 1px solid var(--line); border-top: 0 }
+  .metric { padding: 4px 8px 1px; gap: 2px }
+  .metric .num, #rms, .metric .row { font-size: 11px }
+  .metric + .metric { border-left: 0; border-top: 1px solid var(--line) }
+  #maxWeight { display: none }
+  .bar { min-height: 37px; padding: 0 10px }
+  .bar .legend { margin-left: 0 }
+  #listen { margin-left: auto; height: 28px }
+  #settings { height: 30px }
+  #display { padding: 5px 13px }
+  #display label { height: 31px }
+  footer { gap: 8px; padding: 6px 0; flex-wrap: nowrap }
+  #play { width: 34px; height: 34px }
+  .transport { flex: none; gap: 4px }
+  #position,#scrub,#scrubLabel { order: 0 }
+  #scrub { flex: 1 }
+  .tweaks { display: flex; gap: 6px; padding: 6px 10px }
+  .tweaks .field, .tweaks label { font-size: 11px; gap: 1px }
+  .tweaks .field output { font-size: 12px; height: 27px }
+  .tweaks .box { height: 28px; padding: 0 7px }
+  .coef { height: 26px; width: 82px; padding: 0 3px; font-size: 12px }
+  #cancelBody { display: grid; grid-template-columns: minmax(0,1fr) 205px }
+  #detail { max-height: none; padding: 10px }
+  #pieces div { grid-template-columns: 50px 1fr 66px; font-size: 11px }
+  .picker { max-height: 60dvh }
+}
+@media(prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM15 5l4 4M4 16l4 4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+<div class="app">
+  <header>
+    <svg id="brand" viewBox="-23 -23 46 46" aria-hidden="true"></svg>
+    <h1>Dirichlet Inverse</h1>
+    <span id="brandLine" class="sep"></span>
+    <a href="https://complexity.zone/" class="site">complexity.zone</a>
+    <nav aria-label="View">
+      <button data-view="construction" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><circle cx="16" cy="7" r="4"/><path d="m10 14 6-7"/></svg>Construction</button>
+      <button data-view="spectrum" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Spectrum</button>
+      <button data-view="cancel" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg>Cancellation</button>
+    </nav>
+    <button id="guideBtn" class="push" aria-label="How it works" title="How it works" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M12 6C8.5 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg><span>How it works</span>
+    </button>
+    <span class="sep"></span>
+    <button class="icon" id="download" title="Download standalone HTML" aria-label="Download standalone HTML">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+    </button>
+    <button class="icon" id="fullscreen" title="Full screen" aria-label="Full screen">
+      <svg id="enter" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+      <svg id="exit" viewBox="0 0 24 24"><path d="M8 3v5H3m18 0h-5V3M3 16h5v5m8 0v-5h5"/></svg>
+    </button>
+  </header>
+  <div class="pair">
+    <div class="panel" id="source"></div>
+    <button id="swap" class="icon box" title="Swap source and target" aria-label="Swap source and target">
+      <svg viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4 4-4-4 4-4"/></svg>
+    </button>
+    <div class="panel" id="target"></div>
+    <div class="limit">
+      <div class="row"><label for="limit">Harmonic limit</label>
+        <div class="number">
+          <button id="minus" aria-label="Decrease harmonic limit"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+          <input id="limitNumber" type="number" min="1" max="512" value="31" aria-label="Harmonic limit value" inputmode="numeric">
+          <button id="plus" aria-label="Increase harmonic limit"><svg viewBox="0 0 16 16"><path d="M2 8h12M8 2v12"/></svg></button>
+        </div>
+      </div>
+      <input id="limit" type="range" min="1" max="512" value="31">
+    </div>
+  </div>
+  <main>
+    <section id="construction" class="view" aria-label="Construction">
+      <div class="bar">
+        <h2>Wheel chain<span id="count"></span></h2>
+        <div class="legend">
+          <span class="wheelKey"><i class="key src"></i>Source wheels</span>
+          <span><i class="key"></i>Reconstruction</span>
+          <span id="targetKey"><i class="key goal"></i>Target</span>
+        </div>
+        <span class="sep"></span>
+        <button id="listen" class="box" data-sound="output" aria-label="Listen to reconstruction" aria-pressed="false">
+          <svg class="speaker"><use href="#i-sound"/></svg><svg class="mute"><use href="#i-mute"/></svg><span>Listen</span>
+        </button>
+        <div id="settingsBox">
+          <button class="icon" id="settings" title="Display options" aria-label="Display options" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
+          </button>
+          <div class="floating" id="display" hidden>
+            <label>Wheels<input type="checkbox" id="wheels" checked></label>
+            <label>Tip trail<input type="checkbox" id="trail" checked></label>
+            <label>Target outline<input type="checkbox" id="goal" checked></label>
+            <label>Grid<input type="checkbox" id="grid" checked></label>
+            <label>Cycles<select id="cycles"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+          </div>
+        </div>
+      </div>
+      <div class="stage"><canvas id="scope" role="img"></canvas></div>
+      <div class="stats">
+        <div class="metric">
+          <div class="row">Wheel weights <span class="math purple">bₙ</span><span id="maxWeight" class="push num dim"></span></div>
+          <div class="plot"><canvas id="weights" role="img" aria-label="Signed wheel weights. Select a bar to change the limit."></canvas></div>
+        </div>
+        <div class="metric">
+          <div class="row">RMS error <span class="push num mint" id="rms"></span></div>
+          <div class="plot"><canvas id="error" role="img" aria-label="Root mean square error as the harmonic limit increases"></canvas></div>
+        </div>
+      </div>
+    </section>
+    <section id="spectrum" class="view" aria-label="Spectrum" hidden>
+      <div class="bar"><h2>Harmonic spectrum</h2>
+        <div class="tools">
+          <div class="row"><span class="less">Scale</span><select id="scale" aria-label="Bar scale"><option value="sqrt">Square root</option><option value="linear">Linear</option><option value="log">Log</option></select></div>
+          <div class="row"><select id="window" aria-label="Harmonics per page"><option>16</option><option selected>32</option><option>64</option><option>128</option></select><span class="less">per page</span></div>
+          <div class="flip"><button id="backPage" class="icon" aria-label="Previous harmonics"><svg><use href="#i-left"/></svg></button><span class="num" id="range"></span><button id="forwardPage" class="icon" aria-label="Next harmonics"><svg><use href="#i-right"/></svg></button></div>
+        </div>
+      </div>
+      <div class="stage"><canvas role="img" aria-label="Source, wheel weights and reconstructed coefficients with target marks" id="spec"></canvas></div>
+      <div class="tweaks">
+        <div class="field">Harmonic<div class="number" id="specNumber"></div></div>
+        <label class="purple">Source aₙ<input class="coef" type="number" step="any" id="sourceA" aria-label="Source coefficient"></label>
+        <label class="amber">Target cₙ<input class="coef" type="number" step="any" id="targetC" aria-label="Target coefficient"></label>
+        <div class="field">Weight bₙ<output id="weightB"></output></div>
+        <div class="field mint">Output<output id="valueR"></output></div>
+        <div class="field">Residual<output id="residual"></output></div>
+        <button id="undo" class="box" title="Remove all individual coefficient edits from both signals">Reset edits</button>
+      </div>
+    </section>
+    <section id="cancel" class="view" aria-label="Cancellation" hidden>
+      <div class="bar"><h2>Divisor table</h2>
+        <div class="tools">
+          <div class="row"><span class="less">Cells</span><select id="cells" aria-label="Cell values"><option value="value">Contributions</option><option value="sign">Signs</option></select></div>
+          <span>Harmonic</span><div class="number" id="tableNumber"></div>
+        </div>
+      </div>
+      <div id="cancelBody">
+        <div id="matrix" tabindex="0" aria-label="Divisor contributions by wheel and harmonic"></div>
+        <aside id="detail">
+          <h3 id="focusTitle"></h3><p id="divisors"></p>
+          <div id="pieces"></div>
+          <div class="row">Output<span class="mint num" id="total"></span></div>
+          <div class="row">Target<span class="amber num" id="desired"></span></div>
+          <p id="equation"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="transport">
+      <button id="play" class="icon primary" aria-pressed="true" title="Pause" aria-label="Pause">
+        <svg class="run" viewBox="0 0 24 24"><path d="M6.5 4.5q0-2 2-1l12 7.5q1.5 1 0 2l-12 7.5q-2 1-2-1z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+      </button>
+      <button id="reset" class="icon" title="Rewind" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 6M4 4v6h6"/></svg></button>
+      <select id="speed" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <span class="sep"></span>
+    <label id="scrubLabel" for="scrub">Phase</label>
+    <input id="scrub" type="range" min="0" max="360" step=".1" value="0">
+    <span class="num" id="position"></span>
+    <div class="flip">
+      <button class="icon box" id="prev" title="Step back" aria-label="Step back"><svg><use href="#i-left"/></svg></button>
+      <button class="icon box" id="next" title="Step forward" aria-label="Step forward"><svg><use href="#i-right"/></svg></button>
+    </div>
+    <span id="statusLine" class="sep"></span>
+    <div class="row" id="status"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span></span></div>
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="aboutTitle">
+  <div class="row"><h2 id="aboutTitle">How it works</h2><button class="icon close" aria-label="Close guide"><svg><use href="#i-close"/></svg></button></div>
+  <p>Pick a source wave <i>f</i> and a target <i>g</i>. Wheel <i>d</i> runs <i>d</i> times as fast as the first. Its weight <i>b</i> controls its size and flips it when negative. The last tip traces the reconstruction.</p>
+  <div class="formula"><span class="mint">R<sub>N</sub>(t) = ∑<sub>d ≤ N</sub> b<sub>d</sub> f(dt)</span> &nbsp; ≈ &nbsp; <span class="amber">g(t)</span></div>
+  <p>Each tip’s horizontal coordinate leads its height by a quarter turn of the fundamental. Some wheels collapse to lines. Dots show jumps. The graph starts at the current tip height and looks ahead in radians.</p>
+  <h3>Why divisors?</h3>
+  <p>The source has sine coefficients a and the target has coefficients c. Wheel d contributes to harmonic n only when d divides n. To match n, subtract everything that earlier wheels have already supplied, then divide by the source fundamental.</p>
+  <div class="formula">b<sub>n</sub> = (c<sub>n</sub> − ∑<sub>d | n, d &lt; n</sub> b<sub>d</sub> a<sub>n/d</sub>) / a<sub>1</sub></div>
+  <p>This is Dirichlet division, b = c ∗ a⁻¹. A sine target gives the Dirichlet inverse itself. For the six classic nonsinusoidal shapes, a is completely multiplicative and the inverse is μ(n) aₙ.</p>
+  <h3>Try two tones</h3>
+  <p>Choose Two-tone → Sine. A copy at 2 cancels the second harmonic but creates a fourth. A copy at 4 corrects that one, and so on. In Cancellation, press play to follow the powers of two.</p>
+  <h3>Read the diagnostics</h3>
+  <p>The harmonic limit N includes every wheel through N, even when its weight is zero. Select a bar or a point below the construction to change N. Bars use a signed square-root scale to reveal small weights. The error plot estimates the root mean square difference over a sampled cycle. The faded part previews later limits.</p>
+  <p>Every harmonic through N matches algebraically. Higher frequencies can remain, and the error can grow. Try Growing pair → Sine to see a formal inverse that diverges. Its second coefficient is 1.3, compared with 0.5 for Two-tone.</p>
+  <h3>Experiment</h3>
+  <p>Draw either half-wave with the pencil. Odd reflection supplies the other half. Your latest drawing stays in its signal menu during this session. Spectrum lets you select a harmonic, edit the source or target coefficient and press Enter. An asterisk marks edited signals. The spectrum extends to harmonic 1024 so you can inspect residuals above the wheel limit.</p>
+  <p>To limit numerical error, the editor accepts coefficients up to 100 in magnitude and requires a source fundamental of at least 0.001 in magnitude. Very large weights can still lose precision. The step controls in Spectrum and Cancellation replay the sum through the chosen limit.</p>
+  <p>Drag the construction to scrub. Space toggles playback and the arrow keys step. Audio plays a band-limited version at 110 Hz with independent volume normalization.</p>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="row"><h2 id="editorTitle"></h2><button class="icon close" aria-label="Cancel drawing"><svg><use href="#i-close"/></svg></button></div>
+  <p>Draw from 0 to π, above or below the center line. The second half is the negative of the first half played backward.</p>
+  <canvas id="draw" tabindex="0" aria-label="Draw a half cycle or use arrow keys to edit"></canvas>
+  <p class="note">Use ← and → to select a point, then ↑ and ↓ to move it. Applying the drawing replaces this signal and its coefficient edits.</p>
+  <p class="warn" id="drawError" role="alert" hidden></p>
+  <div class="row actions"><button id="clear">Clear</button><button id="restore">Reset</button><button id="apply" class="push primary">Use signal</button></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const PI = Math.PI, TAU = 2 * PI;
+const MAX = +$('limit').max, BINS = 2 * MAX;
+const S = 4 * 8191;  // 8191 is prime. High dilations retain many distinct phases.
+const M = 64;
+const EPS = 1e-12;
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const wrap = x => x - Math.floor(x);
+const fmt = (x, digits = 4) => Math.abs(x) < EPS ? '0' : String(+x.toPrecision(digits)).replace('-', '−');
+const offlineSource = '<!doctype html>\n' + document.documentElement.outerHTML;
+const purple = '#b19dff', amber = '#ffba79', mint = '#65efd3', rose = '#ff8ea2', muted = '#949eb1';
+const mono = 'Consolas, "Liberation Mono", monospace';
+const sides = ['source', 'target'];
+const zeros = count => new Float64Array(count);
+const sine = Float64Array.from({ length: S }, (_, i) => Math.sin(TAU * i / S));
+const odd = (u, f) => u < .5 ? f(u) : -f(u - .5);
+const tent = u => 1 - Math.abs(4 * u - 1);
+
+// Presets use turns in [0,1). At a discontinuity take the right-hand value.
+// The classical shapes are normalized to a unit first sine coefficient.
+const presets = {
+  sine: { name: 'Sine', coefficient: n => +(n === 1), value: u => Math.sin(TAU * u) },
+  square: {
+    name: 'Square', jump: true, coefficient: n => n % 2 / n,
+    value: u => u < .5 ? PI / 4 : -PI / 4
+  },
+  saw: {
+    name: 'Sawtooth', jump: true, coefficient: n => 1 / n, value: u => PI * (.5 - u)
+  },
+  triangle: {
+    name: 'Triangle', coefficient: n => (n % 2 ? (n % 4 === 1 ? 1 : -1) : 0) / n ** 2,
+    value: u => odd(u, x => tent(x) * PI ** 2 / 8)
+  },
+  pulse: {
+    name: 'Pulse', jump: true, coefficient: n => n % 2 ? (n % 8 === 1 || n % 8 === 7 ? 1 : -1) / n : 0,
+    value: u => (u >= .125 && u < .375 ? 1 : u >= .625 && u < .875 ? -1 : 0) * PI / Math.sqrt(8)
+  },
+  trapezoid: {
+    name: 'Trapezoid', coefficient: n => n % 2 ? (n % 8 < 4 ? 1 : -1) / n ** 2 : 0,
+    value: u => odd(u, x => Math.min(1, 2 * tent(x)) * PI ** 2 / (8 * Math.SQRT2))
+  },
+  parabolic: {
+    name: 'Parabolic', coefficient: n => n % 2 / n ** 3,
+    value: u => odd(u, x => x * (.5 - x) * PI ** 3 / 2)
+  },
+  two: finiteSignal('Two-tone', [[1,1],[2,.5]]),
+  three: finiteSignal('Three-tone', [[1,1],[2,.48],[3,-.33]]),
+  powers: finiteSignal('Powers of 2', [[1,1],[2,.5],[4,.25],[8,.125],[16,.0625],[32,.03125]]),
+  primes: finiteSignal('Primes', [1,2,3,5,7,11,13,17,19,23,29,31].map(n => [n,1 / n])),
+  growing: finiteSignal('Growing pair', [[1,1],[2,1.3]]),
+  random: randomSignal()
+};
+function finiteSignal(name, entries) {
+  const values = new Map(entries);
+  return { name, coefficient: n => values.get(n) || 0,
+    value(u) {
+      let y = 0;
+      for (const [n, a] of entries) y += a * Math.sin(TAU * n * u);
+      return y;
+    }
+  };
+}
+function randomSignal() {
+  const entries = [[1,1]];
+  for (let n = 2; n <= 16; n++) entries.push([n, 1.4 * (Math.random() - .5) / Math.sqrt(n)]);
+  return finiteSignal('Random', entries);
+}
+function drawnSignal(points) {
+  // Each interior point multiplies a triangular hat whose sine transform
+  // is a shifted sinc squared. Endpoints are fixed at zero.
+  return {
+    name: 'Drawing', points,
+    coefficient(n) {
+      const t = n * PI / (2 * M);
+      let sum = 0;
+      for (let j = 1; j < M; j++) sum += points[j] * Math.sin(2 * j * t);
+      return 2 * sum / M * (Math.sin(t) / t) ** 2;
+    },
+    value(u) {
+      const p = Math.min(u, 1 - u) * 2 * M, j = Math.min(M - 1, Math.floor(p));
+      return (u < .5 ? 1 : -1) * (points[j] + (p - j) * (points[j + 1] - points[j]));
+    }
+  };
+}
+
+function prepare(key, base = presets[key], edits = new Map()) {
+  const coefficients = zeros(BINS + 1);
+  for (let n = 1; n <= BINS; n++) coefficients[n] = base.coefficient(n);
+  const samples = Float64Array.from({ length: S }, (_, i) => base.value(i / S));
+  const changes = [];
+  for (const [n, value] of edits) {
+    const diff = value - coefficients[n];
+    changes.push([n, diff]);
+    coefficients[n] = value;
+    for (let i = 0; i < S; i++) samples[i] += diff * sine[i * n % S];
+  }
+  let peak = 0;
+  for (const x of samples) peak = Math.max(peak, Math.abs(x));
+  function value(u) {
+    let v = base.value(u);
+    for (const [n, diff] of changes) v += diff * Math.sin(TAU * n * u);
+    return v;
+  }
+  const paths = [];
+  for (let q = 0; q < 4; q++) {
+    const path = new Path2D();
+    const length = edits.size ? 2048 : 256;
+    for (let j = 0; j <= length; j++) {
+      const u = j / length;
+      if (base.jump && j % (length / 8) === 0) {
+        path.lineTo(value(wrap(u + q / 4 - 1e-9)), -value(wrap(u - 1e-9)));
+      }
+      path.lineTo(value(wrap(u + q / 4)), -value(wrap(u)));
+    }
+    path.closePath();
+    paths.push(path);
+  }
+  return { key, base, edits, name: base.name + (edits.size ? '*' : ''), coefficients, samples, peak, value, paths };
+}
+
+// Solve a * b = c in ascending order. Before visiting d, residual[d]
+// already excludes every proper divisor. Higher wheels cannot alter it.
+function divide(a, c) {
+  const residual = c.slice(), b = zeros(MAX + 1);
+  for (let d = 1; d <= MAX; d++) {
+    b[d] = residual[d] / a[1];
+    if (Math.abs(b[d]) < EPS) b[d] = 0;
+    if (!b[d]) continue;
+    for (let n = 2 * d; n <= MAX; n += d) residual[n] -= b[d] * a[n / d];
+  }
+  return b;
+}
+
+const pair = { source: prepare('square'), target: prepare('sine') };
+const drawings = { source: null, target: null };
+let weights, errors, extents, partial, lastComputed;
+const state = {
+  view: 'construction', limit: 31, step: 31, phase: .08, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  n: 15, pageSize: 32, first: 1, speed: 1, output: zeros(BINS + 1), samples: zeros(S), terms: [], peak: 0
+};
+function solve() {
+  // An edited drawing can become the source after a swap, even when the
+  // original drawing had no fundamental. Reject that base on restoration.
+  $('source').querySelector('.saved').disabled = !!drawings.source && Math.abs(drawings.source.coefficient(1)) < .001;
+  weights = divide(pair.source.coefficients, pair.target.coefficients);
+  errors = zeros(MAX + 1);
+  extents = zeros(MAX + 1);
+  partial = zeros(S);
+  lastComputed = 0;
+  errors[0] = Math.sqrt(pair.target.samples.reduce((sum, v) => sum + v * v, 0) / S);
+  updateSignals();
+  recompute();
+}
+function domain() {
+  return Math.min(MAX, 2 ** Math.ceil(Math.log2(Math.max(32, state.limit * 1.18))));
+}
+// Cache the convergence experiment ahead of the selected limit. Each new d
+// adds one dilated copy to the sample grid, preserving its higher harmonics.
+function extendHistory(end) {
+  const a = pair.source.samples, goal = pair.target.samples;
+  for (let d = lastComputed + 1; d <= end; d++) {
+    const b = weights[d];
+    if (!b && d > 1) {
+      errors[d] = errors[d - 1];
+      extents[d] = extents[d - 1];
+      continue;
+    }
+    let energy = 0, peak = 0;
+    for (let i = 0; i < S; i++) {
+      partial[i] += b * a[i * d % S];
+      const e = partial[i] - goal[i];
+      energy += e * e;
+      peak = Math.max(peak, Math.abs(partial[i]));
+    }
+    errors[d] = Math.sqrt(energy / S);
+    extents[d] = peak;
+  }
+  lastComputed = Math.max(lastComputed, end);
+}
+function recompute() {
+  const { step, output, samples } = state;
+  extendHistory(domain());
+  output.fill(0);
+  state.terms = [];
+  let extent = 0, maxWeight = 0;
+  if (state.view === 'construction') samples.fill(0);
+  const a = pair.source.coefficients, source = pair.source.samples;
+  for (let d = 1; d <= step; d++) {
+    const b = weights[d];
+    if (b === 0) continue;
+    state.terms.push(d);
+    maxWeight = Math.max(maxWeight, Math.abs(b));
+    extent = Math.max(extent, extents[d - 1] + Math.abs(b) * pair.source.peak);
+    for (let n = d; n <= BINS; n += d) output[n] += b * a[n / d];
+    if (state.view === 'construction') {
+      for (let i = 0; i < S; i++) samples[i] += b * source[i * d % S];
+    }
+  }
+  state.peak = Math.max(extent, extents[step], pair.target.peak, EPS);
+  const count = state.terms.length;
+  $('count').textContent = count + ' active';
+  $('scope').setAttribute('aria-label', `${count} ${pair.source.name} wheels approximating ${pair.target.name}`);
+  $('maxWeight').textContent = 'max |bₙ| = ' + fmt(maxWeight);
+  $('rms').textContent = fmt(errors[step],5);
+  const unreliable = maxWeight * pair.source.peak > 1e10;
+  const warning = unreliable || maxWeight > 2 || errors[step] > Math.max(1, pair.target.peak);
+  $('status').classList.toggle('warning', warning);
+  $('rms').classList.toggle('warn', warning);
+  $('status').lastElementChild.textContent = unreliable ? 'Numerical precision loss' : warning ? 'Large weights or error' :
+    step === 0 ? 'No wheels included' : errors[step] < EPS ? 'Exact on sample grid' : 'Matched through n = ' + step;
+  if (sound === 'output') refreshAudio();
+  updateTransport();
+  layout();
+}
+
+// Canvas geometry is in CSS pixels. Cache the grid and whole waveform so
+// scrubbing only redraws the moving chain and translates the waveform.
+function painter(canvas, width = canvas.clientWidth, height = canvas.clientHeight) {
+  const ratio = Math.min(devicePixelRatio, 2.5);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const c = canvas.getContext('2d');
+  c.scale(ratio, ratio);
+  c.lineCap = c.lineJoin = 'round';
+  c.font = '12px ' + mono;
+  c.textBaseline = 'middle';
+  return c;
+}
+function layer(w, h) { return painter(document.createElement('canvas'), w, h) }
+function dot(c, x, y, r, color) {
+  c.beginPath(); c.arc(x, y, r, 0, TAU);
+  c.fillStyle = color; c.fill();
+}
+function line(c, x, y, x2, y2, color, width = 1) {
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2);
+  c.strokeStyle = color; c.lineWidth = width; c.stroke();
+}
+function label(c, text, x, y, color = muted, align = 'center') {
+  c.fillStyle = color; c.textAlign = align; c.fillText(text, x, y);
+}
+function glow(c,x,y,r) {
+  c.save();
+  c.shadowBlur = 17 * c.getTransform().a;
+  c.shadowColor = mint;
+  dot(c, x, y, r + 5, '#67ffdf32');
+  dot(c, x, y, r + 1.5, mint);
+  c.shadowBlur = 0;
+  dot(c, x, y, r - 1, '#f4ffff');
+  c.restore();
+}
+function layout() {
+  if (state.view === 'construction') {
+    buildScope();
+    paintScope();
+    plotHistory();
+  } else if (state.view === 'spectrum') paintSpectrum();
+  else paintTable();
+}
+let view;
+function buildScope() {
+  const canvas = $('scope'), w = canvas.clientWidth, h = canvas.clientHeight;
+  const mini = w < 600, stack = mini && h > w * .78;
+  const cx = w * (stack ? .5 : mini ? .218 : .202);
+  const cy = Math.round(h * (stack ? .29 : .47));
+  const radius = Math.min(w * (stack ? .32 : mini ? .195 : .16), h * (stack ? .276 : .438));
+  const left = Math.round(stack ? 26 : w * (mini ? .47 : .418)), right = w - (mini ? 15 : 36);
+  const mid = stack ? Math.round(h * .77) : cy;
+  const scale = radius * .92 / state.peak;
+  const graphScale = stack ? h * .157 / Math.max(extents[state.step], pair.target.peak, EPS) : scale;
+  const period = (right - left) / +$('cycles').value;
+  const c = painter(canvas);
+  view = { c, w, h, mini, stack, cx, cy, radius, left, right, mid, scale, graphScale, period };
+  $('targetKey').hidden = !$('goal').checked;
+  document.querySelector('.wheelKey').hidden = !$('wheels').checked;
+  view.background = buildGrid();
+  view.strip = buildStrip();
+  view.tracks = buildTrail();
+}
+function buildGrid() {
+  const { w,h,mini,stack,cx,cy,radius:r,left,right,mid,scale,graphScale,period } = view;
+  const c = layer(w,h);
+  const top = stack ? h * .60 : 4, bottom = 2 * mid - top;
+  if ($('grid').checked) {
+    for (let x = cx % 17; x < (stack ? w : left - 12); x += 17) {
+      for (let y = cy % 17; y < (stack ? top - 8 : h); y += 17) {
+        dot(c, x, y, .7, '#acb9f82a');
+      }
+    }
+    c.save(); c.translate(cx,cy);
+    line(c, -r, 0, r, 0, '#9ba6de30');
+    line(c, 0, -r, 0, r, '#9ba6de30');
+    for (let i = 0; i < 120; i++) {
+      const major = i % 10 === 0;
+      line(c, 0, -r, 0, -r + (major ? r * .05 : r * .018), major ? '#b9c3e297' : '#afbade55', major ? 1.4 : 1);
+      c.rotate(TAU / 120);
+    }
+    c.restore();
+    const shown = +$('cycles').value, cells = mini ? 4 : 8;
+    if (mini) c.font = '10px ' + mono;
+    for (let i = 0; i <= cells * shown; i++) {
+      const x = left + period * i / cells;
+      const k = 2 * i / cells;
+      const major = Number.isInteger(k);
+      line(c,x,top,x,bottom,i === 0 ? '#8596b877' : major ? '#a0b7d52c' : '#a0b7d516');
+      line(c,x,mid - 3,x,mid + 3,'#9bacca77');
+      if (major && (period > 100 || k % 2 === 0)) label(c, !k ? '0' : k === 1 ? 'π' : k + 'π', x, Math.min(h - 9, bottom + 14));
+    }
+    const half = mid - top;
+    const unit = 2 ** Math.floor(Math.log2(half / graphScale));
+    const max = Math.floor(half / (graphScale * unit) * 2);
+    for (let i = -max; i <= max; i++) {
+      const y = mid - i * graphScale * unit / 2;
+      line(c,left,y,right,y,!i ? '#b7c8e24f' : i % 2 ? '#8294a61e' : '#8294a633');
+      if (!(i % 2) && !mini) label(c, fmt(i * unit / 2), left - 11, y, muted, 'right');
+    }
+  }
+  if ($('goal').checked && scale * pair.target.peak > .25) {
+    c.save();
+    c.translate(cx, cy); c.scale(scale, scale);
+    c.setLineDash([5 / scale, 6 / scale]);
+    c.lineWidth = 1.55 / scale;
+    c.strokeStyle = amber + 'c9';
+    c.stroke(pair.target.paths[1]);
+    c.restore();
+  }
+  return c.canvas;
+}
+function buildStrip() {
+  const {left,right,period,h,mid,graphScale,mini} = view;
+  const cycles = +$('cycles').value;
+  const c = layer(right - left + period + 6, h);
+  c.translate(3,0);
+  function trace(values, fill) {
+    const path = new Path2D();
+    let lastX = -1, lastY = -Infinity;
+    for (let i = 0; i <= S; i++) {
+      const x = period * i / S, y = mid - values[i % S] * graphScale;
+      if (x - lastX < .48 && Math.abs(lastY - y) < .3 && i < S) continue;
+      path.lineTo(x,y);
+      lastX = x; lastY = y;
+    }
+    if (fill) { path.lineTo(period,mid); path.lineTo(0,mid); path.closePath() }
+    const repeated = new Path2D();
+    for (let j = -1; j <= cycles + 1; j++) repeated.addPath(path, new DOMMatrix().translate(period * j, 0));
+    return repeated;
+  }
+  const span = Math.max(1, graphScale * extents[state.step]);
+  const wash = c.createLinearGradient(0,mid - span,0,mid + span);
+  wash.addColorStop(0, '#4eefd327'); wash.addColorStop(.5,'#4eefd302'); wash.addColorStop(1,'#4eefd327');
+  c.fillStyle = wash; c.fill(trace(state.samples,true));
+  c.strokeStyle = mint; c.lineWidth = mini ? 1.5 : pair.source.base.jump ? 1.9 : 2.45;
+  c.shadowColor = '#47ffdd80'; c.shadowBlur = 9 * c.getTransform().a;
+  c.stroke(trace(state.samples));
+  if ($('goal').checked) {
+    c.shadowBlur = 0;
+    c.strokeStyle = amber; c.lineWidth = mini ? 1.25 : 1.7; c.setLineDash([6,6]);
+    c.stroke(trace(pair.target.samples));
+  }
+  return c.canvas;
+}
+const pieces = 128;
+function buildTrail() {
+  const {scale} = view;
+  const dotted = pair.source.base.jump;
+  const paths = [];
+  let px = Infinity, py = Infinity;
+  for (let k = 0; k < pieces; k++) {
+    const path = new Path2D();
+    const start = Math.floor(k * S / pieces), end = Math.floor((k + 1) * S / pieces);
+    for (let i = start; i <= end; i++) {
+      const x = state.samples[(i + S / 4) % S] * scale, y = -state.samples[i % S] * scale;
+      if (dotted) {
+        if (Math.hypot(x - px, y - py) < 1.45) continue;
+        path.moveTo(x,y); path.lineTo(x + .01, y);
+      } else {
+        if (i !== start && i !== end && Math.abs(px - x) + Math.abs(py - y) < .48) continue;
+        path.lineTo(x,y);
+      }
+      px = x; py = y;
+    }
+    paths.push(path);
+  }
+  return paths;
+}
+function paintScope() {
+  const { c,w,h,cx,cy,left,right,mid,period,scale,graphScale,mini,stack,background,strip,tracks } = view;
+  const ratio = c.getTransform().a, phase = wrap(state.phase);
+  c.clearRect(0,0,w,h);
+  c.drawImage(background,0,0,background.width / ratio,background.height / ratio);
+  c.save(); c.translate(cx,cy);
+  let x = 0, y = 0;
+  for (const n of state.terms) {
+    const size = scale * weights[n], q = n % 4;
+    const dx = size * pair.source.value(wrap(n * phase + q / 4));
+    const dy = -size * pair.source.value(wrap(n * phase));
+    const radius = Math.abs(size) * pair.source.peak;
+    if ($('wheels').checked && radius > .85) {
+      c.save();
+      c.translate(x,y);
+      c.scale(size,size);
+      c.lineWidth = (radius > 8 ? 1.35 : .95) / Math.abs(size);
+      c.fillStyle = '#b09aff0e'; c.strokeStyle = radius > 9 ? '#b3a5ffce' : '#ab94ffab';
+      c.fill(pair.source.paths[q]); c.stroke(pair.source.paths[q]);
+      c.restore();
+      line(c,x,y,x + dx,y + dy,'#f3edffd6',radius > 16 ? 1.45 : .95);
+      if (radius > 5) dot(c,x,y,radius > 18 ? 3 : 1.8,'#f9f7ff');
+    }
+    x += dx; y += dy;
+  }
+  if ($('trail').checked) {
+    const head = Math.floor(phase * pieces);
+    c.lineWidth = (pair.source.base.jump ? 3.15 : 2.55) * (mini ? .78 : 1);
+    for (let i = 1; i <= pieces; i++) {
+      c.globalAlpha = .25 + .75 * (i / pieces) ** 1.3;
+      c.strokeStyle = mint;
+      c.stroke(tracks[(head + i) % pieces]);
+    }
+  }
+  c.restore();
+  const width = right - left, height = strip.height / ratio;
+  c.drawImage(strip,(3 + phase * period) * ratio,0,width * ratio,strip.height,left,0,width,height);
+  const y0 = mid + y * graphScale / scale;
+  c.setLineDash([3,5]);
+  if (stack) {
+    line(c, cx + x, cy + y, left, cy + y, '#62eed36b');
+    line(c, left, cy + y, left, y0, '#62eed36b');
+  } else line(c, cx + x, cy + y, left, y0, '#62eed39e', 1.25);
+  c.setLineDash([]);
+  glow(c,cx + x,cy + y,mini ? 3.6 : 5);
+  glow(c,left,y0,mini ? 3 : 4.3);
+}
+
+// A common horizontal scale ties the coefficient bars to the error history.
+function plotHistory() {
+  const end = domain(), N = state.limit;
+  for (const id of ['weights','error']) {
+    const canvas = $(id), w = canvas.clientWidth, h = canvas.clientHeight;
+    const c = painter(canvas), bars = id === 'weights', data = bars ? weights : errors;
+    const bottom = h - 24, center = bars ? bottom / 2 : bottom;
+    const x = i => 7 + (w - 17) * (i - 1) / (end - 1);
+    let peak = EPS;
+    for (let i = 1; i <= end; i++) peak = Math.max(peak,Math.abs(data[i]));
+    const y = i => center - (center - 6) * (bars ? Math.sign(data[i]) * Math.sqrt(Math.abs(data[i]) / peak) : data[i] / peak);
+    c.font = '11px ' + mono;
+    const step = end / (w < 260 ? 4 : 8);
+    for (let i = 0; i <= end; i += step) {
+      const px = x(i || 1);
+      if (!bars) line(c,px,5,px,bottom,'#b3bde71a');
+      label(c,i || 1,px,h - 9);
+    }
+    line(c,0,center,w,center,'#6a768b6b');
+    if (bars) {
+      const bar = clamp((w - 17) / end * .49, .85, 11);
+      for (let i = 1; i <= end; i++) {
+        const color = data[i] < 0 ? '#8b90f6' : purple;
+        c.globalAlpha = i > N ? .23 : 1;
+        if (!data[i]) dot(c,x(i),center,Math.min(1.6,bar * .5),'#768199');
+        else {
+          const height = Math.max(1.5,Math.abs(center - y(i)));
+          c.fillStyle = color; c.beginPath();
+          c.roundRect(x(i) - bar / 2, data[i] < 0 ? center : center - height, bar, height, Math.min(bar / 3, 2.3)); c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+      line(c,x(N),2,x(N),bottom + 2,'#efeaff61');
+      dot(c,x(N),y(N),3,'#eae6ff');
+    } else {
+      const path = new Path2D();
+      for (let i = 1; i <= end; i++) path.lineTo(x(i), y(i));
+      c.strokeStyle = '#64efd349'; c.lineWidth = 1.6; c.stroke(path);
+      c.save(); c.beginPath(); c.rect(0,0,x(N),bottom + 1); c.clip();
+      const wash = c.createLinearGradient(0,0,0,bottom);
+      wash.addColorStop(0,'#52efd538'); wash.addColorStop(1,'#52efd506');
+      c.lineWidth = 2; c.strokeStyle = mint; c.stroke(path);
+      path.lineTo(x(end),bottom); path.lineTo(x(1),bottom);
+      c.fillStyle = wash; c.fill(path); c.restore();
+      line(c,x(N),3,x(N),bottom,'#67efd454');
+      glow(c,x(N),y(N),3.3);
+    }
+  }
+}
+
+// Spectrum: the selected harmonic is shared with the divisor table.
+let specArea;
+function paintSpectrum() {
+  const canvas = $('spec'), w = canvas.clientWidth, h = canvas.clientHeight, c = painter(canvas);
+  const { n, first, pageSize, step, output } = state;
+  const mini = w < 660, short = h < 235, left = short ? 67 : mini ? 8 : 15, right = w - (mini ? 8 : 15);
+  const jump = (right - left) / pageSize, row = (h - 22) / 3;
+  const x = i => left + (i - first + .5) * jump;
+  const a = pair.source.coefficients, target = pair.target.coefficients;
+  const mode = $('scale').value;
+  const transform = v => mode === 'sqrt' ? Math.sqrt(v) : mode === 'log' ? Math.log1p(1000 * v) : v;
+  specArea = { left, jump };
+  $('range').textContent = first + '–' + (first + pageSize - 1);
+  $('backPage').disabled = first === 1;
+  $('forwardPage').disabled = first + pageSize > BINS;
+  if (document.activeElement !== $('sourceA')) $('sourceA').value = +a[n].toPrecision(8);
+  if (document.activeElement !== $('targetC')) $('targetC').value = +target[n].toPrecision(8);
+  $('weightB').textContent = n > step ? 'Omitted' : fmt(weights[n],5);
+  $('valueR').textContent = fmt(output[n],5);
+  $('residual').textContent = fmt(output[n] - target[n],5);
+  $('undo').disabled = !pair.source.edits.size && !pair.target.edits.size;
+  if (first + pageSize - 1 > step) {
+    const off = left + Math.max(0,step - first + 1) * jump;
+    c.fillStyle = '#ffffff04'; c.fillRect(off,0,right - off,h - 19);
+    if (off > left) line(c,off,0,off,h - 22,'#8590ae55');
+  }
+  c.fillStyle = '#ac9bff12'; c.fillRect(x(n)-jump / 2,0,jump,h - 20);
+  line(c,x(n),0,x(n),h - 20,'#b49dff69');
+  const labelStep = Math.max(1,2 ** Math.ceil(Math.log2(30 / jump)));
+  const items = [[a,'Source  aₙ',purple],[weights,'Weights  bₙ','#baaaff'],[output,'Reconstruction',mint]];
+  for (let r = 0; r < 3; r++) {
+    const [values,title,color] = items[r];
+    const y = r * row, zero = y + row / 2 + (short ? 0 : 11);
+    const span = Math.max(3, (row - (short ? 6 : 37)) / 2);
+    let peak = 0;
+    for (let i = first; i < first + pageSize; i++) {
+      peak = Math.max(peak,Math.abs(values[i] || 0), r === 2 ? Math.abs(target[i]) : 0);
+    }
+    const height = v => Math.sign(v) * span * transform(Math.abs(v)) / transform(peak || 1);
+    line(c,left,zero,right,zero,'#64728e88');
+    if (r) line(c,left,y,right,y,'#2a303d');
+    c.font = short ? '550 11px "Segoe UI", system-ui' : '550 13px "Segoe UI", system-ui';
+    if (short) {
+      label(c,['Source','Weights','Output'][r],4,zero - (r === 2 ? 6 : 0),color,'left');
+      if (r === 2) label(c,'Target',4,zero + 6,amber,'left');
+    } else label(c,title,left,y + 16,color,'left');
+    if (r === 2 && !short) {
+      line(c,left+135,y+16,left+151,y+16,amber,2);
+      label(c,'Target',left+158,y+16,amber,'left');
+    }
+    c.font = '12px ' + mono;
+    if (!mini && !short) label(c,'±' + fmt(peak),right,y+16,muted,'right');
+    const bar = clamp(jump * .57,.85,19);
+    for (let i = first; i < first + pageSize; i++) {
+      const px = x(i), val = values[i] || 0;
+      if (i % labelStep === 0 || (i === first && labelStep > 1)) {
+        line(c,px,y+(short ? 3 : 28),px,y+row-4,'#adb8e815');
+        if (r === 2) label(c, i, px, h - 10, i === n ? '#fff' : muted);
+      }
+      if (Math.abs(val) < EPS) {
+        dot(c,px,zero,Math.min(bar * .5,1.5),'#647495');
+      } else {
+        const len = Math.max(1.3, Math.abs(height(val)));
+        c.globalAlpha = r === 1 && i > step ? .22 : i === n ? 1 : .86;
+        c.fillStyle = color;
+        c.beginPath(); c.roundRect(px - bar / 2,val > 0 ? zero - len : zero,bar,len,Math.min(3,bar * .3)); c.fill();
+        c.globalAlpha = 1;
+      }
+      if (r === 2 && Math.abs(target[i]) >= EPS) {
+        const py = zero - height(target[i]);
+        line(c,px - bar * .6,py,px + bar * .6,py,amber,2.7);
+      }
+    }
+  }
+}
+function selectN(n, scroll = false) {
+  state.n = clamp(Math.round(n) || 1,1,BINS);
+  state.first = 1 + Math.floor((state.n - 1) / state.pageSize) * state.pageSize;
+  for (const el of all('.pickN')) el.value = state.n;
+  if (state.view === 'spectrum') paintSpectrum();
+  if (state.view === 'cancel') paintTable(scroll);
+}
+
+function editCoefficient(side, input) {
+  const value = input.valueAsNumber, n = state.n, old = pair[side];
+  if (!Number.isFinite(value) || Math.abs(value) > 100 || (n === 1 && side === 'source' && Math.abs(value) < .001)) {
+    notify(n === 1 && side === 'source' ? 'Use a source fundamental with magnitude from 0.001 to 100.' : 'Enter a number from −100 to 100.');
+    input.value = +old.coefficients[n].toPrecision(8);
+    return;
+  }
+  const edits = new Map(old.edits);
+  if (Math.abs(value - old.base.coefficient(n)) < EPS) edits.delete(n);
+  else edits.set(n,value);
+  pair[side] = prepare(old.key,old.base,edits);
+  solve();
+}
+function setupSpectrum() {
+  for (const [id,side] of [['sourceA','source'],['targetC','target']]) {
+    const input = $(id);
+    input.onfocus = () => { if (state.playing) play(false) };
+    input.onchange = () => editCoefficient(side,input);
+    input.onkeydown = e => {
+      if (e.key === 'Escape') { input.value = +pair[side].coefficients[state.n].toPrecision(8); input.blur() }
+      if (e.key === 'Enter') input.blur();
+    };
+  }
+  $('undo').onclick = () => {
+    if (Math.abs(pair.source.base.coefficient(1)) < .001) {
+      notify('Swap the signals before resetting. The original source has no usable fundamental.');
+      return;
+    }
+    for (const side of sides) pair[side] = prepare(pair[side].key,pair[side].base);
+    solve();
+  };
+  $('window').onchange = e => { state.pageSize = +e.target.value; selectN(state.n) };
+  $('scale').onchange = paintSpectrum;
+  $('backPage').onclick = () => selectN(state.n - state.pageSize);
+  $('forwardPage').onclick = () => selectN(state.n + state.pageSize);
+  const choose = e => {
+    const { left, jump } = specArea;
+    const i = Math.floor((e.clientX - $('spec').getBoundingClientRect().left - left) / jump);
+    selectN(state.first + clamp(i,0,state.pageSize - 1));
+  };
+  $('spec').onpointerdown = e => { $('spec').setPointerCapture(e.pointerId); choose(e) };
+  $('spec').onpointermove = e => { if ($('spec').hasPointerCapture(e.pointerId)) choose(e) };
+}
+
+// Table column n contains the contributions b[d] a[n/d] for d dividing n.
+// Only the visible block of columns is built. Keep column totals in view.
+let tableFirst = 0, tableLast = 0;
+function paintTable(follow = false) {
+  const { n, step, limit, output } = state, a = pair.source.coefficients, target = pair.target.coefficients;
+  const matrix = $('matrix'), compact = matrix.clientWidth < 590;
+  const cols = clamp(Math.floor((matrix.clientWidth - (compact ? 65 : 84)) / (compact ? 54 : 73)),4,22);
+  if (!tableFirst || n < tableFirst || n > tableLast || tableLast - tableFirst + 1 !== cols) {
+    tableFirst = clamp(n - Math.floor(cols / 2), 1, BINS - cols + 1);
+    tableLast = tableFirst + cols - 1;
+  }
+  const signs = $('cells').value === 'sign';
+  const display = x => Math.abs(x) < EPS ? '0' : signs ? x > 0 ? '+' : '−' : fmt(x, compact ? 2 : 3);
+  function fixedRow(tag, name, values) {
+    let html = '<tr><th>' + name + '</th>';
+    for (let i = tableFirst; i <= tableLast; i++) {
+      const text = values ? display(values[i]) : i;
+      html += `<${tag} class="${n === i ? 'focus' : ''}" data-n="${i}">${text}</${tag}>`;
+    }
+    return html + '</tr>';
+  }
+  let html = '<table aria-label="Wheel d by harmonic n"><thead>' + fixedRow('th','d↓ n→') + '</thead><tbody>';
+  for (let d = 1; d <= Math.min(limit,tableLast); d++) {
+    // Omit empty rows in distant blocks. A visible multiple exists exactly
+    // when the count of multiples changes across the block.
+    if (Math.floor(tableLast / d) === Math.floor((tableFirst - 1) / d)) continue;
+    html += `<tr class="${step === d ? 'now' : ''}"><th>${d}</th>`;
+    for (let k = tableFirst; k <= tableLast; k++) {
+      const divides = k % d === 0;
+      const v = divides ? weights[d] * a[k / d] : 0;
+      const kind = !divides ? 'blank' : d > step ? 'off' : Math.abs(v) < EPS ? 'zero' : v > 0 ? 'pos' : 'neg';
+      html += `<td class="${kind}${k === n ? ' focus' : ''}" data-n="${k}">${!divides ? '·' : d > step ? '…' : display(v)}</td>`;
+    }
+    html += '</tr>';
+  }
+  matrix.innerHTML = html + '</tbody><tfoot>' + fixedRow('th','Target',target) + fixedRow('th','Sum',output) + '</tfoot></table>';
+  if (follow || state.playing) {
+    const row = matrix.querySelector('.now') ||
+      [...matrix.querySelectorAll('tbody th')].find(cell => +cell.textContent > step)?.closest('tr');
+    if (row) matrix.scrollTop = row.offsetTop - matrix.querySelector('table').offsetTop - matrix.clientHeight / 2;
+    else matrix.scrollTop = step === 0 ? 0 : matrix.scrollHeight;
+  }
+  const list = [];
+  let peak = EPS;
+  for (let d = 1; d <= Math.min(n,step); d++) {
+    if (n % d) continue;
+    const v = weights[d] * a[n / d];
+    list.push([d,v]);
+    peak = Math.max(peak,Math.abs(v));
+  }
+  $('focusTitle').textContent = 'Harmonic ' + n;
+  $('divisors').innerHTML = `Each divisor d contributes b<sub>d</sub> × a<sub>${n}/d</sub>.`;
+  $('pieces').innerHTML = list.map(([d,v]) => {
+    const style = v < 0 ? 'right:50%;background:var(--amber)' : 'left:50%;background:var(--purple)';
+    return `<div><span>d = ${d}</span><i><b style="${style};width:${50 * Math.abs(v) / peak}%"></b></i><span style="text-align:right">${fmt(v)}</span></div>`;
+  }).join('');
+  $('total').textContent = fmt(output[n],6);
+  $('desired').textContent = fmt(target[n],6);
+  const delta = output[n] - target[n];
+  $('equation').textContent = (Math.abs(delta) < EPS ? 'The sum matches the target.' : 'Residual ' + fmt(delta) + ' at step ' + step + '.') +
+    ' Dots mark nondivisors and ellipses mark later steps. Rows with no multiples in view are hidden.';
+}
+$('matrix').onclick = e => {
+  const col = e.target.closest('[data-n]');
+  if (col) selectN(+col.dataset.n);
+};
+$('cells').onchange = () => paintTable();
+
+// Signal selection and independent editing on both sides.
+function spark(value, menu = false) {
+  const values = Array.from({length: 257}, (_,i) => value(wrap(i / 128 + .043)));
+  const peak = Math.max(EPS,...values.map(Math.abs));
+  const w = menu ? 48 : 160, h = menu ? 26 : 42;
+  const path = values.map((v,i) => (i ? 'L' : 'M') + (1 + (w - 2) * i / 256).toFixed(2) + ' ' + (h / 2 - (h * .39) * v / peak).toFixed(2)).join('');
+  return `<svg aria-hidden="true" class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="${path}"/></svg>`;
+}
+function closeMenus(except) {
+  for (const id of ['source','target','settingsBox']) {
+    if (id === except) continue;
+    $(id).querySelector('.floating').hidden = true;
+    $(id).querySelector('[aria-expanded]').setAttribute('aria-expanded',false);
+  }
+}
+function toggleMenu(id) {
+  const el = $(id), panel = el.querySelector('.floating');
+  closeMenus(id);
+  panel.hidden = !panel.hidden;
+  el.querySelector('[aria-expanded]').setAttribute('aria-expanded',!panel.hidden);
+}
+function initControls() {
+  for (let i = 0; i < 10; i++) {
+    $('brand').innerHTML += `<ellipse rx="9" ry="20" transform="rotate(${i * 18})" stroke="hsl(${167 + 9 * i} 88% 76%)"/>`;
+  }
+  for (const side of sides) {
+    const node = $(side);
+    node.innerHTML = `<button class="choice" aria-expanded="false" aria-controls="${side}Choices"></button>
+      <span class="sep"></span>
+      <button class="icon edit" title="Draw ${side}" aria-label="Draw ${side}" aria-haspopup="dialog"><svg><use href="#i-edit"/></svg></button>
+      <button class="icon" data-sound="${side}" aria-pressed="false" aria-label="Listen to ${side}" title="Listen to ${side}">
+      <svg class="speaker"><use href="#i-sound"/></svg><svg class="mute"><use href="#i-mute"/></svg></button>
+      <div id="${side}Choices" class="floating picker" hidden>
+        <div class="eyebrow">${side} signal</div>
+        <div class="presets"></div>
+        <button class="editOption"><svg><use href="#i-edit"/></svg>Draw your own</button>
+      </div>`;
+    const container = node.querySelector('.presets');
+    for (const [key,base] of Object.entries(presets)) {
+      const btn = document.createElement('button');
+      btn.dataset.key = key;
+      btn.innerHTML = spark(base.value,true) + base.name;
+      if (key === 'random') btn.title = 'Generate a new random set of harmonics';
+      btn.onclick = () => {
+        pair[side] = prepare(key, key === 'random' ? randomSignal() : base);
+        closeMenus();
+        node.querySelector('.choice').focus({preventScroll:true});
+        solve();
+      };
+      container.append(btn);
+    }
+    const saved = document.createElement('button');
+    saved.className = 'saved';
+    saved.dataset.key = 'drawing';
+    saved.onclick = () => {
+      pair[side] = prepare('drawing',drawings[side]);
+      closeMenus();
+      node.querySelector('.choice').focus({preventScroll:true});
+      solve();
+    };
+    container.append(saved);
+    node.querySelector('.choice').onclick = () => toggleMenu(side);
+    node.querySelector('.edit').onclick = node.querySelector('.editOption').onclick = () => openEditor(side);
+  }
+  for (const box of [$('specNumber'),$('tableNumber')]) {
+    box.innerHTML = `<button aria-label="Previous harmonic"><svg><use href="#i-left"/></svg></button>
+      <input class="pickN" type="number" aria-label="Selected harmonic" min="1" max="${BINS}" value="${state.n}">
+      <button aria-label="Next harmonic"><svg><use href="#i-right"/></svg></button>`;
+    box.firstElementChild.onclick = () => selectN(state.n - 1);
+    box.lastElementChild.onclick = () => selectN(state.n + 1);
+    box.querySelector('input').onchange = e => selectN(+e.target.value);
+  }
+  all('input[type=number]').forEach(input => input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') input.blur();
+  }));
+  all('[data-sound]').forEach(button => button.onclick = () => listen(button.dataset.sound));
+  all('[data-view]').forEach(button => button.onclick = () => changeView(button.dataset.view));
+  $('swap').onclick = () => {
+    if (Math.abs(pair.target.coefficients[1]) < .001) return notify('Give the target a nonzero fundamental before swapping.');
+    [pair.target,pair.source] = [pair.source,pair.target];
+    [drawings.target,drawings.source] = [drawings.source,drawings.target];
+    solve();
+  };
+  $('settings').onclick = () => toggleMenu('settingsBox');
+  $('display').onchange = layout;
+  for (const name of ['focusin','pointerdown']) {
+    document.addEventListener(name, e => closeMenus(e.target.closest('.panel,#settingsBox')?.id));
+  }
+}
+function updateSignals() {
+  for (const side of sides) {
+    const el = $(side), signal = pair[side];
+    const btn = el.querySelector('.choice');
+    btn.innerHTML = `<span><span class="eyebrow">${side}</span><span class="name">${signal.name}<svg><use href="#i-down"/></svg></span></span>` + spark(signal.value);
+    btn.title = 'Choose ' + side + ' signal' + (signal.edits.size ? ' (edited in Spectrum)' : '');
+    const saved = el.querySelector('.saved');
+    saved.hidden = !drawings[side];
+    if (drawings[side]) saved.innerHTML = spark(drawings[side].value,true) + 'Drawing';
+    for (const b of el.querySelectorAll('[data-key]')) b.setAttribute('aria-pressed', b.dataset.key === signal.key && !signal.edits.size);
+  }
+  if (sound && sound !== 'output') refreshAudio();
+}
+
+let noticeTimer;
+function notify(text) {
+  $('notice').textContent = text; $('notice').hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $('notice').hidden = true },3600);
+}
+function setLimit(value) {
+  const n = clamp(Math.round(value) || 1,1,MAX);
+  $('limit').value = $('limitNumber').value = n;
+  $('limit').style.setProperty('--progress', 100 * (n - 1) / (MAX - 1) + '%');
+  $('minus').disabled = n === 1;
+  $('plus').disabled = n === MAX;
+  if (n === state.limit && n === state.step) return;
+  if (state.view !== 'construction') play(false);
+  state.limit = state.step = n;
+  recompute();
+}
+$('limit').oninput = e => setLimit(+e.target.value);
+$('limitNumber').onchange = e => setLimit(e.target.valueAsNumber || state.limit);
+$('plus').onclick = () => setLimit(state.limit + 1);
+$('minus').onclick = () => setLimit(state.limit - 1);
+
+// Construction advances phase. In the other views, replay wheel inclusion
+// up to the shared limit, keeping the animation phase for the return trip.
+let frame = 0, last = 0, progress = 0, motionBefore = state.playing;
+function changeView(id) {
+  if (id === state.view) return;
+  if (sound === 'output') stopAudio();
+  if (state.view === 'construction') motionBefore = state.playing;
+  const construction = id === 'construction';
+  if (construction || state.view === 'construction') state.step = state.limit;
+  state.view = id;
+  all('[data-view]').forEach(btn => btn.setAttribute('aria-pressed',btn.dataset.view === id));
+  all('.view').forEach(section => section.hidden = section.id !== id);
+  $('scrubLabel').textContent = construction ? 'Phase' : 'Up to wheel';
+  $('scrub').step = construction ? .1 : 1;
+  play(construction && motionBefore);
+  recompute();
+}
+function updateTransport() {
+  const phase = state.view === 'construction', slider = $('scrub');
+  const end = phase ? 360 : state.limit, value = phase ? state.phase * 360 : state.step;
+  slider.max = end;
+  slider.value = value.toFixed(1);
+  slider.style.setProperty('--progress', 100 * value / end + '%');
+  $('position').textContent = phase ? Math.floor(value + 1e-8) + '°' : value + ' / ' + end;
+  $('prev').disabled = !phase && value === 0;
+  $('next').disabled = !phase && value === end;
+}
+function tick(time) {
+  const elapsed = last ? Math.min(time - last,100) * state.speed : 0;
+  last = time;
+  if (state.view === 'construction') {
+    state.phase = wrap(state.phase + elapsed / 18000);
+    paintScope();
+    updateTransport();
+  } else {
+    progress += elapsed * Math.max(2,state.limit / 30) / 1000;
+    if (progress >= 1) {
+      state.step = Math.min(state.limit, state.step + Math.floor(progress));
+      progress %= 1;
+      recompute();
+      if (state.step === state.limit) return play(false);
+    }
+  }
+  frame = requestAnimationFrame(tick);
+}
+function resume() {
+  cancelAnimationFrame(frame); last = 0; progress = 0;
+  if (state.playing && !document.hidden && !document.querySelector('dialog[open]')) frame = requestAnimationFrame(tick);
+}
+function play(on) {
+  state.playing = on;
+  if (on && state.view !== 'construction' && state.step === state.limit) {
+    state.step = 0;
+    recompute();
+  }
+  $('play').setAttribute('aria-pressed',on);
+  const title = on ? 'Pause' : state.view === 'construction' ? 'Play' : 'Play wheel sequence';
+  $('play').title = title + ' (Space)';
+  $('play').setAttribute('aria-label',title);
+  resume();
+}
+function seek(value) {
+  play(false);
+  if (state.view === 'construction') {
+    state.phase = value / 360; paintScope(); updateTransport();
+  } else {
+    state.step = clamp(value,0,state.limit);
+    recompute();
+    if (state.view === 'cancel') paintTable(true);
+  }
+}
+function stepBy(k) {
+  if (state.view === 'construction') seek(((state.phase * 360 + k) % 360 + 360) % 360);
+  else seek(state.step + k);
+}
+$('play').onclick = () => play(!state.playing);
+$('reset').onclick = () => seek(0);
+$('prev').onclick = () => stepBy(-1);
+$('next').onclick = () => stepBy(1);
+$('scrub').oninput = e => seek(+e.target.value);
+$('speed').onchange = e => { state.speed = +e.target.value };
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'Escape') {
+    const open = document.querySelector('[aria-expanded=true]');
+    closeMenus(); open?.focus(); return;
+  }
+  if (e.target.matches('input,select')) return;
+  if (e.code === 'Space' && (!e.target.closest('button') || e.target === $('play'))) {
+    e.preventDefault();
+    if (!e.repeat) play(!state.playing);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    stepBy((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1));
+  }
+});
+const scope = $('scope');
+let drag;
+scope.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  scope.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, phase: state.phase };
+  play(false);
+};
+scope.onpointermove = e => {
+  if (drag && scope.hasPointerCapture(e.pointerId)) {
+    state.phase = wrap(drag.phase + (drag.x - e.clientX) / view.period);
+    paintScope(); updateTransport();
+  }
+};
+scope.onlostpointercapture = () => { drag = null };
+for (const id of ['weights','error']) {
+  const canvas = $(id), tip = document.createElement('div');
+  tip.className = 'tip'; tip.hidden = true; canvas.parentElement.append(tip);
+  let fixedDomain;
+  function inspect(e) {
+    const x = e.clientX - canvas.getBoundingClientRect().left;
+    const end = fixedDomain || domain();
+    const d = clamp(1 + Math.round((end - 1) * (x - 7) / (canvas.clientWidth - 17)), 1, end);
+    if (canvas.hasPointerCapture(e.pointerId)) setLimit(d);
+    tip.hidden = false;
+    tip.textContent = id === 'weights' ? `b(${d}) = ${fmt(weights[d],6)}` : `N = ${d} · ${fmt(errors[d],5)}`;
+    tip.style.top = '-10px';
+    tip.style.left = clamp(x - tip.offsetWidth / 2,0,canvas.clientWidth - tip.offsetWidth) + 'px';
+  }
+  canvas.onpointermove = inspect;
+  canvas.onpointerdown = e => { fixedDomain = domain(); canvas.setPointerCapture(e.pointerId); inspect(e) };
+  canvas.onpointerleave = () => { tip.hidden = true };
+  canvas.onlostpointercapture = () => { fixedDomain = null; tip.hidden = true };
+}
+
+// Sonify the actual sine coefficients below the audio cutoff. Crossfade
+// changes so even an edit during playback avoids a sudden boundary.
+let audio, voice, sound;
+function fadeOut() {
+  if (!voice) return;
+  const { oscillator, volume } = voice;
+  const now = audio.currentTime;
+  volume.gain.cancelScheduledValues(now);
+  volume.gain.setTargetAtTime(0,now,.012);
+  oscillator.stop(now + .08);
+  voice = null;
+}
+function stopAudio() {
+  sound = null; fadeOut();
+  all('[data-sound]').forEach(button => button.setAttribute('aria-pressed',false));
+  $('listen').querySelector('span').textContent = 'Listen';
+}
+function refreshAudio() {
+  fadeOut();
+  const pitch = 110, length = Math.floor(Math.min(18000,audio.sampleRate / 2) / pitch) + 1;
+  const values = sound === 'output' ? state.output : pair[sound].coefficients;
+  const peak = values.subarray(0,length).reduce((p,x) => Math.max(p,Math.abs(x)),0);
+  if (peak < EPS) return;
+  const imag = Float32Array.from(values.subarray(0,length), x => x / peak);
+  const oscillator = audio.createOscillator(), volume = audio.createGain();
+  oscillator.setPeriodicWave(audio.createPeriodicWave(new Float32Array(length),imag));
+  oscillator.frequency.value = pitch;
+  volume.gain.setValueAtTime(0,audio.currentTime);
+  volume.gain.linearRampToValueAtTime(.12,audio.currentTime + .035);
+  oscillator.connect(volume).connect(audio.destination);
+  oscillator.start();
+  voice = { oscillator,volume };
+}
+async function listen(side) {
+  const same = side === sound;
+  stopAudio();
+  if (same) return;
+  try {
+    audio ??= new AudioContext();
+    sound = side;
+    if (audio.state === 'suspended') await audio.resume();
+    if (side !== sound) return;
+    document.querySelector('[data-sound="' + side + '"]').setAttribute('aria-pressed',true);
+    if (side === 'output') $('listen').querySelector('span').textContent = 'Mute';
+    refreshAudio();
+  } catch {
+    stopAudio();
+    notify('Audio is unavailable in this browser.');
+  }
+}
+document.onvisibilitychange = () => { if (document.hidden) stopAudio(); resume() };
+window.addEventListener('pagehide',stopAudio);
+
+for (const dialog of all('dialog')) {
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
+  });
+  dialog.addEventListener('close',resume);
+}
+function openDialog(dialog) {
+  closeMenus(); stopAudio(); dialog.showModal(); dialog.scrollTop = 0; resume();
+}
+$('guideBtn').onclick = () => openDialog($('guide'));
+
+const editor = $('draw');
+let editing, draft, initial, pen, cursor;
+function openEditor(side) {
+  editing = side; cursor = M / 2;
+  const signal = pair[side];
+  initial = zeros(M + 1);
+  for (let i = 1; i < M; i++) initial[i] = signal.value(i / (2 * M)) / Math.max(1,signal.peak);
+  draft = initial.slice();
+  $('drawError').hidden = true;
+  $('editorTitle').textContent = 'Draw the ' + side;
+  openDialog($('editor'));
+  drawEditor();
+}
+function drawEditor() {
+  if (!$('editor').open) return;
+  const c = painter(editor), w = editor.clientWidth, h = editor.clientHeight;
+  const x = i => w * i / M, y = i => h / 2 - (h / 2 - 11) * draft[i];
+  const color = editing === 'source' ? purple : amber;
+  for (let i = 1; i < 8; i++) {
+    line(c,w*i/8,0,w*i/8,h,'#ffffff14');
+    line(c,0,h*i/8,w,h*i/8,i === 4 ? '#ffffff70' : '#ffffff14');
+  }
+  c.beginPath();
+  for (let i = 0; i <= M; i++) c.lineTo(x(i),y(i));
+  c.fillStyle = color + '1c'; c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = color; c.stroke();
+  dot(c,x(cursor),y(cursor),4,'#fff');
+  label(c,'0',10,h - 12); label(c,'π/2',w/2,h-12); label(c,'π',w-10,h-12);
+}
+function editPoint(e) {
+  const rect = editor.getBoundingClientRect();
+  const i = clamp(Math.round(M * (e.clientX - rect.left) / rect.width),1,M - 1);
+  const value = clamp((rect.height / 2 - (e.clientY - rect.top)) / (rect.height / 2 - 11),-1,1);
+  if (pen) {
+    for (let j = pen.i; j !== i; j += Math.sign(i - pen.i)) draft[j] = pen.value + (value - pen.value) * (j - pen.i) / (i - pen.i);
+  }
+  pen = { i,value }; cursor = i; draft[i] = value;
+  $('drawError').hidden = true; drawEditor();
+}
+editor.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  editor.setPointerCapture(e.pointerId); pen = null; editPoint(e);
+};
+editor.onpointermove = e => { if (pen && editor.hasPointerCapture(e.pointerId)) editPoint(e) };
+editor.onlostpointercapture = () => { pen = null };
+editor.onkeydown = e => {
+  if (!e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') cursor = clamp(cursor + (e.key === 'ArrowRight' ? 1 : -1),1,M - 1);
+  else draft[cursor] = clamp(draft[cursor] + (e.key === 'ArrowUp' ? .05 : -.05),-1,1);
+  drawEditor();
+};
+$('restore').onclick = () => { draft = initial.slice(); $('drawError').hidden = true; drawEditor() };
+$('clear').onclick = () => { draft.fill(0); drawEditor() };
+$('apply').onclick = () => {
+  const base = drawnSignal(draft);
+  if (editing === 'source' && Math.abs(base.coefficient(1)) < .001) {
+    $('drawError').textContent = 'The fundamental is too small to divide by. Draw a larger lobe on one side of the center line.';
+    $('drawError').hidden = false;
+    return;
+  }
+  pair[editing] = prepare('drawing',base);
+  drawings[editing] = base;
+  $('editor').close(); solve();
+};
+
+$('download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([offlineSource], {type:'text/html;charset=utf-8'}));
+  link.download = 'Dirichlet-Inverse.html';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),5000);
+};
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { notify('Full screen is unavailable in this window.') }
+};
+document.onfullscreenchange = () => {
+  $('fullscreen').title = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  $('fullscreen').setAttribute('aria-label',$('fullscreen').title);
+};
+
+initControls();
+setupSpectrum();
+if (matchMedia('(max-width:730px)').matches) {
+  $('cycles').value = '1';
+  $('window').value = '16';
+  state.pageSize = 16;
+}
+setLimit(state.limit);
+solve();
+play(state.playing);
+new ResizeObserver(layout).observe(document.querySelector('main'));
+window.addEventListener('resize',drawEditor);
+</script>
+</body>
+</html>
