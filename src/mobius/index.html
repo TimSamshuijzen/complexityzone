@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101216">
+<meta name="description" content="Build a wave from circles, then recover a circle from waves. Explore Fourier synthesis and Möbius inversion with moving wheels, sound and a waveform editor.">
+<title>Möbius Inversion · complexity.zone</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101216'/%3E%3Cpath d='M20 20C-2 -10 -2 50 20 20S42 50 20 20' fill='none' stroke='%2376e5d1' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101216;
+    --panel: #0b0e12;
+    --line: #2b3038;
+    --ink: #f2f4f6;
+    --mid: #b7bec9;
+    --quiet: #969fad;
+    --mint: #72ecd2;
+    --amber: #ffb26c;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --math: "Cambria Math", "Times New Roman", serif;
+    --pad: clamp(20px, 3.25vw, 72px);
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body {
+    background: var(--bg); color: var(--ink); margin: 0;
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; margin: 0 }
+  button, select, .site {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px; flex: none;
+    border: 1px solid transparent; background: none; border-radius: 8px; height: 38px; padding: 0 13px;
+    color: var(--mid); cursor: pointer; white-space: nowrap; font-weight: 500; touch-action: manipulation;
+    transition: background .14s, color .14s, border-color .14s;
+  }
+  button:hover, select:hover { background: #22262d; color: white }
+  button:active { background: #30363e }
+  button:disabled { opacity: .4; pointer-events: none }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px }
+  button, input, a { -webkit-tap-highlight-color: transparent }
+  svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: middle }
+  .icon { width: 38px; padding: 0 }
+  .line { width: 1px; height: 21px; background: var(--line); margin: 0 9px }
+  .row, header, .bar, #signals, .switch, footer, .playback, .transport, .numeric, .options {
+    display: flex; align-items: center;
+  }
+  .app {
+    max-width: 2200px; margin: auto; padding: 0 var(--pad) env(safe-area-inset-bottom);
+    height: 100vh; height: 100dvh; min-height: 690px; display: flex; flex-direction: column;
+    user-select: none;
+  }
+  header { flex: none; height: clamp(68px, 8.6vh, 90px); gap: 4px; position: relative }
+  header::after { content: ""; height: 1px; background: #ffffff13; position: absolute;
+    left: calc(-1 * var(--pad)); right: calc(-1 * var(--pad)); bottom: 0 }
+  #brand { width: 50px; height: 38px; margin-right: 10px; stroke-width: 1.45; overflow: visible }
+  h1, h2, h3, p { margin: 0 }
+  h1 { font-weight: 620; font-size: clamp(21px, 1.65vw, 26px); letter-spacing: -.8px; line-height: 1.2 }
+  .site { font: 13px var(--mono); letter-spacing: -.2px; padding: 0 2px; text-decoration: none; color: var(--quiet) }
+  .site:hover { color: var(--mint) }
+  .space { margin-left: auto }
+  #help { gap: 9px; font-size: 14px }
+  #exit { display: none }
+  :fullscreen #exit { display: block }
+  :fullscreen #enter { display: none }
+  .bar { flex: none; gap: 12px; padding: clamp(16px, 2.45vh, 28px) 0 }
+  .kicker { font: 600 11px/1.2 var(--mono); color: var(--quiet); letter-spacing: .13em; text-transform: uppercase }
+  .bar .kicker { margin-right: 5px }
+  #signals { gap: clamp(5px, .55vw, 10px) }
+  #signals button {
+    border-color: #30353d; color: #c1c7d0; background: #171a20;
+    padding: 0 clamp(10px, 1vw, 20px); height: 41px; font-size: 14px;
+  }
+  #signals button:hover { border-color: #626d7a; color: white; background: #21262c }
+  #signals button[aria-pressed=true] { border-color: #69dec7aa; background: #19322f; color: var(--mint) }
+  #signals svg { width: 26px; height: 18px; stroke-width: 2.2 }
+  #signals .draw svg { width: 17px }
+  .switch { background: #090b0f; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px }
+  .switch button { height: 33px; border-radius: 6px; font-size: 13px; padding: 0 13px; gap: 7px; color: var(--quiet) }
+  .switch svg { width: 17px; height: 17px }
+  .switch [aria-pressed=true] { color: white; background: #2b3039; box-shadow: 0 1px 3px #0005 }
+  main {
+    flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+    gap: 1px; border: 1px solid var(--line); background: var(--line); border-radius: 16px; overflow: hidden;
+  }
+  .lane {
+    position: relative; isolation: isolate; overflow: hidden; color: var(--tint);
+    background: radial-gradient(ellipse 32% 96% at 32% 50%, var(--haze), transparent), var(--panel);
+  }
+  .lane::before {
+    content: ""; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(#8ba5b42b .7px, transparent .95px);
+    background-size: 17px 17px; mask-image: linear-gradient(90deg, transparent 4%, black 23%, black 40%, transparent 53%);
+  }
+  .lane canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; touch-action: pan-y; z-index: -1 }
+  .info { position: absolute; left: 2.75%; top: 50%; transform: translateY(-50%); pointer-events: none }
+  .conversion { display: flex; align-items: center; gap: 10px; margin-bottom: 17px }
+  .conversion svg { width: 43px; height: 24px; stroke-width: 2.1 }
+  .conversion .arrow { width: 19px; stroke-width: 1.5; color: var(--quiet) }
+  h2 { font-size: clamp(18px, 1.52vw, 26px); color: var(--ink); font-weight: 580; letter-spacing: -.6px; line-height: 1.25 }
+  .count { color: var(--quiet); font-size: 14px; margin: 6px 0 23px; font-variant-numeric: tabular-nums }
+  .listen {
+    pointer-events: auto; height: 34px; border-radius: 7px; background: #ffffff06; border-color: #ffffff26;
+    font-size: 13px; padding: 0 12px; gap: 8px;
+  }
+  .listen svg { width: 16px; height: 16px }
+  .listen:hover, .listen[aria-pressed=true] { color: var(--tint); background: var(--haze); border-color: currentColor }
+  .listen[aria-pressed=true] .speaker, .listen[aria-pressed=false] .mute { display: none }
+  main.matrix { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .matrix .lane { background-position: center; background-image: radial-gradient(ellipse 45% 88% at 69% 50%, var(--haze), transparent) }
+  .matrix .lane::before { mask-image: linear-gradient(90deg, transparent, black 68%) }
+  .matrix .info { left: 5.5% }
+  .matrix h2 { font-size: clamp(17px, 1.38vw, 25px) }
+  .matrix .conversion { font: 19px var(--math); min-height: 24px }
+  footer { flex: none; gap: clamp(20px, 2.55vw, 55px); padding: clamp(20px, 3.3vh, 42px) .5% }
+  .playback { gap: 11px }
+  .mainbtn { background: var(--mint); color: #071d19; font-weight: 650 }
+  .mainbtn:hover { color: #091a16; background: #9af9e6 }
+  #play { border-radius: 50%; height: 47px; width: 47px; padding: 0; margin-right: 4px }
+  #play svg { fill: currentColor; stroke: none; width: 22px; height: 22px }
+  #pauseIcon, #play[aria-pressed=true] #playIcon { display: none }
+  #play[aria-pressed=true] #pauseIcon { display: block }
+  .select { position: relative }
+  select { appearance: none; padding: 0 28px 0 12px; font-size: 14px; background: #171a20; height: 35px; border-color: #353a42; color: var(--ink) }
+  .select svg { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); width: 14px; pointer-events: none }
+  footer > .line { margin: 0; height: 46px }
+  .control { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr; gap: 4px }
+  .control .row { height: 30px; gap: 12px; justify-content: space-between }
+  .control label { font-weight: 500; color: #d3dae2; font-size: 14px }
+  #phaseText, #limit { font: 15px var(--mono); color: var(--ink); text-align: center }
+  #phaseText { color: var(--mid) }
+  .numeric { background: #171a20; border-radius: 7px; border: 1px solid #343943; margin-left: auto }
+  #weights { height: 24px; width: 24px; color: var(--quiet); margin-left: -9px }
+  #weights:hover { color: var(--mint) }
+  #weights svg { width: 16px; height: 16px }
+  .numeric button { height: 27px; width: 28px; padding: 0; border-radius: 6px }
+  .numeric svg { width: 14px; height: 14px }
+  #limit { width: 39px; appearance: textfield; padding: 0; border: 0; background: transparent }
+  #limit::-webkit-inner-spin-button, #limit::-webkit-outer-spin-button { appearance: none }
+  input[type=range] {
+    appearance: none; height: 24px; cursor: pointer; background: transparent; padding: 0; width: 100%; min-width: 0;
+    --track: linear-gradient(to right, var(--mint) var(--progress), #363c45 var(--progress));
+  }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--track); border-radius: 9px }
+  input[type=range]::-moz-range-track { height: 4px; background: var(--track); border-radius: 9px }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; height: 14px; width: 14px; margin-top: -5px; background: var(--mint);
+    border-radius: 50%; box-shadow: 0 0 0 3px var(--bg);
+  }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--mint) }
+  input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #76eed225 }
+  #phase { --mint: #d1d8e1 }
+  .options { position: relative; gap: 14px }
+  #settings { border: 1px solid #363b45; height: 40px; font-size: 14px }
+  #settings[aria-expanded=true] { color: var(--mint) }
+  .popover, dialog { color: var(--ink); background: #161a20; border: 1px solid #363d47; border-radius: 16px; box-shadow: 0 18px 80px #0009 }
+  .popover { position: absolute; z-index: 3; bottom: calc(100% + 13px); right: 0; padding: 12px 18px; width: 235px }
+  .popover label { display: flex; align-items: center; height: 40px; justify-content: space-between; gap: 12px; cursor: pointer }
+  .popover select { font-size: 13px; height: 29px; width: 65px }
+  .popover input { appearance: none; border-radius: 14px; background: #363d47; width: 33px; height: 19px; padding: 3px; cursor: pointer }
+  .popover input::before { content: ""; display: block; width: 13px; height: 13px; border-radius: 100%; background: #ddd; transition: transform .12s }
+  .popover input:checked { background: var(--mint) }
+  .popover input:checked::before { transform: translateX(14px); background: #102620 }
+  dialog { padding: clamp(20px, 3vw, 34px); width: min(94vw, 625px); max-width: 100%; max-height: 90dvh; overscroll-behavior: contain }
+  dialog::backdrop { background: #020407b8; backdrop-filter: blur(7px) }
+  #guide { height: min(815px, 90dvh) }
+  dialog h2 { font-size: 24px }
+  dialog h3 { font-weight: 600; font-size: 16px; margin: 21px 0 4px; color: var(--mint) }
+  dialog p { color: #c0c7d0; margin-top: 9px; line-height: 1.6 }
+  dialog .close { margin: -5px -5px -5px auto }
+  #guide .switch { margin-top: 21px }
+  #guide .switch button { flex: 1 }
+  #principle h3:nth-of-type(2) { color: var(--amber) }
+  .formula { font: 18px/1.6 var(--math); margin-top: 12px; border: 1px solid var(--line);
+    background: var(--panel); text-align: center; padding: 10px; border-radius: 8px }
+  .formula div:first-child { color: var(--mint) }
+  .formula div:last-child { color: var(--amber) }
+  .formula sub { font-size: .73em }
+  .small { font-size: 13px; color: var(--quiet) }
+  #tableWrap { max-height: 188px; overflow: auto; margin: 12px 0; border-radius: 8px; background: var(--panel) }
+  .inspect { margin-top: 17px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px }
+  .inspect label { font-weight: 600 }
+  #number { font: 16px var(--mono); margin-left: 9px; color: var(--mint) }
+  #inspectN { margin: 5px 0 }
+  #contributions { font: 13px/1.6 var(--mono); margin: 10px 0; min-height: 110px }
+  #contributions div { display: grid; grid-template-columns: 76px 1fr 94px; gap: 7px; align-items: center }
+  #contributions span:last-child { text-align: right }
+  #contributions i { position: relative; height: 100%; background: linear-gradient(90deg, transparent calc(50% - .5px), #49525e 0 calc(50% + .5px), transparent 0) }
+  #contributions b { position: absolute; top: 28%; height: 44%; border-radius: 2px }
+  #contributions div:last-child { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px }
+  #contributions div:last-child span { color: white; font-weight: 600 }
+  #factor { margin: 0; color: var(--mid) }
+  #tableWrap tr[data-n] { cursor: pointer }
+  #tableWrap tr[data-n]:hover, #tableWrap tr.selected { background: #263b40 }
+  table { width: 100%; font: 13px/1.5 var(--mono); text-align: right; border-collapse: collapse }
+  th, td { padding: 4px 13px; border-bottom: 1px solid #ffffff0f }
+  th { position: sticky; top: 0; color: var(--mid); background: #252a32; font-weight: 500 }
+  td:nth-child(3) { color: var(--mint) }
+  td:last-child { color: var(--amber) }
+  #editor { width: 100%; height: clamp(145px, 32vh, 235px); cursor: crosshair; display: block;
+    background: var(--panel); border-radius: 8px; margin: 17px 0 0; touch-action: none }
+  .axis { justify-content: space-between; font: 14px var(--math); color: var(--quiet); margin: 3px 4px 18px }
+  .actions { justify-content: flex-end; gap: 6px }
+  #drawError { color: var(--amber); margin: 12px 0 }
+  #notice { position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%); padding: 10px 16px; background: #383f4a; border-radius: 10px }
+</style>
+<style>
+  @media (max-width: 1240px) {
+    .bar .kicker { display: none }
+    #signals button { padding: 0 10px; font-size: 13px; gap: 7px }
+    #signals svg { width: 23px }
+    .switch button { padding: 0 10px }
+    .info { left: 2.2% }
+  }
+  @media (max-width: 1060px) {
+    .bar .switch span, .site, #siteLine { display: none }
+    .switch button { width: 38px; padding: 0 }
+    .bar { gap: 8px }
+    #signals button { padding: 0 8px; gap: 6px }
+    footer { gap: 17px }
+    #settings span { display: none }
+    #settings { padding: 0; width: 40px }
+    .conversion { margin-bottom: 12px }
+    .count { margin-bottom: 18px; font-size: 13px }
+  }
+  @media (max-width: 955px) {
+    #signals { flex: 1 }
+    #signals button { flex: 1; flex-direction: column; padding: 0 3px; height: 56px; gap: 3px; font-size: 12px }
+    #signals svg { width: 28px }
+    .playback { gap: 6px }
+    footer { gap: 14px }
+    .control .row { gap: 4px }
+    #weights { margin-left: -2px }
+    .control label { font-size: 13px }
+    .app { --pad: 17px }
+  }
+  @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    .app { min-height: 740px }
+    .lane .info { inset: 14px 18px auto; transform: none; display: flex; align-items: center; gap: 11px }
+    .lane .conversion { margin: 0; gap: 6px }
+    .conversion svg { width: 26px; height: 18px; stroke-width: 2.6 }
+    .conversion .arrow { width: 13px }
+    .count { margin: 0 }
+    .listen { margin-left: auto }
+    footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 30px; padding: 16px 3px 20px }
+    footer > .line { display: none }
+    .playback { grid-row: 2; gap: 8px }
+    .options { grid-row: 2; justify-self: end }
+    #settings { padding: 0 12px; width: auto }
+    #settings span { display: inline }
+    .matrix .conversion, .matrix .count { display: none }
+    .matrix .lane { background-image: radial-gradient(ellipse at 50% 50%, var(--haze), transparent) }
+    .matrix .lane::before, .lane::before { mask-image: none }
+    .matrix .listen { width: 33px; padding: 0 }
+    .matrix .listen span { display: none }
+  }
+  @media (max-width: 650px) {
+    .app { --pad: 12px; min-height: 640px }
+    header { height: 57px; gap: 0 }
+    #brand { width: 38px; margin-right: 7px }
+    h1 { font-size: 19px }
+    .bar { display: block; position: relative; padding: 10px 0 }
+    #signals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px }
+    #signals button { min-width: 0; height: 45px; font-size: 11.5px; gap: 1px }
+    #signals svg { width: 22px; height: 16px }
+    #signals .draw svg { width: 14px }
+    .bar .switch { position: absolute; bottom: 10px; right: 0; width: calc(25% - 4px); height: 45px; gap: 0 }
+    .bar .switch button { flex: 1; height: 100%; width: auto }
+    header .line, #help span { display: none }
+    #help, header .icon { width: 35px; padding: 0 }
+    main { border-radius: 12px }
+    .lane .info { inset: 10px 12px auto; gap: 9px }
+    .conversion svg { width: 23px }
+    .lane .conversion { gap: 3px }
+    .lane h2 { font-size: 16px; letter-spacing: -.3px }
+    .listen { height: 29px; font-size: 12px; padding: 0 8px; gap: 6px }
+    .listen svg { width: 15px }
+    .count { display: none }
+    .matrix .info { inset: 10px 8px auto 10px; gap: 3px }
+    .matrix h2 { font-size: 13px; font-weight: 560; line-height: 1.15 }
+    .matrix .listen { width: 27px; height: 27px }
+    footer { gap: 6px 21px; padding: 10px 3px 14px }
+    .control label { font-size: 12px }
+    .control { gap: 1px }
+    #weights { display: none }
+    #phaseText, #limit { font-size: 13px }
+    #limit { width: 29px }
+    .numeric button { height: 25px; width: 23px }
+    #play { width: 40px; height: 40px; margin: 0 }
+    #settings { height: 35px; font-size: 13px }
+    #reset { width: 31px }
+    th, td { padding: 5px 7px }
+    table { font-size: 12px }
+    .formula { font-size: 16px }
+  }
+  @media (max-width: 395px) {
+    .app { --pad: 8px }
+    #brand { width: 33px; margin-right: 5px }
+    h1 { font-size: 17px }
+    .control label { line-height: 1.1 }
+    .lane .conversion { display: none }
+    header .icon, #help { width: 31px }
+    #settings { padding: 0 9px }
+    .playback { gap: 3px }
+    .actions button { padding: 0 10px }
+    footer { column-gap: 12px }
+    .inspect { padding: 11px }
+    #contributions div { grid-template-columns: 64px 1fr 75px }
+    #contributions { font-size: 11px }
+    #guide .switch button { padding: 0 6px }
+  }
+  @media (max-width: 355px) {
+    .control label[for=harmonics] { width: 52px }
+    .numeric button { width: 21px }
+    #speed { width: 72px; padding-left: 7px; padding-right: 20px }
+    .matrix h2 { font-size: 12px }
+    .matrix .info { left: 7px; right: 6px }
+  }
+  @media (max-height: 650px) and (max-width: 650px) {
+    .app { min-height: 594px }
+    header { height: 46px }
+    .bar { padding: 6px 0 }
+    .bar .switch { bottom: 6px }
+    footer { padding: 6px 3px 8px; row-gap: 2px }
+  }
+  @media (min-width: 821px) and (max-height: 790px) {
+    .app { min-height: 600px }
+    header { height: 58px }
+    .bar { padding: 13px 0 }
+    footer { padding: 14px .5% }
+    .count { margin-bottom: 15px }
+    .conversion { margin-bottom: 10px }
+  }
+  @media (min-width: 651px) and (max-height: 520px) {
+    .app { --pad: 14px; min-height: 360px }
+    header { height: 41px }
+    #brand { width: 35px }
+    h1 { font-size: 17px }
+    .bar { padding: 6px 0 }
+    .bar .switch { padding: 1px }
+    .bar .switch button { height: 30px }
+    #signals button { height: 35px; font-size: 11px; gap: 1px }
+    #signals svg { height: 12px }
+    .lane .info { display: block; inset: 50% auto auto 2.4%; transform: translateY(-50%) }
+    .matrix .info { left: 4% }
+    .lane h2 { font-size: 14px }
+    .lane .conversion { display: none }
+    .lane .count { display: block; margin: 3px 0 7px; font-size: 11px }
+    .listen { height: 26px; font-size: 11px; padding: 0 8px }
+    footer { display: flex; padding: 6px 0; gap: 14px }
+    footer > .line, #settings span, #weights { display: none }
+    #settings, #play { width: 34px; height: 34px; padding: 0 }
+    .control { gap: 0 }
+    .control .row { height: 24px }
+    .control label { font-size: 12px }
+    .numeric button { height: 22px; width: 21px }
+    #limit, #phaseText { font-size: 13px }
+    #limit { width: 30px }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+</svg>
+<div class="app">
+  <header>
+    <svg id="brand" viewBox="0 0 60 40" aria-hidden="true">
+      <defs><linearGradient id="ribbon" x1="0" x2="1" y1=".15" y2=".85">
+        <stop stop-color="#4ec6ba"/><stop offset=".42" stop-color="#9bfbe2"/><stop offset=".68" stop-color="#ffd59a"/><stop offset="1" stop-color="#ff9953"/>
+      </linearGradient></defs>
+      <g stroke="url(#ribbon)"></g>
+    </svg>
+    <h1>Möbius Inversion</h1>
+    <span id="siteLine" class="line"></span>
+    <a class="site" href="https://complexity.zone/">complexity.zone</a>
+    <button id="help" class="space" title="How it works" aria-label="How it works" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M12 6C8.5 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg>
+      <span>How it works</span>
+    </button>
+    <span class="line"></span>
+    <button class="icon" id="download" title="Download standalone HTML" aria-label="Download standalone HTML">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+    </button>
+    <button class="icon" id="fullscreen" title="Full screen" aria-label="Full screen">
+      <svg id="enter" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+      <svg id="exit" viewBox="0 0 24 24"><path d="M8 3v5H3m18 0h-5V3M3 16h5v5m8 0v-5h5"/></svg>
+    </button>
+  </header>
+  <div class="bar">
+    <span class="kicker">Signal</span>
+    <div id="signals" role="group" aria-label="Signal shape"></div>
+    <div class="switch space" role="group" aria-label="View">
+      <button id="waves" aria-label="Waves" title="Wheels and waveforms" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg><span>Waves</span>
+      </button>
+      <button id="matrix" aria-label="Matrix" title="Compare all four constructions" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg><span>Matrix</span>
+      </button>
+    </div>
+  </div>
+  <main aria-label="Animated constructions"></main>
+  <footer>
+    <div class="playback">
+      <button class="mainbtn" id="play" aria-pressed="true" aria-label="Pause" title="Pause (Space)">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M6.5 4.5q0-2 2-1l12 7.5q1.5 1 0 2l-12 7.5q-2 1-2-1z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+      </button>
+      <button class="icon" id="reset" title="Reset phase" aria-label="Reset phase">
+        <svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 6M4 4v6h6"/></svg>
+      </button>
+      <div class="select">
+        <select id="speed" aria-label="Playback speed" title="Playback speed">
+          <option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+        </select>
+        <svg><use href="#chevron"/></svg>
+      </div>
+    </div>
+    <span class="line"></span>
+    <div class="control">
+      <div class="row"><label for="phase">Phase</label><span id="phaseText"></span></div>
+      <input id="phase" type="range" min="0" max="360" step=".1" value="0">
+    </div>
+    <span class="line"></span>
+    <div class="control">
+      <div class="row">
+        <label for="harmonics">Harmonic limit</label>
+        <button id="weights" class="icon" title="Inspect harmonic weights" aria-label="Inspect harmonic weights" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+        </button>
+        <div class="numeric">
+          <button id="minus" aria-label="Decrease harmonic limit"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+          <input id="limit" type="number" min="1" max="512" value="31" aria-label="Harmonic limit value" inputmode="numeric">
+          <button id="plus" aria-label="Increase harmonic limit"><svg viewBox="0 0 16 16"><path d="M2 8h12M8 2v12"/></svg></button>
+        </div>
+      </div>
+      <input id="harmonics" type="range" min="1" max="512" value="31">
+    </div>
+    <span class="line"></span>
+    <div class="options">
+      <button id="settings" aria-controls="display" aria-expanded="false" title="Display options" aria-label="Display options">
+        <svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="17" r="2.3"/></svg>
+        <span>Display</span>
+      </button>
+      <div id="display" class="popover" hidden>
+        <label>Wheels<input type="checkbox" id="wheels" checked></label>
+        <label>Tip trail<input type="checkbox" id="trail" checked></label>
+        <label>Target outline<input type="checkbox" id="target"></label>
+        <label>Grid<input type="checkbox" id="grid" checked></label>
+        <label>Cycles<div class="select"><select id="cycles" aria-label="Cycles"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><svg><use href="#chevron"/></svg></div></label>
+      </div>
+    </div>
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">How it works</h2><button class="close icon" aria-label="Close guide"><svg><use href="#close"/></svg></button></div>
+  <div class="switch" role="group" aria-label="Guide section">
+    <button id="explain" aria-pressed="true">The wheels</button><button id="analyze" aria-pressed="false">Harmonic weights</button>
+  </div>
+  <section id="principle">
+  <p>Each wheel rides on the tip of the previous one. The last tip draws a path on the left. Its height gives the wave on the right, starting at the glowing dot. The numbers along the bottom show the phase ahead in radians.</p>
+  <h3>Fourier synthesis</h3>
+  <p id="synthesisText"></p>
+  <h3 id="inverseTitle">Möbius inversion</h3>
+  <p id="inversionText"></p>
+  <div class="formula">
+    <div>F<sub>N</sub>(t) = ∑<sub>n ≤ N</sub> a<sub>n</sub> sin(nt) &nbsp; ≈ &nbsp; f(t)</div>
+    <div>G<sub>N</sub>(t) = ∑<sub>n ≤ N</sub> b<sub>n</sub> f(nt) &nbsp; ≈ &nbsp; sin(t)</div>
+  </div>
+  <p>The fundamental has amplitude 1. At harmonic <i>m</i>, the inverse sum contains one contribution from each divisor <i>d</i> of <i>m</i>, with weight b<sub>d</sub> a<sub>m/d</sub>. These add to zero for every harmonic from 2 through the limit <i>N</i>. Higher ones can still leave ripples or jumps.</p>
+  <h3>Try the matrix</h3>
+  <p>Read across to change the weights from a to b. Read down to replace circular motion with the chosen wave. The diagonal shows the two constructions from Waves. Each panel fits its own scale.</p>
+  <p>The horizontal coordinate leads the vertical by a quarter turn of the fundamental. Odd harmonics use a single circle. Each even harmonic needs two counter-rotating circles to move along a diagonal.</p>
+  <h3>Controls</h3>
+  <p>Drag a plot or the phase slider to pause and scrub. Space toggles motion and the arrow keys step through a turn. In Display, turn on the dashed target to compare the two sums with their goals. Listen plays the selected sum at 110 Hz, independently of animation speed.</p>
+  </section>
+  <section id="analysis" hidden>
+    <p id="weightNote"></p>
+    <div class="inspect">
+      <div class="row"><label for="inspectN">Harmonic</label><output id="number" for="inspectN"></output></div>
+      <input id="inspectN" type="range" min="1" max="512" value="15">
+      <p class="small" id="factor"></p>
+      <div id="contributions"></div>
+      <p class="small" id="result"></p>
+    </div>
+    <p class="small">Select a row to inspect that harmonic. The table shows the Möbius function μ, the sine weights a and the inverse weights b. Values are rounded.</p>
+    <div id="tableWrap" tabindex="0" aria-label="Scroll harmonic weights">
+      <table><thead><tr><th>n</th><th>μ(n)</th><th>a<sub>n</sub></th><th>b<sub>n</sub></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+</dialog>
+<dialog id="custom" aria-labelledby="drawTitle">
+  <div class="row"><h2 id="drawTitle">Draw a signal</h2><button class="close icon" aria-label="Cancel drawing"><svg><use href="#close"/></svg></button></div>
+  <p>Draw the positive half of one cycle. The second half mirrors it below zero, giving a wave that can be built from sines.</p>
+  <canvas id="editor" tabindex="0" aria-label="Edit the first half of the signal with a pointer or the arrow keys"></canvas>
+  <div class="row axis"><span>0</span><span>π / 2</span><span>π</span></div>
+  <p class="small">Use ← and → to select a point, then ↑ and ↓ to adjust it. Some curves need many harmonics and can still give an uneven inverse.</p>
+  <p id="drawError" hidden>Add some height to the wave before applying it.</p>
+  <div class="row actions"><button id="clear">Clear</button><button id="restore">Reset</button><button class="mainbtn space" id="apply">Use signal</button></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const PI = Math.PI, TAU = 2 * PI;
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const wrap = x => x - Math.floor(x);
+const maxN = +$('limit').max;
+const resolution = 8192;
+const segments = 64;
+
+// Signal functions take a phase in turns, in [0,1). At jumps we use the right limit.
+// All amplitudes are scaled to give the first sine a coefficient of exactly one.
+const tent = u => 1 - Math.abs(4 * u - 1);
+const odd = (u, f) => u < .5 ? f(u) : -f(u - .5);
+const pulses = [0, 1, 0, -1, 0, -1, 0, 1];
+const signals = {
+  square: {
+    name: 'Square', jump: true, rule: '1/n for odd n, and zero for even n',
+    value: u => u < .5 ? PI / 4 : -PI / 4,
+    coefficient: n => n % 2 / n,
+    icon: 'M1 18V4H13V18H25V4H37V18H43'
+  },
+  saw: {
+    name: 'Sawtooth', jump: true, rule: '1/n for every harmonic',
+    value: u => PI * (.5 - u),
+    coefficient: n => 1 / n,
+    icon: 'M1 4L22 18V4L43 18V4'
+  },
+  triangle: {
+    name: 'Triangle', rule: 'alternating +1/n² and −1/n² on the odd harmonics, and zero on the even ones',
+    value: u => odd(u, x => tent(x) * PI ** 2 / 8),
+    coefficient: n => (n % 2 ? (n % 4 === 1 ? 1 : -1) : 0) / n ** 2,
+    icon: 'M1 11 8 3 22 19 36 3 43 11'
+  },
+  pulse: {
+    name: 'Pulse', jump: true, rule: 'the signs +, −, −, + repeated on odd harmonics, divided by n. Even harmonics vanish',
+    value: u => (u >= .125 && u < .375 ? 1 : u >= .625 && u < .875 ? -1 : 0) * PI / Math.sqrt(8),
+    coefficient: n => n % 2 ? pulses[n % 8] / n : 0,
+    icon: 'M1 11H5V3H13V11H21V19H29V11H37V3H43'
+  },
+  trapezoid: {
+    name: 'Trapezoid', rule: 'the signs +, +, −, − repeated on odd harmonics, divided by n². Even harmonics vanish',
+    value: u => odd(u, x => Math.min(1, 2 * tent(x)) * PI ** 2 / (8 * Math.SQRT2)),
+    coefficient: n => n % 2 ? (n % 8 < 4 ? 1 : -1) / n ** 2 : 0,
+    icon: 'M1 11 5 4H14L21 18H30L38 4H43'
+  },
+  parabola: {
+    name: 'Parabolic', rule: '1/n³ for odd n, and zero for even n',
+    value: u => odd(u, x => x * (.5 - x) * PI ** 3 / 2),
+    coefficient: n => n % 2 / n ** 3,
+    icon: 'M1 12Q11 -6 21 11T43 10'
+  },
+  custom: {
+    name: 'Custom', rule: 'computed by integrating your straight line segments against each sine',
+    icon: 'M3 16C8 16 8 -1 16 5S25 22 30 16L41 6'
+  }
+};
+
+// Solve (a * b)(m) = [m = 1] under Dirichlet convolution by visiting proper
+// divisors first. With a(n) = 1 this gives the ordinary Möbius function.
+function dirichletInverse(a) {
+  const b = new Float64Array(a.length);
+  b[1] = 1;
+  for (let d = 1; d < a.length; d++) {
+    for (let m = d * 2; m < a.length; m += d) b[m] -= b[d] * a[m / d];
+  }
+  return b;
+}
+const mu = dirichletInverse(new Float64Array(maxN + 1).fill(1));
+
+function customCurve(points) {
+  // A linear interpolant is a sum of triangular hats. Each hat multiplies
+  // its sine coefficient by sinc², including above the sampling frequency.
+  function integral(n) {
+    const x = n * PI / (2 * segments);
+    let sum = 0;
+    for (let i = 1; i < segments; i++) sum += points[i] * Math.sin(2 * i * x);
+    return 2 * sum / segments * (Math.sin(x) / x) ** 2;
+  }
+  const first = integral(1);
+  if (first < .001) return null;
+  return {
+    ...signals.custom,
+    coefficient: n => integral(n) / first,
+    value(u) {
+      const t = (u < .5 ? u : 1 - u) * 2 * segments;
+      const i = Math.min(segments - 1, Math.floor(t));
+      const y = points[i] + (t - i) * (points[i + 1] - points[i]);
+      return (u < .5 ? y : -y) / first;
+    }
+  };
+}
+
+function prepareSignal(key, points) {
+  const signal = key === 'custom' ? customCurve(points) : signals[key];
+  const a = new Float64Array(maxN + 1);
+  for (let n = 1; n <= maxN; n++) a[n] = signal.coefficient(n);
+  // All six presets have completely multiplicative Fourier coefficients.
+  // An arbitrary drawing generally doesn't, so it needs the full inverse.
+  const b = key === 'custom' ? dirichletInverse(a) : a.map((v, n) => mu[n] * v);
+  const samples = Float64Array.from({ length: resolution }, (_, i) => signal.value(i / resolution));
+  const outlines = [];
+  for (let q = 0; q < 4; q++) {
+    const path = new Path2D();
+    for (let i = 0; i <= 256; i++) {
+      const u = i / 256;
+      for (const side of signal.jump ? [-1e-8, 0] : [0]) {
+        path.lineTo(signal.value(wrap(u + q / 4 + side)), -signal.value(wrap(u + side)));
+      }
+    }
+    path.closePath();
+    outlines.push(path);
+  }
+  const peak = Math.max(...samples);
+  const icon = key === 'custom' ? Array.from({ length: 65 }, (_, i) =>
+    (i ? 'L' : 'M') + (1 + 42 * i / 64) + ' ' + (11 - 9 * signal.value(wrap(i / 64)) / peak)).join('') : signal.icon;
+  return { ...signal, key, a, b, samples, outlines, icon, peak };
+}
+
+const sine = Float64Array.from({ length: resolution }, (_, i) => Math.sin(TAU * i / resolution));
+function sumWave(weights, basis, limit, basisPeak) {
+  const samples = new Float64Array(resolution);
+  const terms = [];
+  let extent = 0;
+  let peak = 0;
+  for (let n = 1; n <= limit; n++) {
+    const w = weights[n];
+    if (Math.abs(w) < 1e-12) continue;
+    terms.push({ n, w });
+    // The same lookup table gives an exact phase on both axes at grid points.
+    // Keep the frame stable while the chain turns, including its outer wheels.
+    const reach = basis === sine ? (n % 2 ? 1 : Math.SQRT2) : basisPeak;
+    extent = Math.max(extent, peak + Math.abs(w) * reach);
+    peak = 0;
+    for (let i = 0; i < resolution; i++) {
+      samples[i] += w * basis[(i * n) % resolution];
+      peak = Math.max(peak, Math.abs(samples[i]));
+    }
+  }
+  return { samples, terms, extent: Math.max(peak, extent), peak };
+}
+
+const offlineSource = '<!doctype html>\n' + document.documentElement.outerHTML;
+const state = {
+  playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  phase: .117, limit: +$('limit').value, matrix: false, speed: 1
+};
+let drawing = Float64Array.from({ length: segments + 1 }, (_, i) =>
+  Math.sin(i * PI / segments) * (.66 + .33 * Math.sin(4 * PI * i / segments)));
+drawing[0] = drawing[segments] = 0;
+let signal;
+const main = document.querySelector('main');
+const lanes = [
+  { title: 'Fourier synthesis', rgb: '99,239,210', formula: '∑ aₙ sin(nt)' },
+  { title: 'Inverse weights', rgb: '155,174,255', formula: '∑ bₙ sin(nt)' },
+  { title: 'Wave stacking', rgb: '209,151,248', formula: '∑ aₙ f(nt)' },
+  { title: 'Möbius inversion', rgb: '255,173,99', formula: '∑ bₙ f(nt)' }
+];
+
+function waveIcon(path) {
+  return `<svg aria-hidden="true" viewBox="0 0 44 22"><path d="${path}"/></svg>`;
+}
+const sineIcon = waveIcon('M1 11C7-1 16-1 22 11S37 23 43 11');
+const arrow = '<svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>';
+
+function buildUI() {
+  // A striped, twisted ribbon for the masthead.
+  for (let i = -2; i <= 2; i++) {
+    const h = 17 + 2.45 * i;
+    const k = 17 - 2.45 * i;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M30 20 C${-4-i} ${20-h*1.65} ${-4-i} ${20+h*1.65} 30 20 C${64-i} ${20-k*1.65} ${64-i} ${20+k*1.65} 30 20`);
+    $('brand').querySelector('g').append(path);
+  }
+  for (const [key, s] of Object.entries(signals)) {
+    const btn = document.createElement('button');
+    btn.dataset.key = key;
+    btn.innerHTML = waveIcon(s.icon) + s.name;
+    if (key === 'custom') {
+      btn.className = 'draw';
+      btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM15 5l4 4M4 16l4 4"/></svg>Custom';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.title = 'Draw a custom signal';
+    }
+    btn.onclick = () => key === 'custom' ? openEditor() : selectSignal(key);
+    $('signals').append(btn);
+  }
+  for (const [i, lane] of lanes.entries()) {
+    const el = document.createElement('section');
+    el.className = 'lane';
+    el.style.setProperty('--tint', `rgb(${lane.rgb})`);
+    el.style.setProperty('--haze', `rgba(${lane.rgb},.055)`);
+    el.setAttribute('aria-labelledby', 'title' + i);
+    el.innerHTML = `<div class="info">
+      <div class="conversion" aria-hidden="true"></div>
+      <h2 id="title${i}">${lane.title}</h2><p class="count"></p>
+      <button class="listen" aria-pressed="false" aria-label="Listen to ${lane.title.toLowerCase()}">
+        <svg class="speaker"><use href="#speaker"/></svg><svg class="mute"><use href="#mute"/></svg><span>Listen</span>
+      </button></div><canvas role="img"></canvas>`;
+    main.append(el);
+    lane.el = el;
+    lane.canvas = el.querySelector('canvas');
+    lane.ctx = lane.canvas.getContext('2d');
+    lane.listen = el.querySelector('.listen');
+    lane.shaped = i >= 2;
+    lane.inverted = i % 2 === 1;
+    lane.listen.onclick = () => toggleSound(lane);
+    setupScrub(lane);
+  }
+}
+
+function selectSignal(key) {
+  signal = prepareSignal(key, drawing);
+  const name = key === 'custom' ? 'Dirichlet inverse' : 'Möbius inversion';
+  $('title3').textContent = $('inverseTitle').textContent = name;
+  lanes[3].listen.setAttribute('aria-label', 'Listen to ' + name);
+  for (const button of $('signals').children) button.setAttribute('aria-pressed', button.dataset.key === key);
+  updateModel();
+}
+
+function updateModel() {
+  for (const [i, lane] of lanes.entries()) {
+    lane.el.hidden = !state.matrix && (i === 1 || i === 2);
+    if (lane.el.hidden) continue;
+    const weights = lane.inverted ? signal.b : signal.a;
+    const basis = lane.shaped ? signal.samples : sine;
+    lane.model = sumWave(weights, basis, state.limit, signal.peak);
+    const count = lane.model.terms.reduce((s, t) => s + (lane.shaped || t.n % 2 ? 1 : 2), 0);
+    const type = lane.shaped ? signal.name.toLowerCase() : 'circular';
+    const label = `${count} ${type} wheel${count === 1 ? '' : 's'}`;
+    const target = i === 0 ? 'a ' + signal.name.toLowerCase() + ' wave' : i === 3 ? 'a sine wave' : 'an intermediate sum';
+    lane.el.querySelector('.count').textContent = label;
+    lane.canvas.setAttribute('aria-label', `${label} approximating ${target}`);
+    const shapeIcon = waveIcon(signal.icon);
+    lane.el.querySelector('.conversion').innerHTML = state.matrix ? lane.formula :
+      (i === 0 ? sineIcon + arrow + shapeIcon : shapeIcon + arrow + sineIcon);
+    lane.reference = i === 0 ? signal.samples : i === 3 ? sine : null;
+  }
+  if (activeSound) refreshSound();
+  layout();
+}
+
+// Use CSS pixels for all geometry. The waveform strip is rendered once per
+// model or size change, then translated smoothly as the phase advances.
+function sizeCanvas(canvas, width, height, dpr) {
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const c = canvas.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return c;
+}
+function rgba(lane, alpha) { return `rgba(${lane.rgb},${alpha})` }
+function dot(c, x, y, r, color) {
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fillStyle = color;
+  c.fill();
+}
+function stroke(c, x, y, u, v, color, width = 1) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(u, v);
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+function layout() {
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  const compact = getComputedStyle(lanes[0].el.querySelector('.info')).display === 'flex';
+  const labelWidth = Math.max(...lanes.map(lane => lane.el.querySelector('.info').offsetWidth));
+  for (const lane of lanes) {
+    if (lane.el.hidden) continue;
+    const { width: w, height: h } = lane.el.getBoundingClientRect();
+    if (!w || !h) continue;
+    sizeCanvas(lane.canvas, w, h, dpr);
+    const mini = w < 580;
+    const top = compact ? (mini ? 40 : 52) : 0;
+    const middle = Math.round((top + h) * .5) - (state.matrix ? 0 : 4);
+    let radius = Math.min((h - top) * .425, w * (compact ? .195 : .133));
+    let cx = compact ? w * .23 : Math.max(w * .298, labelWidth + radius + w * .05);
+    if (state.matrix) {
+      radius = Math.min((h - top) * .43, w * (compact ? .436 : .275));
+      cx = compact ? w / 2 : w * .686;
+    }
+    const start = Math.round(Math.max(cx + radius + (mini ? 15 : 36), w * (compact ? .47 : .465)));
+    const end = w - (mini ? 13 : Math.max(22, w * .027));
+    const showTarget = lane.reference && $('target').checked;
+    const extent = Math.max(lane.model.extent, showTarget ? Math.max(...lane.reference) : 0);
+    const scale = radius * .96 / extent;
+    const cycles = +$('cycles').value;
+    lane.box = { w, h, cx, middle, radius, scale, start, end, mini, dpr, cycles };
+    lane.trail = makeTrail(lane);
+    lane.strip = state.matrix ? null : makeStrip(lane, showTarget);
+    lane.grid = makeGrid(lane, showTarget);
+  }
+  render();
+}
+
+// The trail is parameterized by phase, not by past animation frames. It
+// remains complete when paused, scrubbing backwards or changing the limit.
+const trailSteps = 128;
+function makeTrail(lane) {
+  const { scale } = lane.box;
+  const samples = lane.model.samples;
+  const jumps = lane.shaped && signal.jump;
+  const pieces = [];
+  let px = Infinity, py = Infinity;
+  for (let k = 0; k < trailSteps; k++) {
+    const path = new Path2D();
+    const length = resolution / trailSteps;
+    for (let i = k * length; i <= (k + 1) * length; i++) {
+      const x = samples[(i + resolution / 4) % resolution] * scale;
+      const y = -samples[i % resolution] * scale;
+      if (jumps) {
+        if (Math.hypot(x - px, y - py) < 1.25) continue;
+        path.moveTo(x, y);
+        path.lineTo(x + .01, y);
+      } else {
+        if (i % length && Math.abs(px - x) + Math.abs(py - y) < .35) continue;
+        path.lineTo(x, y);
+      }
+      px = x;
+      py = y;
+    }
+    pieces.push(path);
+  }
+  return pieces;
+}
+
+function makeStrip(lane, showTarget) {
+  const { start, end, middle, scale, cycles, dpr, h, mini } = lane.box;
+  const period = (end - start) / cycles;
+  const strip = document.createElement('canvas');
+  const c = sizeCanvas(strip, period * (cycles + 1) + 4, h, dpr);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  function curve(values, close = false) {
+    const path = new Path2D();
+    let lastY = -Infinity, lastX = -Infinity;
+    for (let i = 0; i <= resolution; i++) {
+      const x = period * i / resolution;
+      const y = middle - scale * values[i % resolution];
+      if (x - lastX < .48 && Math.abs(y - lastY) < .35 && i < resolution) continue;
+      path.lineTo(x, y);
+      lastX = x;
+      lastY = y;
+    }
+    if (close) {
+      path.lineTo(period, middle);
+      path.lineTo(0, middle);
+      path.closePath();
+    }
+    const repeated = new Path2D();
+    for (let j = -1; j <= cycles + 1; j++) repeated.addPath(path, new DOMMatrix().translate(period * j, 0));
+    return repeated;
+  }
+  const path = curve(lane.model.samples);
+  c.translate(2, 0);
+  // Fill each period separately so the baseline stays at zero even if a
+  // waveform starts away from zero (in particular the sawtooth).
+  const wash = c.createLinearGradient(0, middle - scale * lane.model.peak, 0, middle + scale * lane.model.peak);
+  wash.addColorStop(0, rgba(lane, .115));
+  wash.addColorStop(.5, rgba(lane, .008));
+  wash.addColorStop(1, rgba(lane, .115));
+  c.fillStyle = wash;
+  c.fill(curve(lane.model.samples, true));
+  const noisy = lane.shaped && signal.jump;
+  c.lineWidth = mini ? 1.35 : noisy ? 1.55 : 2.15;
+  c.strokeStyle = rgba(lane, .98);
+  c.shadowBlur = 9 * dpr;
+  c.shadowColor = rgba(lane, .44);
+  c.stroke(path);
+  if (showTarget) {
+    c.shadowBlur = 0;
+    c.setLineDash([5, 5]);
+    c.strokeStyle = '#ffffffce';
+    c.lineWidth = 1.4;
+    c.stroke(curve(lane.reference));
+  }
+  return strip;
+}
+
+function makeGrid(lane, showTarget) {
+  const { cx, middle, radius, scale, w, h, start, end, cycles, dpr, mini } = lane.box;
+  const canvas = document.createElement('canvas');
+  const c = sizeCanvas(canvas, w, h, dpr);
+  const guides = $('grid').checked;
+  if (guides) {
+    c.save();
+    c.translate(cx, middle);
+    const r = radius * 1.02;
+    stroke(c, -r, 0, r, 0, '#8398a933');
+    stroke(c, 0, -r, 0, r, '#8398a933');
+    for (let j = 0; j < 120; j++) {
+      const major = j % 10 === 0;
+      const len = major ? 7 : 3;
+      stroke(c, 0, -r, 0, -r + len, major ? '#aec3d879' : '#a2b8ca50', major ? 1.2 : .8);
+      c.rotate(TAU / 120);
+    }
+    c.restore();
+  }
+  if (showTarget) {
+    c.save();
+    c.translate(cx, middle);
+    c.setLineDash([5, 5]);
+    c.beginPath();
+    if (lane.shaped) c.arc(0, 0, scale, 0, TAU);
+    else {
+      c.scale(scale, scale);
+      c.lineWidth = 1.3 / scale;
+    }
+    c.strokeStyle = '#f9fcff99';
+    if (lane.shaped) c.stroke();
+    else c.stroke(signal.outlines[1]);
+    c.restore();
+  }
+  if (state.matrix || !guides) return canvas;
+  const ry = Math.min(radius * 1.04, h - middle - 21);
+  const width = end - start;
+  const divs = cycles * (mini ? 4 : 8);
+  c.font = `${mini ? 10 : 12}px Consolas, monospace`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  for (let i = 0; i <= divs; i++) {
+    const x = start + i * width / divs;
+    const halfTurns = i * cycles * 2 / divs;
+    const major = Number.isInteger(halfTurns);
+    stroke(c, x, middle - ry, x, middle + ry, !i ? '#6d7f927a' : major ? '#92a7bd2e' : '#92a7bd17');
+    stroke(c, x, middle - 3, x, middle + 3, '#90a4b86a');
+    if (major && (!mini || halfTurns % 2 === 0)) {
+      c.fillStyle = '#83909f';
+      c.fillText(!i ? '0' : halfTurns === 1 ? 'π' : halfTurns + 'π', x, middle + ry + 13);
+    }
+  }
+  const unit = scale < ry / 3 ? 2 ** Math.floor(Math.log2(ry / scale)) : 1;
+  c.textAlign = 'right';
+  for (let i = -4; i <= 4; i++) {
+    const y = middle - i * scale * unit / 2;
+    if (Math.abs(y - middle) > ry + 1) continue;
+    stroke(c, start, y, end, y, !i ? '#a7bacc55' : i % 2 ? '#8294a619' : '#8294a62c');
+    if (!(i % 2) && !mini) {
+      c.fillStyle = '#8592a0';
+      c.fillText((i < 0 ? '−' : '') + Math.abs(i * unit / 2), start - 10, y);
+    }
+  }
+  return canvas;
+}
+
+function drawWheels(lane, u) {
+  const { ctx: c, box: { scale }, model: { terms } } = lane;
+  let x = 0, y = 0;
+  const show = $('wheels').checked;
+  const color = rgba(lane, .64), shade = rgba(lane, .045);
+  function wheel(dx, dy, size, outline) {
+    const r = Math.abs(size);
+    if (show && r > .72) {
+      if (outline) {
+        c.save();
+        c.translate(x, y);
+        c.scale(size, size);
+        c.fillStyle = shade;
+        c.fill(outline);
+        c.lineWidth = (r < 3 ? .75 : 1.12) / r;
+        c.strokeStyle = color;
+        c.stroke(outline);
+        c.restore();
+      } else {
+        c.beginPath();
+        c.arc(x, y, r, 0, TAU);
+        c.fillStyle = shade;
+        c.fill();
+        c.lineWidth = r < 3 ? .75 : 1.12;
+        c.strokeStyle = color;
+        c.stroke();
+      }
+      stroke(c, x, y, x + dx, y + dy, '#e7f2fac7', r > 20 ? 1.35 : .95);
+      if (r > 5) dot(c, x, y, r > 20 ? 2.65 : 1.8, '#ebf5f7');
+    }
+    x += dx;
+    y += dy;
+  }
+  for (const { n, w } of terms) {
+    const size = w * scale, q = n % 4;
+    const turn = wrap(n * u);
+    if (lane.shaped) {
+      wheel(size * signal.value(wrap(turn + q / 4)), -size * signal.value(turn), size, signal.outlines[q]);
+    } else {
+      const t = TAU * turn;
+      if (q % 2) {
+        wheel((q === 1 ? 1 : -1) * size * Math.cos(t), -size * Math.sin(t), size);
+      } else {
+        // Counter-rotating pair, with a sum on x = ±y.
+        const r = size * Math.SQRT1_2;
+        const a = t + (q === 2 ? 1 : -1) * PI / 4;
+        const b = -t + (q === 2 ? 5 : 3) * PI / 4;
+        wheel(r * Math.cos(a), -r * Math.sin(a), r);
+        wheel(r * Math.cos(b), -r * Math.sin(b), r);
+      }
+    }
+  }
+  return { x, y };
+}
+
+function glow(c, lane, x, y, r) {
+  c.save();
+  c.shadowBlur = 14 * lane.box.dpr;
+  c.shadowColor = rgba(lane, 1);
+  dot(c, x, y, r + 4, rgba(lane, .18));
+  dot(c, x, y, r + 1.4, rgba(lane, 1));
+  c.shadowBlur = 0;
+  dot(c, x, y, r - .65, '#faffff');
+  c.restore();
+}
+
+function paintLane(lane) {
+  const { ctx: c, box: { w, h, cx, middle, start, end, dpr, cycles, mini } } = lane;
+  const u = wrap(state.phase);
+  c.clearRect(0, 0, w, h);
+  c.drawImage(lane.grid, 0, 0, lane.grid.width / dpr, lane.grid.height / dpr);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  c.save();
+  c.translate(cx, middle);
+  const tip = drawWheels(lane, u);
+  if ($('trail').checked) {
+    const dotted = lane.shaped && signal.jump;
+    const head = Math.floor(u * trailSteps);
+    c.lineWidth = (dotted ? 2.8 : 2.25) * (mini ? .75 : 1);
+    for (let j = 1; j <= trailSteps; j++) {
+      c.strokeStyle = rgba(lane, .29 + .71 * Math.pow(j / trailSteps, 1.25));
+      c.stroke(lane.trail[(head + j) % trailSteps]);
+    }
+  }
+  c.restore();
+  if (!state.matrix) {
+    const width = end - start;
+    const source = (2 + width * u / cycles) * dpr;
+    c.drawImage(lane.strip, source, 0, width * dpr, lane.strip.height, start, 0, width, lane.strip.height / dpr);
+    c.setLineDash([3, 5]);
+    stroke(c, cx + tip.x, middle + tip.y, start, middle + tip.y, rgba(lane, .67), 1.15);
+    c.setLineDash([]);
+    glow(c, lane, start, middle + tip.y, mini ? 2.5 : 3.8);
+  }
+  glow(c, lane, cx + tip.x, middle + tip.y, mini ? 3.25 : 4.65);
+}
+
+function render() {
+  for (const lane of lanes) {
+    if (!lane.el.hidden && lane.box) paintLane(lane);
+  }
+  const angle = state.phase * 360;
+  $('phase').value = angle.toFixed(1);
+  $('phaseText').textContent = (Math.floor(angle + 1e-8)) + '°';
+  $('phase').style.setProperty('--progress', state.phase * 100 + '%');
+}
+
+// Transport and display
+let frame = 0, lastTime = 0;
+function animate(now) {
+  if (lastTime) state.phase = wrap(state.phase + Math.min(now - lastTime, 80) * state.speed / 18000);
+  lastTime = now;
+  render();
+  frame = requestAnimationFrame(animate);
+}
+function resume() {
+  cancelAnimationFrame(frame);
+  lastTime = 0;
+  if (state.playing && !document.hidden && !document.querySelector('dialog[open]')) frame = requestAnimationFrame(animate);
+}
+function play(on) {
+  state.playing = on;
+  const label = on ? 'Pause' : 'Play';
+  $('play').setAttribute('aria-pressed', on);
+  $('play').setAttribute('aria-label', label);
+  $('play').title = label + ' (Space)';
+  resume();
+}
+$('play').onclick = () => play(!state.playing);
+$('reset').onclick = () => { state.phase = 0; render() };
+$('speed').onchange = e => { state.speed = +e.target.value };
+$('phase').oninput = e => {
+  play(false);
+  state.phase = +e.target.value / 360;
+  render();
+};
+
+function setupScrub(lane) {
+  const canvas = lane.canvas;
+  let drag;
+  canvas.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { start: e.clientX, phase: state.phase };
+    play(false);
+  };
+  canvas.onpointermove = e => {
+    if (!drag || !canvas.hasPointerCapture(e.pointerId)) return;
+    const { w, start, end, cycles } = lane.box;
+    const period = state.matrix ? w : (end - start) / cycles;
+    state.phase = wrap(drag.phase + (drag.start - e.clientX) / period);
+    render();
+  };
+  canvas.onlostpointercapture = () => { drag = null };
+}
+function setLimit(value) {
+  const n = clamp(Math.round(value) || 1, 1, maxN);
+  $('limit').value = $('harmonics').value = n;
+  $('harmonics').style.setProperty('--progress', 100 * (n - 1) / (maxN - 1) + '%');
+  $('minus').disabled = n === 1;
+  $('plus').disabled = n === maxN;
+  if (n !== state.limit) {
+    state.limit = n;
+    updateModel();
+  }
+}
+$('limit').onchange = e => setLimit(e.target.valueAsNumber || state.limit);
+$('limit').onkeydown = e => {
+  if (e.key === 'Enter') e.target.blur();
+  if (e.key === 'Escape') { e.target.value = state.limit; e.target.blur() }
+};
+$('minus').onclick = () => setLimit(state.limit - 1);
+$('plus').onclick = () => setLimit(state.limit + 1);
+$('harmonics').oninput = e => setLimit(+e.target.value);
+
+function changeView(matrix) {
+  if (matrix === state.matrix) return;
+  if (activeSound && activeSound !== lanes[0] && activeSound !== lanes[3]) stopSound();
+  state.matrix = matrix;
+  main.classList.toggle('matrix', matrix);
+  $('matrix').setAttribute('aria-pressed', matrix);
+  $('waves').setAttribute('aria-pressed', !matrix);
+  $('cycles').closest('label').hidden = matrix;
+  updateModel();
+}
+$('waves').onclick = () => changeView(false);
+$('matrix').onclick = () => changeView(true);
+
+function settings(open) {
+  $('display').hidden = !open;
+  $('settings').setAttribute('aria-expanded', open);
+}
+$('settings').onclick = () => settings($('display').hidden);
+$('display').onchange = layout;
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.options')) settings(false);
+});
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('.options')) settings(false);
+});
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape' && !$('display').hidden) {
+    settings(false);
+    $('settings').focus();
+  }
+  if (e.target.matches('input,select')) return;
+  if (e.code === 'Space' && (!e.target.closest('button') || e.target === $('play') || !e.target.matches(':focus-visible'))) {
+    e.preventDefault();
+    if (!e.repeat) play(!state.playing);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    play(false);
+    state.phase = wrap(state.phase + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1) / 360);
+    render();
+  }
+});
+
+let noticeTimer;
+function notify(message) {
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $('notice').hidden = true }, 3400);
+}
+$('download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([offlineSource], { type: 'text/html;charset=utf-8' }));
+  link.download = 'Mobius-Inversion.html';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { notify('Full screen is unavailable in this window.') }
+};
+document.onfullscreenchange = () => {
+  $('fullscreen').title = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  $('fullscreen').setAttribute('aria-label', $('fullscreen').title);
+};
+
+// Band-limit the exact Fourier coefficients of the selected sum at audio
+// frequencies. In particular we don't synthesize the sampled canvas trace.
+let audio, voice, activeSound;
+function fadeOut() {
+  if (!voice) return;
+  const { oscillator, volume } = voice;
+  const time = audio.currentTime;
+  volume.gain.cancelScheduledValues(time);
+  volume.gain.setTargetAtTime(0, time, .012);
+  oscillator.stop(time + .08);
+  voice = null;
+}
+function stopSound() {
+  fadeOut();
+  if (!activeSound) return;
+  activeSound.listen.setAttribute('aria-pressed', 'false');
+  activeSound.listen.querySelector('span').textContent = 'Listen';
+  activeSound = null;
+}
+function refreshSound() {
+  fadeOut();
+  const pitch = 110;
+  const length = Math.floor(Math.min(18000, audio.sampleRate / 2) / pitch) + 1;
+  const harmonics = new Float32Array(length);
+  for (const { n, w } of activeSound.model.terms) {
+    if (n >= length) break;
+    if (activeSound.shaped) {
+      for (let k = 1; k * n < length; k++) harmonics[k * n] += w * signal.a[k];
+    } else harmonics[n] = w;
+  }
+  const oscillator = audio.createOscillator();
+  oscillator.setPeriodicWave(audio.createPeriodicWave(new Float32Array(length), harmonics));
+  oscillator.frequency.value = pitch;
+  const volume = audio.createGain();
+  volume.gain.setValueAtTime(0, audio.currentTime);
+  volume.gain.linearRampToValueAtTime(.12, audio.currentTime + .035);
+  oscillator.connect(volume).connect(audio.destination);
+  oscillator.start();
+  voice = { oscillator, volume };
+}
+async function toggleSound(lane) {
+  const same = activeSound === lane;
+  stopSound();
+  if (same) return;
+  activeSound = lane;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') await audio.resume();
+    if (activeSound !== lane) return;
+    lane.listen.setAttribute('aria-pressed', 'true');
+    lane.listen.querySelector('span').textContent = 'Mute';
+    refreshSound();
+  } catch {
+    stopSound();
+    notify('Audio playback is unavailable in this browser.');
+  }
+}
+document.onvisibilitychange = () => {
+  if (document.hidden) stopSound();
+  resume();
+};
+window.addEventListener('pagehide', stopSound);
+
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', resume);
+}
+function openDialog(dialog) {
+  stopSound();
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  resume();
+}
+
+const format = x => Math.abs(x) < 1e-12 ? '0' : Number(x.toPrecision(5)).toString().replace('-', '−');
+function inspectHarmonic(n) {
+  const slider = $('inspectN');
+  slider.value = n;
+  slider.style.setProperty('--progress', 100 * (n - 1) / (slider.max - 1) + '%');
+  $('number').value = n;
+  const primes = [];
+  let rest = n;
+  for (let p = 2; p <= rest; p++) {
+    while (rest % p === 0) { primes.push(p); rest /= p }
+  }
+  const factors = primes.length > 1 ? n + ' = ' + primes.join(' × ') + '. ' : '';
+  const reason = n === 1 ? 'One has no prime factors' : !mu[n] ? 'A prime factor repeats' :
+    primes.length === 1 ? n + ' is prime' : 'There are ' + primes.length + ' distinct prime factors';
+  $('factor').textContent = factors + reason + ', so μ(' + n + ') = ' + format(mu[n]) + '.';
+  const entries = [];
+  let sum = 0;
+  for (let d = 1; d <= Math.min(n, state.limit); d++) {
+    if (n % d) continue;
+    const contribution = signal.b[d] * signal.a[n / d];
+    sum += contribution;
+    entries.push(['d = ' + d, contribution]);
+  }
+  entries.push(['Total', sum]);
+  const peak = Math.max(1e-12, ...entries.map(([, v]) => Math.abs(v)));
+  $('contributions').innerHTML = entries.map(([name, v]) => {
+    const style = v < 0 ? 'right:50%;background:var(--amber)' : 'left:50%;background:var(--mint)';
+    return `<div><span>${name}</span><i><b style="${style};width:${50 * Math.abs(v) / peak}%"></b></i><span>${format(v)}</span></div>`;
+  }).join('');
+  $('result').textContent = n === 1 ? 'The fundamental survives with amplitude 1.' :
+    Math.abs(sum) > 1e-11 ? 'Above the harmonic limit, the remaining contributions can produce a ripple.' :
+    peak === 1e-12 ? 'None of these copies contributes to this harmonic.' : 'The positive and negative contributions cancel.';
+  document.querySelector('#tableWrap .selected')?.classList.remove('selected');
+  const row = document.querySelector('tbody').rows[n - 1];
+  row.classList.add('selected');
+  const box = $('tableWrap');
+  const offset = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  if (offset < row.offsetHeight || offset + row.offsetHeight > box.clientHeight) {
+    box.scrollTop += offset - box.clientHeight / 2;
+  }
+}
+function showWeights(on) {
+  $('explain').setAttribute('aria-pressed', !on);
+  $('analyze').setAttribute('aria-pressed', on);
+  $('principle').hidden = on;
+  $('analysis').hidden = !on;
+  if (on) inspectHarmonic(+$('inspectN').value);
+}
+$('explain').onclick = () => showWeights(false);
+$('analyze').onclick = () => showWeights(true);
+$('inspectN').oninput = e => inspectHarmonic(+e.target.value);
+document.querySelector('tbody').onclick = e => {
+  const row = e.target.closest('tr');
+  if (row) inspectHarmonic(+row.dataset.n);
+};
+function openGuide(weights) {
+  const count = lanes[0].model.terms.length;
+  $('synthesisText').textContent = `For the ${signal.name.toLowerCase()} wave f, the sine weights aₙ are ${signal.rule}. At a limit of ${state.limit}, the sum uses ${count} nonzero term${count === 1 ? '' : 's'}.`;
+  $('inversionText').textContent = signal.key === 'custom'
+    ? 'A drawing can have arbitrary harmonic weights. Here the Dirichlet inverse starts with b₁ = 1. Each following bₙ cancels the nth harmonic left by the smaller divisors. The simple Möbius shortcut need not apply.'
+    : 'For this shape aₘₙ = aₘ aₙ, so bₙ = μ(n) aₙ. Replace each sine with a copy of the wave and multiply its weight by μ(n). The copies cancel one another’s overtones, leaving the fundamental sine.';
+  $('weightNote').innerHTML = `At harmonic <i>n</i>, each ${signal.name.toLowerCase()} wave whose frequency <i>d</i> divides <i>n</i> contributes b<sub>d</sub> × a<sub>n/d</sub>. Only waves up to the current limit of ${state.limit} enter the sum.`;
+  $('inspectN').max = Math.min(maxN, Math.max(state.limit + 16, 31));
+  $('inspectN').value = signal.key === 'saw' || signal.key === 'custom' ? 6 : 15;
+  let rows = '';
+  for (let n = 1; n <= +$('inspectN').max; n++) {
+    rows += `<tr data-n="${n}"><td>${n}</td><td>${format(mu[n])}</td><td>${format(signal.a[n])}</td><td>${format(signal.b[n])}</td></tr>`;
+  }
+  document.querySelector('tbody').innerHTML = rows;
+  openDialog($('guide'));
+  $('tableWrap').scrollTop = 0;
+  showWeights(weights);
+}
+$('help').onclick = () => openGuide(false);
+$('weights').onclick = () => openGuide(true);
+
+// Edit one half turn. The two fixed endpoints and odd reflection make the
+// interpolant continuous and remove the DC and cosine terms.
+const editor = $('editor');
+let draft, pen, cursor;
+function openEditor() {
+  draft = drawing.slice();
+  cursor = segments / 2;
+  $('drawError').hidden = true;
+  openDialog($('custom'));
+  drawEditor();
+}
+function drawEditor() {
+  if (!$('custom').open) return;
+  const w = editor.clientWidth, h = editor.clientHeight;
+  const c = sizeCanvas(editor, w, h, devicePixelRatio);
+  const x = i => w * i / segments, y = i => (h - 12) * (1 - draft[i]) + 6;
+  for (let i = 1; i < 8; i++) {
+    stroke(c, w * i / 8, 0, w * i / 8, h, '#ffffff17');
+    stroke(c, 0, h * i / 8, w, h * i / 8, '#ffffff17');
+  }
+  c.beginPath();
+  for (let i = 0; i <= segments; i++) c.lineTo(x(i), y(i));
+  c.strokeStyle = '#73efd6';
+  c.lineWidth = 2.4;
+  c.lineJoin = 'round';
+  c.stroke();
+  c.fillStyle = '#67efd623';
+  c.fill();
+  dot(c, x(cursor), y(cursor), 4, '#f4ffff');
+}
+function editPoint(e) {
+  const rect = editor.getBoundingClientRect();
+  const i = clamp(Math.round(segments * (e.clientX - rect.left) / rect.width), 1, segments - 1);
+  const value = clamp(1 - (e.clientY - rect.top - 6) / (rect.height - 12), 0, 1);
+  if (pen) {
+    const dir = Math.sign(i - pen.i);
+    for (let j = pen.i; j !== i; j += dir) {
+      draft[j] = pen.value + (value - pen.value) * (j - pen.i) / (i - pen.i);
+    }
+  }
+  pen = { i, value };
+  cursor = i;
+  draft[i] = value;
+  $('drawError').hidden = true;
+  drawEditor();
+}
+editor.onpointerdown = e => {
+  if (e.button !== 0 || !e.isPrimary) return;
+  editor.setPointerCapture(e.pointerId);
+  pen = null;
+  editPoint(e);
+};
+editor.onpointermove = e => { if (pen && editor.hasPointerCapture(e.pointerId)) editPoint(e) };
+editor.onlostpointercapture = () => { pen = null };
+editor.onkeydown = e => {
+  if (!e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') cursor = clamp(cursor + (e.key === 'ArrowRight' ? 1 : -1), 1, segments - 1);
+  else draft[cursor] = clamp(draft[cursor] + (e.key === 'ArrowUp' ? .05 : -.05), 0, 1);
+  drawEditor();
+};
+$('restore').onclick = () => { draft = drawing.slice(); $('drawError').hidden = true; drawEditor() };
+$('clear').onclick = () => { draft.fill(0); drawEditor() };
+$('apply').onclick = () => {
+  if (!customCurve(draft)) {
+    $('drawError').hidden = false;
+    return;
+  }
+  drawing = draft;
+  $('custom').close();
+  selectSignal('custom');
+};
+
+buildUI();
+if (matchMedia('(max-width: 650px)').matches) $('cycles').value = '1';
+setLimit(state.limit);
+selectSignal('square');
+play(state.playing);
+new ResizeObserver(layout).observe(main);
+window.addEventListener('resize', drawEditor);
+</script>
+</body>
+</html>
