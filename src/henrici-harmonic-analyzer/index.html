@@ -20,6 +20,7 @@
   --mono: Consolas, 'SFMono-Regular', monospace;
   --serif: Georgia, 'Times New Roman', serif;
   --margin: clamp(20px, 3vw, 54px);
+  --banner-height: 40px;
   font:
     15px/1.45 'Segoe UI',
     system-ui,
@@ -47,7 +48,31 @@ main,
   overflow: hidden;
   overscroll-behavior: none;
 }
+.banner {
+  height: var(--banner-height);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: #333333;
+}
+.banner a {
+  color: #80cccc;
+  text-decoration: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.banner .crumb {
+  margin-left: clamp(12px, 100vw - 302px, 60px);
+  font-size: 12px;
+  color: #cccccc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 main {
+  top: var(--banner-height);
+  height: auto;
   user-select: none;
 }
 #scene,
@@ -55,6 +80,7 @@ main {
   touch-action: none;
 }
 #scene {
+  position: absolute;
   cursor: grab;
   outline: none;
 }
@@ -121,7 +147,7 @@ strong {
 }
 header {
   position: absolute;
-  top: clamp(23px, 3.8vh, 44px);
+  top: clamp(23px, 3.8%, 44px);
   left: var(--margin);
   right: var(--margin);
   display: flex;
@@ -371,7 +397,7 @@ button[aria-expanded='true'] {
   background: #e8e7e1;
 }
 #menu {
-  position: fixed;
+  position: absolute;
   min-width: 165px;
   max-height: calc(100% - 130px);
   overflow: auto;
@@ -826,7 +852,8 @@ kbd {
     grid-template-columns: 1fr 1fr 42px;
   }
 }
-@media (max-height: 580px) {
+/* Leave the same 580px breakpoint for the workspace below the banner. */
+@media (max-height: 620px) {
   header {
     top: 10px;
   }
@@ -905,7 +932,7 @@ kbd {
     max-height: calc(100% - 76px);
   }
 }
-@media (max-height: 580px) and (max-width: 620px) {
+@media (max-height: 620px) and (max-width: 620px) {
   .choice small,
   #speed [data-icon],
   #angle {
@@ -945,9 +972,9 @@ kbd {
   font-size: 12px;
   margin-top: 4px;
 }
-@media (max-width: 760px) and (min-height: 581px) {
+@media (max-width: 760px) and (min-height: 621px) {
   #readout {
-    max-height: min(350px, 48vh);
+    max-height: min(350px, 48%);
     bottom: 150px;
   }
   #spectrum {
@@ -961,7 +988,7 @@ kbd {
 .gesture {
   display: none;
 }
-@media (max-width: 760px) and (min-height: 685px) {
+@media (max-width: 760px) and (min-height: 725px) {
   body:not(.detail):not(:has(#readout:not([hidden]))) .gesture {
     position: absolute;
     bottom: 194px;
@@ -980,6 +1007,9 @@ kbd {
   </style>
 </head>
 <body class="detail">
+  <div class="banner" role="banner">
+    <a href="https://complexity.zone">complexity.zone</a><span class="crumb">Henrici Harmonic Analyzer</span>
+  </div>
   <main>
     <canvas id="scene" aria-label="3D harmonic analyzer. Drag the instrument to orbit, or drag its tracer to follow the curve. Use the controls below for keyboard access."></canvas>
     <header>
@@ -8186,7 +8216,8 @@ function makeSound() {
         top = rect.top - 10;
       }
       menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, left)) + 'px';
-      menu.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + 'px';
+      const bounds = canvas.getBoundingClientRect();
+      menu.style.top = Math.max(8, Math.min(bounds.height - h - 8, top - bounds.top)) + 'px';
       (menu.querySelector('[aria-current=true]') || menu.querySelector('button')).focus({
         preventScroll: true,
       });
@@ -8280,7 +8311,7 @@ function makeSound() {
   let action = '',
     anchor,
     traceU;
-  const xy = (e) => ({ x: e.clientX, y: e.clientY });
+  const xy = (e) => ({ x: e.offsetX, y: e.offsetY });
   function pinch() {
     const [a, b] = [...fingers.values()];
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
