@@ -265,6 +265,7 @@ function makeStudio(T, canvas) {
   }
   const model = makeInstrument(T, scene, renderer);
   const target = V(0, 0, 0);
+  const defaultView = '2007 setup';
   const views = {
     Overview: [0.138, 0.505, 0, 0, -1, 1.022],
     Front: [0, 0.178, 0, 55, 0, 0.93],
@@ -302,7 +303,7 @@ function makeStudio(T, canvas) {
       zoom = def[5];
     }
   }
-  setView('Overview', true);
+  setView(defaultView, true);
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
@@ -432,6 +433,10 @@ function makeStudio(T, canvas) {
     resize,
     render,
     draw: paper.draw,
+    defaultView,
+    get view() {
+      return view;
+    },
     views: Object.keys(views),
     setView,
     orbit,

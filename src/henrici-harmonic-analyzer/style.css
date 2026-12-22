@@ -15,7 +15,7 @@
     system-ui,
     sans-serif;
   color: var(--ink);
-  background: #deddd8;
+  background: #076591;
 }
 [hidden] {
   display: none !important;
@@ -601,7 +601,7 @@ kbd {
 #loading {
   top: 45%;
   font: italic 22px var(--serif);
-  color: var(--muted);
+  color: var(--paper);
   text-align: center;
 }
 @media (max-width: 980px) {

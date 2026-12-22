@@ -67,7 +67,6 @@
   let wave = 'Composite',
     bank = 0,
     speed = 1,
-    view = 'Overview',
     running = false;
   let data = Analyzer.prepare(wave),
     progress = data.atX(0.18),
@@ -260,8 +259,7 @@
     $('full').setAttribute('aria-label', $('full').title);
   };
   function showView(name) {
-    view = name;
-    studio.setView(view);
+    studio.setView(name);
     request();
   }
   $('plus').onclick = () => {
@@ -272,7 +270,8 @@
     studio.dolly(1 / 0.79);
     request();
   };
-  $('home').onclick = () => showView('Overview');
+  const resetView = () => showView(studio.defaultView);
+  $('home').onclick = resetView;
   $('guideBtn').onclick = () => {
     if (running) play(false);
     $('guide').showModal();
@@ -372,7 +371,7 @@
     'views',
     'Camera views',
     studio.views,
-    () => studio.views.indexOf(view),
+    () => studio.views.indexOf(studio.view),
     (i) => showView(studio.views[i])
   );
   const speeds = [0.25, 0.5, 1, 1.5, 2, 4];
@@ -515,7 +514,7 @@
           anchor = [...fingers.values()][0];
         } else if (!fingers.size) action = '';
       };
-  canvas.ondblclick = () => showView('Overview');
+  canvas.ondblclick = resetView;
   canvas.onwheel = (e) => {
     e.preventDefault();
     studio.dolly(Math.exp(Math.max(-0.35, Math.min(0.35, e.deltaY * (e.deltaMode === 1 ? 0.035 : 0.00135)))));

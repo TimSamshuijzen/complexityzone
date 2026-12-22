@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e2e1dc">
+  <meta name="theme-color" content="#076591">
   <meta name="description" content="Trace a waveform and measure its Fourier coefficients with an interactive reconstruction of Tatjana van Vark’s 2006 Henrici harmonic analyzer.">
   <title>Henrici Harmonic Analyzer · Tatjana van Vark</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c44424'/%3E%3Cpath d='M4 16 C10 -11 22 43 28 16' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
@@ -15,7 +15,7 @@
   <script defer src="mechanics-audio.js"></script>
   <script defer src="controls.js"></script>
 </head>
-<body>
+<body class="detail">
   <main>
     <canvas id="scene" aria-label="3D harmonic analyzer. Drag the instrument to orbit, or drag its tracer to follow the curve. Use the controls below for keyboard access."></canvas>
     <header>
@@ -97,7 +97,7 @@
         <span>View this setup in 3D →</span>
       </button>
       <h3>Navigation</h3>
-      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to restore the overview.</p>
+      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to return to the 2007 setup. For the gridded paper and red trace, choose <strong>Overview</strong> in Camera views.</p>
       <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
       <p class="note">This reconstruction uses the 2007 photographs, the 2022 roller dimensions, O. Henrici’s 1894 paper and the Utrecht report <em>Integrerende Instrumenten</em> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulated contacts roll without slip. The sounds are synthesized.</p>
       <a href="https://complexity.zone/">complexity.zone ↗</a>
