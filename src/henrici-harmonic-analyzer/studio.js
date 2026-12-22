@@ -274,7 +274,7 @@ function makeStudio(T, canvas) {
     Tracer: [0.19, 0.29, 0, 56, model.offset - 18, 0.435],
     Integrator: [2.15, 0.26, 0, 66, 0, 0.515],
     Pulleys: [0.04, 0.968, 0, 100, 0, 0.91],
-    '2007 setup': [0.145, 0.595, -40, 24, 0, 1.155],
+    '2007 setup': [0.145, 0.595, -73, 24, 0, 1.3],
   };
   let width,
     height,

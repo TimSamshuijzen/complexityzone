@@ -772,7 +772,8 @@ function makeInstrument(T, scene, renderer) {
   captureBall();
   // The removable 10-inch moment-planimeter arm, clamp and setting pin
   // lie beside the paper in the March 2007 photographs (DSC01343).
-  const accessory = group(scene, -305, 0, -117);
+  // Keep the entire kit left of the handles (x = -289) throughout a trace.
+  const accessory = group(scene, -395, 0, -117);
   const blade = new T.Shape();
   blade.moveTo(-16, -11);
   blade.lineTo(16, -11);
@@ -803,18 +804,23 @@ function makeInstrument(T, scene, renderer) {
   thumb.rotation.x = -0.26;
   cyl(thumb, chrome, 0, 0, 0, 9.3, 1.7);
   face(thumb, 0, 0.91, 0, 8.85, 'y');
+
+  const clamp = group(accessory, 55, 0, 185);
   for (const s of [-1, 1]) {
-    box(accessory, black, 35 + 5 * s, 4, 185, 7, 8, 45, 1.3);
-    for (const z of [171, 199]) {
-      cyl(accessory, dark, 35 + 5 * s, 8, z, 2.6, 0.6);
-      screw(accessory, 35 + 5 * s, 8.32, z, 1.7);
+    box(clamp, black, 5 * s, 4, 0, 7, 8, 45, 1.3);
+    for (const z of [-14, 14]) {
+      cyl(clamp, dark, 5 * s, 8, z, 2.6, 0.6);
+      screw(clamp, 5 * s, 8.32, z, 1.7);
     }
   }
-  cyl(accessory, steel, 34, 4, 185, 2.1, 48, 'x');
-  knurl(accessory, steel, 59, 5.7, 185, 5.7, 3.4, 'x');
-  tube(accessory, ink, [V(16, 5, 55), V(23, 2, 53), V(38, 1, 55), V(45, 2, 61)], 0.7, 26);
-  cyl(accessory, steel, 45, 2, 84, 1.2, 62, 'z');
-  for (let i = 0; i < 10; i++) cyl(accessory, chrome, 45, 2, 62 + 4.8 * i, 2, 3.75, 'z', 0.6);
+  const screwHeight = 5.7 + 0.17; // Include the knurl ridges resting on the table.
+  cyl(clamp, steel, -1, screwHeight, 0, 2.1, 48, 'x');
+  knurl(clamp, steel, 24, screwHeight, 0, 5.7, 3.4, 'x');
+
+  const pin = group(accessory, 55, 2, 61);
+  tube(accessory, ink, [V(16, 5, 55), V(26, 2, 51), V(43, 1, 52), pin.position], 0.7, 26);
+  cyl(pin, steel, 0, 0, 23, 1.2, 62, 'z');
+  for (let i = 0; i < 10; i++) cyl(pin, chrome, 0, 0, 1 + 4.8 * i, 2, 3.75, 'z', 0.6);
   batch(accessory);
   accessory.visible = false;
 
