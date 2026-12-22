@@ -90,7 +90,7 @@
     if (running) {
       // Discard sleep time when a tab becomes inactive.
       const dt = Math.max(0, Math.min(0.24, (now - lastTime) / 1000));
-      setPosition(progress + (dt * speed) / 15);
+      setPosition(progress + (dt * speed) / 15, false, dt);
     }
     lastTime = now;
     const moving = studio.render(now, point, bank, data.curve[0].y);
@@ -103,24 +103,29 @@
     $('notice').hidden = false;
     noticeTimer = setTimeout(() => ($('notice').hidden = true), 2400);
   }
-  function setPosition(t, silent = false) {
+  function setPosition(t, silent = false, frameTime) {
     const prev = point;
     progress = clamp(t);
     point = data.sample(progress);
-    if (!silent) {
+    if (!silent && (prev.u !== point.u || prev.y !== point.y)) {
+      // Use the time that actually advanced the model during playback.
+      // Ignore the initial jump when clicking a new point on the curve.
       const now = performance.now();
-      audio.roll((point.u - prev.u) * span, point.y - prev.y, (now - lastMove) / 1000, point.u);
+      const dt = frameTime ?? (now - lastMove) / 1000;
+      if (running || (lastMove && dt < 0.2)) {
+        audio.roll((point.u - prev.u) * span, point.y - prev.y, dt, point.u, running);
+      }
       lastMove = now;
     }
     if (progress === 1 && (prev.u !== 1 || prev.y !== point.y || running)) {
       if (running) play(false);
+      else audio.stop();
       if (!silent) {
         for (const n of settings[bank]) saved.set(n, point.measure(n));
         $('overlay').disabled = $('clear').disabled = false;
         if ($('overlay').checked) paint();
         if ($('readout').hidden) notify('Pass complete · Three harmonics saved');
-        audio.tap(0.62, 0.85);
-        audio.tap(0.23, 1.42, 0.09);
+        audio.tap(0.34, 0.85);
       }
     }
     seek.value = Math.round(progress * 10000);
@@ -134,18 +139,23 @@
   function play(start = !running) {
     if (start && progress === 1) setPosition(0, true);
     running = start;
-    lastMove = lastTime = performance.now();
+    lastMove = 0;
     $('play').querySelector('span').innerHTML = icon(running ? 'pause' : 'play');
     $('play').querySelector('b').textContent = running ? 'Pause' : 'Trace';
     if (start) {
       audio.enable();
-      audio.tap(0.51);
-      audio.tap(0.24, 1.45, 0.045);
+      audio.tap(0.32, 0.85);
+      lastTime = performance.now();
       request();
-    } else audio.tap(0.38, 0.82);
+    } else {
+      audio.stop();
+      if (progress < 1) audio.tap(0.25, 0.8);
+    }
   }
   function rewind() {
     if (running) play(false);
+    else audio.stop();
+    lastMove = 0;
     audio.enable();
     audio.tap(0.52, 0.76);
     audio.tap(0.42, 1.25, 0.056);
@@ -232,6 +242,10 @@
   $('overlay').onchange = paint;
   $('play').onclick = () => play();
   $('reset').onclick = rewind;
+  seek.onpointerdown = () => (lastMove = 0);
+  seek.onchange = () => {
+    if (!running) audio.stop();
+  };
   seek.oninput = () => {
     if (running) play(false);
     audio.enable();
@@ -451,6 +465,7 @@
       if (running) play(false);
       audio.enable();
       audio.tap(0.25);
+      lastMove = performance.now();
     } else {
       const at = studio.hitCurve(p.x, p.y, data, e.pointerType === 'touch' ? 18 : 10);
       if (at == null) action = 'orbit';
@@ -458,6 +473,7 @@
         if (running) play(false);
         audio.enable();
         audio.tap(0.23);
+        lastMove = 0;
         setPosition(at);
         action = 'curve';
         traceU = point.u;
@@ -509,6 +525,7 @@
     canvas.onpointerup =
       (e) => {
         if (!fingers.delete(e.pointerId)) return;
+        if (action === 'trace' || action === 'curve') audio.stop();
         if (fingers.size === 1) {
           action = 'orbit';
           anchor = [...fingers.values()][0];
