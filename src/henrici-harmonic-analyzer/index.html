@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e2e1dc">
+  <meta name="description" content="Trace a waveform and measure its Fourier coefficients with an interactive reconstruction of Tatjana van Vark’s 2006 Henrici harmonic analyzer.">
+  <title>Henrici Harmonic Analyzer · Tatjana van Vark</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c44424'/%3E%3Cpath d='M4 16 C10 -11 22 43 28 16' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="analysis.js"></script>
+  <script defer src="instrument.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="mechanics-audio.js"></script>
+  <script defer src="controls.js"></script>
+</head>
+<body>
+  <main>
+    <canvas id="scene" aria-label="3D harmonic analyzer. Drag the instrument to orbit, or drag its tracer to follow the curve. Use the controls below for keyboard access."></canvas>
+    <header>
+      <div class="identity">
+        <h1>Henrici Harmonic Analyzer</h1>
+        <div class="byline">Tatjana van Vark <i></i> Ede, Netherlands <i></i> 2006</div>
+      </div>
+      <div class="utilities">
+        <button id="guideBtn" title="Field guide" aria-label="Field guide"><span data-icon="book"></span><span class="long">Field guide</span></button>
+        <button id="sound" title="Mute sound (M)" aria-label="Sound" aria-pressed="true" data-icon="sound"></button>
+        <button id="full" title="Enter fullscreen (F)" aria-label="Enter fullscreen" data-icon="expand"></button>
+      </div>
+    </header>
+    <aside id="camera" class="glass" aria-label="Camera">
+      <button id="views" data-icon="cube" aria-label="Camera views" title="Camera views (V)" aria-expanded="false"></button>
+      <hr>
+      <button id="plus" data-icon="plus" title="Zoom in (+)" aria-label="Zoom in"></button>
+      <button id="minus" data-icon="minus" title="Zoom out (−)" aria-label="Zoom out"></button>
+      <button id="home" data-icon="focus" title="Reset view (H)" aria-label="Reset view"></button>
+    </aside>
+    <section id="readout" class="glass" aria-label="Fourier readings" hidden>
+      <div class="panelHead"><h2>Fourier readings</h2><button data-close="readout" data-icon="close" aria-label="Close readings"></button></div>
+      <div class="status"><i></i><span id="state"></span><span>mm</span></div>
+      <table>
+        <thead><tr><th>Order</th><th>Cosine</th><th>Sine</th><th>Amplitude</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <canvas id="spectrum" width="640" height="196" aria-label="Measured amplitudes by harmonic order"></canvas>
+      <div class="row"><label><input id="overlay" type="checkbox" disabled> Show reconstruction</label><button id="clear" disabled>Clear</button></div>
+      <p id="measured"></p>
+    </section>
+    <footer>
+      <div class="gesture">Drag to rotate <i></i> Pinch to zoom <i></i> Tap the curve</div>
+      <div class="hint"><span data-icon="orbit"></span><span>Drag to rotate</span><i></i><span data-icon="wheel"></span><span>Scroll to zoom</span><i></i><span data-icon="hand"></span><span>Drag the tracer</span></div>
+      <div id="dock" class="glass">
+        <button id="wave" class="choice" aria-expanded="false">
+          <span id="waveIcon"></span><span><small>Waveform</small><b id="waveName">Composite</b></span><span data-icon="down"></span>
+        </button>
+        <div class="sep"></div>
+        <button id="orders" class="choice" aria-expanded="false">
+          <span><small>Harmonics</small><b id="orderName">1, 2, 3</b></span><span data-icon="down"></span>
+        </button>
+        <div class="sep"></div>
+        <div id="transport">
+          <button id="reset" data-icon="rewind" aria-label="Rewind to start" title="Rewind (R)"></button>
+          <button id="play" class="primary" title="Start or pause trace (Space)"><span data-icon="play"></span><b>Trace</b></button>
+          <input id="seek" type="range" min="0" max="10000" value="0" aria-label="Tracer position">
+          <output id="angle" for="seek">0°</output>
+          <button id="speed" aria-expanded="false" title="Tracing speed"><b>1×</b><span data-icon="down"></span></button>
+        </div>
+        <div class="sep last"></div>
+        <button id="readings" aria-label="Fourier readings" aria-expanded="false" aria-controls="readout" title="Fourier readings"><span data-icon="chart"></span><b>Readings</b></button>
+      </div>
+    </footer>
+    <div id="menu" class="glass" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <div id="loading">Preparing the instrument…</div>
+  </main>
+  <dialog id="guide">
+    <div class="panelHead"><h2>Field guide</h2><button data-close="guide" aria-label="Close field guide" data-icon="close"></button></div>
+    <div class="pages">
+      <h3>Measuring a curve</h3>
+      <p>Tatjana van Vark completed this three-ball analyzer in Ede in 2006. It separates a drawn wave into its constituent sines and cosines. Each of the three balls measures one harmonic.</p>
+      <ol>
+        <li>Pick a <strong>waveform</strong> or draw your own. Choose three <strong>harmonics</strong> from the pulley chart.</li>
+        <li>Press <strong>Trace</strong> or drag the silver tracing head along the curve. Click a visible point on the wave to move there. Rewind to return to the start. The slider follows the entire stroke, including vertical jumps.</li>
+        <li>Open <strong>Readings</strong> to watch the counters. Finish a pass to save its coefficients. Change harmonics and trace again to add more terms to the reconstruction.</li>
+      </ol>
+      <p>The engraved chart groups orders by spindle, with the fundamental in the middle. It covers orders 1 through 16 and 18. The simulation lists each trio in ascending order.</p>
+      <h3>Inside the mechanism</h3>
+      <p>The carriage pulls a fine wire. For order <em>n</em>, the pulley turns its measuring frame <em>n</em> times per period. Motion across the paper in the other direction turns the common shaft and rolls the balls. Two wheels at right angles on each ball accumulate small changes in height, weighted by the sine and cosine of the frame angle.</p>
+      <div class="formula">aₙ = −∫ sin(nθ) dy / (nπ)<br>bₙ = &nbsp; ∫ cos(nθ) dy / (nπ)</div>
+      <p>These are Henrici’s integration-by-parts formulas over one complete period. A horizontal return adds nothing to the ideal readings. The reconstruction uses the drawing’s mean height and the completed measurements.</p>
+      <div class="row views"><button data-view="Tracer">See tracer</button><button data-view="Integrator">See integrator</button><button data-view="Pulleys">See pulleys</button></div>
+      <h3>The 2007 photographs</h3>
+      <p>The extra arm on the left converts the instrument for use as a moment planimeter. The blue tabletop view shows the 254 mm arm, clamp and pin beside the analyzer, as photographed.</p>
+      <button class="reference" data-view="2007 setup">
+        <img src="background-info/HenriciHarmonicAnalyzer2/hha_f_1.jpg" width="686" height="515" loading="lazy" alt="The original machine and detachable arm in 2007">
+        <span>View this setup in 3D →</span>
+      </button>
+      <h3>Navigation</h3>
+      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to restore the overview.</p>
+      <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
+      <p class="note">This reconstruction uses the 2007 photographs, the 2022 roller dimensions, O. Henrici’s 1894 paper and the Utrecht report <em>Integrerende Instrumenten</em> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulated contacts roll without slip. The sounds are synthesized.</p>
+      <a href="https://complexity.zone/">complexity.zone ↗</a>
+    </div>
+  </dialog>
+  <dialog id="sketch">
+    <div class="panelHead"><h2>Draw a waveform</h2><button data-close="sketch" aria-label="Close drawing" data-icon="close"></button></div>
+    <p>Drag across the grid to draw one period. The two endpoints stay connected.</p>
+    <canvas id="pad" width="1000" height="450" aria-label="Waveform drawing area"></canvas>
+    <div class="row"><button id="erase">Clear drawing</button><button id="apply" class="primary">Use waveform</button></div>
+  </dialog>
+</body>
+</html>
