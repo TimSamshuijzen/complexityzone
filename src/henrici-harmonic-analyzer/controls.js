@@ -183,12 +183,12 @@
     rewind();
     audio.tap(0.32, 1.34, 0.12);
   }
+  const format = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−');
   function showResults() {
     if ($('readout').hidden) return;
     $('state').textContent =
       progress === 1 ? 'Final coefficients' : progress === 0 ? 'At zero' : 'Partial readings';
     const rows = orders(bank).map((n) => point.measure(n));
-    const format = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−');
     $('results').innerHTML = rows
       .map(
         ({ n, a, b }) =>
@@ -290,6 +290,25 @@
     if (running) play(false);
     $('guide').showModal();
   };
+  // The guide uses the same integrals as the instrument, with its own tracer.
+  function setupSquareExample() {
+    const square = Analyzer.prepare('Square');
+    const slider = $('squareSeek');
+    function update() {
+      const progress = slider.valueAsNumber / slider.max;
+      const p = square.sample(progress);
+      const angle = 360 * p.u;
+      $('squareTip').setAttribute('cx', angle);
+      $('squareTip').setAttribute('cy', -p.y / 2);
+      $('squareFirst').value = format(p.measure(1).b) + ' mm';
+      $('squareSecond').value = format(p.measure(2).b) + ' mm';
+      slider.style.setProperty('--progress', progress * 100 + '%');
+      slider.setAttribute('aria-valuetext', Math.round(angle) + '°, height ' + Math.round(p.y) + ' mm');
+    }
+    slider.oninput = update;
+    update();
+  }
+  $('guideBtn').addEventListener('click', setupSquareExample, { once: true });
   document.querySelectorAll('[data-view]').forEach(
     (el) =>
       (el.onclick = () => {

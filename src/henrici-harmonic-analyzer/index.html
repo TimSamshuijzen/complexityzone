@@ -62,7 +62,7 @@
         <div id="transport">
           <button id="reset" data-icon="rewind" aria-label="Rewind to start" title="Rewind (R)"></button>
           <button id="play" class="primary" title="Start or pause trace (Space)"><span data-icon="play"></span><b>Trace</b></button>
-          <input id="seek" type="range" min="0" max="10000" value="0" aria-label="Tracer position">
+          <input id="seek" class="trace-slider" type="range" min="0" max="10000" value="0" aria-label="Tracer position">
           <output id="angle" for="seek">0°</output>
           <button id="speed" aria-expanded="false" title="Tracing speed"><b>1×</b><span data-icon="down"></span></button>
         </div>
@@ -74,32 +74,57 @@
     <div id="notice" role="status" hidden></div>
     <div id="loading">Preparing the instrument…</div>
   </main>
-  <dialog id="guide">
-    <div class="panelHead"><h2>Field guide</h2><button data-close="guide" aria-label="Close field guide" data-icon="close"></button></div>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="panelHead"><h2 id="guideTitle">Field guide</h2><button data-close="guide" aria-label="Close field guide" data-icon="close"></button></div>
     <div class="pages">
+      <h3>Henrici’s insight</h3>
+      <p>How much of a given sine wave is hidden in a drawn curve? Henrici’s first analyzer had to reproduce that wave’s oscillation mechanically. Friction limited its accuracy.</p>
+      <p>The usual Fourier calculation multiplies the curve’s height at each point by a sine or cosine. Using <em>integration by parts</em>, Henrici shifted the calculation to the <strong>rises and falls</strong> of the curve. Now the angle of a wheel could do the multiplication.</p>
+      <p>As the tracer moves across the paper, it pulls a wire that turns the measuring frames. The frame for the first harmonic turns once per period, the second twice, and so on.</p>
+      <p>Each rise or fall turns the shaft and rolls the balls. A wheel touching a ball registers only the part of the roll along its own direction. Two wheels at right angles pick out the sine and cosine components at the same time.</p>
+      <div class="row views"><button data-view="Tracer">See tracer</button><button data-view="Integrator">See integrator</button><button data-view="Pulleys">See pulleys</button></div>
+
+      <h3>A square wave in two jumps</h3>
+      <p>Move the slider through one period. On the flat stretches the frames turn, but the readings hold steady. Only the two vertical strokes change them.</p>
+      <figure class="square-wave">
+        <svg viewBox="-28 -50 416 124" aria-hidden="true">
+          <path d="M0 0H360" stroke="#b3b5ae" stroke-dasharray="4 4"/>
+          <path d="M0 -35H180 M180 35H360" stroke="#25394a" stroke-width="3"/>
+          <path d="M180 -35V35 M360 35V-35 M173 -4l7 8 7 -8 M353 4l7 -8 7 8" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g text-anchor="middle" fill="var(--muted)" font-size="16">
+            <text y="64">0°</text><text x="180" y="64">180°</text><text x="360" y="64">360°</text>
+          </g>
+          <circle id="squareTip" r="7" fill="var(--red)" stroke="white" stroke-width="3"/>
+        </svg>
+        <input id="squareSeek" class="trace-slider" type="range" min="0" max="1000" value="500" aria-label="Trace the square wave">
+        <figcaption>
+          <span>Order 1 · Sine<output id="squareFirst" for="squareSeek"></output></span>
+          <span>Order 2 · Sine<output id="squareSecond" for="squareSeek"></output></span>
+        </figcaption>
+      </figure>
+      <p>Between the drop at 180° and the rise at 360°, the first frame makes half a turn. The stroke reverses and the wheel faces the other way, so the two contributions <strong>add</strong>. The second frame makes a full turn. Its wheel faces the same way for both strokes, so they <strong>cancel</strong>.</p>
+      <details>
+        <summary>How the wheels give the Fourier coefficients</summary>
+        <p>Let <em>y</em> be the height of the curve and let θ run from 0 to 2π across one period. For harmonic <em>n</em>, the frame turns through <em>n</em>θ. The curve ends at its starting height, so the boundary terms in integration by parts cancel.</p>
+        <div class="formula">
+          <span>aₙ</span><span>= ∫ y cos(nθ) dθ / π<br>= −∫ sin(nθ) dy / (nπ)</span>
+          <span>bₙ</span><span>= ∫ y sin(nθ) dθ / π<br>= &nbsp; ∫ cos(nθ) dy / (nπ)</span>
+        </div>
+        <p>The second line of each pair tells the wheel what to accumulate. Even on a vertical stroke, where θ stays fixed, the change in height <em>dy</em> still counts. The Readings panel shows aₙ under <strong>Cosine</strong> and bₙ under <strong>Sine</strong>.</p>
+      </details>
+
       <h3>Measuring a curve</h3>
-      <p>Tatjana van Vark completed this three-ball analyzer in Ede in 2006. It separates a drawn wave into its constituent sines and cosines. Each of the three balls measures one harmonic.</p>
+      <p>Tatjana van Vark completed this analyzer in Ede in 2006. Its three balls measure three harmonics in a single pass.</p>
       <ol>
-        <li>Pick a <strong>waveform</strong> or draw your own. Choose three <strong>harmonics</strong> from the pulley chart.</li>
-        <li>Press <strong>Trace</strong> or drag the silver tracing head along the curve. Click a visible point on the wave to move there. Rewind to return to the start. The slider follows the entire stroke, including vertical jumps.</li>
-        <li>Open <strong>Readings</strong> to watch the counters. Finish a pass to save its coefficients. Change harmonics and trace again to add more terms to the reconstruction.</li>
+        <li>Pick a <strong>waveform</strong> or draw your own. To repeat the example, choose <strong>Square</strong> and set <strong>Harmonics</strong> to 1, 2, 3.</li>
+        <li>Open <strong>Readings</strong> and press <strong>Trace</strong>. You can also drag the silver tracing head, click a point on the curve or use the slider. Rewind to return to the start.</li>
+        <li>Finish a pass to save the coefficients. Select <strong>Show reconstruction</strong> to see the measured waves added to the curve’s mean height. Choose another set of harmonics and trace again to add more terms.</li>
       </ol>
       <p>The engraved chart groups orders by spindle, with the fundamental in the middle. It covers orders 1 through 16 and 18. The simulation lists each trio in ascending order.</p>
-      <h3>Inside the mechanism</h3>
-      <p>The carriage pulls a fine wire. For order <em>n</em>, the pulley turns its measuring frame <em>n</em> times per period. Motion across the paper in the other direction turns the common shaft and rolls the balls. Two wheels at right angles on each ball accumulate small changes in height, weighted by the sine and cosine of the frame angle.</p>
-      <div class="formula">aₙ = −∫ sin(nθ) dy / (nπ)<br>bₙ = &nbsp; ∫ cos(nθ) dy / (nπ)</div>
-      <p>These are Henrici’s integration-by-parts formulas over one complete period. A horizontal return adds nothing to the ideal readings. The reconstruction uses the drawing’s mean height and the completed measurements.</p>
-      <div class="row views"><button data-view="Tracer">See tracer</button><button data-view="Integrator">See integrator</button><button data-view="Pulleys">See pulleys</button></div>
-      <h3>The 2007 photographs</h3>
-      <p>The extra arm on the left converts the instrument for use as a moment planimeter. The blue tabletop view shows the 254 mm arm, clamp and pin beside the analyzer, as photographed.</p>
-      <button class="reference" data-view="2007 setup">
-        <img src="background-info/HenriciHarmonicAnalyzer2/hha_f_1.jpg" width="686" height="515" loading="lazy" alt="The original machine and detachable arm in 2007">
-        <span>View this setup in 3D →</span>
-      </button>
       <h3>Navigation</h3>
-      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to return to the 2007 setup. For the gridded paper and red trace, choose <strong>Overview</strong> in Camera views.</p>
+      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to reset the view. For the gridded paper and red trace, choose <strong>Overview</strong> in Camera views.</p>
       <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
-      <p class="note">This reconstruction uses the 2007 photographs, the 2022 roller dimensions, O. Henrici’s 1894 paper and the Utrecht report <em>Integrerende Instrumenten</em> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulated contacts roll without slip. The sounds are synthesized.</p>
+      <p class="note">Henrici explains the method in §4 of <cite>On a new Harmonic Analyser</cite> (1894). See also the Utrecht report <cite>Integrerende Instrumenten</cite> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulation assumes rolling without slip and uses synthesized sound.</p>
       <a href="https://complexity.zone/">complexity.zone ↗</a>
     </div>
   </dialog>

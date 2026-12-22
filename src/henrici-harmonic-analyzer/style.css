@@ -312,7 +312,7 @@ button.primary:hover {
 #play svg {
   width: 17px;
 }
-#seek {
+.trace-slider {
   appearance: none;
   flex: 1;
   width: 90px;
@@ -325,7 +325,7 @@ button.primary:hover {
   background: linear-gradient(to right, var(--red) var(--progress, 0%), #d3d4ce var(--progress, 0%)) 0 50% / 100%
     4px no-repeat;
 }
-#seek::-webkit-slider-thumb {
+.trace-slider::-webkit-slider-thumb {
   appearance: none;
   width: 15px;
   height: 15px;
@@ -333,7 +333,7 @@ button.primary:hover {
   background: var(--red);
   box-shadow: 0 0 0 2px #faf9f5;
 }
-#seek::-moz-range-thumb {
+.trace-slider::-moz-range-thumb {
   width: 15px;
   height: 15px;
   border-radius: 50%;
@@ -534,12 +534,50 @@ li::marker {
 .pages p + p {
   margin: 10px 0;
 }
+.square-wave,
 .formula {
   padding: 12px 17px;
-  font: italic 18px/1.65 var(--serif);
   margin: 14px 0;
   background: #edece7;
   border-radius: 12px;
+}
+.formula {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 6px;
+  font: italic clamp(16px, 5vw, 18px)/1.55 var(--serif);
+}
+.square-wave svg {
+  display: block;
+  width: 100%;
+}
+#squareSeek {
+  display: block;
+  width: 90%;
+  margin: 0 auto 6px;
+}
+.square-wave figcaption {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.square-wave span + span {
+  border-left: 1px solid var(--line);
+}
+.square-wave output {
+  display: block;
+  color: var(--ink);
+  font: 16px/1.6 var(--mono);
+}
+.pages summary {
+  margin: 14px 0 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pages summary::marker {
+  color: var(--red);
 }
 kbd {
   font: 12px var(--mono);
@@ -725,6 +763,9 @@ kbd {
   }
 }
 @media (max-width: 550px) {
+  .square-wave text {
+    font-size: 21px;
+  }
   header {
     display: block;
   }
@@ -905,31 +946,6 @@ kbd {
   .detail .identity {
     display: inline-block;
   }
-}
-
-.reference {
-  position: relative;
-  margin: 12px 0;
-  padding: 0;
-  display: block;
-  width: 100%;
-  overflow: hidden;
-}
-.reference img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.reference span {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: var(--paper);
-  padding: 8px 14px;
-  border-radius: 20px;
-}
-.reference:hover span {
-  background: #fff;
 }
 
 .gesture {
