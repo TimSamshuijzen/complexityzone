@@ -9,7 +9,7 @@ function makeStudio(T, canvas) {
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(24, 1, 8, 9000);
-  scene.background = new T.Color(0xd3d2ce);
+  scene.background = new T.Color();
   // A small procedural reflection studio. Separate bright cards, window bars
   // and a dark horizon keep the turned steel legible at grazing angles.
   const W = 512,
@@ -93,7 +93,8 @@ function makeStudio(T, canvas) {
   map.repeat.set(10, 10);
   map.offset.set(-4.5, -4.5);
   const table = flat(16500, 16500, -0.55, new T.MeshBasicMaterial({ map }));
-  flat(5500, 5500, -0.46, new T.ShadowMaterial({ opacity: 0.28 }));
+  const shadows = makeTableShadows(T, renderer, scene, key, map.minFilter);
+  flat(1024, 768, -0.46, shadows.material).position.z = -128;
   const pageStart = scene.children.length;
   const paper = sheet();
   const paperParts = scene.children.slice(pageStart);
@@ -109,7 +110,7 @@ function makeStudio(T, canvas) {
     page.colorSpace = T.SRGBColorSpace;
     page.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     flat(width, height, 0.015, new T.MeshBasicMaterial({ map: page }));
-    flat(width, height, 0.035, new T.ShadowMaterial({ opacity: 0.28 }));
+    flat(width, height, 0.035, shadows.material);
     const edge = new T.Mesh(
       new T.BoxGeometry(width, 0.36, height),
       new T.MeshBasicMaterial({ color: 0xb6b1a6 })
@@ -253,10 +254,11 @@ function makeStudio(T, canvas) {
     return {
       draw,
       mark,
-      mode(value) {
+      mode(value, visible) {
+        for (const obj of paperParts) obj.visible = visible;
+        path.visible = dot.visible = tip.visible = visible && !value;
         if (photo === value) return;
         photo = value;
-        path.visible = dot.visible = tip.visible = !photo;
         if (previous) draw(...previous);
       },
     };
@@ -288,9 +290,10 @@ function makeStudio(T, canvas) {
     document.body.classList.toggle('detail', name !== 'Overview');
     const setup = name === '2007 setup';
     model.accessory.visible = setup;
-    for (const obj of paperParts) obj.visible = name !== 'Integrator';
-    paper.mode(setup);
+    paper.mode(setup, name !== 'Integrator');
     table.material.color.set(setup ? 0x087fb6 : 0xffffff);
+    // Continue the tabletop's outermost texel beyond the camera's far plane.
+    scene.background.set(0xd3d2cd).multiply(table.material.color);
     transition = instant ? null : { from: [az, el, zoom], pos: target.clone(), time: performance.now() };
     pan.set(0, 0, 0);
     if (instant) {
@@ -412,8 +415,10 @@ function makeStudio(T, canvas) {
       .set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d)
       .add(target);
     camera.lookAt(target);
+    camera.updateMatrixWorld();
     key.target.position.z = model.main.position.z;
     key.position.z = key.target.position.z + 290;
+    shadows.update(model, p, bank, view);
     finish.draw();
     return !!transition;
   }
@@ -438,6 +443,104 @@ function makeStudio(T, canvas) {
   };
 }
 
+// Project the real underside onto the desk along the key light. Distances
+// and blur widths are in the plane of the desk, independent of the viewer.
+function makeTableShadows(T, renderer, scene, key, minFilter) {
+  const camera = new T.OrthographicCamera(-512, 512, 384, -384, 1, 260);
+  camera.position.set(0, -50, 0);
+  camera.up.set(0, 0, 1);
+  camera.lookAt(0, 0, 0);
+  camera.layers.set(1);
+  const worldToMask = new T.Matrix4();
+  const target = new T.WebGLRenderTarget(1536, 1152, { generateMipmaps: true, minFilter });
+  const heightMap = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    uniforms: {
+      slope: { value: new T.Vector2(key.position.x, key.position.z).divideScalar(key.position.y) },
+    },
+    vertexShader: `
+      uniform vec2 slope;
+      varying float height;
+      void main(){
+        vec4 p=modelMatrix*vec4(position,1.);
+        height=p.y;
+        // Blend from overhead contact at the rollers to directional light above.
+        p.xz-=slope*height*smoothstep(0.,24.,height);
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,
+    fragmentShader: `
+      varying float height;
+      void main(){
+        // The lowest surface wins the depth test. Near contacts contribute
+        // to all three scales, high parts only to the broad penumbra.
+        gl_FragColor=vec4(exp(-max(height,0.)/vec2(2.4,17.)),1.,1.);
+      }`,
+  });
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { mask: { value: target.texture }, worldToMask: { value: worldToMask } },
+    vertexShader: `
+      uniform mat4 worldToMask;
+      varying vec2 uvDesk;
+      void main(){
+        vec4 p=modelMatrix*vec4(position,1.);
+        uvDesk=(worldToMask*p).xy*.5+.5;
+        gl_Position=projectionMatrix*viewMatrix*p;
+      }`,
+    fragmentShader: `
+      uniform sampler2D mask;
+      varying vec2 uvDesk;
+      // A separable tent at each scale. Bilinear taps also integrate
+      // neighbouring texels, without a randomly rotated sampling pattern.
+      vec3 soften(float level){
+        vec2 d=1.25*exp2(level)/vec2(textureSize(mask,0));
+        vec3 sum=vec3(0.);
+        for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
+          float w=(x==0 ? .5 : .25)*(y==0 ? .5 : .25);
+          sum+=w*textureLod(mask,uvDesk+vec2(x,y)*d,level).rgb;
+        }
+        return sum;
+      }
+      void main(){
+        vec3 layers=vec3(soften(0.).r,soften(2.55).g,soften(4.).b);
+        float shade=dot(layers,vec3(.73,.88,.46));
+        // Blend in the framebuffer's colour space, including the sRGB fallback.
+        float light=linearToOutputTexel(vec4(vec3(exp(-shade)),1.)).r;
+        gl_FragColor=vec4(0.,0.,0.,1.-light);
+      }`,
+  });
+  const black = new T.Color(0);
+  function caster(o) {
+    if (o.castShadow) o.layers.enable(1);
+  }
+  let lastPose;
+  function update(model, p, bank, view) {
+    // Orbiting and zooming need no new shadow pass.
+    const pose = [p.u, p.y, bank, view === 'Integrator', model.accessory.visible];
+    if (lastPose && pose.every((v, i) => v === lastPose[i])) return;
+    // Keep texels aligned with the frame as it rolls along the paper.
+    camera.position.z = model.main.position.z + 80;
+    camera.updateMatrixWorld();
+    worldToMask.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    model.main.traverseVisible(caster);
+    model.accessory.traverseVisible(caster);
+    const background = scene.background;
+    try {
+      scene.background = black;
+      scene.overrideMaterial = heightMap;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      lastPose = pose;
+    } finally {
+      renderer.setRenderTarget(null);
+      scene.overrideMaterial = null;
+      scene.background = background;
+    }
+  }
+  return { material, update };
+}
+
 // Short-range screen-space occlusion in millimetres. This picks out recesses
 // in the dial brackets, the underside of the top plate and the roller contacts.
 function makeFinish(T, renderer, scene, camera) {
@@ -458,6 +561,7 @@ function makeFinish(T, renderer, scene, camera) {
       picture: { value: target.texture },
       zbuffer: { value: target.depthTexture },
       size: { value: size },
+      clipToWorld: { value: new T.Matrix4() },
       near: { value: camera.near },
       far: { value: camera.far },
     },
@@ -468,44 +572,58 @@ function makeFinish(T, renderer, scene, camera) {
       varying vec2 coord;
       uniform sampler2D picture,zbuffer;
       uniform vec2 size;
+      uniform mat4 clipToWorld;
       uniform float near,far;
-      float depth(vec2 uv) {
-        float s=texture2D(zbuffer,uv).r;
+      const float aoRange=54.;
+      float linearDepth(float s) {
         return near*far/(far-s*(far-near));
+      }
+      float depth(vec2 uv) {
+        return linearDepth(texture2D(zbuffer,clamp(uv,vec2(.0001),vec2(.9999))).r);
       }
       float grain(vec2 co) {
         return fract(52.982 * fract(dot(co,vec2(.06711056,.00583715))));
       }
-      void main(){
-        float z=depth(coord);
-        vec3 base=texture2D(picture,coord).rgb;
+      float occlusion(float z,float phase){
         float px=.4251*z/size.y;
         float occ=0.;
-        vec2 st=coord*size;
-        float phase=grain(st);
         vec2 dir=vec2(cos(phase*6.283),sin(phase*6.283));
         for(int i=0;i<12;i++){
           float r=(float(i)+.5)/12.;
           float mm=max(1.35*px,24.*r*r);
           vec2 off=dir*mm/(px*size);
-          float a=z-depth(clamp(coord+off,vec2(.0001),vec2(.9999)));
-          float b=z-depth(clamp(coord-off,vec2(.0001),vec2(.9999)));
-          
+          float a=z-depth(coord+off);
+          float b=z-depth(coord-off);
+
           // Paired samples cancel on a sloping plane.
           vec2 diff=vec2(a,b);
           vec2 ang=diff*inversesqrt(diff*diff+vec2(mm*mm));
-          float local=1.-smoothstep(8.,54.,max(abs(a),abs(b)));
+          float local=1.-smoothstep(8.,aoRange,max(abs(a),abs(b)));
           occ+=max(0.,(ang.x+ang.y)*.5-.038)*local;
           dir=mat2(-.737,.675,-.675,-.737)*dir;
         }
-        base*=exp(-occ*.245);
+        // At grazing angles the clipped tabletop can look like a crease.
+        // Only apply occlusion where the full depth range fits in the scene.
+        return occ*smoothstep(aoRange,2.*aoRange,far-z);
+      }
+      void main(){
+        float s=texture2D(zbuffer,coord).r;
+        vec4 world=clipToWorld*vec4(coord*2.-1.,s*2.-1.,1.);
+        float height=world.y/world.w;
+        float phase=grain(coord*size);
+        vec3 base=texture2D(picture,coord).rgb;
+        // The paper and table already have view-independent contact shadows.
+        if(height>.3){
+          float occ=occlusion(linearDepth(s),phase)*smoothstep(.3,1.5,height);
+          base*=exp(-occ*.245);
+        }
         float peak=max(base.r,max(base.g,base.b));
         if(peak>.72)base*=(1.-.0784/(peak-.44))/peak;
         vec2 vignette=coord-.5;
         base*=1.-.29*dot(vignette,vignette);
         gl_FragColor=vec4(base,1.);
         #include <colorspace_fragment>
-        gl_FragColor.rgb+=(phase-.5)*.009;
+        gl_FragColor.rgb+=(phase-.5)*.005;
       }`,
   });
   screen.add(new T.Mesh(new T.PlaneGeometry(2, 2), finish));
@@ -513,6 +631,7 @@ function makeFinish(T, renderer, scene, camera) {
     draw() {
       finish.uniforms.near.value = camera.near;
       finish.uniforms.far.value = camera.far;
+      finish.uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       renderer.getDrawingBufferSize(size);
       target.setSize(size.x, size.y);
       renderer.setRenderTarget(target);
