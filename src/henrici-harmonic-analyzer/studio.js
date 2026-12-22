@@ -554,42 +554,53 @@ function makeFinish(T, renderer, scene, camera) {
     type: T.HalfFloatType,
     depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
   });
-  const finish = new T.ShaderMaterial({
+  // Keep the original colour image separate. A full-size RGBA8 buffer holds
+  // linear depth in RGB and ambient visibility in alpha, one per screen pixel.
+  const visibility = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const vertexShader = `
+    varying vec2 coord;
+    void main(){ coord=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+  const common = `
+    #include <packing>
+    varying vec2 coord;
+    uniform vec2 size;
+    uniform float far;
+    float grain(vec2 co) {
+      return fract(52.982 * fract(dot(co,vec2(.06711056,.00583715))));
+    }`;
+  const ambient = new T.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      picture: { value: target.texture },
       zbuffer: { value: target.depthTexture },
       size: { value: size },
       clipToWorld: { value: new T.Matrix4() },
       near: { value: camera.near },
       far: { value: camera.far },
     },
-    vertexShader: `
-      varying vec2 coord;
-      void main(){ coord=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-    fragmentShader: `
-      varying vec2 coord;
-      uniform sampler2D picture,zbuffer;
-      uniform vec2 size;
+    vertexShader,
+    fragmentShader: common + `
+      uniform sampler2D zbuffer;
       uniform mat4 clipToWorld;
-      uniform float near,far;
+      uniform float near;
       const float aoRange=54.;
+      const int pairs=16;
       float linearDepth(float s) {
         return near*far/(far-s*(far-near));
       }
       float depth(vec2 uv) {
         return linearDepth(texture2D(zbuffer,clamp(uv,vec2(.0001),vec2(.9999))).r);
       }
-      float grain(vec2 co) {
-        return fract(52.982 * fract(dot(co,vec2(.06711056,.00583715))));
-      }
       float occlusion(float z,float phase){
         float px=.4251*z/size.y;
         float occ=0.;
-        vec2 dir=vec2(cos(phase*6.283),sin(phase*6.283));
-        for(int i=0;i<12;i++){
-          float r=(float(i)+.5)/12.;
+        // Each pair covers both directions, so a half turn spans all angles.
+        float angle=phase*3.141593;
+        vec2 dir=vec2(cos(angle),sin(angle));
+        // Stagger the radii as well as the angles to avoid rings at high zoom.
+        float shift=fract(dot(gl_FragCoord.xy,vec2(.75487767,.56984029)));
+        for(int i=0;i<pairs;i++){
+          float r=(float(i)+fract(shift+float(i)*.618034))/float(pairs);
           float mm=max(1.35*px,24.*r*r);
           vec2 off=dir*mm/(px*size);
           float a=z-depth(coord+off);
@@ -604,19 +615,71 @@ function makeFinish(T, renderer, scene, camera) {
         }
         // At grazing angles the clipped tabletop can look like a crease.
         // Only apply occlusion where the full depth range fits in the scene.
-        return occ*smoothstep(aoRange,2.*aoRange,far-z);
+        return (occ/float(pairs))*smoothstep(aoRange,2.*aoRange,far-z);
       }
       void main(){
         float s=texture2D(zbuffer,coord).r;
         vec4 world=clipToWorld*vec4(coord*2.-1.,s*2.-1.,1.);
         float height=world.y/world.w;
-        float phase=grain(coord*size);
-        vec3 base=texture2D(picture,coord).rgb;
         // The paper and table already have view-independent contact shadows.
-        if(height>.3){
-          float occ=occlusion(linearDepth(s),phase)*smoothstep(.3,1.5,height);
-          base*=exp(-occ*.245);
+        float z=linearDepth(s);
+        if(height<=.3 || z>=far-aoRange){
+          gl_FragColor=vec4(0.);
+          return;
         }
+        float occ=occlusion(z,grain(gl_FragCoord.xy))*smoothstep(.3,1.5,height);
+        gl_FragColor=vec4(packDepthToRGB(z/far),exp(-occ*2.94));
+      }`,
+  });
+  const finish = new T.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      picture: { value: target.texture },
+      visibility: { value: visibility.texture },
+      size: ambient.uniforms.size,
+      far: ambient.uniforms.far,
+    },
+    vertexShader,
+    fragmentShader: common + `
+      uniform sampler2D picture,visibility;
+      vec2 sampleAO(ivec2 p){
+        vec4 sampleData=texelFetch(visibility,clamp(p,ivec2(0),ivec2(size)-1),0);
+        return vec2(unpackRGBToDepth(sampleData.rgb)*far,sampleData.a);
+      }
+      float slope(float left,float right){
+        return abs(left)<abs(right) ? left : right;
+      }
+      float filteredAO(){
+        ivec2 p=ivec2(gl_FragCoord.xy);
+        vec2 center=sampleAO(p);
+        float z=center.x;
+        if(z==0.) return 1.;
+        // Use the nearest side to follow tilted plates and curved drums.
+        // Reject samples that jump off that surface at an edge or a gap.
+        vec2 grad=vec2(
+          slope(z-sampleAO(p-ivec2(1,0)).x,sampleAO(p+ivec2(1,0)).x-z),
+          slope(z-sampleAO(p-ivec2(0,1)).x,sampleAO(p+ivec2(0,1)).x-z));
+        float px=.4251*z/size.y;
+        grad=clamp(grad,vec2(-8.*px),vec2(8.*px));
+        // Widen the 5x5 filter at close range. At overview scale even a
+        // single pixel may span several of the finer mechanical features.
+        float falloff=mix(.26,.8,smoothstep(.15,.75,px));
+        vec2 sum=vec2(center.y,1.);
+        for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){
+          if(x==0 && y==0) continue;
+          ivec2 offset=ivec2(x,y);
+          vec2 n=sampleAO(p+offset);
+          float gap=abs(n.x-z-dot(grad,vec2(offset)))/px;
+          float weight=exp2(-falloff*float(x*x+y*y))*(1.-smoothstep(.5,2.5,gap));
+          sum+=weight*vec2(n.y,1.);
+        }
+        return sum.x/sum.y;
+      }
+      void main(){
+        // Apply only a scalar light factor to the untouched metal and markings.
+        vec3 base=texture2D(picture,coord).rgb*filteredAO();
+        float phase=grain(gl_FragCoord.xy);
         float peak=max(base.r,max(base.g,base.b));
         if(peak>.72)base*=(1.-.0784/(peak-.44))/peak;
         vec2 vignette=coord-.5;
@@ -626,16 +689,22 @@ function makeFinish(T, renderer, scene, camera) {
         gl_FragColor.rgb+=(phase-.5)*.005;
       }`,
   });
-  screen.add(new T.Mesh(new T.PlaneGeometry(2, 2), finish));
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), ambient);
+  screen.add(quad);
   return {
     draw() {
-      finish.uniforms.near.value = camera.near;
-      finish.uniforms.far.value = camera.far;
-      finish.uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
+      ambient.uniforms.near.value = camera.near;
+      ambient.uniforms.far.value = camera.far;
+      ambient.uniforms.clipToWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       renderer.getDrawingBufferSize(size);
       target.setSize(size.x, size.y);
+      visibility.setSize(size.x, size.y);
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
+      quad.material = ambient;
+      renderer.setRenderTarget(visibility);
+      renderer.render(screen, lens);
+      quad.material = finish;
       renderer.setRenderTarget(null);
       renderer.render(screen, lens);
     },
