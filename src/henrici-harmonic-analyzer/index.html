@@ -553,9 +553,9 @@ li::marker {
 }
 .formula {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px 6px;
-  font: italic clamp(16px, 5vw, 18px)/1.55 var(--serif);
+  gap: 16px;
+  padding: 18px 8px;
+  font-size: clamp(16px, 5vw, 21px);
 }
 .square-wave svg {
   display: block;
@@ -1043,7 +1043,34 @@ kbd {
     <div class="pages">
       <h3>Henrici’s insight</h3>
       <p>How much of a given sine wave is hidden in a drawn curve? Henrici’s first analyzer had to reproduce that wave’s oscillation mechanically. Friction limited its accuracy.</p>
-      <p>The usual Fourier calculation multiplies the curve’s height at each point by a sine or cosine. Using <em>integration by parts</em>, Henrici shifted the calculation to the <strong>rises and falls</strong> of the curve. Now the angle of a wheel could do the multiplication.</p>
+      <p>Henrici’s particularly clever insight was to use integration by parts to express the Fourier coefficients as</p>
+      <div class="formula">
+        <math display="block">
+          <semantics>
+            <mrow>
+              <msub><mi>a</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo>
+              <mfrac><mn>1</mn><mrow><mi>n</mi><mi>π</mi></mrow></mfrac>
+              <msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup>
+              <mi>sin</mi><mo>&ApplyFunction;</mo><mrow><mo>(</mo><mi>n</mi><mi>x</mi><mo>)</mo></mrow>
+              <mspace width="0.1667em"/><mi>d</mi><mi>y</mi>
+            </mrow>
+            <annotation encoding="application/x-tex">a_n=-\frac{1}{n\pi}\int_0^{2\pi}\sin(nx)\,dy</annotation>
+          </semantics>
+        </math>
+        <math display="block">
+          <semantics>
+            <mrow>
+              <msub><mi>b</mi><mi>n</mi></msub><mo>=</mo>
+              <mfrac><mn>1</mn><mrow><mi>n</mi><mi>π</mi></mrow></mfrac>
+              <msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup>
+              <mi>cos</mi><mo>&ApplyFunction;</mo><mrow><mo>(</mo><mi>n</mi><mi>x</mi><mo>)</mo></mrow>
+              <mspace width="0.1667em"/><mi>d</mi><mi>y</mi>
+            </mrow>
+            <annotation encoding="application/x-tex">b_n=\frac{1}{n\pi}\int_0^{2\pi}\cos(nx)\,dy</annotation>
+          </semantics>
+        </math>
+      </div>
+      <p>Here <em>x</em> runs from 0 to 2π across one period, <em>y</em> is the curve’s height and <em>n</em> is the harmonic order. The key is <em>dy</em>, the change in height. The machine adds up the <strong>rises and falls</strong> of the curve, weighting each by the sine or cosine of the frame’s angle.</p>
       <p>As the tracer moves across the paper, it pulls a wire that turns the measuring frames. The frame for the first harmonic turns once per period, the second twice, and so on.</p>
       <p>Each rise or fall turns the shaft and rolls the balls. A wheel touching a ball registers only the part of the roll along its own direction. Two wheels at right angles pick out the sine and cosine components at the same time.</p>
       <div class="row views"><button data-view="Tracer">See tracer</button><button data-view="Integrator">See integrator</button><button data-view="Pulleys">See pulleys</button></div>
@@ -1069,12 +1096,8 @@ kbd {
       <p>Between the drop at 180° and the rise at 360°, the first frame makes half a turn. The stroke reverses and the wheel faces the other way, so the two contributions <strong>add</strong>. The second frame makes a full turn. Its wheel faces the same way for both strokes, so they <strong>cancel</strong>.</p>
       <details>
         <summary>How the wheels give the Fourier coefficients</summary>
-        <p>Let <em>y</em> be the height of the curve and let θ run from 0 to 2π across one period. For harmonic <em>n</em>, the frame turns through <em>n</em>θ. The curve ends at its starting height, so the boundary terms in integration by parts cancel.</p>
-        <div class="formula">
-          <span>aₙ</span><span>= ∫ y cos(nθ) dθ / π<br>= −∫ sin(nθ) dy / (nπ)</span>
-          <span>bₙ</span><span>= ∫ y sin(nθ) dθ / π<br>= &nbsp; ∫ cos(nθ) dy / (nπ)</span>
-        </div>
-        <p>The second line of each pair tells the wheel what to accumulate. Even on a vertical stroke, where θ stays fixed, the change in height <em>dy</em> still counts. The Readings panel shows aₙ under <strong>Cosine</strong> and bₙ under <strong>Sine</strong>.</p>
+        <p>The usual Fourier formulas weight the height <em>y</em> by cos(<em>nx</em>) for aₙ and sin(<em>nx</em>) for bₙ. Integration by parts integrates those weights and differentiates the height. The boundary terms cancel because the curve ends at its starting height.</p>
+        <p>For harmonic <em>n</em>, the frame turns through the angle <em>nx</em>. Even on a vertical stroke, where <em>x</em> stays fixed, the wheels register the change in height <em>dy</em>. The Readings panel shows aₙ under <strong>Cosine</strong> and bₙ under <strong>Sine</strong>.</p>
       </details>
 
       <h3>Measuring a curve</h3>
