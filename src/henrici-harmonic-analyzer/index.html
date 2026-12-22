@@ -5536,7 +5536,8 @@ const Analyzer = (() => {
    Right-handed working coordinates: X across the rails, Y up, Z toward
    the operator. The shaft axis is the local origin in plan view.
    The 2022 sketch supplies the rolling diameters. Frame and carriage
-   dimensions are estimates from DSC01351, DSC01370, DSC01292 and DSCN0765. */
+   proportions are fitted to DSC01351, DSC01367, DSC01370 and 20261222_183657.
+   Small details are estimates from the assembly and tracer close-ups. */
 function makeInstrument(T, scene, renderer) {
   const { TAU, span, settings } = Analyzer,
     pi = Math.PI;
@@ -5545,8 +5546,16 @@ function makeInstrument(T, scene, renderer) {
     driverR = 11,
     registerR = 11.1125;
   const ballY = trackR + driverR + ballR,
-    offset = 139,
-    pitch = 158;
+    offset = 132,
+    pitch = 160,
+    trackX = 244,
+    endX = 254,
+    guideX = 262.5,
+    guideZ = 85,
+    railZ = 93,
+    lowRail = 44,
+    highRail = 89.8,
+    supportZ = 110;
   const V = (...v) => new T.Vector3(...v);
   const metal = (color, roughness, metalness = 1, opt = {}) =>
     new T.MeshStandardMaterial({ color, roughness, metalness, ...opt });
@@ -5677,6 +5686,89 @@ function makeInstrument(T, scene, renderer) {
       N
     );
   }
+  // A cross-drilled shaft in local Y. The circular lip is on the cylinder,
+  // so its depth varies with the angle around the hole. Opposed openings
+  // meet on the axis, or the two perpendicular bores meet at a saddle.
+  function drilled(p, m, x, y, z, r, h, hole, shift, dir = 'y', cross = false) {
+    const body = cached(['bore', r, h, hole, shift, cross].join(), () => {
+      const pos = [],
+        normal = [],
+        idx = [];
+      function vertex(x, y, z, nx, ny, nz) {
+        normal.push(nx, ny, nz);
+        return pos.push(x, y, z) / 3 - 1;
+      }
+      function strip(n, sample, reverse = false) {
+        let last;
+        for (let i = 0; i <= n; i++) {
+          const pair = sample(i / n);
+          if (last) {
+            const [a, b] = last,
+              [c, d] = pair;
+            if (reverse) idx.push(a, b, c, b, d, c);
+            else idx.push(a, c, b, b, c, d);
+          }
+          last = pair;
+        }
+      }
+      const half = h / 2,
+        count = cross ? 4 : 2,
+        cut = Math.asin(hole / r);
+      const mid = [vertex(0, -half, 0, 0, -1, 0), vertex(0, half, 0, 0, 1, 0)];
+      for (let j = 0; j < count; j++) {
+        const a = (j * TAU) / count,
+          c = Math.cos(a),
+          s = Math.sin(a);
+        const point = (u, y, v, du, dy, dv) =>
+          vertex(c * u + s * v, y, c * v - s * u, c * du + s * dv, dy, c * dv - s * du);
+        const wall = (t, y) => point(r * Math.sin(t), y, r * Math.cos(t), Math.sin(t), 0, Math.cos(t));
+        const angles = [];
+        for (let i = 0; i < 16; i++) angles.push(-Math.asin((hole * Math.cos((i * pi) / 16)) / r));
+        for (let i = 0; i <= 16; i++) angles.push(cut + (i / 16) * (TAU / count - 2 * cut));
+        for (const sign of [-1, 1]) {
+          let last;
+          for (const angle of angles) {
+            const rim = point(r * Math.sin(angle), sign * half, r * Math.cos(angle), 0, sign, 0);
+            if (last !== undefined)
+              idx.push(mid[sign > 0 ? 1 : 0], sign > 0 ? last : rim, sign > 0 ? rim : last);
+            last = rim;
+          }
+        }
+        strip(16, (t) => {
+          const theta = cut + t * (TAU / count - 2 * cut);
+          return [wall(theta, -half), wall(theta, half)];
+        });
+        for (const sign of [-1, 1]) {
+          strip(16, (t) => {
+            const angle = pi * t,
+              theta = -Math.asin((hole * Math.cos(angle)) / r);
+            const lip = wall(theta, shift + sign * hole * Math.sin(angle));
+            const rim = wall(theta, sign * half);
+            return sign > 0 ? [lip, rim] : [rim, lip];
+          });
+        }
+        strip(
+          32,
+          (t) => {
+            const u = Math.cos(TAU * t),
+              v = Math.sin(TAU * t),
+              xx = u * hole;
+            const side = (depth) => point(xx, shift + v * hole, depth, -u, -v, 0);
+            return [side(cross ? Math.abs(xx) : 0), side(Math.sqrt(r * r - xx * xx))];
+          },
+          true
+        );
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+      // Match the attribute layout of the turned stock for batching.
+      geo.setAttribute('uv', new T.Float32BufferAttribute((pos.length / 3) * 2, 2));
+      geo.setIndex(idx);
+      return geo;
+    });
+    return axis(mesh(p, body, m, x, y, z), dir);
+  }
   function ring(p, m, x, y, z, r, inner, h, dir = 'y') {
     const a = h / 2,
       b = Math.min(0.26, h / 4, (r - inner) / 4);
@@ -5715,13 +5807,24 @@ function makeInstrument(T, scene, renderer) {
   function tube(p, m, points, r, n) {
     return mesh(p, new T.TubeGeometry(new T.CatmullRomCurve3(points), n, r, 10, false), m);
   }
-  function plate(p, m, x, y, z, shape, depth, r = 0.2) {
+  function polygon(points) {
+    const shape = new T.Shape();
+    shape.moveTo(...points[0]);
+    for (const point of points.slice(1)) shape.lineTo(...point);
+    return shape;
+  }
+  function bore(shape, x, y, r) {
+    const hole = new T.Path();
+    hole.absarc(x, y, r, 0, TAU);
+    shape.holes.push(hole);
+  }
+  function plate(p, m, x, y, z, shape, depth, r = 0.2, curveSegments = 18) {
     const g = new T.ExtrudeGeometry(shape, {
       depth: depth - 2 * r,
       bevelSegments: 2,
       bevelThickness: r,
       bevelSize: r,
-      curveSegments: 18,
+      curveSegments,
     });
     g.translate(0, 0, r - depth / 2);
     return mesh(p, g, m, x, y, z);
@@ -5742,17 +5845,19 @@ function makeInstrument(T, scene, renderer) {
     const o = axis(group(p, x, y, z), dir);
     tube(o, steel, points, (h / n) * 0.32, n * 12);
   }
-  function knurl(p, m, x, y, z, r, h, dir = 'y', count = 48) {
+  function knurl(p, m, x, y, z, r, h, dir = 'y', count = 48, boreRadius = 0) {
     const g = axis(group(p, x, y, z), dir);
-    cyl(g, m, 0, 0, 0, r, h, 'y', 0.3);
+    if (boreRadius) ring(g, m, 0, 0, 0, r, boreRadius, h);
+    else cyl(g, m, 0, 0, 0, r, h, 'y', 0.3);
     const s = new T.Shape();
     for (let i = 0; i < count * 2; i++) {
       const a = (i * pi) / count,
         d = i % 2 ? r - 0.14 : r + 0.17;
       s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d);
     }
+    if (boreRadius) bore(s, 0, 0, boreRadius);
     const geo = cached(
-      ['kn', r, h, count].join(),
+      ['kn', r, h, count, boreRadius].join(),
       () => new T.ExtrudeGeometry(s, { depth: h - 0.75, bevelEnabled: false })
     );
     mesh(g, geo, m, 0, (h - 0.75) / 2, 0).rotation.x = pi / 2;
@@ -5823,130 +5928,213 @@ function makeInstrument(T, scene, renderer) {
     frame = group(main),
     carriage = group(main, 0, 0, 0);
   const shaft = motion(group(frame, 0, trackR, 0));
-  cyl(shaft, chrome, 0, 0, 0, 6.1, 540, 'x');
-  // The end wheels drive a common axle. The three narrow tires bear on the balls.
+  // Three supports roll on the paper. Only the two end tires drive the shaft.
+  cyl(shaft, chrome, 0, 0, 0, 5.3, 505, 'x');
   for (const x of [-pitch, 0, pitch]) {
-    cyl(shaft, chrome, x, 0, 0, driverR, 6.5, 'x');
-    for (const s of [-1, 1]) cyl(shaft, dark, x + s * 3.4, 0, 0, 7.3, 1.3, 'x');
+    cyl(shaft, chrome, x, 0, 0, driverR, 6.5, 'x', 0.3);
+    for (const s of [-1, 1]) cyl(shaft, steel, x + s * 3.9, 0, 0, 6.45, 1.4, 'x');
   }
   for (const s of [-1, 1]) {
-    cyl(shaft, steel, s * 258, 0, 0, trackR, 11.4, 'x', 0.65);
-    cyl(shaft, dark, s * 252.4, 0, 0, 10, 0.6, 'x');
-    cyl(shaft, chrome, s * 251, 0, 0, 8, 2, 'x');
-    screw(shaft, s * 250, 6, 0, 1.1, 'y', dark);
+    cyl(shaft, steel, s * trackX, 0, 0, trackR, 11.4, 'x', 0.42);
+    cyl(shaft, dark, s * (trackX - 5.8), 0, 0, 10.3, 0.65, 'x');
+    cyl(shaft, chrome, s * (trackX - 7), 0, 0, 7.3, 2, 'x');
+    screw(shaft, s * (trackX - 7), 7.1, 0, 0.9, 'y', dark);
   }
   batch(shaft);
-  box(frame, black, 0, 15, 82, 536, 21, 6, 0.55);
-  box(frame, black, 0, 9, -66, 536, 9, 5);
+  box(frame, black, 0, 13, 94, 500, 21, 7, 0.35);
+  box(frame, black, 0, 8.5, -57, 500, 8, 5);
   for (const s of [-1, 1]) {
-    const x = 268 * s;
-    // Open side cheeks and polished bent lifting handles
-    const outline = new T.Shape();
-    outline.moveTo(-85, 4.5);
-    outline.lineTo(69, 4.5);
-    outline.lineTo(69, 24);
-    outline.lineTo(14, 24);
-    outline.quadraticCurveTo(10, 24, 10, 30);
-    outline.lineTo(10, 71);
-    outline.quadraticCurveTo(10, 77, 16, 77);
-    outline.lineTo(69, 77);
-    outline.lineTo(69, 95);
-    outline.lineTo(-96, 95);
-    outline.lineTo(-96, 72);
-    outline.lineTo(-85, 72);
-    outline.closePath();
-    const cut = new T.Path();
-    cut.moveTo(-79, 25);
-    cut.lineTo(-79, 68);
-    cut.quadraticCurveTo(-79, 77, -71, 77);
-    cut.lineTo(-19, 77);
-    cut.quadraticCurveTo(-11, 77, -11, 69);
-    cut.lineTo(-11, 29);
-    cut.quadraticCurveTo(-11, 21, -19, 21);
-    cut.lineTo(-74, 21);
-    cut.quadraticCurveTo(-79, 21, -79, 25);
-    outline.holes.push(cut);
-    plate(frame, black, x, 0, 0, outline, 6).rotation.y = pi / 2;
-    cyl(frame, dark, s * 271, 12.38, 0, 8, 2, 'x');
-    for (const z of [-58, 60]) {
-      cyl(frame, steel, x, 96, z, 4, 3);
-      screw(frame, x + s * 3, 84, z, 3, 'x', dark).rotation.z = (-s * pi) / 2;
+    const x = endX * s;
+    // The local horizontal coordinate of this casting is -Z.
+    const cheek = polygon([
+      [-97, 2.5],
+      [66, 2.5],
+      [66, 22],
+      [13, 22],
+    ]);
+    cheek.quadraticCurveTo(9, 22, 9, 29);
+    cheek.lineTo(9, 72);
+    cheek.quadraticCurveTo(9, 79, 16, 79);
+    cheek.lineTo(66, 79);
+    cheek.lineTo(66, 98);
+    cheek.lineTo(-101, 98);
+    cheek.lineTo(-101, 78);
+    cheek.lineTo(-97, 78);
+    cheek.closePath();
+    const window = new T.Path();
+    window.moveTo(-88, 28);
+    window.lineTo(-88, 68);
+    window.quadraticCurveTo(-88, 78, -78, 78);
+    window.lineTo(-18, 78);
+    window.quadraticCurveTo(-9, 78, -9, 68);
+    window.lineTo(-9, 30);
+    window.quadraticCurveTo(-9, 22, -18, 22);
+    window.lineTo(-80, 22);
+    window.quadraticCurveTo(-88, 22, -88, 28);
+    cheek.holes.push(window);
+    bore(cheek, 0, trackR, 6.6);
+    plate(frame, black, x, 0, 0, cheek, 8).rotation.y = pi / 2;
+    cyl(frame, dark, x, trackR, 0, 6.55, 8.75, 'x');
+    ring(frame, steel, s * 258.5, trackR, 0, 5.7, 4.7, 0.36, 'x');
+    screw(frame, s * 258.7, trackR, 0, 4.6, 'x', black).rotation.z = (-s * pi) / 2;
+    for (const z of [-54, 56]) {
+      cyl(frame, steel, x, 98.2, z, 4.3, 1.3);
+      cyl(frame, chrome, x, 99, z, 3.55, 1);
+      ring(frame, steel, s * 249.9, 87, z, 3.8, 2.6, 0.65, 'x');
+      screw(frame, s * 249.4, 87, z, 2.55, 'x', dark).rotation.z = (s * pi) / 2;
     }
-    const path = [
-      [-58, 97],
-      [-58, 112],
-      [-56, 117],
-      [-49, 124],
-      [-42, 130],
-      [-38, 131],
-      [40, 131],
-      [44, 130],
-      [51, 124],
-      [58, 117],
-      [60, 112],
-      [60, 97],
+    // The ends of each bail bend outwards before turning along the grip.
+    const elbow = [
+      [0, 98, 56],
+      [0, 113, 56],
+      [0.8, 117, 56],
+      [3.3, 120.4, 56],
+      [16.5, 131, 56],
+      [19, 133.1, 55],
+      [20.7, 136.5, 52],
+      [21, 139, 48],
+      [21, 139, 44],
     ];
-    tube(
-      frame,
-      chrome,
-      path.map(([z, y]) => V(x + s * Math.min(15, Math.max(0, y - 113) * 0.85), y, z)),
-      3.1,
-      65
-    );
-    cyl(frame, steel, s * 283, 131, 1, 5.75, 76, 'z', 1);
-    for (const z of [-38, 40]) mesh(frame, new T.SphereGeometry(5.45, 24, 16), steel, s * 283, 131, z);
-    for (const z of [-37, 39]) cyl(frame, chrome, s * 283, 131, z, 5.9, 1.6, 'z');
-    // End clamps, wire guides and their fine adjustments
-    box(frame, edge, x, 70, 97, 8, 57, 6);
-    cyl(frame, steel, x, 102, 90, 3.8, 18);
-    box(frame, edge, x, 92, 91, 8, 7, 10);
-    for (let j = 0; j < 4; j++) screw(frame, x, 88 + j * 4.4, 100.3, 1.24, 'z');
-    for (const y of [45, 73]) screw(frame, x, y, 100.3, 3, 'z', steel);
-    cyl(frame, steel, x, 56, 107, 3.1, 17, 'z');
-    knurl(frame, steel, x, 56, 116, 5.2, 5, 'z');
-    // Internal shaft supports with the two elongated lightening slots.
-    const rib = new T.Shape();
-    rib.moveTo(-12, 1);
-    rib.lineTo(12, 1);
-    rib.lineTo(12, 92);
-    rib.lineTo(-12, 92);
-    rib.closePath();
+    for (const d of [-1, 1]) {
+      tube(
+        frame,
+        chrome,
+        elbow.map(([dx, y, z]) => V(x + s * dx, y, 1 + d * (z - 1))),
+        3.05,
+        40
+      );
+      cyl(frame, steel, 275 * s, 139, 1 + d * 44.6, 4.12, 1.25, 'z', 0.3);
+    }
+    cyl(frame, steel, 275 * s, 139, 1, 4.8, 88, 'z', 0.48);
+
+    // Flat steel rail clamps, cross pins, and the turned adjustment screws.
+    const clampX = 255 * s;
+    box(frame, steel, clampX, 72, 102, 8.2, 59.5, 3.8, 0.25);
+    box(frame, black, s * 259.8, 87, 94.5, 3.6, 20.5, 16, 0.33);
+    for (const y of [lowRail, highRail]) {
+      cyl(frame, dark, clampX, y, railZ, 4.95, 9, 'x');
+      ring(frame, edge, s * 259.6, y, railZ, 3.7, 2.4, 1, 'x');
+    }
+    for (let j = 0; j < 4; j++) cyl(frame, steel, clampX, 86 + j * 4.25, 106, 0.89, 6, 'z', 0.15, 20);
+    for (const y of [47, 74]) {
+      cyl(frame, dark, clampX, y, 98.4, 2.1, 5.2, 'z');
+      cyl(frame, ink, clampX, y, 104, 3.22, 0.24, 'z');
+      screw(frame, clampX, y, 104.14, 2.88, 'z');
+    }
+    cyl(frame, dark, clampX, 57.5, 98.4, 2.6, 5.2, 'z');
+    drilled(frame, steel, clampX, 57.5, 110, 3.05, 13, 0.93, 2, 'z', true);
+    knurl(frame, steel, clampX, 57.5, 117.5, 5.8, 3.3, 'z');
+    box(frame, edge, s * 260, 99, guideZ, 16, 4, 11);
+    cyl(frame, steel, s * guideX, 104.9, guideZ, 3.15, 10.6);
+    cyl(frame, edge, s * guideX, 108.7, guideZ, 4.6, 1.9);
+
+    // Slotted intermediate hangers support the axle on both sides of the centre ball.
+    const rib = polygon([
+      [-24, 2],
+      [24, 2],
+      [24, 93],
+      [-24, 93],
+    ]);
     const slot = new T.Path();
-    slot.absarc(0, 77, 5.3, 0, pi, false);
-    slot.absarc(0, 33, 5.3, pi, TAU, false);
+    slot.absarc(0, 81, 6.7, 0, pi, false);
+    slot.absarc(0, 32, 6.7, pi, TAU, false);
     rib.holes.push(slot);
-    plate(frame, black, s * 79, 0, 0, rib, 5).rotation.y = pi / 2;
-    cyl(frame, dark, s * 79, trackR, 0, 7.2, 6, 'x');
+    bore(rib, 0, trackR, 7.35);
+    const mid = (s * pitch) / 2;
+    plate(frame, black, mid, 0, 0, rib, 5.6).rotation.y = pi / 2;
+    box(frame, black, mid, 90.5, 0, 9, 5, 47);
+    ring(frame, dark, mid, trackR, 0, 7.28, 5.4, 6.6, 'x');
+    for (const side of [-1, 1]) ring(frame, steel, mid + 3.4 * side, trackR, 0, 6.5, 5.35, 0.6, 'x');
   }
-  for (const y of [48, 93]) cyl(frame, chrome, 0, y, 96, 3, 534, 'x');
-  // The broad front support rolls freely, without driving a spindle.
-  for (const s of [-1, 1]) box(frame, black, s * 21.5, 13, 91, 6, 21, 22, 1);
-  const support = motion(group(frame, 0, 12.35, 97));
-  cyl(support, chrome, 0, 0, 0, 12.35, 33, 'x', 0.9);
+  cyl(frame, chrome, 0, lowRail, railZ, 3.75, 508, 'x');
+  cyl(frame, chrome, 0, highRail, railZ, 3.05, 508, 'x');
+
+  // Long screw through the left end of the bridge, visible in DSC01328 and 183732.
+  box(frame, black, -240, 24, 20, 11, 30, 11);
+  box(frame, black, -245, 13, 20, 10, 8, 11);
+  cyl(frame, steel, -240, 71, 20, 2.45, 78);
+  for (let i = 0; i < 6; i++) ring(frame, dark, -240, 39.4 + i * 0.7, 20, 2.68, 2.34, 0.32);
+  cyl(frame, steel, -240, 107, 20, 3, 14);
+  knurl(frame, steel, -240, 115.5, 20, 5.9, 5.8);
+
+  // The broad front support has its own axle and a pair of chamfered ears.
+  const ear = polygon([
+    [-121, 6],
+    [-118, 2],
+    [-97, 2],
+    [-97, 23.5],
+    [-117, 23.5],
+    [-121, 19],
+  ]);
+  for (const s of [-1, 1]) {
+    plate(frame, black, s * 21.5, 0, 0, ear, 6).rotation.y = pi / 2;
+    screw(frame, s * 24.6, trackR, supportZ, 3.15, 'x', dark).rotation.z = (-s * pi) / 2;
+  }
+  const support = motion(group(frame, 0, trackR, supportZ));
+  cyl(support, chrome, 0, 0, 0, trackR, 33, 'x', 0.8);
   for (const s of [-1, 1]) cyl(support, steel, s * 17.5, 0, 0, 10.6, 2, 'x');
   batch(support);
-  box(frame, black, 0, 92.4, 0, 535, 5.2, 48, 0.5);
+
+  // A single scalloped bridge with three bored spindle seats (DSCN0764).
+  const bridge = polygon([
+    [-258, -31],
+    [-250, -31],
+    [-242, -24],
+  ]);
   for (const x of [-pitch, 0, pitch]) {
-    cyl(frame, black, x, 92.4, 0, 29, 5.22);
-    cyl(frame, satin, x, 96, 0, 20, 3);
-    cyl(frame, edge, x, 97.8, 0, 19, 1);
-    cyl(frame, black, x, 101, 0, 18, 6);
-    cyl(frame, satin, x, 88, 0, 21, 4);
+    bridge.lineTo(x - 23, -24);
+    bridge.quadraticCurveTo(x - 19, -24, x - 16, -27);
+    bridge.lineTo(x - 13, -31);
+    bridge.lineTo(x + 13, -31);
+    bridge.lineTo(x + 16, -27);
+    bridge.quadraticCurveTo(x + 19, -24, x + 23, -24);
+    bore(bridge, x, 0, 19.65);
+  }
+  for (const [x, z] of [
+    [242, -24],
+    [250, -31],
+    [258, -31],
+    [258, 31],
+    [250, 31],
+    [242, 24],
+  ])
+    bridge.lineTo(x, z);
+  for (const x of [pitch, 0, -pitch]) {
+    bridge.lineTo(x + 21, 24);
+    bridge.bezierCurveTo(x + 17, 24, x + 13, 31, x, 31);
+    bridge.bezierCurveTo(x - 13, 31, x - 17, 24, x - 21, 24);
+  }
+  bridge.lineTo(-242, 24);
+  bridge.lineTo(-250, 31);
+  bridge.lineTo(-258, 31);
+  bridge.closePath();
+  plate(frame, black, 0, 95.4, 0, bridge, 5.6).rotation.x = pi / 2;
+  for (const x of [-pitch, 0, pitch]) {
+    cyl(frame, black, x, 96.2, 0, 19.6, 10.2);
+    cyl(frame, satin, x, 105, 0, 19.25, 8);
+    ring(frame, edge, x, 108.9, 0, 19.65, 17.4, 1.1);
+    ring(frame, black, x, 110.35, 0, 17.4, 16.55, 1.8);
+    cyl(frame, satin, x, 90.6, 0, 21, 4);
     for (let i = 0; i < 6; i++)
-      screw(frame, x + 23 * Math.sin((i * pi) / 3), 95, 23 * Math.cos((i * pi) / 3), 1.6, 'y', dark);
-    for (const s of [-1, 1]) {
-      box(frame, black, x + s * 4, 89, -28, 5, 11, 8);
-      cyl(frame, steel, x + s * 8, 87, -30, 1.8, 7, 'x');
+      screw(frame, x + 23 * Math.cos((i * pi) / 3), 98.1, 23 * Math.sin((i * pi) / 3), 2.65, 'y', satin);
+    // Opposed, cross-drilled stop screws under the rear edge.
+    for (const side of [-1, 1]) {
+      box(frame, black, x + side * 5.7, 88, -26, 5, 16, 6);
+      screw(frame, x + side * 6.8, 98.2, -26.8, 1.05, 'y', dark);
+      cyl(frame, steel, x + side * 8.9, 87.6, -26, 1.9, 13, 'x');
+      cyl(frame, steel, x + side * 13.9, 87.6, -26, 2.65, 5.3, 'x');
+      cyl(frame, ink, x + side * 14, 87.6, -28.58, 0.86, 0.17, 'z');
+      cyl(frame, ink, x + side * 14, 90.2, -26, 0.86, 0.17);
+      cyl(frame, dark, x + side * 2.7, 87.6, -26, 2.3, 1.1, 'x');
     }
   }
-  for (const s of [-1, 1]) for (const x of [-264, -80, 80, 264]) screw(frame, x, 95, 18 * s, 2.4, 'y', dark);
   for (const s of [-1, 1]) {
-    cyl(frame, black, s * 264, 92.4, 0, 6, 5.23);
-    for (const z of [-25, 25]) box(frame, black, s * 263, 92, z, 11, 5, 6);
+    for (const z of [-19, 0, 19]) screw(frame, (s * pitch) / 2, 98.15, z, 2.33, 'y', satin);
+    for (const z of [-26, -9, 9, 26]) screw(frame, s * endX, 98.15, z, 2.76, 'y', satin);
   }
-  print(frame, -232, 92.35, 24.08, 24, 3.65, 'T. van Vark');
-  print(frame, -206, 92.35, 24.08, 10, 2.8, 'fecit');
-  print(frame, 225, 92.35, 24.08, 37, 3.65, 'Ede     NL     2006');
+  print(frame, -220, 95.4, 24.26, 20, 3.35, 'T. van Vark');
+  print(frame, -198, 95.4, 24.26, 8.2, 2.9, 'fecit');
+  print(frame, 215, 95.4, 24.26, 39, 3.8, 'Ede     NL     2006');
   const chart = texture(860, 640, (c, w, h) => {
     c.textAlign = 'center';
     c.fillStyle = '#faf1db';
@@ -5965,143 +6153,222 @@ function makeInstrument(T, scene, renderer) {
         c.fillText(n, ((j + 0.5) * w) / 6, 202 + 124 * i);
       }
   });
-  box(frame, edge, 225, 95.55, 0, 57, 1.1, 43, 0.3);
-  decal(frame, 225, 96.2, 0, 54, 41, chart, true);
-  for (const x of [198.5, 251.5]) for (const z of [-19, 19]) screw(frame, x, 96.14, z, 0.98);
+  box(frame, black, 212, 98.78, 0, 53, 1.14, 43, 0.27);
+  decal(frame, 212, 99.39, 0, 51, 41.5, chart, true);
+  for (const x of [187.2, 236.8]) for (const z of [-19.7, 19.7]) screw(frame, x, 99.46, z, 0.96);
   batch(frame);
 
-  // Both decades are engraved around their circumference, including the
-  // minor divisions. The upright drum advances via a 100:1 worm drive.
-  const graduations = texture(4096, 320, (c, w, h) => {
-    c.fillStyle = '#deddd6';
+  // A black index on a fixed white skirt and a second, moving white scale.
+  const graduations = texture(4096, 280, (c, w, h) => {
+    c.fillStyle = '#eeeae0';
     c.fillRect(0, 0, w, h);
-    c.fillStyle = '#1d2022';
+    c.fillStyle = '#171715';
     c.textAlign = 'center';
-    c.font = 'bold 81px Arial';
+    c.font = '500 79px Arial';
     for (let i = 0; i < 100; i++) {
       const x = ((i + 0.5) * w) / 100,
-        d = i % 10 === 0 ? 98 : i % 5 === 0 ? 75 : 51;
-      c.fillRect(x - 3, 237 - d, 7, d);
-      if (i % 10 === 0) c.fillText(i, x, 119);
+        d = i % 10 === 0 ? 122 : i % 5 === 0 ? 88 : 58;
+      c.fillRect(x - 2.6, h - d, 5.2, d);
+      if (i % 10 === 0) c.fillText(i, x, 134);
     }
   });
-  const enamel = metal(0xffffff, 0.37, 0.025, { map: graduations });
+  const enamel = metal(0xffffff, 0.34, 0.015, { map: graduations });
   function dial(p, x, y, z, dir) {
-    const base = axis(group(p, x, y, z), dir);
+    const base = motion(axis(group(p, x, y, z), dir));
     const drum = motion(group(base));
-    cyl(drum, ivory, 0, 0, 0, 13.4, 16, 'y', 0.95, 62);
-    const surface = new T.CylinderGeometry(13.51, 13.51, 13.7, 100, 1, true, -TAU * 0.005);
-    mesh(drum, surface, enamel);
-    cyl(drum, steel, 0, 8, 0, 5, 0.65);
-    face(drum, 0, 8.345, 0, 4.7, 'y');
-    cyl(drum, chrome, 0, 8.5, 0, 1.8, 0.85);
-    for (const s of [-1, 1]) cyl(drum, dark, 3.8 * s, 8.32, 0, 0.54, 0.12);
-    cyl(base, satin, 0, -8.6, 0, 13.2, 1.3);
-    box(base, dark, 0, -6, 13.72, 0.8, 6, 0.45);
-    box(base, ink, 0, -5, 13.99, 0.48, 6, 0.12, 0);
-    // Keep an X or Z mount when flattening the cage.
-    base.userData.dynamic = true;
+    cyl(drum, ivory, 0, 2.1, 0, 13.85, 12.25, 'y', 0.75, 64);
+    const surface = new T.CylinderGeometry(13.875, 13.875, 11.3, 128, 1, true, -TAU * 0.005);
+    mesh(drum, surface, enamel, 0, 1.88, 0);
+    cyl(drum, steel, 0, 8.24, 0, 6.12, 0.5);
+    face(drum, 0, 8.51, 0, 5.92, 'y');
+    cyl(drum, chrome, 0, 8.69, 0, 1.9, 0.76);
+    for (const s of [-1, 1]) {
+      ring(drum, steel, 3.88 * s, 8.56, 0, 0.98, 0.79, 0.18);
+      cyl(drum, ink, 3.88 * s, 8.54, 0, 0.79, 0.12);
+    }
+    cyl(base, ivory, 0, -6.3, 0, 13.78, 4.35, 'y', 0.34, 64);
+    cyl(base, satin, 0, -8.95, 0, 13.42, 1.15);
+    box(base, ink, 0, -5.7, 13.79, 0.28, 3.1, 0.08, 0);
+    cyl(base, ink, 0, -7.21, 13.8, 0.37, 0.11, 'z');
     batch(drum);
     batch(base);
     return drum;
   }
-  function pickup(rotor, angle, sign, label) {
-    const mount = group(rotor);
+
+  // Both registering assemblies are right-handed. The dial spindle extends
+  // past the window, and the worm engages the near side of the upright gear.
+  function pickup(rotor, angle, label) {
+    const mount = motion(group(rotor));
     mount.rotation.y = angle;
-    const r = ballR + registerR;
-    const bracket = new T.Shape();
-    bracket.moveTo(-16, -17);
-    bracket.lineTo(16, -17);
-    bracket.lineTo(16, 16);
-    bracket.lineTo(-16, 16);
-    bracket.closePath();
-    const cut = new T.Path();
-    cut.absarc(0, 1, 13, 0, TAU);
-    bracket.holes.push(cut);
-    plate(mount, black, 0, ballY - 1, r + 5.4, bracket, 3.4, 0.28);
+    const r = ballR + registerR,
+      gearZ = r + 13.15,
+      gearX = 27.75;
+    const teeth = 100,
+      pitchRadius = 10.32,
+      lead = (TAU * pitchRadius) / teeth;
+    const bracket = polygon([
+      [-17, -18],
+      [17, -18],
+      [17, 16],
+      [-17, 16],
+    ]);
+    bore(bracket, 0, 0, 13.35);
+    plate(mount, black, 0, ballY, r + 7.8, bracket, 3.6, 0.24);
     for (const s of [-1, 1]) {
-      box(mount, black, 15 * s, ballY, r, 3.1, 29, 10);
-      cyl(mount, steel, s * 16.8, ballY, r, 3.1, 2.1, 'x');
-      screw(mount, 14 * s, ballY + 12, r + 7.25, 1.6, 'z');
-      screw(mount, 14 * s, ballY - 14, r + 7.25, 1.45, 'z');
+      const cheek = polygon([
+        [-8, -17.5],
+        [7, -17.5],
+        [7, 15.9],
+        [-8, 15.9],
+      ]);
+      bore(cheek, 0, 0, 3.5);
+      plate(mount, black, s * 15.25, ballY, r, cheek, 3.5).rotation.y = pi / 2;
+      ring(mount, steel, s * 17.24, ballY, r, 3.65, 2.56, 1.1, 'x');
+      for (const d of [-1, 1])
+        screw(mount, 17.14 * s, ballY + d * 11.7, r, 1.8, 'x').rotation.z = (-s * pi) / 2;
     }
+    box(mount, black, 0, ballY + 14.45, r - 0.2, 27, 3, 14.4);
+    box(mount, black, 0, ballY - 17, r - 2, 33.85, 3.1, 16);
+    box(mount, satin, 0, ballY - 18.7, r + 9.4, 32.2, 4.7, 1.2, 0.12);
+    print(mount, 0, ballY - 18.6, r + 10.06, 15, 3.38, label);
+    for (const s of [-1, 1]) screw(mount, s * 13, ballY - 18.7, r + 10, 1.24, 'z');
     const wheel = motion(group(mount, 0, ballY, r));
-    cyl(wheel, chrome, 0, 0, 0, registerR, 6.6, 'x', 0.38, 56);
-    cyl(wheel, steel, 0, 0, 0, 3.3, 36, 'x');
+    cyl(wheel, chrome, 0, 0, 0, registerR, 6.45, 'x', 0.23, 64);
+    cyl(wheel, steel, 0, 0, 0, 2.52, 35.6, 'x');
     for (const s of [-1, 1]) {
-      cyl(wheel, dark, s * 5.45, 0, 0, 5.1, 4.2, 'x');
-      cyl(wheel, chrome, s * 8, 0, 0, 4, 0.9, 'x');
+      cyl(wheel, dark, s * 5.2, 0, 0, 5.05, 3.9, 'x');
+      cyl(wheel, chrome, s * 10.25, 0, 0, 3.24, 6.5, 'x');
+      ring(wheel, steel, s * 12.61, 0, 0, 4.14, 3.1, 1.54, 'x');
     }
-    // A transverse wheel spindle, worm, spur, and a pair of white registers.
-    cyl(wheel, chrome, sign * 26, 0, 0, 2.35, 20, 'x');
+    cyl(wheel, chrome, 28.4, 0, 0, 2.52, 22.8, 'x');
     const thread = [];
-    for (let i = 0; i <= 144; i++)
-      thread.push(V(sign * (21 + i / 12), 2.7 * Math.cos((i * pi) / 8), 2.7 * Math.sin((i * pi) / 8)));
-    tube(wheel, brass, thread, 0.52, 144);
-    box(mount, black, 0, 29.3, r - 4, 31, 5.9, 22, 0.55);
-    for (const s of [-1, 1]) screw(mount, 12 * s, 32.4, r - 7, 1.3);
-    box(mount, black, sign * 29, ballY - 6, r - 12, 31, 3, 22);
-    box(mount, black, sign * 35, ballY, r, 3, 13, 9);
-    cyl(mount, dark, sign * 31, ballY + 8, r - 12.5, 5.1, 15);
-    const gear = motion(group(mount, sign * 31, ballY, r - 12.5));
-    knurl(gear, brass, 0, 0, 0, 10, 3.8, 'y', 100);
-    cyl(gear, brass, 0, 2, 0, 7.6, 1);
+    for (let i = 0; i <= 18 * 12; i++) {
+      const turn = i / 12;
+      thread.push(V(gearX + (turn - 9) * lead, 2.78 * Math.cos(turn * TAU), 2.78 * Math.sin(turn * TAU)));
+    }
+    tube(wheel, steel, thread, 0.26, 252);
+    // Two perpendicular white drums read directly at the rim.
+    const bearing = polygon([
+      [-4.5, -5.5],
+      [4.5, -5.5],
+      [4.5, 5.5],
+      [-4.5, 5.5],
+    ]);
+    bore(bearing, 0, 0, 2.84);
+    plate(mount, black, 36.98, ballY, r, bearing, 3.3, 0.19).rotation.y = pi / 2;
+    box(mount, black, 26, ballY + 3, r - 4.9, 22, 6, 3, 0.34);
+    const flange = polygon([
+      [14, r - 8],
+      [19, r - 8],
+      [35, gearZ - 4],
+      [35, gearZ + 4],
+      [28, gearZ + 7],
+      [14, r + 8],
+    ]);
+    plate(mount, black, 0, ballY + 14.5, 0, flange, 3.2).rotation.x = pi / 2;
+    for (const d of [-1, 1]) screw(mount, 17.3, ballY + 16.25, r + d * 4.5, 1.45);
+    cyl(mount, satin, gearX, ballY + 10.02, gearZ, 4.6, 13.43);
+    const gear = motion(group(mount, gearX, ballY, gearZ));
+    knurl(gear, brass, 0, 0, 0, pitchRadius, 4.52, 'y', teeth);
+    for (const s of [-1, 1]) {
+      cyl(gear, brass, 0, s * 2.35, 0, 9.1, 0.45);
+      cyl(gear, brass, 0, s * 2.85, 0, 5.42, 0.84);
+    }
     batch(gear);
-    const fine = dial(mount, sign * 46, ballY, r, 'x');
-    if (sign < 0) fine.parent.rotation.z = pi / 2;
-    const coarse = dial(mount, sign * 31, ballY + 22, r - 12.5, 'y');
-    box(mount, satin, 0, ballY - 16.5, r + 7.3, 24, 4.3, 1, 0.1);
-    print(mount, 0, ballY - 16.5, r + 7.88, 16, 3.1, label);
-    // Preserve this local axis for rotation around the cage.
-    motion(mount);
+    const fine = dial(mount, 48.25, ballY, r, 'x');
+    const coarse = dial(mount, gearX, ballY + 26.2, gearZ, 'y');
     batch(wheel);
     batch(mount);
     return (angle) => {
-      wheel.rotation.x = angle;
-      fine.rotation.y = sign * angle;
-      gear.rotation.y = coarse.rotation.y = angle / 100;
+      wheel.rotation.x = fine.rotation.y = angle;
+      gear.rotation.y = coarse.rotation.y = angle / teeth;
     };
   }
+  const wireR = 0.185;
+  const stepY = (step) => 113.7 + 4.3 * step;
   function ballUnit(x) {
     const spindle = group(main, x, 0, 0);
     const ball = mesh(spindle, new T.SphereGeometry(ballR, 80, 48), mirror.clone(), 0, ballY, 0);
     const rotor = group(spindle);
-    ring(rotor, black, 0, 27, 0, 31, 16, 3.4);
-    ring(rotor, edge, 0, 25.25, 0, 22, 15.8, 1.2);
-    cyl(rotor, black, 0, 78, 0, 31.5, 3.8);
-    cyl(rotor, satin, 0, 83, 0, 17.4, 6.3);
+    // The cage has two diagonally opposed pillars with drilled collars.
+    // The lower split ring clears both the sphere and the narrow driving wheel.
+    ring(rotor, black, 0, 28.75, 0, 31.7, 18.55, 3.8);
+    ring(rotor, satin, 0, 24.3, 0, 30.7, 16.9, 1.8);
+    cyl(rotor, black, 0, 77.6, 0, 31.5, 3.6);
+    cyl(rotor, satin, 0, 83.8, 0, 17.4, 8.85);
     for (const s of [-1, 1]) {
       const arm = group(rotor);
-      arm.rotation.y = s === 1 ? Math.PI : -pi / 2;
-      for (const y of [28, 78]) {
-        box(arm, black, -7, y, 31, 15, 3.7, 21, 1);
-        cyl(arm, black, -7, y, 41, 7.8, 3.7);
-        cyl(arm, steel, -7, y, 41, 5.55, 10.4);
-        cyl(arm, chrome, -7, y + 5.4, 41, 4.8, 1.1);
-        screw(arm, -7, y + 1.5, 24, 1.7);
-        cyl(arm, ink, -7, y - 3.1, 46.6, 0.9, 0.16, 'z');
+      arm.rotation.y = (s * pi) / 2 - pi * 0.75;
+      for (const y of [28.75, 77.6]) {
+        box(arm, black, 0, y, 32.45, 15.2, 3.6, 12.4, 0.37);
+        cyl(arm, black, 0, y, 38.2, 7.56, 3.6);
+        for (const d of [-1, 1]) {
+          const h = y + 4 * d;
+          cyl(arm, steel, 0, h, 38.2, 6.16, 4.35);
+          for (let j = 0; j < 6; j++) {
+            const t = (j * TAU) / 6;
+            cyl(
+              arm,
+              ink,
+              6.13 * Math.sin(t),
+              h,
+              38.2 + 6.13 * Math.cos(t),
+              0.9,
+              0.13,
+              'z',
+              0,
+              14
+            ).quaternion.setFromUnitVectors(V(0, 1, 0), V(Math.sin(t), 0, Math.cos(t)));
+          }
+          ring(arm, chrome, 0, y + 6.3 * d, 38.2, 5.63, 3.97, 0.5);
+        }
       }
-      cyl(arm, steel, -7, 52, 41, 4.35, 46);
+      cyl(arm, chrome, 0, 53.1, 38.2, 4.08, 62.8);
+      cyl(arm, steel, 0, 84.32, 38.2, 5.6, 0.68);
+      face(arm, 0, 84.68, 38.2, 5.28, 'y');
+      for (const d of [-1, 1]) cyl(arm, ink, d * 3.6, 84.7, 38.2, 0.66, 0.08);
     }
-    // A spring-loaded third contact preloads the ball against both registers.
-    const tension = group(rotor);
+    for (const a of [-0.36, pi * 0.62, pi * 1.52]) {
+      const t = group(rotor);
+      t.rotation.y = a;
+      cyl(t, steel, 0, 26, 26, 1.41, 12);
+      screw(t, 0, 31.24, 26, 2.1);
+      knurl(t, steel, 0, 21.6, 26, 3.27, 1.86, 'y', 28);
+    }
+    // Pivoted yoke, axle and spring plunger opposite the two measuring rollers.
+    const tension = motion(group(rotor));
     tension.rotation.y = pi * 1.25;
-    box(tension, black, 0, 27, 35, 13, 3, 28);
+    const cheek = polygon([
+      [-50, 42],
+      [-50, 52],
+      [-31, 52],
+      [-28, 49],
+      [-28, 27],
+      [-36, 27],
+    ]);
     for (const side of [-1, 1]) {
-      box(tension, black, side * 6, 39, 35, 2.5, 24, 19);
-      cyl(tension, steel, side * 7.9, ballY, 32.4, 2.5, 2, 'x');
-      cyl(tension, steel, side * 7.9, 34, 32, 1.9, 2, 'x');
+      plate(tension, black, side * 6.8, 0, 0, cheek, 2.12).rotation.y = pi / 2;
+      for (const [h, z] of [
+        [ballY, 32.4],
+        [30.25, 32],
+      ]) {
+        cyl(tension, steel, side * 8.15, h, z, 3.25, 1.18, 'x');
+        screw(tension, side * 8.8, h, z, 2.78, 'x', dark).rotation.z = (-side * pi) / 2;
+      }
     }
     const idler = motion(group(tension, 0, ballY, 32.4));
-    cyl(idler, chrome, 0, 0, 0, 7, 9, 'x');
-    cyl(tension, dark, 0, ballY, 32.4, 2.4, 16, 'x');
-    box(tension, black, 0, 45, 43, 14, 2, 11);
-    cyl(tension, dark, 0, 36, 43, 2.7, 16);
-    spring(tension, 0, 36.3, 43, 4, 15, 8);
-    const cos = pickup(rotor, 0, -1, 'SINUS'),
-      sin = pickup(rotor, pi / 2, 1, 'COSINUS');
-    for (let i = 0; i < 6; i++) screw(rotor, 26 * Math.sin((i * pi) / 3), 28.9, 26 * Math.cos((i * pi) / 3), 1.6);
-    motion(tension);
+    cyl(idler, chrome, 0, 0, 0, 7, 9.3, 'x', 0.35);
+    for (const s of [-1, 1]) cyl(idler, dark, s * 5, 0, 0, 4, 0.72, 'x');
+    cyl(tension, steel, 0, ballY, 32.4, 2.13, 16, 'x');
+    cyl(tension, steel, 0, 30.25, 32, 1.95, 16, 'x');
+    box(tension, black, 0, 48.7, 44.45, 13, 2.25, 10.6);
+    box(tension, black, 0, 26.8, 38.4, 12.5, 3.55, 22);
+    cyl(tension, dark, 0, 40, 44.4, 1.55, 26);
+    cyl(tension, steel, 0, 52.4, 44.4, 1.14, 3.32);
+    spring(tension, 0, 38.2, 44.4, 4, 18.3, 9);
+    for (const h of [29, 47]) ring(tension, steel, 0, h, 44.4, 4.68, 2, 1.04);
+    const sin = pickup(rotor, 0, 'SINUS'),
+      cos = pickup(rotor, pi / 2, 'COSINUS');
     batch(tension);
     batch(rotor);
 
@@ -6110,37 +6377,84 @@ function makeInstrument(T, scene, renderer) {
     const stack = group(spindle),
       col = x < 0 ? 0 : x > 0 ? 2 : 1;
     const radii = [0, 1, 5, 2].map((row, i) => (span / (TAU * settings[row][col])) * (i === 2 ? 2 : 1));
-    cyl(stack, satin, 0, 111, 0, 6.65, 25);
+    const r = radii[0];
+    // Five milled windows with a circular inner and outer wall. The two
+    // smaller sheaves have a much wider boss relative to their diameter.
+    const web = new T.Shape();
+    web.absarc(0, 0, r - 1.6, 0, TAU);
+    const inner = col === 1 ? 17.8 : col === 0 ? 18.4 : 14.1;
+    const outer = r * 0.812;
+    const halfWidth = col === 1 ? 6.2 : col === 0 ? 3.7 : 2.55;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * TAU) / 5,
+        b = ((i + 1) * TAU) / 5,
+        left = Math.asin(halfWidth / inner),
+        right = Math.asin(halfWidth / outer);
+      const slot = new T.Path();
+      slot.absarc(0, 0, outer, a + right, b - right, false);
+      slot.absarc(0, 0, inner, b - left, a + left, true);
+      slot.closePath();
+      web.holes.push(slot);
+    }
+    const spokes = plate(stack, black, 0, stepY(0), 0, web, 4.35, 0.24);
+    spokes.rotation.set(pi / 2, 0, [0.1, -0.38, 0.2][col]);
+    cyl(stack, satin, 0, 112, 0, 16.3, 3.8);
+    // Each brass running surface sits between a pair of flared lips.
     for (let j = 0; j < 4; j++) {
       const r = radii[j],
-        y = 106 + 4.6 * j;
-      if (j === 0) {
-        const rim = r * 0.83;
-        ring(stack, black, 0, y, 0, r - 0.5, rim, 3.25);
-        const count = col === 1 ? 6 : 5;
-        for (let i = 0; i < count; i++) {
-          const ray = group(stack);
-          ray.rotation.y = (TAU * i) / count + 0.17;
-          box(ray, black, 0, y, rim * 0.5, r * 0.124, 3.05, rim + 1, 0.32);
-        }
-        cyl(stack, black, 0, y, 0, 14.4, 5.5);
-      } else cyl(stack, black, 0, y, 0, r - 0.35, 3.9);
-      ring(stack, brass, 0, y, 0, r, r - 0.8, 1.65);
-      for (const d of [-1, 1]) ring(stack, black, 0, y + 1.34 * d, 0, r + 0.52, r - 1, 1.18);
+        y = stepY(j),
+        neck = j === 0 ? r - 2.15 : r * 0.64;
+      if (j) cyl(stack, satin, 0, y, 0, neck + 0.24, 4.3);
+      ring(stack, brass, 0, y, 0, r - wireR - 0.025, neck, 2.1);
+      for (const d of [-1, 1]) {
+        const profile = [
+          [neck - 0.1, 0.85],
+          [r - 0.38, 0.85],
+          [r + 0.57, 1.63],
+          [r + 0.58, 2],
+          [r + 0.39, 2.17],
+          [neck - 0.1, 2.17],
+          [neck - 0.1, 0.85],
+        ];
+        lathe(
+          stack,
+          black,
+          0,
+          y,
+          0,
+          (d === 1 ? profile : profile.reverse()).map(([rad, h]) => [rad, h * d]),
+          'y',
+          84
+        );
+      }
     }
-    cyl(stack, brass, 0, 122, 0, 8, 2);
-    cyl(stack, black, 0, 127, 0, 12.4, 8.5);
-    cyl(stack, steel, 0, 132.35, 0, 5.3, 2.8);
-    face(stack, 0, 133.78, 0, 5, 'y');
-    cyl(stack, chrome, 16, 127, 0, 3.2, 12, 'x');
-    cyl(stack, ink, 19, 127, 3.1, 1.05, 0.25, 'z');
-    box(stack, ink, 8, 129, 0, 10, 5.2, 0.39);
+    cyl(stack, brass, 0, 129.35, 0, 7.3, 1.65);
+    const clampRing = new T.Shape();
+    // The collar is split right through, including the bore.
+    const slit = 0.57;
+    const splitOuter = Math.asin(slit / 12.25),
+      splitInner = Math.asin(slit / 6.2);
+    clampRing.absarc(0, 0, 12.25, -pi + splitOuter, pi - splitOuter);
+    clampRing.absarc(0, 0, 6.2, pi - splitInner, -pi + splitInner, true);
+    clampRing.closePath();
+    plate(stack, black, 0, 134.25, 0, clampRing, 8.25, 0.16, 48).rotation.x = pi / 2;
+    cyl(stack, steel, 0, 135, 0, 6, 12.6);
+    face(stack, 0, 141.31, 0, 5.75, 'y');
+    for (const d of [-1, 1]) {
+      cyl(stack, ink, 3.5 * d, 141.34, 1.7 * d, 0.67, 0.1);
+      ring(stack, chrome, 3.5 * d, 141.38, 1.7 * d, 0.84, 0.65, 0.14);
+    }
+    cyl(stack, steel, 13.55, 134.25, 0, 2.6, 5, 'x');
+    drilled(stack, chrome, 18.05, 134.25, 0, 3.92, 7.7, 1.18, -0.25, 'x');
+    const end = axis(group(stack, 21.95, 134.25, 0), 'x');
+    face(end, 0, 0, 0, 3.58, 'y');
+
     batch(stack);
-    // The bearing stack is continuous through the upper bridge.
-    cyl(spindle, satin, 0, 94, 0, 14.2, 20);
+    cyl(spindle, satin, 0, 98, 0, 14.2, 25);
     return { radii, spindle, rotor, stack, ball, cos, sin, idler };
   }
   const units = [-pitch, 0, pitch].map(ballUnit);
+  const collarAngles = [2.12, 3.85, 3.28];
 
   // Local reflection probe inside the cage. All three units share the same
   // part geometry. The specular map follows the local cage, independently
@@ -6162,80 +6476,217 @@ function makeInstrument(T, scene, renderer) {
     }
   }
 
-  // Tracing head and two upper guide rollers
+  // The head on the two rails. The upper wheels run on their recessed
+  // races. The wide flanges straddle the round rail (183908 and DSC01292).
   const runners = [],
     guides = [];
-  cyl(carriage, black, 0, 48, 96, 9.3, 83, 'x');
-  box(carriage, black, 0, 49, 102, 43, 23, 19, 0.65);
-  box(carriage, black, 0, 42.5, 122, 28, 8, 35);
-  box(carriage, black, 0, 42, 139, 64, 8.2, 19, 1);
+  const race = 7.85,
+    headY = highRail + 3.05 + race;
+  ring(carriage, black, 0, lowRail, railZ, 9.58, 3.8, 77.4, 'x');
+  box(carriage, black, 0, 52.4, 102.2, 41, 9.2, 10.6, 0.38);
+  box(carriage, black, 0, 42.4, 111.7, 41, 8.35, 22, 0.55);
+  const stage = polygon([
+    [-32, -7.8],
+    [-29, -10.8],
+    [29, -10.8],
+    [32, -7.8],
+    [32, 7.8],
+    [29, 10.8],
+    [-29, 10.8],
+    [-32, 7.8],
+  ]);
+  const opening = new T.Path();
+  opening.absarc(9.7, 0, 4.2, -pi / 2, pi / 2, false);
+  opening.absarc(-9.7, 0, 4.2, pi / 2, 1.5 * pi, false);
+  stage.holes.push(opening);
+  plate(carriage, black, 0, 42, offset, stage, 8.4, 0.22).rotation.x = pi / 2;
   for (const s of [-1, 1]) {
-    const x = 17 * s;
-    cyl(carriage, steel, x, 54, 118, 3.7, 16, 'z');
-    knurl(carriage, steel, x, 54, 126, 6, 6, 'z');
-    cyl(carriage, steel, x, 42, 152, 3, 13, 'z');
-    knurl(carriage, steel, x, 42, 159, 5.2, 5, 'z');
-    box(carriage, black, 5 * s, 74, 103, 7.8, 42, 10);
-    box(carriage, edge, 6 * s, 95, 101, 11, 11, 21);
-    cyl(carriage, chrome, 13 * s, 94, 105, 4, 10, 'x');
-    cyl(carriage, steel, 12 * s, 106, 101.7, 2.15, 30);
-    cyl(carriage, dark, 12 * s, 106, 103.84, 1, 0.5, 'z');
-    const grip = group(carriage, 32 * s, 42, 139);
+    const x = s * 17.4;
+    ring(carriage, edge, s * 38.8, lowRail, railZ, 8.2, 3.83, 0.56, 'x');
+    cyl(carriage, steel, x, 52.8, 107.8, 4.8, 1.1, 'z');
+    drilled(carriage, steel, x, 52.8, 113.8, 4.14, 11.3, 1.07, 1.7, 'z', true);
+    knurl(carriage, steel, x, 52.8, 120.4, 6.1, 2.95, 'z');
+    drilled(carriage, steel, x, 42, 147.2, 3.89, 10.6, 1, 1.3, 'z', true);
+    knurl(carriage, steel, x, 42, 153.3, 5.24, 2.86, 'z');
+    const grip = group(carriage, 32 * s, 42, offset);
     grip.rotation.z = (-s * pi) / 2;
-    cyl(grip, steel, 0, 3, 0, 4.1, 8);
+    drilled(grip, steel, 0, 3, 0, 4.05, 7, 1.05, 0.3, 'y', true);
     lathe(grip, chrome, 0, 0, 0, [
       [0, 6],
-      [5, 6],
-      [5.3, 6.5],
-      [5.3, 9],
-      [4.5, 15],
-      [4.3, 20],
-      [4.5, 24],
-      [5.3, 29],
-      [5.3, 31],
-      [4.8, 32],
+      [4.92, 6],
+      [5.16, 6.4],
+      [5.16, 8.2],
+      [4.88, 10.4],
+      [4.4, 13],
+      [4.1, 16],
+      [3.99, 19],
+      [4.1, 22.1],
+      [4.43, 25],
+      [4.97, 28.6],
+      [5.14, 30.3],
+      [5.14, 31.4],
+      [4.67, 32],
       [0, 32],
     ]);
-    const wheel = group(carriage, s * 25, 95, 107);
+    face(grip, 0, 32.01, 0, 4.55, 'y');
+
+    // Keep a narrow slit between the two jaws of the vertical slide.
+    const jaw = s * 2.85;
+    box(carriage, black, jaw, 67.1, 103.1, 5.35, 31, 9.4, 0.16);
+    box(carriage, edge, jaw, 89.9, 102.6, 5.35, 14.4, 10.4, 0.18);
+    box(carriage, black, jaw, 99.3, 101.4, 5.35, 5.4, 13.2, 0.18);
+    box(carriage, black, jaw, 97, 91, 5.35, 6.9, 12, 0.2);
+    box(carriage, satin, jaw, 56.2, 103.4, 5.49, 5.3, 9.7, 0.1);
+
+    const wx = s * 24.35;
+    cyl(carriage, steel, wx, headY, 87, 3.29, 15, 'z');
+    const wheel = motion(group(carriage, wx, headY, railZ));
     runners.push(wheel);
-    cyl(wheel, steel, 0, 0, 0, 15.9, 4.8, 'z', 0.38, 64);
-    face(carriage, s * 25, 95, 109.48, 15.46);
-    cyl(wheel, chrome, 0, 0, 2.37, 9.5, 0.4, 'z');
-    face(carriage, s * 25, 95, 109.6, 9.18);
-    for (const r of [3.7, 5.4, 8.5, 13, 15.15]) ring(wheel, dark, 0, 0, 2.62, r, r - 0.21, 0.17, 'z');
-    cyl(wheel, steel, 0, 0, 2.8, 3.4, 1.2, 'z');
-    cyl(wheel, dark, 0, 0, -7, 4, 11, 'z');
+    lathe(
+      wheel,
+      steel,
+      0,
+      0,
+      0,
+      [
+        [0, -4.75],
+        [15.1, -4.75],
+        [15.3, -4.42],
+        [15.3, -3.35],
+        [race + 2.77, -3.32],
+        [race + 1.96, -3.03],
+        [race + 1.31, -2.67],
+        [race + 0.77, -2.14],
+        [race + 0.3, -1.43],
+        [race + 0.07, -0.8],
+        [race, -0.32],
+        [race, 0.32],
+        [race + 0.07, 0.8],
+        [race + 0.3, 1.43],
+        [race + 0.77, 2.14],
+        [race + 1.31, 2.67],
+        [race + 1.96, 3.03],
+        [race + 2.77, 3.32],
+        [15.3, 3.35],
+        [15.3, 4.42],
+        [15.1, 4.75],
+        [0, 4.75],
+      ],
+      'z',
+      72
+    );
+    face(wheel, 0, 0, 4.77, 15.1);
+    // Recessed bearing, races, and the turned face of the stationary pin.
+    cyl(wheel, chrome, 0, 0, 4.97, 8.22, 0.56, 'z');
+    ring(wheel, dark, 0, 0, 5.34, 6.6, 3.52, 0.3, 'z');
+    ring(wheel, steel, 0, 0, 5.49, 5.92, 4.07, 0.24, 'z');
+    ring(wheel, chrome, 0, 0, 5.65, 4.03, 3.31, 0.42, 'z');
+    face(wheel, 0, 0, 5.28, 7.9);
+    face(wheel, 0, 0, 5.617, 5.72);
+    face(wheel, 0, 0, 5.878, 3.96);
+    cyl(carriage, steel, wx, headY, railZ + 5.25, 3.26, 2.7, 'z', 0.28);
+    face(carriage, wx, headY, railZ + 6.62, 2.97);
     batch(wheel);
-    const pulley = group(main, s * 268, 0, 90);
-    guides.push(pulley);
-    cyl(pulley, steel, 0, 115, 0, 14, 21, 'y', 0.45);
-    for (const y of [103.9, 126.1]) cyl(pulley, chrome, 0, y, 0, 15, 1.4);
-    cyl(pulley, steel, 0, 127.6, 0, 13, 2.2);
-    face(pulley, 0, 128.77, 0, 12.6, 'y');
-    cyl(pulley, dark, 0, 128.8, 0, 4, 0.44);
-    screw(pulley, 0, 129, 0, 2);
-    batch(pulley);
+
+    // Guide drums have thin tapered flanges and an uninterrupted top face.
+    const guide = group(main, s * guideX, 1.7, guideZ);
+    guides.push(guide);
+    lathe(
+      guide,
+      steel,
+      0,
+      0,
+      0,
+      [
+        [0, 107],
+        [6, 107],
+        [6, 107.7],
+        [15.25, 107.7],
+        [15.7, 108.12],
+        [14, 109.25],
+        [14, 128.2],
+        [15.7, 129.18],
+        [15.25, 129.64],
+        [13.84, 129.64],
+        [13.84, 132.54],
+        [13.29, 133.12],
+        [0, 133.12],
+      ],
+      'y',
+      80
+    );
+    face(guide, 0, 133.14, 0, 13.27, 'y');
+    batch(guide);
   }
-  box(carriage, satin, 0, 92, 88, 57, 9, 7);
-  spring(carriage, 0, 94, 82, 2.3, 43, 26, 'x');
-  cyl(carriage, steel, 0, 105, 111, 2, 24);
-  knurl(carriage, steel, 0, 117, 111, 4.4, 4);
-  knurl(carriage, black, 0, 49, 139, 10.4, 7, 'y', 64);
-  cyl(carriage, steel, 0, 55, 139, 2.3, 12);
-  cyl(carriage, chrome, 0, 61.2, 139, 4.7, 2);
-  cyl(carriage, black, 0, 32, 139, 4.9, 15);
-  cyl(carriage, steel, 0, 21, 139, 2.9, 8);
-  ring(carriage, dark, 0, 17, 139, 3.15, 2, 0.8);
-  lathe(carriage, chrome, 0, 0, 139, [
+  // The little drop lever and drilled boss are on opposite ends of one pin.
+  drilled(carriage, chrome, 8.8, 92.4, 103, 4.1, 6.45, 1.31, 0, 'x');
+  box(carriage, steel, -6.79, 87.84, 103, 2.1, 10.25, 6.1, 0.38);
+  cyl(carriage, steel, -6.79, 92.4, 103, 3.29, 2.1, 'x');
+  box(carriage, steel, -5.95, 82.64, 103, 3.9, 1.22, 6.05, 0.33);
+  cyl(carriage, chrome, 0, 109.55, 104.7, 2.66, 17);
+  cyl(carriage, steel, 0, 119.15, 104.7, 5.18, 3.36);
+  face(carriage, 0, 120.86, 104.7, 4.95, 'y');
+
+  // Rear stretcher spring and the three unequal wire posts.
+  box(carriage, black, 0, headY, 82, 69, 12.15, 11.8, 0.26);
+  box(carriage, satin, 0, 98, 75.2, 60, 8.4, 2, 0.19);
+  // A rear pin at each end carries the loop of the extension spring.
+  const springY = 101.5,
+    springZ = 68.7,
+    springTurns = 38,
+    coilRadius = 2.12;
+  spring(carriage, 0, springY, springZ, coilRadius, 48, springTurns, 'x');
+  for (const s of [-1, 1]) {
+    cyl(carriage, steel, s * 27, springY, 72.5, 1.35, 12, 'z');
+    ring(carriage, steel, s * 27, springY, springZ, 2.15, 1.34, 0.73, 'z');
+    line(
+      carriage,
+      steel,
+      V(s * 27, springY - coilRadius, springZ),
+      V(s * 24, springY - coilRadius, springZ),
+      0.4
+    );
+  }
+  for (const [x, z, height] of [
+    [-24.8, 79.7, 125],
+    [16.8, 81, 124],
+    [11.1, 84.3, 129],
+  ]) {
+    box(carriage, black, x, 104, z, 5.6, 5.6, 6, 0.22);
+    drilled(carriage, steel, x, (height + 105) / 2, z, 2.45, height - 105, 0.8, (height - 105) / 2 - 6);
+    face(carriage, x, height + 0.02, z, 2.23, 'y');
+  }
+
+  // Knurled handwheel, plunger and tapering point.
+  ring(carriage, satin, 0, 46.6, offset, 7.67, 2.45, 1.6);
+  knurl(carriage, black, 0, 50.2, offset, 10.42, 6.54, 'y', 76, 4.35);
+  ring(carriage, dark, 0, 53.35, offset, 5.54, 4.36, 0.62);
+  ring(carriage, steel, 0, 53.55, offset, 4.33, 2.2, 0.36);
+  cyl(carriage, chrome, 0, 48.5, offset, 2.15, 23.3);
+  cyl(carriage, steel, 0, 60.8, offset, 3.7, 3.26);
+  cyl(carriage, chrome, 0, 62.2, offset, 5.08, 1.64);
+  face(carriage, 0, 63.04, offset, 4.91, 'y');
+  box(carriage, ink, 2.15, 63.08, offset - 3.1, 1.65, 0.13, 2.43, 0.02).rotation.y = -0.6;
+  cyl(carriage, black, 0, 30, offset, 4.62, 16.3);
+  cyl(carriage, steel, 0, 20, offset, 2.87, 5.3);
+  ring(carriage, dark, 0, 17.4, offset, 3.15, 2.04, 0.98);
+  lathe(carriage, chrome, 0, 0, offset, [
     [0, 0],
-    [0.44, 2],
-    [2, 13],
-    [2, 17],
-    [0, 17],
+    [0.32, 1.3],
+    [2.11, 14.6],
+    [2.11, 17.5],
+    [0, 17.5],
   ]);
+  // Swivel clamp on the standing wire, at the selected groove height.
+  const lug = motion(group(carriage, 11.1, 0, 84.3));
+  box(lug, dark, 0, 0, 8.35, 2.4, 2.85, 13.8, 0.22);
+  ring(lug, steel, 0, 0, 0, 3.05, 2.46, 3.56);
+  screw(lug, 0, 0, 15.2, 1.43, 'z');
   batch(carriage);
-  // One continuous cord, with tangent spans between the three steps
-  // and a full wrap around each of them. The front run is fixed to the slide.
+
+  // Signed pitch radii give the internal tangents at the guide drums
+  // and external tangents between the three working sheaves.
+  const drumR = 14 + wireR;
   const cord = group(main);
   function rig(bank) {
     for (const child of [...cord.children]) {
@@ -6243,20 +6694,36 @@ function makeInstrument(T, scene, renderer) {
       child.geometry.dispose();
     }
     const step = [0, 1, 3, 0, 1, 2, 3][bank],
-      height = 106 + 4.6 * step;
-    const axes = [[-268, 90, 14], ...units.map((u) => [u.spindle.position.x, 0, u.radii[step]]), [268, 90, 14]];
-    for (let i = 0; i < axes.length; i++) {
-      const [x, z, r] = axes[i],
-        [X, Z, R] = axes[(i + 1) % axes.length];
-      const a = Math.atan2(Z - z, X - x) - pi / 2 + Math.asin((R - r) / Math.hypot(X - x, Z - z));
-      const c = Math.cos(a),
-        s = Math.sin(a);
-      line(cord, wire, V(x + c * r, height, z + s * r), V(X + c * R, height, Z + s * R), 0.255);
-    }
-    for (const [x, z, r] of axes) {
-      const hoop = mesh(cord, new T.TorusGeometry(r, 0.255, 6, 100), wire, x, height, z);
-      hoop.rotation.x = pi / 2;
-    }
+      height = stepY(step);
+    lug.position.y = height;
+    const axes = [
+      [-guideX, guideZ, -drumR],
+      ...units.map((u) => [u.spindle.position.x, 0, u.radii[step]]),
+      [guideX, guideZ, -drumR],
+    ];
+    const angles = axes.map(([x, z, r], i) => {
+      const [X, Z, R] = axes[(i + 1) % axes.length];
+      return Math.atan2(Z - z, X - x) + pi / 2 + Math.asin((R - r) / Math.hypot(X - x, Z - z));
+    });
+    // The turns pitch very slightly in each groove so the crossing
+    // strands are separated by a little more than one wire diameter.
+    const wrap = axes.map(([x, z, r], i) => {
+      const start = angles[(i + axes.length - 1) % axes.length];
+      const delta = angles[i] - start;
+      const sweep = r < 0 ? (delta + TAU) % TAU : Math.atan2(Math.sin(delta), Math.cos(delta)) - TAU;
+      const n = Math.ceil(Math.abs(sweep) * 19),
+        points = [];
+      for (let j = 0; j <= n; j++) {
+        const t = j / n,
+          a = start + t * sweep;
+        points.push(V(x + r * Math.cos(a), height + (r < 0 ? 0 : 0.56 * (t - 0.5)), z + r * Math.sin(a)));
+      }
+      tube(cord, wire, points, wireR, n);
+      return points;
+    });
+    wrap.forEach((points, i) =>
+      line(cord, wire, points[points.length - 1], wrap[(i + 1) % wrap.length][0], wireR)
+    );
   }
   rig(0);
 
@@ -6282,8 +6749,8 @@ function makeInstrument(T, scene, renderer) {
     o.renderOrder = 2;
   }
   shadow(0, 9, 830, 300, 0.37);
-  for (const x of [-258, 258, 0]) {
-    const z = x ? 0 : 97;
+  for (const x of [-trackX, trackX, 0]) {
+    const z = x ? 0 : supportZ;
     shadow(x, z, x ? 62 : 93, 46, 0.55);
     shadow(x, z, x ? 34 : 73, 12, 0.69);
   }
@@ -6292,21 +6759,26 @@ function makeInstrument(T, scene, renderer) {
   // A removable centre spindle, as in the assembly photographs. Keep
   // enough of the drive shaft in the inspection view to show the contact.
   const cutaway = group(main);
-  cyl(cutaway, chrome, 0, trackR, 0, 6.1, 129, 'x');
-  cyl(cutaway, chrome, 0, trackR, 0, driverR, 6.5, 'x');
+  const stub = motion(group(cutaway, 0, trackR, 0));
+  cyl(stub, chrome, 0, 0, 0, 5.3, 129, 'x');
+  cyl(stub, chrome, 0, 0, 0, driverR, 6.5, 'x', 0.3);
   for (const s of [-1, 1]) {
-    cyl(cutaway, steel, s * 59, trackR, 0, trackR, 10, 'x');
-    cyl(cutaway, dark, s * 52, trackR, 0, 8, 4, 'x');
-    cyl(cutaway, dark, s * 3.4, trackR, 0, 7.3, 1.3, 'x');
+    cyl(stub, steel, s * 59, 0, 0, trackR, 10, 'x', 0.42);
+    cyl(stub, dark, s * 52, 0, 0, 8, 4, 'x');
+    screw(stub, s * 52, 7.97, 0, 0.92, 'y', steel);
+    cyl(stub, steel, s * 3.9, 0, 0, 6.45, 1.4, 'x');
   }
+  batch(stub);
   cyl(cutaway, black, 0, 94, 0, 18, 18);
   ring(cutaway, edge, 0, 98, 0, 19, 16, 2);
+  ring(cutaway, black, 0, 105.5, 0, 19.25, 14.45, 5);
+  ring(cutaway, edge, 0, 108.52, 0, 19.65, 14.45, 1.1);
   batch(cutaway);
   cutaway.visible = false;
   captureBall();
   // The removable 10-inch moment-planimeter arm, clamp and setting pin
   // lie beside the paper in the March 2007 photographs (DSC01343).
-  // Keep the entire kit left of the handles (x = -289) throughout a trace.
+  // Keep the entire kit left of the handles (x ≈ -284) throughout a trace.
   const accessory = group(scene, -395, 0, -117);
   const blade = new T.Shape();
   blade.moveTo(-16, -11);
@@ -6323,33 +6795,77 @@ function makeInstrument(T, scene, renderer) {
   for (const z of [1, 193]) box(accessory, satin, 0, 1.8, z, 29, 3.3, 9);
   cyl(accessory, satin, 0, 12, 0, 5, 15);
   cyl(accessory, steel, 0, 22, 0, 2.3, 11);
-  cyl(accessory, chrome, 0, 28, 0, 5.1, 10);
-  cyl(accessory, ink, 0, 28, 5.1, 1.4, 0.15, 'z');
-  box(accessory, black, 0, 5.35, 227, 32, 8, 30);
-  for (const r of [17, 19]) ring(accessory, black, 0, r === 19 ? 5 : 9, 254, r, 10, r === 19 ? 4 : 6);
-  ring(accessory, edge, 0, 12, 254, 13, 10, 0.85);
-  ring(accessory, satin, 0, 3, 254, 16, 10, 5);
-  for (const s of [-1, 1]) box(accessory, satin, s * 13, 5, 244, 6, 8, 16);
-  cyl(accessory, dark, 0, 9, 204, 6.6, 6);
-  cyl(accessory, chrome, 0, 15, 204, 4.6, 7);
-  cyl(accessory, ink, 0, 15, 208.65, 1.4, 0.17, 'z');
-  cyl(accessory, chrome, 0, 20, 232, 3.3, 25);
+  drilled(accessory, chrome, 0, 28, 0, 5.1, 10, 1.4, 0, 'y', true);
+  // Pivot mounting at the graduated arm's 10 inch centre distance.
+  // The foot is open below the eye. Four small countersinks surround it.
+  box(accessory, black, 0, 6.7, 225, 32, 4.65, 24.6);
+  for (const s of [-1, 1]) {
+    box(accessory, satin, 13 * s, 2.4, 224, 6, 4.7, 14, 0.32);
+    box(accessory, black, 12.9 * s, 6.6, 238, 6.2, 4.4, 17, 0.3);
+  }
+  ring(accessory, satin, 0, 3.15, 254, 18.9, 10.1, 3.6);
+  ring(accessory, black, 0, 6.7, 254, 18.45, 10.1, 4.4);
+  const pivot = new T.Shape();
+  pivot.absarc(0, 0, 16.9, 0, TAU);
+  bore(pivot, 0, 0, 10.32);
+  for (let i = 0; i < 4; i++) {
+    const a = pi * 0.5 * i + 0.08;
+    const x = 13.85 * Math.cos(a),
+      z = 13.85 * Math.sin(a);
+    bore(pivot, x, z, 1.04);
+    cyl(accessory, ink, x, 10, 254 + z, 0.97, 0.45);
+  }
+  plate(accessory, black, 0, 10.3, 254, pivot, 3.1, 0.19).rotation.x = pi / 2;
+  ring(accessory, edge, 0, 11.84, 254, 11.07, 10.13, 0.57);
+  cyl(accessory, dark, 0, 8.3, 204, 6.6, 4.9);
+  cyl(accessory, steel, 0, 10.6, 204, 5.56, 1.35);
+  drilled(accessory, chrome, 0, 14.8, 204, 4.6, 7.3, 1.4, 0, 'y', true);
+  face(accessory, 0, 18.48, 204, 4.42, 'y');
+  face(accessory, 0, 33.02, 0, 4.88, 'y');
+  cyl(accessory, chrome, 0, 20, 232, 3.3, 24.7);
+  ring(accessory, dark, 0, 32.3, 232, 3.8, 2.14, 1.6);
+  cyl(accessory, steel, 0, 33, 232, 2.3, 2.1);
   const thumb = group(accessory, 0, 34, 232);
   thumb.rotation.x = -0.26;
   cyl(thumb, chrome, 0, 0, 0, 9.3, 1.7);
-  face(thumb, 0, 0.91, 0, 8.85, 'y');
+  face(thumb, 0, 0.87, 0, 9, 'y');
+  screw(thumb, 0, 0.91, 0, 1.36, 'y', dark);
 
+  // The two chamfered jaws have semicircular recesses for a pair of pins.
+  // A single cross screw draws the jaws together (DSC01341, DSC01348).
+  // It fits over the two screws when the head is parked for transport.
+  // Leave it off the rails in the working setup.
   const clamp = group(accessory, 55, 0, 185);
-  for (const s of [-1, 1]) {
-    box(clamp, black, 5 * s, 4, 0, 7, 8, 45, 1.3);
-    for (const z of [-14, 14]) {
-      cyl(clamp, dark, 5 * s, 8, z, 2.6, 0.6);
-      screw(clamp, 5 * s, 8.32, z, 1.7);
+  for (const side of [-1, 1]) {
+    const jaw = group(clamp);
+    if (side < 0) jaw.rotation.y = pi;
+    const profile = polygon([
+      [1.22, -22.5],
+      [5, -22.5],
+      [9, -18.5],
+      [9, 18.5],
+      [5, 22.5],
+      [1.22, 22.5],
+    ]);
+    for (const z of [14, -14]) {
+      const radius = side * z > 0 ? 4.44 : 3.45;
+      const a = Math.acos(1.22 / radius);
+      profile.absarc(0, z, radius, a, -a, true);
     }
+    profile.closePath();
+    plate(jaw, black, 0, 4.85, 0, profile, 9.58, 0.22).rotation.x = pi / 2;
+    ring(jaw, dark, 9.32, 5.87, 0, 3.22, 2.24, 0.47, 'x');
   }
-  const screwHeight = 5.7 + 0.17; // Include the knurl ridges resting on the table.
-  cyl(clamp, steel, -1, screwHeight, 0, 2.1, 48, 'x');
-  knurl(clamp, steel, 24, screwHeight, 0, 5.7, 3.4, 'x');
+  const screwHeight = 5.87;
+  cyl(clamp, steel, -1, screwHeight, 0, 2.01, 48, 'x');
+  cyl(clamp, chrome, 15.92, screwHeight, 0, 2.97, 12.7, 'x');
+  const thread = [];
+  for (let i = 0; i <= 192; i++)
+    thread.push(
+      V(-24.6 + i * 0.078, screwHeight + 2.03 * Math.cos((i * pi) / 6), 2.03 * Math.sin((i * pi) / 6))
+    );
+  tube(clamp, steel, thread, 0.26, 214);
+  knurl(clamp, steel, 24, screwHeight, 0, 5.7, 3.4, 'x', 56);
 
   const pin = group(accessory, 55, 2, 61);
   tube(accessory, ink, [V(16, 5, 55), V(26, 2, 51), V(43, 1, 52), pin.position], 0.7, 26);
@@ -6375,7 +6891,7 @@ function makeInstrument(T, scene, renderer) {
       for (let j = 1; j < p.curve.length; j++) {
         const a = p.curve[j - 1],
           b = p.curve[j];
-        direction.set(((b.y - a.y) * driverR) / (trackR * ballR), (b.u - a.u) * TAU * n, 0);
+        direction.set(((b.y - a.y) * driverR) / (trackR * ballR), (a.u - b.u) * TAU * n, 0);
         const angle = direction.length();
         dq.setFromAxisAngle(direction.normalize(), angle);
         q.premultiply(dq)
@@ -6400,19 +6916,24 @@ function makeInstrument(T, scene, renderer) {
     for (const child of main.children)
       child.visible = isolated ? child === units[1].spindle || child === cutaway : child !== cutaway;
     carriage.position.x = dx - span / 2;
-    shaft.rotation.x = dz / trackR;
-    support.rotation.x = dz / 12.35;
-    for (const guide of guides) guide.rotation.y = (dx / 14) * (bank >= 3 ? 2 : 1);
-    for (const roller of runners) roller.rotation.z = -dx / 15.9;
+    shaft.rotation.x = stub.rotation.x = dz / trackR;
+    support.rotation.x = dz / trackR;
+    for (const guide of guides) guide.rotation.y = (dx / drumR) * (bank >= 3 ? 2 : 1);
+    for (const roller of runners) roller.rotation.z = -dx / race;
     units.forEach((unit, i) => {
       const n = settings[bank][i],
-        spin = n * TAU * p.u,
+        spin = -n * TAU * p.u,
         read = p.measure(n);
-      unit.stack.rotation.y = unit.rotor.rotation.y = spin;
+      unit.rotor.rotation.y = spin;
+      // The split collars lock independently of the measuring cages.
+      unit.stack.rotation.y = spin + collarAngles[i];
       rollBall(unit.ball, p, n);
       const scale = (pi * n * driverR) / (trackR * registerR);
-      unit.cos(-read.b * scale);
-      unit.sin(-read.a * scale);
+      // The return strand drives the front of each sheave towards -X.
+      // At zero the SINUS roller samples cos(nx) dy. A quarter turn
+      // around the cage, the COSINUS roller samples sin(nx) dy.
+      unit.sin(-read.b * scale);
+      unit.cos(read.a * scale);
       unit.idler.rotation.x = ((read.b - read.a) * scale * registerR) / (7 * Math.SQRT2);
       unit.ball.material.envMapRotation.y = spin;
     });
