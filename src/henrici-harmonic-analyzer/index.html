@@ -1148,7 +1148,7 @@ kbd {
 
       <h3>Navigation</h3>
       <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to return to <strong>Overview</strong>. For the blue background and accessories, choose <strong>2007 setup</strong> in Camera views.</p>
-      <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
+      <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>Enter</kbd> Activate the focused control<br><kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home &nbsp; <kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
       <p class="note">Henrici explains the method in §4 of <cite>On a new Harmonic Analyser</cite> (1894). See also the Utrecht report <cite>Integrerende Instrumenten</cite> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulation assumes rolling without slip and uses synthesized sound.</p>
     </div>
   </dialog>
@@ -8112,6 +8112,9 @@ function makeSound() {
     if (running) play(false);
     $('guide').showModal();
   };
+  // Return keyboard focus to Trace after closing the Guide.
+  $('guide').addEventListener('close', () => $('play').focus({ preventScroll: true }));
+
   // The guide uses the same integrals as the instrument, with its own tracer.
   function setupSquareExample() {
     const square = Analyzer.prepare('Square');
@@ -8258,10 +8261,16 @@ function makeSound() {
       } else if (!$('readout').hidden) $('readings').click();
       return;
     }
-    if (e.key === ' ' && e.target.matches('button:focus-visible, input[type=checkbox]')) return;
+    // Reserve Space for tracing even when the last control still has focus.
     if (e.key === ' ') {
       e.preventDefault();
       if (!e.repeat) play();
+      return;
+    }
+    // Give the reconstruction checkbox the same Enter action as buttons.
+    if (e.key === 'Enter' && e.target === $('overlay')) {
+      e.preventDefault();
+      if (!e.repeat) e.target.click();
       return;
     }
     const id = {
