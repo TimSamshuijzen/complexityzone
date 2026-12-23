@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d3d2cd">
-  <meta name="description" content="Trace a waveform and measure its Fourier coefficients with an interactive reconstruction of Tatjana van Vark’s 2006 Henrici harmonic analyzer.">
-  <title>Henrici Harmonic Analyzer · Tatjana van Vark</title>
+  <meta name="description" content="Trace a waveform and measure its Fourier coefficients with an interactive reconstruction of Tatjana J. van Vark’s 2006 Henrici harmonic analyzer.">
+  <title>Henrici Harmonic Analyzer · Tatjana J. van Vark</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c44424'/%3E%3Cpath d='M4 16 C10 -11 22 43 28 16' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
   <style>
 * {
@@ -556,6 +556,10 @@ dialog .panelHead {
   font-size: 14px;
   line-height: 1.55;
 }
+.pages a {
+  color: #a63617;
+  text-underline-offset: 0.15em;
+}
 .pages h3 {
   margin: 20px 0 8px;
   font-size: 22px;
@@ -987,10 +991,10 @@ kbd {
     <header>
       <div class="identity">
         <h1>Henrici Harmonic Analyzer</h1>
-        <div class="byline">Tatjana van Vark <i></i> Ede, Netherlands <i></i> 2006</div>
+        <div class="byline">Tatjana J. van Vark <i></i> Ede, Netherlands <i></i> 2006</div>
       </div>
       <div class="utilities">
-        <button id="guideBtn" title="Field guide" aria-label="Field guide"><span data-icon="book"></span><span class="long">Field guide</span></button>
+        <button id="guideBtn" title="Guide" aria-label="Guide"><span data-icon="book"></span><span class="long">Guide</span></button>
         <button id="sound" title="Mute sound (M)" aria-label="Sound" aria-pressed="true" data-icon="sound"></button>
         <button id="full" title="Enter fullscreen (F)" aria-label="Enter fullscreen" data-icon="expand"></button>
       </div>
@@ -1041,7 +1045,7 @@ kbd {
     <div id="loading">Preparing the instrument…</div>
   </main>
   <dialog id="guide" aria-labelledby="guideTitle">
-    <div class="panelHead"><h2 id="guideTitle">Field guide</h2><button data-close="guide" aria-label="Close field guide" data-icon="close"></button></div>
+    <div class="panelHead"><h2 id="guideTitle">Guide</h2><button data-close="guide" aria-label="Close guide" data-icon="close"></button></div>
     <div class="pages">
       <h3>Henrici’s insight</h3>
       <p>How much of a given sine or cosine wave is hidden in a drawn curve? Let <em>x</em> run from 0 to 2π over one period and let <em>y</em> be the curve’s height. For harmonic <em>n</em>, the original Fourier formulas are</p>
@@ -1131,14 +1135,16 @@ kbd {
         <p>For harmonic <em>n</em>, the frame turns through the angle <em>nx</em>. Even on a vertical stroke, where <em>x</em> stays fixed, the wheels register the change in height <em>dy</em>. The Readings panel shows aₙ under <strong>Cosine</strong> and bₙ under <strong>Sine</strong>.</p>
       </details>
 
+      <h3>Tatjana J. van Vark’s model</h3>
+      <p>In 2006, van Vark completed her <a href="https://www.tatjavanvark.nl/projects/henrici/" target="_blank" rel="noopener">Henrici Harmonic Analyzer</a> in Ede, the Netherlands. Each of its three balls drives a pair of measuring wheels, so a single pass of the tracer gives the sine and cosine coefficients for three harmonics.</p>
+      <p>The engraved chart groups orders by spindle, with the fundamental in the middle. It covers orders 1 through 16 and 18. The simulation lists each trio in ascending order.</p>
+
       <h3>Measuring a curve</h3>
-      <p>Tatjana van Vark completed this analyzer in Ede in 2006. Its three balls measure three harmonics in a single pass.</p>
       <ol>
         <li>Pick a <strong>waveform</strong> or draw your own. To repeat the example, choose <strong>Square</strong> and set <strong>Harmonics</strong> to 1, 2, 3.</li>
         <li>Open <strong>Readings</strong> and press <strong>Trace</strong>. You can also drag the silver tracing head, click a point on the curve or use the slider. Rewind to return to the start.</li>
         <li>Finish a pass to save the coefficients. Select <strong>Show reconstruction</strong> to see the measured waves added to the curve’s mean height. Choose another set of harmonics and trace again to add more terms.</li>
       </ol>
-      <p>The engraved chart groups orders by spindle, with the fundamental in the middle. It covers orders 1 through 16 and 18. The simulation lists each trio in ascending order.</p>
       <h3>Navigation</h3>
       <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to return to <strong>Overview</strong>. For the blue background and accessories, choose <strong>2007 setup</strong> in Camera views.</p>
       <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
@@ -5533,7 +5539,7 @@ const Analyzer = (() => {
 
   <!-- Instrument geometry and motion -->
   <script>
-/* Tatjana van Vark's Henrici analyzer, Ede, 2006.
+/* Tatjana J. van Vark's Henrici analyzer, Ede, 2006.
    Right-handed working coordinates: X across the rails, Y up, Z toward
    the operator. The shaft axis is the local origin in plan view.
    The 2022 sketch supplies the rolling diameters. Frame and carriage
