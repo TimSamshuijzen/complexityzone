@@ -7056,7 +7056,7 @@ function makeStudio(T, canvas) {
     const page = new T.CanvasTexture(card);
     page.colorSpace = T.SRGBColorSpace;
     page.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    flat(width, height, 0.015, new T.MeshBasicMaterial({ map: page }));
+    const mesh = flat(width, height, 0.015, new T.MeshBasicMaterial({ map: page }));
     flat(width, height, 0.035, shadows.material);
     const edge = new T.Mesh(
       new T.BoxGeometry(width, 0.36, height),
@@ -7199,6 +7199,7 @@ function makeStudio(T, canvas) {
       dot.position.copy(tip.position);
     }
     return {
+      mesh,
       draw,
       mark,
       mode(value, visible) {
@@ -7213,15 +7214,19 @@ function makeStudio(T, canvas) {
   const model = makeInstrument(T, scene, renderer);
   const target = V(0, 0, 0);
   const defaultView = 'Overview';
+  // Each camera tracks its anchor's position while keeping its own orientation.
+  function preset(anchor, az, el, offset, zoom) {
+    return { anchor, az, el, offset, zoom };
+  }
   const views = {
-    Overview: [0.138, 0.505, 0, 0, -1, 1.022],
-    Front: [0, 0.178, 0, 55, 0, 0.93],
-    Overhead: [0, 1.569, 0, 0, -1, 1.29],
-    Rear: [Math.PI, 0.28, 0, 53, 0, 0.91],
-    Tracer: [0.19, 0.29, 0, 56, model.offset - 18, 0.435],
-    Integrator: [2.15, 0.26, 0, 66, 0, 0.515],
-    Pulleys: [0.04, 0.968, 0, 100, 0, 0.91],
-    '2007 setup': [0.145, 0.595, -73, 24, 0, 1.3],
+    Overview: preset(paper.mesh, 0.138, 0.505, V(0, 32, -92), 1.06),
+    Front: preset(model.main, 0, 0.178, V(0, 55, 0), 0.93),
+    Overhead: preset(paper.mesh, 0, 1.569, V(0, 0, -91), 1.29),
+    Rear: preset(model.main, Math.PI, 0.28, V(0, 53, 0), 0.91),
+    Tracer: preset(model.carriage, 0.19, 0.29, V(0, 56, model.offset - 18), 0.435),
+    Integrator: preset(model.units[1].ball, 2.15, 0.26, V(0, 66 - model.ballY, 0), 0.515),
+    Pulleys: preset(model.main, 0.04, 0.968, V(0, 100, 0), 0.91),
+    '2007 setup': preset(paper.mesh, 0.145, 0.595, V(-73, 24, -82), 1.3),
   };
   let width,
     height,
@@ -7245,9 +7250,9 @@ function makeStudio(T, canvas) {
     transition = instant ? null : { from: [az, el, zoom], pos: target.clone(), time: performance.now() };
     pan.set(0, 0, 0);
     if (instant) {
-      az = def[0];
-      el = def[1];
-      zoom = def[5];
+      az = def.az;
+      el = def.el;
+      zoom = def.zoom;
     }
   }
   setView(defaultView, true);
@@ -7261,8 +7266,8 @@ function makeStudio(T, canvas) {
     const short = height <= 580,
       mobile = width <= 760;
     const portrait = width < height * 0.79;
-    if (views.Overview[1] === el) el = portrait ? 0.76 : 0.505;
-    views.Overview[1] = portrait ? 0.76 : 0.505;
+    if (view === 'Overview' && views.Overview.el === el) el = portrait ? 0.76 : 0.505;
+    views.Overview.el = portrait ? 0.76 : 0.505;
     const readings = !document.getElementById('readout').hidden;
     const panelWidth = readings && !mobile ? 354 : 0;
     const availableWidth = width - panelWidth;
@@ -7287,7 +7292,7 @@ function makeStudio(T, canvas) {
   // strokes of a square wave do not make points harder to reach.
   const projected = V(0, 0, 0);
   function hitCurve(x, y, data, radius) {
-    if (!['Overview', 'Overhead', '2007 setup'].includes(view)) return null;
+    if (views[view].anchor !== paper.mesh) return null;
     let best = radius * radius,
       at = null;
     for (const q of data.curve) {
@@ -7327,32 +7332,22 @@ function makeStudio(T, canvas) {
     pan.clampLength(0, 400);
   }
   function render(now, p, bank, y0) {
-    const [a, e, x, y, z, k] = views[view];
+    const def = views[view];
     model.update(p, bank, y0, view === 'Integrator');
     paper.mark(p);
 
-    const overview = view === 'Overview',
-      plan = view === 'Overhead';
-    const center = V(
-      view === 'Tracer' ? model.carriage.position.x : x,
-      y,
-      (overview ? -91 : plan ? -90 - p.y * 0.48 : view === '2007 setup' ? -82 : model.main.position.z) + z
-    );
-    if (overview) {
-      center.z += Math.min(0, -p.y + 55) * 0.56;
-      center.y = 32;
-    }
+    def.anchor.getWorldPosition(target).add(def.offset);
     if (transition) {
       const t = Math.min(1, Math.max(0, now - transition.time) / 640);
       const f = t * t * (3 - 2 * t);
       const [A, E, K] = transition.from;
-      az = A + Math.atan2(Math.sin(a - A), Math.cos(a - A)) * f;
-      el = E + (e - E) * f;
-      zoom = K + (k - K) * f;
-      center.lerp(transition.pos, 1 - f);
+      az = A + Math.atan2(Math.sin(def.az - A), Math.cos(def.az - A)) * f;
+      el = E + (def.el - E) * f;
+      zoom = K + (def.zoom - K) * f;
+      target.lerp(transition.pos, 1 - f);
       if (t === 1) transition = null;
     }
-    target.copy(center).add(pan);
+    target.add(pan);
     const compact = width < height * 0.81;
     const d =
       homeDistance * zoom * (compact && view === 'Tracer' ? 0.81 : compact && view === 'Integrator' ? 0.66 : 1);
