@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#076591">
+  <meta name="theme-color" content="#d3d2cd">
   <meta name="description" content="Trace a waveform and measure its Fourier coefficients with an interactive reconstruction of Tatjana van Vark’s 2006 Henrici harmonic analyzer.">
   <title>Henrici Harmonic Analyzer · Tatjana van Vark</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c44424'/%3E%3Cpath d='M4 16 C10 -11 22 43 28 16' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
@@ -26,7 +26,7 @@
     system-ui,
     sans-serif;
   color: var(--ink);
-  background: #076591;
+  background: #d3d2cd;
 }
 [hidden] {
   display: none !important;
@@ -156,6 +156,11 @@ header {
   pointer-events: none;
 }
 .identity {
+  padding: 9px 14px;
+  margin: -9px -14px;
+  background: #faf9f2d9;
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
   text-shadow: 0 1px 9px #f4f3ef99;
 }
 h1,
@@ -166,15 +171,15 @@ h3 {
   line-height: 1.07;
 }
 h1 {
-  font-size: clamp(32px, 3.05vw, 55px);
+  font-size: clamp(22px, 2vw, 33px);
   letter-spacing: -0.043em;
 }
 .byline {
-  margin: 9px 0 0 2px;
+  margin: 4px 0 0 2px;
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: clamp(13px, 1vw, 17px);
+  font-size: 12px;
   color: #545650;
   font-weight: 450;
   letter-spacing: 0.012em;
@@ -670,7 +675,7 @@ kbd {
 #loading {
   top: 45%;
   font: italic 22px var(--serif);
-  color: var(--paper);
+  color: var(--ink);
   text-align: center;
 }
 @media (max-width: 980px) {
@@ -714,13 +719,9 @@ kbd {
   header {
     top: 20px;
   }
-  h1 {
-    font-size: clamp(22px, 5.55vw, 34px);
-  }
   .byline {
-    font-size: 12px;
     gap: 7px;
-    margin: 6px 0 0;
+    margin-left: 0;
   }
   .utilities {
     gap: 5px;
@@ -805,9 +806,6 @@ kbd {
     right: 0;
     top: 68px;
   }
-  h1 {
-    font-size: clamp(23px, 7vw, 34px);
-  }
   #speed {
     padding: 0 5px;
   }
@@ -851,13 +849,6 @@ kbd {
 @media (max-height: 620px) {
   header {
     top: 10px;
-  }
-  h1 {
-    font-size: 25px;
-  }
-  .byline {
-    font-size: 11px;
-    margin-top: 3px;
   }
   .utilities {
     top: 0;
@@ -953,20 +944,6 @@ kbd {
 .detail .hint {
   visibility: hidden;
 }
-.detail .identity {
-  padding: 9px 14px;
-  margin: -9px -14px;
-  background: #faf9f2d9;
-  border-radius: 12px;
-  backdrop-filter: blur(6px);
-}
-.detail h1 {
-  font-size: clamp(22px, 2vw, 33px);
-}
-.detail .byline {
-  font-size: 12px;
-  margin-top: 4px;
-}
 @media (max-width: 760px) and (min-height: 621px) {
   #readout {
     max-height: min(350px, 48%);
@@ -975,7 +952,7 @@ kbd {
   #spectrum {
     max-height: 64px;
   }
-  .detail .identity {
+  .identity {
     display: inline-block;
   }
 }
@@ -1001,7 +978,7 @@ kbd {
 }
   </style>
 </head>
-<body class="detail">
+<body>
   <div class="banner" role="banner">
     <a href="https://complexity.zone">complexity.zone</a><span class="crumb">Henrici Harmonic Analyzer</span>
   </div>
@@ -1163,7 +1140,7 @@ kbd {
       </ol>
       <p>The engraved chart groups orders by spindle, with the fundamental in the middle. It covers orders 1 through 16 and 18. The simulation lists each trio in ascending order.</p>
       <h3>Navigation</h3>
-      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to reset the view. For the gridded paper and red trace, choose <strong>Overview</strong> in Camera views.</p>
+      <p>Drag to orbit. Scroll or pinch to zoom. Right-drag, Shift-drag or use two fingers to pan. Double-click to return to <strong>Overview</strong>. For the blue background and accessories, choose <strong>2007 setup</strong> in Camera views.</p>
       <p><kbd>Space</kbd> Trace or pause &nbsp; <kbd>R</kbd> Rewind &nbsp; <kbd>H</kbd> Home<br><kbd>V</kbd> Views &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>F</kbd> Fullscreen</p>
       <p class="note">Henrici explains the method in §4 of <cite>On a new Harmonic Analyser</cite> (1894). See also the Utrecht report <cite>Integrerende Instrumenten</cite> (2021). Frame dimensions, dial gearing and wire routing are estimates. The simulation assumes rolling without slip and uses synthesized sound.</p>
     </div>
@@ -7235,7 +7212,7 @@ function makeStudio(T, canvas) {
   }
   const model = makeInstrument(T, scene, renderer);
   const target = V(0, 0, 0);
-  const defaultView = '2007 setup';
+  const defaultView = 'Overview';
   const views = {
     Overview: [0.138, 0.505, 0, 0, -1, 1.022],
     Front: [0, 0.178, 0, 55, 0, 0.93],
