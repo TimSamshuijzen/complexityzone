@@ -2720,7 +2720,6 @@ art.board = place(1, 0, 0, 1024, 631, "#2b3a34", 0.85, (c, w, h) => {
   c.stroke();
   t("n", 285, 258, 26, Bl);
   t("s", 304, 243, 16, Bl);
-  t("order  ⇄  noise ?", 372, 238, 23, Pk);
   // |ζ(½ + it)| along the critical line, computed
   const ox = 40,
     oy = 560,
@@ -2750,7 +2749,6 @@ art.board = place(1, 0, 0, 1024, 631, "#2b3a34", 0.85, (c, w, h) => {
   }
   t("14.13…", ox + 14.1 * sx - 26, oy + 30, 16, Pk);
   t("21.02…", ox + 21 * sx - 22, oy + 30, 16, Pk);
-  t("all on this line?", ox + 330, oy + 34, 19, Pk);
   t("|ζ(½ + it)|", ox + 14, oy - 150, 20, Ye);
   t("t", ox + 568, oy + 6, 20);
   // sieve in a corner
@@ -2773,13 +2771,6 @@ art.board = place(1, 0, 0, 1024, 631, "#2b3a34", 0.85, (c, w, h) => {
       c.stroke();
     }
   }
-  t("Why these ?", 742, 330, 24, W);
-  c.strokeStyle = W;
-  c.lineWidth = 2.4;
-  c.beginPath();
-  c.moveTo(735, 338);
-  c.quadraticCurveTo(820, 346, 900, 336);
-  c.stroke();
   // a circle cut into a spiral of golden rectangles
   c.save();
   c.translate(680, 585);
