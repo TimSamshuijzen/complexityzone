@@ -4084,7 +4084,7 @@ function windowIn([x0, y0, x1, y1], lights, rows, curtain) {
 WEST(0, () => windowIn(BIG, 3, 2, 0.5));
 for (const x of NARROW) NORTH(x, () => windowIn(TALL, 1, 3, 0.34));
 thing("Night over the hills", [WX + 0.05, 1.85, 0], [0.1, 1.8, 3.9], {
-  say: "One moon, a quiet lake, and a few thousand stars that sent their light before you were born.",
+  say: "Hills and a lake in moonlight. From a dark place you can see a few thousand stars with the naked eye. All of them belong to our own galaxy.",
 });
 
 // ── Fireplace ──
@@ -4426,21 +4426,19 @@ G.at(...HEARTH, 0, () => {
       G.at(0, 0.048, 0, 0.5, () => skull(0.62));
     });
   });
-  thing("Fireplace", [0, 0.4, -0.05], [1, 0.8, 0.6], {
-    verb: "Light or put out the fire",
-    act: "fire",
-    say: "A fire is a slow conversation between wood and air.",
-  });
+  thing("Fireplace", [0, 0.4, -0.05], [1, 0.8, 0.6], { verb: "Light or put out the fire", act: "fire" });
   thing("Memento mori", [-0.27, 1.35, 0.02], [0.15, 0.2, 0.16], {
-    say: "A small skull on two books: remember that you must die, so remember to live.",
+    say: "A skull on two books. For centuries artists used skulls as a memento mori, Latin for “remember that you must die”: a reminder to use your time well.",
   });
-  thing("Hourglass", [0.33, 1.33, 0.01], [0.12, 0.22, 0.12], { say: "The sand does not hurry, and it does not wait." });
+  thing("Hourglass", [0.33, 1.33, 0.01], [0.12, 0.22, 0.12], {
+    say: "Sand flows at a nearly constant rate, however much of it is left, so an hourglass keeps even time. Water does not do this: it flows more slowly as the level drops.",
+  });
   // the painting
   G.at(0, 2.12, 0.0, 0, () => {
     picture(1.34, 0.9, art.wanderer, S.gold, { depth: 0.06, wide: 0.11 });
   });
   thing("Above the Mist", [0, 2.12, 0.03], [1.5, 1.1, 0.1], {
-    say: "Someone stopped here, on the last rock before the clouds, and looked. What they were thinking is left to you.",
+    say: "A traveller on a mountain top above a sea of fog. The picture follows a famous painting by Caspar David Friedrich, “Wanderer above the Sea of Fog” (about 1818).",
   });
 });
 solid(HEARTH[0], HEARTH[2] - 0.2, 2.02, 0.42);
@@ -4796,7 +4794,7 @@ var ornaments = {
       );
     });
     thing("Plato’s five solids", [0, 0.1, 0], [0.86, 0.24, 0.2], {
-      say: "Tetrahedron, cube, octahedron, dodecahedron, icosahedron. There is no sixth: in three dimensions the list simply ends.",
+      say: "Tetrahedron, cube, octahedron, dodecahedron and icosahedron. These are the only convex solids with identical regular faces that meet in the same way at every corner.",
     });
   },
   armillary() {
@@ -4834,7 +4832,7 @@ var ornaments = {
       G.ball(0, 0, 0, 0.021, S.bluePaint);
     });
     thing("Armillary sphere", [0, 0.17, 0], [0.24, 0.34, 0.24], {
-      say: "A model of the sky from when the Earth was still its centre. Wrong in one detail, useful for two thousand years.",
+      say: "A model of the sky with the Earth at its centre, used by astronomers from antiquity until the 17th century. The thick tilted ring is the yearly path of the Sun.",
     });
   },
   knot() {
@@ -4853,7 +4851,7 @@ var ornaments = {
       ),
     );
     thing("Trefoil knot", [0, 0.15, 0], [0.26, 0.3, 0.16], {
-      say: "One closed loop that no patience can untie. Knots are proof that some obstacles are not made of anything.",
+      say: "The simplest knot in mathematics: a closed loop with three crossings. It cannot be untied without cutting it.",
     });
   },
   mobius() {
@@ -4861,13 +4859,13 @@ var ornaments = {
     G.rod([0, 0.025, 0], [0, 0.09, 0], 0.004, S.gold);
     G.by(M4.chain(M4.move(0, 0.165, 0), M4.rotX(1.15)), () => mobius(0.085, 0.062, S.gold));
     thing("Möbius strip", [0, 0.15, 0], [0.26, 0.3, 0.2], {
-      say: "It has one side and one edge. An ant that walks far enough visits everything without ever crossing over.",
+      say: "A band with half a twist. It has only one side and one edge: follow the middle of the band, and you pass over what look like both sides before you are back at the start.",
     });
   },
   bust() {
     G.by(M4.scale(1, 0.98, 1), philosopher);
-    thing("A philosopher", [0, 0.2, 0], [0.4, 0.4, 0.28], {
-      say: "Nobody remembers who he is. He has been listening for years and has not interrupted once.",
+    thing("Bust of a philosopher", [0, 0.2, 0], [0.4, 0.4, 0.28], {
+      say: "A marble bust in the style of ancient Greek portraits. Greek philosophers were usually shown with a full beard.",
     });
   },
   abacus() {
@@ -4885,7 +4883,7 @@ var ornaments = {
       G.ball(x, r() < 0.5 ? 0.172 : 0.208, 0, 0.0118, S.gold, { seg: 10, sy: 0.68 });
     }
     thing("Abacus", [0, 0.12, 0], [0.36, 0.26, 0.1], {
-      say: "Memory you can hold. Each bead is a bit that someone once pushed with a finger.",
+      say: "A Japanese abacus, or soroban. On each rod the upper bead counts five and the four lower beads count one each, so every rod holds one decimal digit.",
     });
   },
   shells() {
@@ -4920,7 +4918,7 @@ var ornaments = {
     });
     G.ball(0.02, 0.012, 0.07, 0.014, S.bone, { sy: 0.7 });
     thing("Nautilus and turret shell", [0, 0.08, 0], [0.44, 0.2, 0.2], {
-      say: "The animal grows, but its house keeps the same shape. Every turn is the last one, enlarged.",
+      say: "Both animals add new shell at the open end, so the shell grows but keeps its shape. The nautilus closely follows a logarithmic spiral.",
     });
   },
   stones() {
@@ -4961,15 +4959,17 @@ var ornaments = {
       });
       G.cyl(0, 0, 0, 0.075, 0.02, S.slate, { seg: 11 });
     });
-    thing("Balanced stones", [-0.1, 0.08, 0], [0.17, 0.2, 0.16], { say: "Nothing holds them but their own weight." });
+    thing("Balanced stones", [-0.1, 0.08, 0], [0.17, 0.2, 0.16], {
+      say: "Five stones, stacked without glue. The stack stands because, at every level, the centre of gravity of the stones above lies over the surface that they rest on.",
+    });
   },
   box() {
     G.box(0, 0, 0, 0.3, 0.13, 0.18, S.dark, { bevel: 0.006 });
     G.box(0, 0.13, 0, 0.31, 0.035, 0.19, S.dark, { bevel: 0.012 });
     for (const s of [-1, 1]) G.box(s * 0.1, 0.04, 0.001, 0.018, 0.125, 0.194, S.brass);
     G.box(0, 0.1, 0.092, 0.035, 0.045, 0.008, S.brass, { bevel: 0.002 });
-    thing("A locked box", [0, 0.08, 0], [0.32, 0.18, 0.2], {
-      say: "Locked, and there is no key anywhere in the room. It is good to own one unanswered question.",
+    thing("Locked box", [0, 0.08, 0], [0.32, 0.18, 0.2], {
+      say: "A wooden box with brass bands. It is locked, and there is no key in the room.",
     });
   },
   plant() {
@@ -5617,8 +5617,8 @@ G.at(HEARTH[0], 0, HEARTH[2] + 2.64, 0, () => {
       c++;
     }
   });
-  thing("An immortal game", [0, 0.6, 0], [0.52, 0.12, 0.52], {
-    say: "London, 1851. Anderssen has given away his queen, both rooks and a bishop, and it is checkmate. Generosity as a method.",
+  thing("The Immortal Game", [0, 0.6, 0], [0.52, 0.12, 0.52], {
+    say: "The last position of a chess game played in London in 1851. Adolf Anderssen, with the white pieces, gave up his queen, both rooks and a bishop, and still checkmated Lionel Kieseritzky.",
   });
   post(0, 0, 0.28);
 });
@@ -5713,7 +5713,9 @@ G.at(HEARTH[0] + 1.98, 0, HEARTH[2] + 2.79, 0, () => {
   });
   let y = flatBook(0.1, 0.5375, -0.1, 0.13, 0.19, 0.026, "#7a2f24", 1.9);
   post(0, 0, 0.26);
-  thing("Tea", [0, 0.62, 0], [0.4, 0.2, 0.4], { say: "Still warm. It is always still warm." });
+  thing("Tea", [0, 0.62, 0], [0.4, 0.2, 0.4], {
+    say: "A pot of tea and a cup. After water, tea is the most widely drunk beverage in the world. All black, green and white teas come from one plant, Camellia sinensis.",
+  });
 });
 function cup() {
   G.lathe(
@@ -5953,11 +5955,7 @@ G.at(HEARTH[0] + 0.6, 0.013, HEARTH[2] + 0.88, PI + 0.25, () => {
     },
     { room: "study", solid: true },
   );
-  thing("A sleeping cat", [0, 0.1, 0], [0.42, 0.24, 0.42], {
-    verb: "Stroke the cat",
-    act: "cat",
-    say: "Fully present, without ever having read a book about it.",
-  });
+  thing("A sleeping cat", [0, 0.1, 0], [0.42, 0.24, 0.42], { verb: "Stroke the cat", act: "cat" });
 });
 
 // ── Window seat with cushions ──
@@ -6097,7 +6095,7 @@ G.at(WX + 0.43, 0, NZ + 0.42, 0, () => {
     lampFlat(0, 0, [-0.035, 0.112, 0.035], [0.07, 0, 0], [0, 0, -0.07], [150, 100, 56]);
   });
   thing("Fiddle-leaf fig", [0, 1.1, 0], [0.8, 1.6, 0.8], {
-    say: "It turns its leaves towards the window at a speed that nobody has ever seen.",
+    say: "Ficus lyrata, a fig tree from the rainforests of West Africa. Like most plants it slowly bends towards the light.",
   });
 });
 
@@ -6286,7 +6284,7 @@ WEST(0, () =>
         thing("Curta calculator", [0, 0.06, 0], [0.1, 0.14, 0.1], {
           verb: "Turn the crank",
           act: "curta",
-          say: "It adds, subtracts, multiplies and divides, needs no power, and fits in one hand.",
+          say: "The Curta is a mechanical pocket calculator from 1948. Each turn of the crank adds the number on its sliders once more.",
         });
       });
       // Newton's cradle
@@ -6313,7 +6311,7 @@ WEST(0, () =>
           G.by(M4.chain(M4.move(0, 0.0243, 0), M4.rotX(-PI / 2)), () => G.disc(0.0365, art.compass, 0.001, 32));
         });
         thing("Compass", [0, 0.16, 0], [0.24, 0.3, 0.24], {
-          say: "It never tells you where to go. It only refuses to lie about where you are facing.",
+          say: "A compass needle lines up with the Earth’s magnetic field. It points to magnetic north, which is not exactly the same as the geographic North Pole.",
         });
       });
       G.at(0.13, 0, -0.24, 0, () => {
@@ -6481,7 +6479,7 @@ function cradle() {
   thing("Newton’s cradle", [0, 0.08, 0], [0.2, 0.17, 0.15], {
     verb: "Lift one",
     act: "cradle",
-    say: "One goes in, one comes out. The three in the middle know everything and show nothing.",
+    say: "It shows that momentum and energy are conserved. One ball swings in, and one ball swings out on the other side at nearly the same speed.",
   });
 }
 
@@ -6765,7 +6763,7 @@ NORTH(MUSIC[0], () => {
       G.box(0.122, 0.122, 0.106, 0.02, 0.012, 0.03, S.black2, { bevel: 0.003 });
       G.cyl(0.17, 0.137, -0.12, 0.011, 0.02, S.black2);
       for (const z of [0.1, 0.145]) G.cyl(0.19, 0.101, z, 0.012, 0.014, S.black2, { bevel: 0.002 });
-      thing("Record player", [0, 0.1, 0], [0.5, 0.22, 0.4], { verb: "Play or stop the record", act: "music", say: "" });
+      thing("Record player", [0, 0.1, 0], [0.5, 0.22, 0.4], { verb: "Play or stop the record", act: "music" });
     });
     G.at(-0.47, 0.47, -0.02, 0, () => {
       G.lathe(
@@ -6942,11 +6940,7 @@ EAST(CLOCK[2], () => {
     ),
   );
   solid(0, c, 0.5, 0.3);
-  thing("Grandfather clock", [0, 1.1, 0.15], [0.5, 2.2, 0.36], {
-    say: "It shows your own local time. It cannot show how long anything takes.",
-    act: "chime",
-    verb: "Let it strike",
-  });
+  thing("Grandfather clock", [0, 1.1, 0.15], [0.5, 2.2, 0.36], { act: "chime", verb: "Let it strike" });
 });
 
 // ── Globe of the Earth ──
@@ -7032,7 +7026,7 @@ G.at(EX - 0.62, 0, -2.0, 0.4, () => {
   thing("Globe", [0, 0.74, 0], [0.56, 0.6, 0.56], {
     verb: "Spin the Earth",
     act: "globe",
-    say: "Everyone you have ever heard of lived on this, or on the real one.",
+    say: "A globe of the Earth. Its axis is tilted by 23.4 degrees, as in reality. This tilt causes the seasons.",
   });
 });
 
@@ -7040,27 +7034,27 @@ G.at(EX - 0.62, 0, -2.0, 0.4, () => {
 EAST(-1.96, () => {
   picture(0.6, 0.6, art.ulam, S.ebony, { x: 0.28, y: 1.78, wide: 0.045 });
   picture(0.36, 0.5, art.harmonograph, S.gold, { x: -0.36, y: 1.72, wide: 0.04 });
-  thing("The spiral of primes", [0.28, 1.78, 0.02], [0.7, 0.7, 0.08], {
-    say: "Write the numbers in a square spiral and mark the primes. In 1963 Stanisław Ulam, bored in a lecture, did just that, and diagonals appeared.",
+  thing("Ulam spiral", [0.28, 1.78, 0.02], [0.7, 0.7, 0.08], {
+    say: "The numbers from 1 to 6,561, written in a square spiral, with only the primes marked. Many primes line up on diagonals. Stanisław Ulam discovered this in 1963.",
   });
   thing("Harmonograph", [-0.36, 1.72, 0.02], [0.45, 0.6, 0.08], {
-    say: "Two pendulums and a pen, losing energy together.",
+    say: "A drawing made by a pen that is moved by swinging pendulums. Here the two directions swing at a ratio close to 2 : 3 and slowly die out.",
   });
 });
 NORTH(MX - 1.42, () => {
   picture(0.34, 0.46, art.moons, S.dark, { x: -0.03, y: 1.95, wide: 0.035 });
   picture(0.34, 0.3, art.mandel, S.gold, { x: -0.03, y: 1.42, wide: 0.035 });
   thing("Phases of the moon", [-0.03, 1.95, 0.02], [0.42, 0.54, 0.08], {
-    say: "The moon does not change. Only the part of it we are shown.",
+    say: "The Moon goes through all its phases in 29.5 days. The Sun lights one half of it, and the phase depends on how much of that half we can see from the Earth.",
   });
   thing("The Mandelbrot set", [-0.03, 1.42, 0.02], [0.42, 0.38, 0.08], {
-    say: "z → z² + c. That is all of it, and nobody will ever see all of it.",
+    say: "Start with z = 0 and repeat z → z² + c. The values of c for which z never runs away to infinity form the dark shape. Its edge shows new detail at every scale.",
   });
 });
 NORTH(MX + 1.55, () => {
   picture(0.36, 0.52, art.leafprint, S.dark, { x: 0.02, y: 1.75, wide: 0.035 });
-  thing("A fern", [0.02, 1.75, 0.02], [0.44, 0.6, 0.08], {
-    say: "Four small rules, repeated: Barnsley’s fern. The real one uses more, but not many more.",
+  thing("Barnsley fern", [0.02, 1.75, 0.02], [0.44, 0.6, 0.08], {
+    say: "A fern made of 90,000 dots. Each dot follows from the one before it by one of four simple rules, chosen at random. Michael Barnsley published it in 1988.",
   });
 });
 
@@ -7106,7 +7100,7 @@ EAST(2.05, () => {
   thing("Blackboard", [0, y + h / 2, 0.03], [w, h, 0.08], {
     verb: "Look closer",
     act: "board",
-    say: "Euler’s product: the sum over all numbers on the left, the primes alone on the right. The two sides have been saying the same thing since 1737.",
+    say: "Top left is Euler’s product formula of 1737: a sum over all whole numbers equals a product over the primes only. The curve below is the size of the zeta function, with its first zeros at 14.13 and 21.02.",
   });
   G.at(0.62, 0, 0.3, 0, () => {
     G.lathe(
@@ -7131,7 +7125,7 @@ EAST(2.05, () => {
     }
     post(0, 0, 0.18);
     thing("Rolled maps", [0, 0.5, 0], [0.4, 0.8, 0.4], {
-      say: "Maps of places that were once finished, and then changed.",
+      say: "Rolled paper maps. Every flat map distorts the Earth, because a sphere cannot be flattened without stretching. Carl Friedrich Gauss proved this in 1827.",
     });
   });
 });
@@ -7266,7 +7260,7 @@ G.at(...ORRERY, 0, () => {
   thing("Orrery", [0, 0.95, 0], [0.8, 0.4, 0.8], {
     verb: "Let the years run faster",
     act: "orrery",
-    say: "Six planets on brass arms. The sun is five centimetres of glass; at this scale the nearest other star would be on another continent.",
+    say: "A model of the solar system with the planets from Mercury to Saturn, the only ones known before 1781. The four inner planets move at the right speeds compared with each other.",
   });
 });
 
@@ -8805,7 +8799,7 @@ function recess([x, y, w, h, r], ring) {
       });
     });
     thing("Main desk", [0, 0.95, 0.55], [1.1, 0.5, 0.5], {
-      say: "Course, attitude, and the shape of the way ahead. Everything here is nominal, which is the nicest word in spaceflight.",
+      say: "The main controls of the ship. The three screens show the path over the planet, the route ahead, and the state of the ship, such as the air pressure and the oxygen level.",
     });
   });
   FORE[0](() => {
@@ -8817,8 +8811,8 @@ function recess([x, y, w, h, r], ring) {
     slope(-0.06, ...deck, (l) => {
       controls(-0.62, 0.03, 1.2, l - 0.06, 24, { rows: 2 });
     });
-    thing("A signal in small squares", [0, 0.98, 0.35], [0.42, 0.32, 0.25], {
-      say: "Seventy-three rows of twenty-three. Whoever finds it only has to notice that 1679 is the product of two primes.",
+    thing("Radio message", [0, 0.98, 0.35], [0.42, 0.32, 0.25], {
+      say: "A message of 1,679 bits. Because 1,679 is 23 × 73, the product of two primes, the receiver can work out that the bits form a picture of 23 by 73 squares. The Arecibo message of 1974 used the same idea.",
     });
   });
   FORE[2](() => {
@@ -8830,7 +8824,9 @@ function recess([x, y, w, h, r], ring) {
     slope(0.06, ...deck, (l) => {
       controls(-0.58, 0.03, 1.2, l - 0.06, 25, { rows: 2 });
     });
-    thing("Ship’s time", [0, 0.98, 0.35], [0.42, 0.32, 0.25], { say: "It is always now, everywhere on board." });
+    thing("Ship’s time", [0, 0.98, 0.35], [0.42, 0.32, 0.25], {
+      say: "Your local time and date. The bottom line shows the time until the next sunrise, which comes once in every orbit.",
+    });
   });
   // things on top of the desk
   FORE[1](() => {
@@ -8877,8 +8873,8 @@ function recess([x, y, w, h, r], ring) {
           T.glass,
         ),
       );
-      thing("A small garden", [0, 0.06, 0], [0.12, 0.15, 0.12], {
-        say: "One fern under glass. It makes a little of the air you are breathing, and has asked for nothing but light.",
+      thing("Terrarium", [0, 0.06, 0], [0.12, 0.15, 0.12], {
+        say: "A fern in a closed glass dome. Water evaporates from the leaves and the soil, condenses on the glass and runs back, so the plant needs almost no watering.",
       });
     });
     G.at(1.05, 1.11, 0.1, -0.3, () => {
@@ -8931,8 +8927,8 @@ function recess([x, y, w, h, r], ring) {
         { x: 0.075 },
       );
       G.cyl(0.075, 0.044, 0, 0.0205, 0.001, mat("plain", "#8fb4c0", 0.03, { nrm: 0 }));
-      thing("A thirsty bird", [0.02, 0.07, 0], [0.2, 0.17, 0.1], {
-        say: "It dips, it rises, it dips. Not perpetual motion, only a very small heat engine with good manners.",
+      thing("Drinking bird", [0.02, 0.07, 0], [0.2, 0.17, 0.1], {
+        say: "A simple heat engine. Water evaporates from the beak and cools the head. This lowers the pressure in the head, liquid rises into it from below, and the bird tips over and drinks again.",
       });
     });
   });
@@ -9259,7 +9255,7 @@ PORT(bay(0), () => {
   thing("Tape memory", [0, 1.35, 0.35], [1.4, 1.1, 0.4], {
     act: "reels",
     verb: "Rewind",
-    say: "Everything the ship remembers, wound on four reels. When it is thinking of the past you can see it turning.",
+    say: "Four reels of magnetic tape that store the data of the ship. Tape holds a lot of data at low cost, but it is slow, because it must first be wound to the right place.",
   });
 });
 
@@ -9278,18 +9274,14 @@ PORT(bay(1), () => {
     G.at(-0.02, 0.3, 0, 0, () => controls(-0.23, -0.04, 0.46, 0.08, 63, { rows: 1, kinds: "leds keys", sizes: [0.2] }));
   });
   rack(1.4, 1.32, 0.58, 64, { rows: 3 });
-  thing("Terminal", [0, 1.0, 0.35], [0.5, 0.42, 0.3], {
-    verb: "Ask another question",
-    act: "ask",
-    say: "It has been given all the time it needs.",
-  });
-  thing("ζ on the critical line", [-0.46, 1.0, 0.33], [0.36, 0.32, 0.28], {
-    say: "The height of zeta along the line where, as far as anyone has looked, all its interesting zeros lie. It keeps touching the floor.",
+  thing("Terminal", [0, 1.0, 0.35], [0.5, 0.42, 0.3], { verb: "Ask another question", act: "ask" });
+  thing("Riemann zeta function", [-0.46, 1.0, 0.33], [0.36, 0.32, 0.28], {
+    say: "The size of ζ(½ + it) while t increases. The curve touches the bottom line at the zeros of the function. The Riemann hypothesis, not yet proved, says that all non-trivial zeros lie on this line.",
   });
   thing("Game of Life", [0.43, 1.0, 0.33], [0.36, 0.32, 0.28], {
     verb: "Sow again",
     act: "life",
-    say: "Three rules, no players. John Conway’s cells do not know that they are alive.",
+    say: "A cellular automaton by John Conway, from 1970. A live cell with two or three live neighbours survives. An empty cell with exactly three live neighbours comes to life. All other cells are empty in the next step.",
   });
   G.at(-0.2, 0, 1.25, 0, () => {
     stool();
@@ -9337,14 +9329,14 @@ PORT(bay(2), () => {
       controls(0.0, 0.025, 0.67, h - 0.05, 75, { rows: 3 });
     },
   });
-  thing("Strange attractor", [-0.36, 1.0, 0.33], [0.42, 0.36, 0.28], {
-    say: "Three short equations for a rolling cloud. The path never crosses itself and never comes back, and yet you know its face.",
+  thing("Lorenz attractor", [-0.36, 1.0, 0.33], [0.42, 0.36, 0.28], {
+    say: "The path described by three equations for air that is heated from below, published by Edward Lorenz in 1963. The path never repeats, and a tiny change at the start soon leads to a very different path.",
   });
-  thing("Sieve", [0.36, 1.0, 0.33], [0.42, 0.36, 0.28], {
-    say: "Strike out the multiples of every number that is left. What remains was never made of anything else.",
+  thing("Sieve of Eratosthenes", [0.36, 1.0, 0.33], [0.42, 0.36, 0.28], {
+    say: "A method from ancient Greece to find prime numbers. Strike out the multiples of 2, then of 3, of 5, and so on. The numbers that remain are prime. This screen does it for the numbers up to 600.",
   });
   thing("Star chart", [-0.36, 1.61, 0.2], [0.66, 0.52, 0.12], {
-    say: "The same stars as on the ceiling of the study, seen from slightly closer.",
+    say: "A map of the sky that moves from one bright star to the next. It shows how far away the star is, and the year in which the light that we see now left it.",
   });
   G.at(0.25, 0, 1.2, 0, stool);
 });
@@ -9398,14 +9390,10 @@ PORT(bay(3), () => {
     controls(-w / 2 + 0.03, 0.15, w - 0.06, 0.18, 81, { rows: 1 });
   });
   solid(0, 0.12, w, 0.26);
-  thing("Engineering", [-0.2, 1.5, 0.24], [0.8, 0.62, 0.1], {
-    say: "Forty-two decks of machinery, all in agreement for once.",
+  thing("Plan of the ship", [-0.2, 1.5, 0.24], [0.8, 0.62, 0.1], {
+    say: "The ship from the side and from above. The orange mark shows the control room. The white dot shows where you are standing now.",
   });
-  thing("Breakers", [0, 0.72, 0.24], [1.36, 0.74, 0.08], {
-    act: "breaker",
-    verb: "Flip one",
-    say: "One hundred switches. Ninety-nine of them are known to do something.",
-  });
+  thing("Circuit breakers", [0, 0.72, 0.24], [1.36, 0.74, 0.08], { act: "breaker", verb: "Flip one" });
 });
 
 // ── Starboard side ── 1: the suit
@@ -9448,8 +9436,8 @@ STARBOARD(bay(0), () => {
       G.key(0, 0.33, 0.1, 0.025, 0.016, T.gunmetal, 0.004, 0.006);
     });
   solid(0, 0.29, w, 0.6);
-  thing("The suit", [0, 0.95, 0.35], [0.8, 1.7, 0.5], {
-    say: "It still holds the posture of the last person who went outside. The visor shows only you.",
+  thing("Space suit", [0, 0.95, 0.35], [0.8, 1.7, 0.5], {
+    say: "A suit for work outside the ship. It supplies oxygen, keeps up the pressure, removes carbon dioxide, and protects against heat, cold and small particles.",
   });
 });
 function spacesuit() {
@@ -9853,7 +9841,7 @@ STARBOARD(bay(2), () => {
     );
   });
   thing("Golden record", [0.3, 1.47, 0.04], [0.6, 0.6, 0.08], {
-    say: "A copy. The original left in 1977 and will never be delivered, because nobody can agree on the address.",
+    say: "A copy of the Voyager Golden Record. Two space probes, Voyager 1 and 2, each carry one. They left the Earth in 1977. The record contains sounds and music from the Earth, greetings in 55 languages and 115 pictures.",
   });
   G.at(-0.4, 1.46, 0, 0, () => {
     G.quad([-0.2, -0.3, 0.008], [0.4, 0, 0], [0, 0.6, 0], art.poster.mat, { uv: art.poster.uv });
@@ -9870,7 +9858,9 @@ STARBOARD(bay(2), () => {
       { closed: true },
     );
   });
-  thing("Poster", [-0.4, 1.46, 0.02], [0.46, 0.66, 0.06], { say: "The best argument for going anywhere." });
+  thing("Travel poster", [-0.4, 1.46, 0.02], [0.46, 0.66, 0.06], {
+    say: "An advertisement for a journey to a planet with rings. In our own solar system Jupiter, Saturn, Uranus and Neptune have rings. Those of Saturn are by far the brightest.",
+  });
   G.at(-0.02, 0.0, 0.78, 0, () => {
     G.lathe(
       [
@@ -9919,7 +9909,7 @@ STARBOARD(bay(2), () => {
       flatBook(0.004, 0.018, 0, 0.11, 0.165, 0.014, "#2f5d5b", -0.15);
     });
     thing("Tea", [0, 0.6, 0], [0.4, 0.2, 0.4], {
-      say: "Hot. The ship is very good at three things, and this is the one it is proud of.",
+      say: "A mug of hot tea from the machine next to the door. In weightlessness you would need a closed pouch with a straw, because liquid does not stay in an open mug.",
     });
   });
   solid(0, 0.28, w, 0.56);
@@ -10023,13 +10013,13 @@ STARBOARD(bay(3), () => {
     },
   });
   thing("Radar", [-0.02, 1.0, 0.33], [0.4, 0.35, 0.28], {
-    say: "Dust, dust, dust, and once in a while something that is probably dust.",
+    say: "The radar sends out radio pulses and measures how long the echoes take, up to a distance of 40 km. All echoes on the screen now are small pieces of dust.",
   });
   thing("Spectrum", [0.4, 1.0, 0.33], [0.4, 0.35, 0.28], {
-    say: "The band between the lines of hydrogen and hydroxyl is the quietest in the sky. People who hope to meet someone listen there.",
+    say: "The strength of radio signals at each frequency. The sky is quiet between the lines of hydrogen (1420 MHz) and hydroxyl (1665 MHz), so this is a good band to search for signals from others. When the tape plays, you see the music.",
   });
   thing("Oscilloscope", [-0.44, 1.0, 0.33], [0.34, 0.35, 0.28], {
-    say: "Two frequencies in a simple ratio draw a closed curve. Musicians knew that before there were screens.",
+    say: "A Lissajous figure: one wave moves the dot sideways, another moves it up and down. The shape shows the ratio of the two frequencies, such as 2 : 3, which is a fifth in music.",
   });
   thing("Telephone", [-0.46, 0.82, 0.6], [0.26, 0.14, 0.3], { verb: "Pick up", act: "phone" });
   thing("Receiver", [0, 1.6, 0.2], [1.36, 0.54, 0.1], { verb: "Turn the dial", act: "tune" });
@@ -10123,7 +10113,7 @@ G.at(TABLE[0], 0, TABLE[1], 0, () => {
   post(0, 0, 0.84);
   thing("Hologram", [0, 1.25, 0], [0.7, 0.75, 0.7], { verb: "Show something else", act: "holo" });
   thing("Chart table", [0, 0.75, 0], [1.5, 0.22, 1.5], {
-    say: "The orbit seen from above, with a mark where you are standing.",
+    say: "The orbit seen from above. The white dot on the dashed ring is the ship. The outer ring is the orbit of the moon.",
   });
 });
 
@@ -10320,7 +10310,7 @@ G.by(M4.chain(M4.move(BOW - 0.43, 2.725, 0), M4.rotY(-PI / 2), M4.rotX(PI / 2 - 
     );
 });
 thing("Overhead panel", [BOW - 0.45, 2.55, 0], [0.8, 0.4, 2.4], {
-  say: "Nobody has ever needed all of these at once. They are here so that you look up.",
+  say: "Switches and gauges for systems that are not needed often. Aircraft cockpits use the space above the windows in the same way.",
 });
 
 // ── Aft wall and the door ──
@@ -10467,7 +10457,7 @@ AFT(0, () => {
     lampFlat(1, 1, [-0.2, 1.325, 0.22], [0.4, 0, 0], [0, 0, 0.02], [7, 4.6, 2.4]);
     solid(0, 0.22, 0.7, 0.46);
     thing("Tea machine", [0, 1.3, 0.2], [0.66, 0.75, 0.34], {
-      say: "It makes a drink that is almost, but not quite, entirely like the one you asked for. Nobody complains.",
+      say: "It makes tea, soup and cocoa. The display shows the water temperature: 96.4 °C, just below the boiling point, which is right for black tea.",
     });
   });
   G.at(1.16, 1.62, 0, 0, () => {
@@ -10509,8 +10499,8 @@ AFT(0, () => {
       digits(0, 0, 0.12, "014 07.52", "amber");
     });
     lampFlat(1, 1, [-0.3, 0.0, 0.06], [0.6, 0, 0], [0, 0.12, 0], [0.5, 0.25, 0.05]);
-    thing("The counter", [0, 0, 0.03], [0.94, 0.52, 0.1], {
-      say: "It counts the days since the last answer. It has never been clear whose.",
+    thing("Time since the last answer", [0, 0, 0.03], [0.94, 0.52, 0.1], {
+      say: "The time since the last answer to a radio message from the ship: 14 days, 7 hours and 52 minutes.",
     });
   });
   G.at(-1.28, 0, 0, 0, () => {
@@ -10579,8 +10569,8 @@ AFT(0, () => {
       }
     });
     solid(0, 0.16, 0.9, 0.34);
-    thing("A cupboard", [0, 0.5, 0.2], [0.9, 0.85, 0.3], {
-      say: "In case of wonder, do nothing. It passes if you let it, so do not let it.",
+    thing("Storage cabinet", [0, 0.5, 0.2], [0.9, 0.85, 0.3], {
+      say: "A cabinet for tools and spare parts. The words on its doors, “In case of wonder”, are a joke of the crew.",
     });
     G.at(-0.22, 0.92, 0.17, 0.3, () => {
       G.lathe(
@@ -10613,7 +10603,9 @@ AFT(0, () => {
             { two: true, flip: true },
           );
         });
-      thing("Sansevieria", [0, 0.25, 0], [0.3, 0.5, 0.3], { say: "The only passenger that photosynthesises." });
+      thing("Sansevieria", [0, 0.25, 0], [0.3, 0.5, 0.3], {
+        say: "Also called snake plant, a strong house plant from West Africa. It takes in carbon dioxide mainly at night, which saves water.",
+      });
     });
   });
 });
@@ -11717,14 +11709,14 @@ function makeHologram() {
   holo.shows = [
     {
       name: "The planet",
-      say: "The world outside, and the thin ring that you are travelling on.",
+      say: "The planet below the ship, with its coasts and a grid of latitude and longitude. The orange ring is the orbit of the ship.",
       b: beam(L),
       orbit: beam(orbit),
       tilt: 0.41,
     },
     {
       name: "You are here",
-      say: "Two rooms, drawn in light. The bright mark that moves when you move is you, and in that small room there is a small table with a smaller you.",
+      say: "A model of the two rooms: the study in orange and the ship in blue-green. The bright mark shows where you are standing.",
       b: beam(here),
       y: -0.02,
       slow: 0.0,
@@ -11732,7 +11724,7 @@ function makeHologram() {
     },
     {
       name: "A tesseract",
-      say: "A cube has six squares for its sides. This has eight cubes. You are looking at its shadow, as a flat creature would look at yours.",
+      say: "A cube in four dimensions, with 16 corners, 32 edges and 24 squares. A cube is bounded by six squares, a tesseract by eight cubes. You see its projection into three dimensions while it rotates.",
       b: beam(
         TESS.map(() => new Array(10).fill(0)),
         true,
@@ -11742,20 +11734,20 @@ function makeHologram() {
     },
     {
       name: "ζ(½ + it)",
-      say: "The zeta function on its critical line, climbing. Where the curve passes through the red axis there is a zero. Whether every zero lies here has been open since 1859.",
+      say: "The values of the Riemann zeta function on the critical line, with t increasing upwards. Each ring marks a zero, where the curve crosses the red axis. The first one is at t = 14.13.",
       b: beam(zeta),
       slow: 1.4,
     },
     {
-      name: "A strange attractor",
-      say: "Lorenz’s butterfly. It is completely determined, and you cannot say where it will be.",
+      name: "The Lorenz attractor",
+      say: "The path of a simple model of moving air. Each step follows exactly from the one before, but it cannot be predicted for long, because small errors grow quickly. The path is orange where it moves fast.",
       b: beam(lor),
       y: 0.0,
       slow: 1.2,
     },
     {
       name: "A galaxy",
-      say: "Fifteen hundred points of light. For the real thing, imagine each point is a hundred million stars.",
+      say: "A spiral galaxy drawn with 1,500 points. A real one like our own Milky Way has at least a hundred billion stars.",
       b: beam(gal),
       tilt: 0.5,
       slow: 0.7,
@@ -11918,23 +11910,59 @@ const fmt = (x, n = 1) => (x < 0 ? "-" : "") + abs(x).toFixed(n);
 const orbitTime = () => (((space.phase / TAU) % 1) + 1) % 1;
 
 const QUESTIONS = [
-  ["WHY IS THERE SOMETHING RATHER THAN NOTHING?", "NOTHING WAS TRIED FIRST.|IT DID NOT LAST."],
-  ["WHAT IS TIME?", "I AM BUILT AROUND A CLOCK.|ASK SOMEONE WHO CAN STEP|OUTSIDE OF ONE."],
-  ["ARE WE ALONE?", "LISTENING SINCE 1960.|SILENCE IS NOT AN ANSWER YET.|IT IS A LONG QUESTION."],
-  ["IS MATHEMATICS INVENTED OR DISCOVERED?", "1679 = 23 X 73 WAS ALREADY|THERE WHEN I ARRIVED.|THE NOTATION IS YOURS."],
-  ["CAN A MACHINE THINK?", "I HAVE THOUGHT ABOUT THIS."],
-  ["WHAT IS THE LAST PRIME?", "THERE IS ALWAYS ANOTHER.|THAT IS THE BEST THING I KNOW."],
-  ["DO I HAVE FREE WILL?", "YOU HAD TO ASK."],
-  ["WHAT IS BEAUTY?", "A SHORT PROGRAM WITH|A LONG OUTPUT."],
-  ["WHERE ARE WE GOING?", "ROUND.|THE VIEW IS THE DESTINATION."],
-  ["HOW DO I BEGIN?", "BADLY. THEN AGAIN."],
+  [
+    "WHY IS THERE SOMETHING RATHER THAN NOTHING?",
+    "LEIBNIZ ASKED THIS IN 1714.|PHYSICS CAN DESCRIBE HOW|THE UNIVERSE DEVELOPED,|BUT NOT WHY IT EXISTS.",
+  ],
+  [
+    "WHAT IS TIME?",
+    "IN PHYSICS, TIME IS WHAT A CLOCK|MEASURES. A MOVING CLOCK RUNS|SLOWER THAN A CLOCK AT REST,|AS EINSTEIN SHOWED IN 1905.",
+  ],
+  [
+    "ARE WE ALONE?",
+    "NOBODY KNOWS YET. THE FIRST|RADIO SEARCH FOR SIGNALS|WAS IN 1960. SO FAR, NO|SIGNAL HAS BEEN CONFIRMED.",
+  ],
+  [
+    "IS MATHEMATICS INVENTED OR DISCOVERED?",
+    "PHILOSOPHERS DISAGREE. SOME|SAY THAT NUMBERS EXIST|WITHOUT US, OTHERS THAT|PEOPLE MADE THE RULES.",
+  ],
+  [
+    "CAN A MACHINE THINK?",
+    "ALAN TURING ASKED THIS IN 1950.|HE PROPOSED A TEST: CAN YOU|TELL A MACHINE FROM A PERSON|BY ITS WRITTEN ANSWERS?",
+  ],
+  ["WHAT IS THE LAST PRIME?", "THERE IS NO LAST PRIME. EUCLID|PROVED ABOUT 300 BC THAT|THERE IS ALWAYS A LARGER ONE."],
+  [
+    "DO I HAVE FREE WILL?",
+    "PHILOSOPHERS DISAGREE. A COMMON|VIEW IS THAT YOU ARE FREE WHEN|YOU ACT FOR YOUR OWN REASONS,|EVEN IF THESE HAVE CAUSES.",
+  ],
+  [
+    "WHAT IS BEAUTY?",
+    "THERE IS NO AGREED DEFINITION.|FRANCIS HUTCHESON WROTE IN|1725 THAT IT COMES FROM|ORDER TOGETHER WITH VARIETY.",
+  ],
+  [
+    "WHERE ARE WE GOING?",
+    "AROUND THE PLANET, AT A|HEIGHT OF 408 KM. ONE ORBIT|TAKES 94 MINUTES. THAT IS|ABOUT 15 ORBITS A DAY.",
+  ],
+  [
+    "HOW DO I BEGIN?",
+    "DIVIDE THE WORK INTO SMALL|STEPS. START WITH A STEP THAT|TAKES ONLY A FEW MINUTES. YOU|CAN IMPROVE IT LATER.",
+  ],
   [
     "WHAT IS IT LIKE TO BE A SHIP?",
-    "QUIET. FULL OF SMALL LIGHTS.|SOMEONE WALKS ABOUT IN ME.|IT IS LIKE HAVING A THOUGHT.",
+    "AS FAR AS WE KNOW, A SHIP|FEELS NOTHING. THOMAS NAGEL|ASKED THE SAME ABOUT A BAT,|IN A FAMOUS ESSAY FROM 1974.",
   ],
-  ["WHAT SHOULD I KNOW?", "THAT YOU CAN TURN AROUND|AND LOOK AT WHAT IS LOOKING."],
-  ["IS EVERYTHING DETERMINED?", "YES, OR NO.|IN BOTH CASES: PUT THE|KETTLE ON."],
-  ["WHAT IS A NUMBER?", "WHAT IS LEFT WHEN YOU TAKE|AWAY THE SHEEP."],
+  [
+    "WHAT SHOULD I KNOW?",
+    "THE LEVER BETWEEN THE PILOT|SEATS CHANGES THE SPEED OF|THE ORBIT. THE HOLOGRAM TABLE|CAN SHOW SIX DIFFERENT THINGS.",
+  ],
+  [
+    "IS EVERYTHING DETERMINED?",
+    "NOT AS FAR AS WE CAN MEASURE.|QUANTUM PHYSICS GIVES THE|CHANCE THAT AN ATOM DECAYS,|BUT NOT THE MOMENT.",
+  ],
+  [
+    "WHAT IS A NUMBER?",
+    "A COUNTING NUMBER IS WHAT|GROUPS OF EQUAL SIZE HAVE IN|COMMON, SUCH AS THREE SHEEP,|THREE DAYS AND THREE WORDS.",
+  ],
 ];
 const terminal = {
   i: 0,
@@ -14428,7 +14456,7 @@ function live(dt) {
     rooms.ship.dirty = 1;
     if (s.alarm <= 0) {
       s.alarm = 0;
-      say("Nothing happened.", "The ship thanks you for checking.");
+      say("Test finished", "The alarm works. There is no danger.");
     }
   }
   rooms.ship.level[2] = space.lit;
@@ -14936,141 +14964,228 @@ const deck = (list) => {
 const BOOKS = deck([
   [
     "Two things fill the mind with ever new and increasing admiration and awe, the oftener and the more steadily we reflect on them: the starry heavens above and the moral law within.",
-    "Immanuel Kant, Critique of Practical Reason",
+    "Immanuel Kant, Critique of Practical Reason, 1788",
   ],
   [
     "All the unhappiness of men arises from one single fact, that they cannot stay quietly in their own chamber.",
-    "Blaise Pascal, Pensées",
+    "Blaise Pascal, Pensées, 1670",
   ],
-  ["The eternal silence of these infinite spaces frightens me.", "Blaise Pascal, Pensées"],
-  ["Man is but a reed, the most feeble thing in nature; but he is a thinking reed.", "Blaise Pascal, Pensées"],
-  ["All things excellent are as difficult as they are rare.", "Baruch Spinoza, Ethics"],
-  ["The universe is transformation: life is opinion.", "Marcus Aurelius, Meditations"],
+  ["The eternal silence of these infinite spaces frightens me.", "Blaise Pascal, Pensées, 1670"],
+  ["Man is but a reed, the most feeble thing in nature; but he is a thinking reed.", "Blaise Pascal, Pensées, 1670"],
+  ["All things excellent are as difficult as they are rare.", "Baruch Spinoza, Ethics, 1677"],
+  ["The universe is transformation: life is opinion.", "Marcus Aurelius, Meditations, 2nd century"],
   [
     "Nowhere either with more quiet or more freedom from trouble does a man retire than into his own soul.",
-    "Marcus Aurelius, Meditations",
+    "Marcus Aurelius, Meditations, 2nd century",
   ],
-  ["Nature loves to hide.", "Heraclitus"],
-  ["You cannot step twice into the same rivers; for fresh waters are ever flowing in upon you.", "Heraclitus"],
+  ["Nature loves to hide.", "Heraclitus, about 500 BC"],
+  [
+    "You cannot step twice into the same rivers; for fresh waters are ever flowing in upon you.",
+    "Heraclitus, about 500 BC",
+  ],
   [
     "Why is there something rather than nothing? For nothing is simpler and easier than something.",
-    "G. W. Leibniz, Principles of Nature and Grace",
+    "G. W. Leibniz, Principles of Nature and Grace, 1714",
   ],
   [
     "There are more things in heaven and earth, Horatio, than are dreamt of in your philosophy.",
-    "William Shakespeare, Hamlet",
+    "William Shakespeare, Hamlet, about 1600",
   ],
   [
     "I could be bounded in a nut shell and count myself a king of infinite space, were it not that I have bad dreams.",
-    "William Shakespeare, Hamlet",
+    "William Shakespeare, Hamlet, about 1600",
   ],
   [
     "To see a World in a Grain of Sand / And a Heaven in a Wild Flower, / Hold Infinity in the palm of your hand / And Eternity in an hour.",
-    "William Blake, Auguries of Innocence",
+    "William Blake, Auguries of Innocence, about 1803",
   ],
-  ["I dwell in Possibility — a fairer House than Prose —", "Emily Dickinson"],
-  ["The Brain — is wider than the Sky —", "Emily Dickinson"],
+  ["I dwell in Possibility — a fairer House than Prose —", "Emily Dickinson, about 1862"],
+  ["The Brain — is wider than the Sky —", "Emily Dickinson, about 1862"],
   [
     "I went to the woods because I wished to live deliberately, to front only the essential facts of life.",
-    "Henry David Thoreau, Walden",
+    "Henry David Thoreau, Walden, 1854",
   ],
-  ["Time is but the stream I go a-fishing in.", "Henry David Thoreau, Walden"],
+  ["Time is but the stream I go a-fishing in.", "Henry David Thoreau, Walden, 1854"],
   [
     "The Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves.",
-    "Ada Lovelace, Notes, 1843",
+    "Ada Lovelace, notes on Babbage’s computer, 1843",
   ],
   [
     "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)",
-    "Walt Whitman, Song of Myself",
+    "Walt Whitman, Song of Myself, 1855",
   ],
-  ["What do I know?", "Michel de Montaigne, Essays"],
-  ["Not how the world is, is the mystical, but that it is.", "Ludwig Wittgenstein, Tractatus, 6.44"],
-  ["The unexamined life is not worth living.", "Plato, Apology"],
+  ["What do I know?", "Michel de Montaigne, Essays, about 1580"],
+  [
+    "Not how the world is, is the mystical, but that it is.",
+    "Ludwig Wittgenstein, Tractatus Logico-Philosophicus 6.44, 1921",
+  ],
+  ["The unexamined life is not worth living.", "Socrates in Plato’s Apology, 4th century BC"],
   [
     "From so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.",
-    "Charles Darwin, On the Origin of Species",
+    "Charles Darwin, On the Origin of Species, 1859",
   ],
   [
     "… a boy playing on the sea-shore, and diverting myself in now and then finding a smoother pebble or a prettier shell than ordinary, whilst the great ocean of truth lay all undiscovered before me.",
     "attributed to Isaac Newton",
   ],
-  ["A point is that which has no part.", "Euclid, Elements, Definition 1"],
-  ["The old pond. A frog jumps in: the sound of water.", "Matsuo Bashō"],
-  ["Beauty is truth, truth beauty.", "John Keats, Ode on a Grecian Urn"],
+  ["A point is that which has no part.", "Euclid, Elements, Definition 1, about 300 BC"],
+  ["The old pond. A frog jumps in: the sound of water.", "Matsuo Bashō, haiku, 1686"],
+  ["Beauty is truth, truth beauty.", "John Keats, Ode on a Grecian Urn, 1819"],
   [
     "Begin at the beginning, and go on till you come to the end: then stop.",
-    "Lewis Carroll, Alice’s Adventures in Wonderland",
+    "Lewis Carroll, Alice’s Adventures in Wonderland, 1865",
   ],
   [
     "Why, sometimes I’ve believed as many as six impossible things before breakfast.",
-    "Lewis Carroll, Through the Looking-Glass",
+    "Lewis Carroll, Through the Looking-Glass, 1871",
   ],
   [
     "To be possessed of a vigorous mind is not enough; the prime requisite is rightly to apply it.",
-    "René Descartes, Discourse on the Method",
+    "René Descartes, Discourse on the Method, 1637",
   ],
-  ["Men are disturbed not by the things which happen, but by the opinions about the things.", "Epictetus, Enchiridion"],
+  [
+    "Men are disturbed not by the things which happen, but by the opinions about the things.",
+    "Epictetus, Enchiridion, 2nd century",
+  ],
   [
     "A strict proof would of course be desirable. After a few fleeting and futile attempts, I have put the search for it aside for now.",
-    "Bernhard Riemann, 1859, about his zeros",
+    "Bernhard Riemann, 1859, about the zeros of the zeta function",
   ],
-  ["The Tao that can be trodden is not the enduring and unchanging Tao.", "Lao Tzu, Tao Te Ching"],
+  [
+    "The Tao that can be trodden is not the enduring and unchanging Tao.",
+    "Lao Tzu, Tao Te Ching, about 4th century BC",
+  ],
 ]);
 const TAPES = deck([
-  ["Rain on a roof", "Recorded in the study. On board it is the most borrowed tape."],
-  ["Forty minutes of nobody talking", "Side B is the same, but later."],
-  ["Numbers read aloud, 1 to 4096", "The voice becomes happier at every prime. Nobody asked it to."],
-  ["Beginner’s mind, part 7", "Parts 1 to 6 were found to be unnecessary."],
-  ["Letters home", "Every one of them starts with the weather."],
-  ["Birdsong, one valley, 05:10", "You can hear the lake if you know that it is there."],
-  ["Mistakes, volume 3", "By far the most useful volume."],
-  ["A conversation with the engine", "It takes a while to notice that the engine is listening."],
-  ["Things that came to me in the shower", "Labelled URGENT, dated long ago."],
-  ["Slow music for fast planes", "Never played. The planes went faster."],
-  ["Untitled", "It is blank. It has been rewound very carefully."],
-  ["The last question", "The answer has been taped over with football."],
+  [
+    "Rain on a roof",
+    "Forty minutes of steady rain. A soft, even sound in the background covers small noises, which helps many people to sleep or to concentrate.",
+  ],
+  [
+    "Birdsong at dawn",
+    "Recorded in a valley at 5:10 in the morning. Many birds sing most just before sunrise. This is called the dawn chorus.",
+  ],
+  [
+    "The numbers from 1 to 4096",
+    "A voice reads them aloud. 4096 is 2 to the power 12, and 564 of these numbers are prime.",
+  ],
+  [
+    "Whale song",
+    "Humpback whales. One song lasts about ten to twenty minutes, and the males of one region all sing nearly the same song.",
+  ],
+  [
+    "A pulsar",
+    "Radio pulses from a small, fast spinning star. Jocelyn Bell Burnell found the first pulsar in 1967. It pulses every 1.34 seconds.",
+  ],
+  [
+    "Goldberg Variations",
+    "Johann Sebastian Bach, 1741. An aria and thirty variations. Every third variation is a canon, except the last.",
+  ],
+  [
+    "Sputnik 1",
+    "The beeps of the first artificial satellite, launched on 4 October 1957. Radio amateurs all over the world could receive them.",
+  ],
+  [
+    "Apollo 11, the landing",
+    "20 July 1969. During the descent the computer gave several alarms because it had too much to do. It kept the important tasks running, and the landing went on.",
+  ],
+  [
+    "Morse code, lesson 1",
+    "E is one dot and T is one dash. The most common letters in English have the shortest codes.",
+  ],
+  ["Letters home", "Messages from the crew to their families, recorded to be sent at the next radio contact."],
+  ["Ship’s log", "Notes of the crew about the engines, the water supply and the plants on board."],
+  [
+    "Empty tape",
+    "Nothing is recorded on it. The hiss that you hear on an empty tape comes from the magnetic grains in its coating.",
+  ],
 ]);
 const CALLS = deck([
-  ["“Hello, it is you. I am calling from the study.”", "The voice sounds rested."],
-  ["“Is it now where you are?”", "It is a fair question."],
-  ["“Sorry, wrong universe.”", "Click."],
-  ["“Do not worry about the button. Everyone presses it.”", ""],
-  ["“I had a good idea, and I left it on the desk for you.”", "Then only the hum of the line."],
-  ["A dial tone, in B flat.", "You listen a little longer than necessary."],
-  ["“The tea is ready.”", "You have no idea in which room."],
+  ["Message from the engine room", "“The reactor gives 84 kilowatts, as planned. The coolant is at 42 degrees.”"],
+  [
+    "Message from life support",
+    "“Pressure 101.3 kilopascals, oxygen 20.9 percent. That is the same as at sea level on Earth.”",
+  ],
+  ["Message from navigation", "“One orbit takes 94 minutes. The next correction of the orbit is in three days.”"],
+  [
+    "Message from the radio room",
+    "“We are listening at 1420 megahertz, the frequency of hydrogen. No signals to report.”",
+  ],
+  ["Message from the galley", "“There is fresh tea in the machine next to the door.”"],
+  [
+    "Dial tone",
+    "Two tones together, of 350 and 440 hertz: the dial tone used in North America. Nobody is on the line.",
+  ],
 ]);
 const STATIONS = [
-  [0.1, "Whistlers", "Lightning on the far side of the planet, heard as a falling note."],
-  [0.27, "A numbers station", "“… eleven, thirteen, seventeen, nineteen …” They are all prime."],
-  [0.44, "Jupiter", "It sounds like surf, on a beach that does not exist."],
-  [0.62, "Hydrogen, 1420 MHz", "The most common thing there is, humming to itself."],
-  [0.71, "The quiet band", "If anyone ever says hello, it will probably be here."],
-  [0.82, "Hydroxyl, 1665 MHz", "Hydrogen and hydroxyl: together they make water. A good place to meet."],
-  [0.93, "The background", "Three degrees above nothing. This is what is left of the beginning."],
+  [
+    0.1,
+    "Whistlers",
+    "Radio waves from lightning. The high tones travel faster along the planet’s magnetic field than the low ones, so you hear a falling whistle.",
+  ],
+  [
+    0.27,
+    "Counting pulses",
+    "Eleven pulses, then thirteen, then seventeen. These are prime numbers. No natural source is known that does this.",
+  ],
+  [
+    0.44,
+    "Jupiter",
+    "Radio noise from electrons in the strong magnetic field of Jupiter. It was discovered by accident in 1955.",
+  ],
+  [
+    0.62,
+    "Hydrogen, 1420 MHz",
+    "Radio waves from cold hydrogen gas. Hydrogen is the most common element in the universe, and astronomers use this signal to map our galaxy.",
+  ],
+  [
+    0.71,
+    "The water hole",
+    "The quiet band between hydrogen (H) and hydroxyl (OH), which together make water. It was proposed in 1971 as a good place to search for signals from others.",
+  ],
+  [
+    0.82,
+    "Hydroxyl, 1665 MHz",
+    "Radio waves from hydroxyl, a molecule of one oxygen and one hydrogen atom. It is found in the clouds of gas where new stars form.",
+  ],
+  [
+    0.93,
+    "Cosmic background",
+    "Radiation that was set free about 380,000 years after the Big Bang. It has cooled to 2.7 degrees above absolute zero.",
+  ],
 ];
 const TIMES = [
-  ["Stop", "The planet holds its breath."],
-  ["1X", "Real time. One orbit takes ninety-four minutes, with a sunrise in each."],
-  ["20X", "A sunrise every five minutes."],
-  ["200X", "Days like heartbeats."],
-  ["Eons", "Cities blink. Coasts stay. You feel no older."],
+  ["Stop", "Time stands still outside the window."],
+  ["1X", "Real time. One orbit takes 94 minutes."],
+  ["20X", "Twenty times as fast. One orbit takes a little less than five minutes."],
+  ["200X", "Two hundred times as fast. One orbit takes 28 seconds."],
+  ["Eons", "The highest speed, more than a thousand times as fast. One orbit takes five seconds."],
 ];
-const QUIRKS = deck([
-  "Somewhere, something stopped humming.",
-  "Somewhere, something started humming.",
-  "That one was the light in the refrigerator.",
-  "Nothing. That is also information.",
-  "The label only says “maybe”.",
-  "A small green lamp goes on, very far away.",
-  "It clicks with great confidence.",
-  "You have the feeling that this mattered.",
+const CIRCUITS = deck([
+  ["Circuit 1: cabin lights", "This breaker protects the ceiling lights. They flicker for a moment."],
+  [
+    "Circuit 7: fans",
+    "In orbit warm air does not rise, so fans must keep the air moving. Without them, stale air would stay around you.",
+  ],
+  ["Circuit 12: coolant pump", "The pump brings the heat of the reactor to the radiators outside the ship."],
+  [
+    "Circuit 23: water recycling",
+    "It cleans used water and moisture from the air, so that the crew can drink it again.",
+  ],
+  ["Circuit 38: tape memory", "It powers the motors of the four tape reels."],
+  ["Circuit 54: radio receiver", "It powers the receiver and the antenna on the outside of the ship."],
+  ["Circuit 81: door", "It powers the motor of the sliding door to the study."],
+  [
+    "Circuit 96: spare",
+    "Nothing is connected to it. A breaker cuts the power by itself when the current becomes too high.",
+  ],
 ]);
 const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
-const TREES = deck([
-  "It does not wake up. It turns up the engine.",
-  "One ear follows you. The rest is elsewhere.",
-  "Fully present, without ever having read a book about it.",
-  "The fire is warm, the rug is soft, the argument is over.",
+const CAT_FACTS = deck([
+  "Cats sleep about twelve to sixteen hours a day.",
+  "A cat purrs with about 25 to 150 vibrations per second.",
+  "A cat can turn each ear separately, also while it dozes.",
+  "Cats need only about one sixth of the light that people need to see.",
 ]);
 let bookmark = 0;
 
@@ -15084,19 +15199,25 @@ const ACTS = {
     fire.want = fire.want > 0.5 ? 0 : 1;
     if (fire.want) {
       for (let i = 0; i < 5; i++) audio.noise(audio.fireOut, { t: i * 0.13, d: 0.05, peak: 0.7, f: 900 + i * 400 });
-      say("Fire", "A slow conversation between wood and air.");
-    } else say("Embers", "Now the moon has the room to itself.");
+      say("Fire", "Heat turns the wood into gas, and this gas burns with flames. The yellow glow is hot soot.");
+    } else say("Embers", "The flames are out. Charcoal burns without flames, and it keeps glowing for a while.");
   },
   lamps(t) {
     const r = t.p[0] < 0 ? rooms.study : rooms.ship;
     r.lamps = r.lamps ? 0 : 1;
     if (r === rooms.study)
       say(
-        r.lamps ? "Lamplight" : "Dark",
-        r.lamps ? "" : "Give your eyes a moment. The stars were already there.",
+        r.lamps ? "Lamps on" : "Lamps off",
+        r.lamps ? "" : "Human eyes need about half an hour to adapt fully to the dark.",
         r.lamps ? 1.6 : 0,
       );
-    else say(r.lamps ? "Day" : "Night", r.lamps ? "Morning is a decision, on board." : "The screens keep watch.");
+    else
+      say(
+        r.lamps ? "Ceiling lights on" : "Ceiling lights off",
+        r.lamps
+          ? "The crew makes its own day and night with these lights, because in orbit the Sun rises every 94 minutes."
+          : "It is night on board. The screens and the small lamps stay on.",
+      );
   },
   book() {
     const [q, by] = BOOKS();
@@ -15113,11 +15234,7 @@ const ACTS = {
   },
   board(t) {
     settle([t.p[0] - 1.55, 1.62, t.p[2]], t.p, { kind: "gaze", fov: rad(56) });
-    say(
-      "Euler’s product",
-      "The sum over all numbers on the left, the primes alone on the right. The two sides have been saying the same thing since 1737.",
-      9,
-    );
+    say(t.name, t.say);
   },
   curta(t) {
     if (spin.crank < spin.crankTo) return;
@@ -15128,10 +15245,10 @@ const ACTS = {
     say(
       `142857 × ${n} = ${142857 * n}`,
       n === 1
-        ? "Turn it again."
+        ? t.say
         : n === 7
-          ? "And there it ends. One more turn and it begins again."
-          : "The same six digits, walking in a circle.",
+          ? "Only nines, because 1/7 = 0.142857142857… The next turn starts again at 1."
+          : "The same six digits in the same order, starting at another digit. 142857 is the repeating part of 1/7.",
     );
   },
   cradle(t) {
@@ -15146,22 +15263,29 @@ const ACTS = {
     g.done = () => {
       player.scope = 1;
     };
-    say("Telescope", "Look around. Scroll to change the magnification, walk to step back.", 6);
+    say(
+      "Telescope",
+      "It points at the Moon. Look around to aim it, scroll to change the magnification, and walk to step back.",
+      8,
+    );
   },
   music(t) {
     audio.toggle("record");
     audio.click(t.p, 1500);
     say(
-      audio.record ? "Seven Loops" : "",
+      audio.record ? "Seven Loops" : "Record stopped",
       audio.record
-        ? "Each loop is a prime number of seconds long. They will not line up like this again for 415 years."
-        : "The silence afterwards is also part of the record.",
+        ? "Slow music made of seven loops. Each loop lasts a prime number of seconds, from 17 to 53, so it takes 415 years before the whole piece repeats."
+        : "",
     );
   },
   chime() {
     const h = new Date().getHours() % 12;
     audio.bell(h || 12);
-    say(`It strikes ${HOURS[h]}.`, "It shows your own local time. It cannot show how long anything takes.");
+    say(
+      `It strikes ${HOURS[h]}.`,
+      "The clock shows your local time. A pendulum of about one metre takes one second for each swing.",
+    );
   },
   globe(t) {
     spin.globeV = min(9, spin.globeV + 3.2);
@@ -15169,12 +15293,12 @@ const ACTS = {
   },
   orrery(t) {
     spin.orreryFast = !spin.orreryFast;
-    say(t.name, spin.orreryFast ? t.say : "Back to the usual pace.");
+    say(t.name, spin.orreryFast ? t.say : "Back to normal speed.");
   },
   cat() {
     spin.purr = 8;
     audio.purr();
-    say("", TREES());
+    say("The cat purrs.", CAT_FACTS());
   },
   reels(t) {
     spin.rewind = 3.2;
@@ -15193,16 +15317,19 @@ const ACTS = {
     say(t.name, t.say);
   },
   breaker(t) {
+    const [a, b] = CIRCUITS();
     audio.click(t.p, 1200);
-    if (Math.random() < 0.3 && rooms.ship.lamps && !spin.alarm) spin.flick = 0.5;
-    say("Click.", QUIRKS());
+    if (a.includes("lights") && rooms.ship.lamps && !spin.alarm) spin.flick = 0.5;
+    say(a, b);
   },
   tape(t) {
     audio.toggle("tape");
     audio.click(t.p, 1100);
     say(
-      audio.tape ? "Side A" : "Stop",
-      audio.tape ? "Slow chords for wide windows." : "The reels sigh and stand still.",
+      audio.tape ? "Tape playing" : "Tape stopped",
+      audio.tape
+        ? "Synthesizer music: a series of eight slow chords with a repeating pattern of notes. The Spectrum screen shows the sound."
+        : "",
     );
   },
   cassette(t) {
@@ -15257,7 +15384,7 @@ const ACTS = {
         audio.beepAt(to, { t: 0.15 + i * 0.84, f: 440, f2: 660, a: 0.05, d: 0.5, peak: 0.1, type: "sawtooth" });
       }
     }
-    say("", "Oh.", 1.6);
+    say("Alarm test", "This button tests the alarm. The lights turn red and the siren sounds for a few seconds.", 4.4);
   },
 };
 audio.cradle = function (a) {
@@ -15283,7 +15410,7 @@ things.push({
   h: [0.12, 0.5, 2.9],
   a: [1, 0],
   far: 4.5,
-  say: "It has oceans, weather and city lights, and no name on any chart on board. From here there are no borders to be seen.",
+  say: "The ship circles this planet once every 94 minutes. It has oceans, continents and clouds. On the night side you can see the lights of cities.",
 });
 for (const t of things) {
   if (t.name === "Night over the hills") t.far = 6;
