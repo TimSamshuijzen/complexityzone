@@ -7625,9 +7625,9 @@ art.poster = place(8, 0, 0, 400, 600, "#8a5a3a", 0.55, (c, w, h) => {
   c.arc(118, 346, 6, 0, TAU);
   c.fillStyle = "#274a5e";
   c.fill();
-  paintText(c, "GO AND", 26, 24, 22, "#f2e4c4");
-  paintText(c, "LOOK", 26, 58, 54, "#f2e4c4", { bold: 0.19 });
-  paintText(c, "NOBODY HAS SEEN IT YET", 26, 548, 16, "#f2e4c4");
+  paintText(c, "TRAVEL TO", 26, 24, 22, "#f2e4c4");
+  paintText(c, "SATURN", 26, 58, 54, "#f2e4c4", { bold: 0.19 });
+  paintText(c, "RINGS 270,000 KM WIDE", 26, 548, 16, "#f2e4c4");
   c.strokeStyle = "#efe0be";
   c.lineWidth = 12;
   c.strokeRect(6, 6, w - 12, h - 12);
@@ -7709,7 +7709,7 @@ art.panel = place(8, 404, 516, 300, 150, "#26282a", 0.4, (c, w, h) => {
   c.fillStyle = "#d9692c";
   c.fillRect(0, 0, w, h);
   paintText(c, "STUDY", 22, 26, 36, "#201a16", { bold: 0.18 });
-  paintText(c, "BOOKS - FIRE - CAT", 22, 92, 15, "#201a16");
+  paintText(c, "BOOKS - FIREPLACE", 22, 92, 15, "#201a16");
   c.fillStyle = "#201a16";
   c.beginPath();
   c.moveTo(282, 44);
@@ -8124,7 +8124,7 @@ const gauge = (x, y, r, k, live) => {
   });
 };
 const WORDS =
-  "O2 MIX|COOLANT|GYRO A|GYRO B|FUEL CELL|WATER|PRESSURE|HEATER|CURIOSITY|S-BAND|K-BAND|TRIM|YAW|PITCH|ROLL|BUS A|BUS B|INVERTER|SCRUBBER|DOUBT|WONDER|PATIENCE|ION DRIVE|TIMER|MEMORY|ARCHIVE|UPLINK|DOWNLINK|LAMPS|FANS|HATCH|VALVE 3|VALVE 4|ENTROPY|RESERVE|AUX|MAIN|TEST|CLOCK|SIGNAL|NOISE|GAIN|FILTER|TAPE|SYNC|PHASE|LIFE|TEA".split(
+  "O2 MIX|COOLANT|GYRO A|GYRO B|FUEL CELL|WATER|PRESSURE|HEATER|CAMERA|S-BAND|K-BAND|TRIM|YAW|PITCH|ROLL|BUS A|BUS B|INVERTER|SCRUBBER|RADIATOR|ANTENNA|DOCKING|ION DRIVE|TIMER|MEMORY|ARCHIVE|UPLINK|DOWNLINK|LAMPS|FANS|HATCH|VALVE 3|VALVE 4|THRUST|RESERVE|AUX|MAIN|TEST|CLOCK|SIGNAL|NOISE|GAIN|FILTER|TAPE|SYNC|PHASE|LIFE SUPPORT|GALLEY".split(
     "|",
   );
 const word = (r) => WORDS[floor(r() * WORDS.length)];
@@ -9263,7 +9263,7 @@ PORT(bay(0), () => {
 PORT(bay(1), () => {
   station(1.42);
   onBank(0, (l) => {
-    crt(-0.02, l / 2 + 0.01, 0.4, 0.3, 8, { title: "MU-TH-R 1679" });
+    crt(-0.02, l / 2 + 0.01, 0.4, 0.3, 8, { title: "TERMINAL" });
     crt(-0.46, l / 2 + 0.015, 0.28, 0.21, 4);
     crt(0.43, l / 2 + 0.015, 0.28, 0.21, 5);
   });
@@ -9418,7 +9418,7 @@ STARBOARD(bay(0), () => {
   G.at(0, 0.1, 0.27, 0, spacesuit);
   G.at(0, 1.82, d, 0, () => {
     G.key(0, 0, 0.5, 0.1, 0.006, T.orange, 0.004);
-    tag(0, 0, 0.05, "OUTSIDE", { ...ORANGE, z: 0.0072 });
+    tag(0, 0, 0.05, "SPACE SUIT", { ...ORANGE, z: 0.0072 });
   });
   for (const s of [-1, 1])
     G.at(s * (w / 2 - 0.14), 0, d, 0, () => {
@@ -9618,7 +9618,7 @@ STARBOARD(bay(1), () => {
       G.at(-0.46 + i * 0.46, 0.28 + j * 0.35, 0.46, 0, () => {
         G.key(0, 0, 0.43, 0.32, 0.012, j ? T.sand : T.sand, 0.006);
         G.key(0, 0.1, 0.13, 0.026, 0.018, T.gunmetal, 0.005, 0.012);
-        tag(0, 0.055, 0.02, ["A-F", "G-M", "N-S", "T-Z", "NOISE", "SEA"][i + j * 3], { z: 0.0132 });
+        tag(0, 0.055, 0.02, ["A-F", "G-M", "N-S", "T-Z", "SOUNDS", "EMPTY TAPES"][i + j * 3], { z: 0.0132 });
       });
   // cassettes
   G.box(0, 1.2, 0.08, w, 0.72, 0.16, T.sand, { bevel: 0.012, skip: "nf" });
@@ -9719,7 +9719,7 @@ STARBOARD(bay(1), () => {
         for (let i = 0; i < 6; i++)
           G.key(-0.16 + i * 0.036, -0.09, 0.032, 0.03, 0.016, i === 1 ? T.orange : T.ivory, 0.004);
         G.key(0.09, -0.09, 0.1, 0.022, 0.002, T.black, 0.001);
-        digits(0.05, -0.0975, 0.015, "0137", "amber");
+        G.at(0, 0, 0.002, 0, () => digits(0.05, -0.0975, 0.015, "0137", "amber"));
         tag(0.18, -0.09, 0.013, "AUTO", DARK);
       });
     });
@@ -9859,7 +9859,7 @@ STARBOARD(bay(2), () => {
     );
   });
   thing("Travel poster", [-0.4, 1.46, 0.02], [0.46, 0.66, 0.06], {
-    say: "An advertisement for a journey to a planet with rings. In our own solar system Jupiter, Saturn, Uranus and Neptune have rings. Those of Saturn are by far the brightest.",
+    say: "An advertisement for a journey to Saturn. Its main rings are about 270,000 km wide, but in most places only about ten metres thick. They consist mainly of pieces of water ice.",
   });
   G.at(-0.02, 0.0, 0.78, 0, () => {
     G.lathe(
@@ -10218,7 +10218,7 @@ G.at(BOW - 0.55, 0, 0, PI / 2, () => {
         for (const x of [-0.03, 0.03])
           G.quad([x - 0.006, -0.14, 0.0055], [0.012, 0, 0], [0, 0.28, 0], T.void, { vx: true });
         for (let i = 0; i < 5; i++)
-          tag(0.066, -0.12 + i * 0.06, 0.013, ["STOP", "1X", "20X", "200X", "EONS"][i], {
+          tag(0.066, -0.12 + i * 0.06, 0.013, ["STOP", "1X", "20X", "200X", "MAX"][i], {
             ...DARK,
             z: 0.0056,
             wide: 0.036,
@@ -10269,19 +10269,19 @@ G.at(BOW - 0.55, 0, 0, PI / 2, () => {
             ),
           0.011,
         );
-        tag(0, -0.063, 0.015, "DO NOT", { ...REDTAG, z: 0.007 });
+        tag(0, -0.063, 0.015, "ALARM TEST", { ...REDTAG, z: 0.007 });
       });
       G.at(0.105, -0.06, 0, 0, () => {
         G.key(0, 0, 0.13, 0.15, 0.004, T.sand, 0.003);
         gauge(0, 0.02, 0.045, 2, true);
-        tag(0, -0.056, 0.013, "WONDER", { z: 0.0045 });
+        tag(0, -0.056, 0.013, "GYRO", { z: 0.0045 });
       });
       controls(-0.18, -0.41, 0.36, 0.2, 121, { rows: 1, kinds: "keys leds" });
     });
   });
   solid(0, 0, w, 0.9);
   thing("Time lever", [0.07, 0.68, -0.02], [0.18, 0.2, 0.4], { act: "time", verb: "Push it one notch further" });
-  thing("Red button", [-0.105, 0.65, -0.14], [0.13, 0.12, 0.16], { act: "button", verb: "Press it anyway" });
+  thing("Red button", [-0.105, 0.65, -0.14], [0.13, 0.12, 0.16], { act: "button", verb: "Test the alarm" });
 });
 
 // ── Overhead panel ──
@@ -10413,10 +10413,10 @@ AFT(0, () => {
     G.box(0, 1.33, 0.19, 0.62, 0.29, 0.18, T.cream, { bevel: 0.02, skip: "n" });
     G.at(0, 1.475, 0.28, 0, () => {
       G.key(0, 0.0, 0.54, 0.23, 0.004, T.dark, 0.003);
-      tag(-0.12, 0.07, 0.036, "INFUSOR", { ...ORANGE, z: 0.0052 });
+      tag(-0.12, 0.07, 0.036, "HOT DRINKS", { ...ORANGE, z: 0.0052 });
       G.at(0.15, 0.065, 0.004, 0, () => {
         G.key(0, 0, 0.16, 0.045, 0.003, T.black, 0.002);
-        digits(-0.062, -0.0125, 0.025, "96.4", "red");
+        G.at(0, 0, 0.003, 0, () => digits(-0.062, -0.0125, 0.025, "96.4", "red"));
       });
       for (let i = 0; i < 5; i++) {
         G.key(
@@ -10429,7 +10429,7 @@ AFT(0, () => {
           0.006,
           0.004,
         );
-        tag(-0.2 + i * 0.1, -0.065, 0.016, ["TEA", "TEA+", "SOUP", "COCOA", "?"][i], { ...DARK, z: 0.0046 });
+        tag(-0.2 + i * 0.1, -0.065, 0.016, ["TEA", "COFFEE", "SOUP", "COCOA", "WATER"][i], { ...DARK, z: 0.0046 });
       }
     });
     G.box(0, 1.29, 0.24, 0.12, 0.045, 0.1, T.steel, { bevel: 0.008 });
@@ -10456,8 +10456,8 @@ AFT(0, () => {
       );
     lampFlat(1, 1, [-0.2, 1.325, 0.22], [0.4, 0, 0], [0, 0, 0.02], [7, 4.6, 2.4]);
     solid(0, 0.22, 0.7, 0.46);
-    thing("Tea machine", [0, 1.3, 0.2], [0.66, 0.75, 0.34], {
-      say: "It makes tea, soup and cocoa. The display shows the water temperature: 96.4 °C, just below the boiling point, which is right for black tea.",
+    thing("Hot drinks machine", [0, 1.3, 0.2], [0.66, 0.75, 0.34], {
+      say: "It makes tea, coffee, soup and cocoa. The display shows the water temperature: 96.4 °C, just below the boiling point, which is right for black tea.",
     });
   });
   G.at(1.16, 1.62, 0, 0, () => {
@@ -10490,8 +10490,8 @@ AFT(0, () => {
     G.key(0, 0, 0.92, 0.5, 0.03, T.sand, 0.012);
     G.at(0, 0, 0.03, 0, () => {
       G.key(0, 0.08, 0.84, 0.28, 0.006, T.black, 0.004);
-      tag(-0.3, -0.12, 0.026, "TIME AWAY", { ...ORANGE });
-      tag(0.18, -0.12, 0.02, "DAYS SINCE THE LAST ANSWER", DARK);
+      tag(-0.3, -0.12, 0.026, "LAST ANSWER", { ...ORANGE });
+      tag(0.18, -0.12, 0.02, "DAYS, HOURS, MINUTES AGO", DARK);
       for (let i = 0; i < 12; i++)
         G.key(-0.38 + i * 0.069, -0.19, 0.05, 0.03, 0.008, i % 5 === 2 ? T.orange : T.ivory, 0.004);
     });
@@ -10563,14 +10563,14 @@ AFT(0, () => {
       for (const s of [-1, 1]) {
         G.key(s * 0.215, 0, 0.4, 0.72, 0.012, T.orange, 0.008);
         G.key(s * 0.05, 0, 0.024, 0.16, 0.026, T.black, 0.006, 0.012);
-        tag(s * 0.215, 0.24, 0.036, s < 0 ? "IN CASE OF" : "WONDER", { ...DARK, z: 0.0135 });
+        tag(s * 0.215, 0.24, 0.036, s < 0 ? "TOOLS" : "SPARE PARTS", { ...DARK, z: 0.0135 });
         for (let i = 0; i < 5; i++)
           G.quad([s * 0.215 - 0.1, -0.28 + i * 0.03, 0.0126], [0.2, 0, 0], [0, 0.012, 0], T.void, { vx: true });
       }
     });
     solid(0, 0.16, 0.9, 0.34);
     thing("Storage cabinet", [0, 0.5, 0.2], [0.9, 0.85, 0.3], {
-      say: "A cabinet for tools and spare parts. The words on its doors, “In case of wonder”, are a joke of the crew.",
+      say: "A cabinet for tools and spare parts. In space nobody can deliver a new part quickly, so the crew must be able to repair most things themselves.",
     });
     G.at(-0.22, 0.92, 0.17, 0.3, () => {
       G.lathe(
@@ -12463,7 +12463,7 @@ const DRAW = [
       }
       return o;
     };
-    write(c, "INTERFACE 1679", 26, 22, 11, { color: DIM });
+    write(c, "TERMINAL", 26, 22, 11, { color: DIM });
     write(c, "READY", SW - 26, 22, 11, { color: DIM, align: 1 });
     let left = typed,
       y = 66,
@@ -15162,7 +15162,7 @@ const TIMES = [
   ["1X", "Real time. One orbit takes 94 minutes."],
   ["20X", "Twenty times as fast. One orbit takes a little less than five minutes."],
   ["200X", "Two hundred times as fast. One orbit takes 28 seconds."],
-  ["Eons", "The highest speed, more than a thousand times as fast. One orbit takes five seconds."],
+  ["Maximum", "The highest speed, more than a thousand times as fast. One orbit takes five seconds."],
 ];
 const CIRCUITS = deck([
   ["Circuit 1: cabin lights", "This breaker protects the ceiling lights. They flicker for a moment."],
