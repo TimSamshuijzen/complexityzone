@@ -2832,8 +2832,8 @@ art.board = place(1, 0, 0, 1024, 631, "#2b3a34", 0.85, (c, w, h) => {
 const r2 = Rng(1234);
 // ζ(½ + it) by the alternating series with Borwein's weights
 function zetaHalf(t) {
-  const n = 30,
-    d =
+  const n = 130,
+    /* right to 12 decimals up to t = 130 */ d =
       zetaHalf.d ||
       (zetaHalf.d = (() => {
         const o = [];
@@ -12130,22 +12130,22 @@ const DRAW = [
     c.globalAlpha = 1;
     heading(c, "APPROACH", AMB, "CLEAR");
     write(c, "DRIFT " + fmt(Math.sin(t * 0.3) * 0.4, 2), 26, 346, 12, { color: AMB });
-    write(c, "NO HURRY", SW - 26, 346, 12, { color: AMB, align: 1 });
+    write(c, "SPEED 7.6 KM/S", SW - 26, 346, 12, { color: AMB, align: 1 });
   },
   // 2 · numbers that ought to stay the same
   (c, t, s) => {
     black(c);
-    heading(c, "HOUSEKEEPING", GRN, "NOMINAL");
+    heading(c, "SHIP STATUS", GRN, "NOMINAL");
     const r = [
       ["CABIN PRESSURE", "KPA", 101.3, 0.1, 0.72],
+      ["CABIN TEMPERATURE", "°C", 21.5, 0.1, 0.54],
+      ["HUMIDITY", "%", 48, 0.3, 0.48],
       ["OXYGEN", "%", 20.9, 0.05, 0.66],
       ["CARBON DIOXIDE", "PPM", 612, 6, 0.3],
       ["WATER", "L", 412, 0.4, 0.82],
       ["REACTOR", "KW", 84.2, 0.8, 0.58],
       ["COOLANT", "°C", 41.7, 0.5, 0.5],
-      ["HUM", "HZ", 48, 0.06, 0.4],
-      ["WONDER", "", 9.8, 0.3, 0.97],
-      ["DOUBT", "", 3.1, 0.5, 0.31],
+      ["BATTERY", "%", 97.4, 0.1, 0.97],
     ];
     r.forEach(([n, u, v, a, b], i) => {
       const y = 62 + i * 33,
@@ -12155,7 +12155,7 @@ const DRAW = [
       c.strokeStyle = DIM;
       c.lineWidth = 1.5;
       c.strokeRect(352, y, 134, 13);
-      c.fillStyle = i === 7 ? AMB : GRN;
+      c.fillStyle = GRN;
       const w = clamp(b + q * 0.03) * 130;
       for (let k = 0; k + 4 < w; k += 7) c.fillRect(354 + k, y + 2, 5, 9);
     });
@@ -12237,7 +12237,7 @@ const DRAW = [
     c.fillRect(380, 14, 118, 30);
     write(c, "RADAR", 24, 22, 15, { color: GRN });
     write(c, "40 KM", 24, 52, 12, { color: DIM });
-    write(c, "ALL DUST", SW - 24, 22, 12, { color: GRN, align: 1 });
+    write(c, s.b.length + " ECHOES", SW - 24, 22, 12, { color: GRN, align: 1 });
   },
   // 4 · |ζ(½ + it)|
   (c, t, s) => {
@@ -12258,23 +12258,26 @@ const DRAW = [
       if (n > 2 && s.T > 12 && s.v[n - 2][1] < s.v[n - 3][1] && s.v[n - 2][1] < s.v[n - 1][1]) {
         let a = s.T - 0.1,
           b = s.T;
-        for (let k = 0; k < 14; k++) {
+        for (let k = 0; k < 30; k++) {
           const u = a + (b - a) / 3,
             v = b - (b - a) / 3;
           hypot(...zetaHalf(u)) < hypot(...zetaHalf(v)) ? (b = v) : (a = u);
         }
-        if (hypot(...zetaHalf((a + b) / 2)) < 0.01) s.v[n - 2][2] = (a + b) / 2;
+        if (hypot(...zetaHalf((a + b) / 2)) < 0.01) {
+          s.v[n - 2][2] = (a + b) / 2;
+          s.v[n - 2][3] = s.row = s.row ? 0 : 1;
+        }
       }
     }
     if (s.v.length > 460) s.v.splice(0, s.v.length - 460);
     heading(c, "ZETA ON THE LINE 1/2", AMB);
     c.fillStyle = "#020403";
-    const y0 = 310,
+    const y0 = 298,
       X = (i) => 26 + i,
-      k = 62;
+      k = 49;
     c.strokeStyle = "rgba(255,171,56,.25)";
     c.lineWidth = 1;
-    for (let v = 0; v <= 4; v++)
+    for (let v = 0; v <= 5; v++)
       line(c, [
         [26, y0 - v * k * 0.95],
         [486, y0 - v * k * 0.95],
@@ -12283,7 +12286,7 @@ const DRAW = [
     c.lineWidth = 2.6;
     line(
       c,
-      s.v.map((p, i) => [X(i), y0 - min(p[1], 4.1) * k * 0.95]),
+      s.v.map((p, i) => [X(i), y0 - min(p[1], 5.3) * k * 0.95]),
     );
     const Q = s.v;
     c.fillStyle = "#fff";
@@ -12293,7 +12296,7 @@ const DRAW = [
         c.beginPath();
         c.arc(X(i), y0, 5, 0, TAU);
         c.fill();
-        write(c, Q[i][2].toFixed(2), X(i), y0 + 14, 10, { color: AMB, align: 0.5 });
+        write(c, Q[i][2].toFixed(2), X(i), y0 + 12 + Q[i][3] * 15, 10, { color: AMB, align: 0.5 });
       }
       if (abs(Q[i][0] % 10) < 0.026 && Q[i][0] > 5) {
         c.fillStyle = "rgba(255,171,56,.4)";
@@ -12301,7 +12304,7 @@ const DRAW = [
       }
     }
     write(c, "T = " + s.T.toFixed(2), SW - 26, 346, 14, { color: AMB, align: 1 });
-    write(c, "EVERY ZERO SO FAR", 26, 348, 11, { color: "rgba(255,171,56,.5)" });
+    write(c, "THE DOTS ARE THE ZEROS", 26, 348, 11, { color: "rgba(255,171,56,.5)" });
   },
   // 5 · life
   (c, t, s) => {
@@ -12436,7 +12439,7 @@ const DRAW = [
         c.fillRect(27 + (i * 460) / n, 200 - k * 7.6, 460 / n - 2.4, 5.4);
       }
     }
-    write(c, live ? "CABIN SOUND" : "WATER HOLE", 26, 22, 13, { color: "#55f0c0" });
+    write(c, live ? "CABIN SOUND" : "RADIO SIGNALS, MHZ", 26, 22, 13, { color: "#55f0c0" });
     if (!live) {
       write(c, "H 1420", 26 + 0.62 * 460, 48, 10, { color: WHT, align: 0.5 });
       write(c, "OH 1665", 26 + 0.82 * 460, 48, 10, { color: WHT, align: 0.5 });
@@ -12660,7 +12663,7 @@ const DRAW = [
     c.beginPath();
     c.arc(X, Q, 4, 0, TAU);
     c.fill();
-    ["THE STUDY IS", "NOT ON THE", "BUILDER'S PLANS"].forEach((q, i) =>
+    ["WHITE DOT:", "YOUR POSITION"].forEach((q, i) =>
       write(c, q, 362, z - 28 + i * 20, 9, { color: "rgba(143,200,255,.62)" }),
     );
     for (let i = 0; i < 40; i++) {
@@ -12747,7 +12750,7 @@ const DRAW = [
     }
     c.stroke();
     write(c, n < total ? "RECEIVING" : "COMPLETE", 236, 318, 13, { color: CYA });
-    write(c, "FROM: M 13 ?", 236, 344, 10, { color: "rgba(230,242,255,.45)" });
+    write(c, "SENDER: UNKNOWN", 236, 344, 10, { color: "rgba(230,242,255,.45)" });
   },
   // 12 · the sky
   (c, t, s) => {
