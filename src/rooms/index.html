@@ -15285,7 +15285,7 @@ function lookedAt() {
     if (locked() || pointer) target = pick(c.eye, dir);
     if (target) {
       name = target.name;
-      verb = target.verb || "Look";
+      verb = target.verb || "";
     }
   }
   const w = $("what");
