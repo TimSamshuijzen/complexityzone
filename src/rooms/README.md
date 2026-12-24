@@ -52,6 +52,10 @@ The script in `index.html` has numbered sections, each with a title in a comment
 
 Sizes are in metres. The study is at negative x and the ship at positive x, with the door between them at x = 0.
 
+The study is 9.6 by 7.4 metres. Its walls are in `rooms`, and nearly everything in it is placed from the walls or from
+the fireplace (`HEARTH`). The control room is 8.9 by 7.4 metres, with its half width in `HALF`, the start of the folded
+window wall in `BOW` and the width of the bays along the walls in `PITCH`.
+
 ## The light
 
 The light is in the `<script type="text/plain" id="light-…">` blocks. Calculate it again after a change to anything that
@@ -79,7 +83,7 @@ node src/rooms/tools/bake-light.mjs 1024
 ```
 
 The number is how many light paths are followed for each point; without it, the tool uses 768. The light now in the page
-was made with 1024, which took 17 minutes. For a quick look, 64 takes about a minute and a half and gives a grainier result.
+was made with 1024, which took 18 minutes. For a quick look, 64 takes about a minute and a half and gives a grainier result.
 
 The tool writes the light into `index.html` and replaces the old light. To try something first, give it a copy of the
 page:
