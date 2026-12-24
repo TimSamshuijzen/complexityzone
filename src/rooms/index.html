@@ -14110,6 +14110,13 @@ function drawRoom(room, eye, VP, raw, blend) {
       draw(p.fx);
     }
 }
+const P_doorway = program(
+  `#version 300 es
+precision highp float; uniform mat4 uVP; uniform float uX;
+void main(){ int k=gl_VertexID; gl_Position=uVP*vec4(uX,k==2||k==4||k==5?2.16:0.,k==1||k==2||k==4?.56:-.56,1.); }`,
+  `#version 300 es
+precision highp float; out vec4 O; void main(){ O=vec4(0.); }`,
+);
 function drawWorld(eye, V, P, { raw = 0, only, w = W, h = HH } = {}) {
   const VP = M4.mul(P, V),
     list = only ? [only] : visibleRooms(eye);
@@ -14122,35 +14129,38 @@ function drawWorld(eye, V, P, { raw = 0, only, w = W, h = HH } = {}) {
   gl.clearColor(0, 0, 0, 1);
   gl.clearDepth(1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  const part = (r) => {
-    if (!only) r === list[0] ? gl.disable(gl.SCISSOR_TEST) : (gl.enable(gl.SCISSOR_TEST), gl.scissor(...doorBox));
-  }; // the other room only shows through the door
-  for (const r of list) {
-    part(r);
-    drawRoom(r, eye, VP, raw);
+  const [here, other] = list,
+    rest = (r) => {
+      r.outside(eye, V, P, VP, raw, w, h);
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(-1, -2);
+      gl.enable(gl.CULL_FACE);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      drawRoom(r, eye, VP, raw, true);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      r.air(eye, V, P, VP, raw);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    };
+  drawRoom(here, eye, VP, raw);
+  // The other room only shows through the door. It is finished first, with its own view outside. Then the doorway is
+  // closed in the depth buffer, or this room's view would also be painted into the windows of the other.
+  if (other) {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(...doorBox);
+    drawRoom(other, eye, VP, raw);
+    rest(other);
+    gl.disable(gl.CULL_FACE);
+    gl.colorMask(false, false, false, false);
+    P_doorway.use().set({ uVP: VP, uX: eye[0] < 0 ? 0.25 : -0.25 });
+    gl.bindVertexArray(cubeVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.colorMask(true, true, true, true);
+    gl.disable(gl.SCISSOR_TEST);
   }
-  for (const r of list) {
-    part(r);
-    r.outside(eye, V, P, VP, raw, w, h);
-  }
-  gl.enable(gl.BLEND);
-  gl.depthMask(false);
-  gl.enable(gl.POLYGON_OFFSET_FILL);
-  gl.polygonOffset(-1, -2);
-  for (const r of list) {
-    part(r);
-    gl.enable(gl.CULL_FACE);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    drawRoom(r, eye, VP, raw, true);
-  }
-  gl.disable(gl.POLYGON_OFFSET_FILL);
-  for (const r of list) {
-    part(r);
-    r.air(eye, V, P, VP, raw);
-  }
-  if (!only) gl.disable(gl.SCISSOR_TEST);
-  gl.depthMask(true);
-  gl.disable(gl.BLEND);
+  rest(here);
   gl.bindVertexArray(null);
 }
 function drawFrame(cam, w, h, { fade = 1, scope = 0 } = {}) {
