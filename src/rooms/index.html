@@ -1825,7 +1825,7 @@ const LIGHT_DECODE = `const float LK=${LK.toFixed(1)}, LR=${LR.toFixed(6)}; vec3
 
 // Vertex shader for everything in the rooms
 // The part of the lamps' light that is left at a place when some lamps are off (see bulb). All on: exactly the baked light.
-const BULBS = 16,
+const BULBS = 24, // the most lamps a room can have
   SHARE = `uniform vec4 uBulb[${BULBS}]; uniform float uGlow[${BULBS}]; uniform int uBulbs; uniform vec3 uSpill;
 float share(vec3 p,vec3 n){ if(uBulbs==0) return 1.; float s=0., w=0.; for(int i=0;i<uBulbs;i++){ vec3 d=uBulb[i].xyz-p; float q=dot(d,d), e=uBulb[i].w*((.3+.7*max(0.,dot(n,d)*inversesqrt(q+1e-5)))/(q+.06)+.03); w+=e; s+=e*uGlow[i]; } return s/w; }
 float own(vec3 p){ if(uBulbs==0) return 1.; float d=1e9, g=1.; for(int i=0;i<uBulbs;i++){ vec3 v=uBulb[i].xyz-p; float q=dot(v,v); if(q<d){ d=q; g=uGlow[i]; } } return g; }   // a lamp itself follows only its own switch
@@ -3789,6 +3789,7 @@ const door = doors[0],
 // where each lamp is and how strong, so that they can take out the part of a lamp that is off. Lamps with the same key go together.
 for (const r of Object.values(rooms)) Object.assign(r, { bulbs: [], on: {}, glow: {} });
 const bulb = (room, key, at, power) => {
+  if (room.bulbs.length === BULBS) throw new Error("More lamps in one room than BULBS: the last ones would not switch");
   room.bulbs.push({ key, p: apply(G.m, at), k: power });
   room.on[key] = room.glow[key] = 1;
 };
