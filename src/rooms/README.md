@@ -24,10 +24,10 @@ the page hold the mouse, drag to look around and click to touch.
 
 ## What is in the rooms
 
-There are 86 things to touch. Some of them:
+There are 85 things to touch. Some of them:
 
 - **The study:** the telescope, the record player, the Curta, the blackboard, the open notebook, the books, the orrery,
-  the fire, the lamps and the cat.
+  the fire and the lamps.
 - **The control room:** the hologram table, the terminal, the tape deck, the receiver, the telephone, the time lever,
   the Game of Life, the prime sieve, the Lorenz attractor, ζ on the critical line, and a red button.
 
