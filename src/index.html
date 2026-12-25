@@ -138,6 +138,25 @@
     .title a:focus-visible { outline: none; }
     .card:has(.title a:focus-visible) .thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
     .card:hover .title a { color: var(--accent); }
+    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .video-button {
+      display: none;
+      position: relative; z-index: 1;  /* sits above the card-wide link */
+      flex: none;
+      margin: -3px 0;  /* taller than the title, but the row keeps the height it has on other cards */
+      padding: 7px 11px 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font: 500 13px/1.15 var(--font-display);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+    .js .video-button { display: block; }
+    .video-button::after { content: ""; position: absolute; inset: -9px; }  /* easier to hit with a finger */
+    .video-button:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
     .desc { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
     .nb { white-space: nowrap; }
     .desc .note { display: block; margin-top: 6px; font-size: 13px; }
@@ -163,6 +182,36 @@
     }
     .badge span { display: block; margin-bottom: 0.17em; font-size: 0.524em; }
     .badge:hover::before { border-color: var(--accent); }
+
+    /* Video dialog: as large as fits, with the whole 16:9 picture in view */
+    .video-dialog {
+      width: min(1280px, 100vw - 32px, (100dvh - 82px) * 16 / 9);
+      max-width: none; max-height: none;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .video-dialog::backdrop { background: rgb(0 0 0 / 0.75); }
+    .video-dialog form { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 4px 0 16px; }
+    .video-dialog h2 { margin: 0; font: 600 17px/1.2 var(--font-display); letter-spacing: 0.01em; }
+    .video-dialog button {
+      display: grid; place-items: center;
+      width: 40px; height: 40px;
+      padding: 0; border: 0; border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s, background-color 0.15s;
+    }
+    .video-dialog button:hover { color: var(--text); background: var(--line); }
+    .video-dialog button:focus-visible { outline-offset: -2px; }
+    .video-dialog svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .video-dialog video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+    .video-dialog video:focus-visible { outline-offset: -2px; }
+    html:has(.video-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }  /* the page behind stays where it is */
 
     /* Footer */
     .site-footer { margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -240,6 +289,8 @@
                                                                the image's own edges so no bars show
                      Images below the first two rows have loading="lazy".
         External     add target="_blank" rel="noopener" to the link and a <span class="ext"> to the meta line.
+        Video        put the title in a <div class="title-row">, followed by a <button class="video-button">;
+                     data-video is the file and data-title the heading of the dialog that plays it.
       -->
       <ul class="grid" id="projects">
 
@@ -247,7 +298,10 @@
           <div class="thumb"><img src="./rooms/img/rooms.jpg" alt=""></div>
           <div class="body">
             <p class="meta"><span class="year">2026</span><span class="kind">Demo</span></p>
-            <h2 class="title"><a href="./rooms/">Rooms</a></h2>
+            <div class="title-row">
+              <h2 class="title"><a href="./rooms/">Rooms</a></h2>
+              <button type="button" class="video-button" aria-label="Rooms video" data-title="Rooms" data-video="./rooms/video/rooms-video.mp4">video</button>
+            </div>
             <p class="desc">Rooms for thought.</p>
           </div>
         </li>
@@ -551,6 +605,14 @@
     </div>
   </footer>
 
+  <dialog class="video-dialog" id="video-dialog" aria-labelledby="video-title">
+    <form method="dialog">
+      <h2 id="video-title"></h2>
+      <button aria-label="Close" title="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3 15 15M15 3 3 15"/></svg></button>
+    </form>
+    <video controls playsinline></video>
+  </dialog>
+
   <script>
     // Topic filter. Without JavaScript the filter stays hidden and every project is shown.
     (function () {
@@ -604,6 +666,31 @@
       });
       window.addEventListener("hashchange", function () { select(location.hash.slice(1), false); });
       if (location.hash.length > 1) select(location.hash.slice(1), false);
+    })();
+
+    // Video dialog. The video is loaded when the dialog opens and let go when it closes.
+    (function () {
+      var dialog = document.getElementById("video-dialog");
+      var video = dialog.querySelector("video");
+      var pressedOutside = false;
+
+      document.querySelectorAll(".video-button").forEach(function (button) {
+        button.addEventListener("click", function () {
+          document.getElementById("video-title").textContent = button.dataset.title;
+          video.src = button.dataset.video;
+          dialog.showModal();
+          video.focus();  // so the space bar and the arrow keys work at once
+          video.play().catch(function () { /* the browser wants a press on the play button, or the dialog closed already */ });
+        });
+      });
+      dialog.addEventListener("close", function () {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      });
+      // A click beside the dialog closes it, but a drag that starts on the video controls and ends there does not.
+      dialog.addEventListener("pointerdown", function (event) { pressedOutside = event.target === dialog; });
+      dialog.addEventListener("click", function (event) { if (pressedOutside && event.target === dialog) dialog.close(); });
     })();
   </script>
 </body>
