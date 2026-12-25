@@ -7517,8 +7517,6 @@ EAST(2.05, () => {
   G.box(0.45, y - 0.046, 0.072, 0.13, 0.035, 0.05, S.wood, { bevel: 0.006 });
   G.box(0.45, y - 0.058, 0.072, 0.128, 0.014, 0.048, S.wool);
   thing("Blackboard", [0, y + h / 2, 0.03], [w, h, 0.08], {
-    verb: "Look closer",
-    act: "board",
     say: "Top left is Euler’s product formula of 1737: a sum over all whole numbers equals a product over the primes only. The curve below is the size of the zeta function, with its first zeros at 14.13 and 21.02.",
   });
   G.at(0.62, 0, 0.3, 0, () => {
@@ -41677,10 +41675,6 @@ const ACTS = {
       fov: rad(56),
     });
     say("", "Step back with any walking key.", 2.6);
-  },
-  board(t) {
-    settle([t.p[0] - 1.55, 1.62, t.p[2]], t.p, { kind: "gaze", fov: rad(56) });
-    say(t.name, t.say);
   },
   curta(t) {
     if (spin.crank < spin.crankTo) return;
