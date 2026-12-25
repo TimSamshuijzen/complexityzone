@@ -39483,7 +39483,7 @@ function startPrograms() {
 precision highp float; in vec2 uv; out vec4 O; uniform samplerCube uT; uniform int uFace; uniform float uRough, uLod;
 float ri(uint b){ b=(b<<16u)|(b>>16u); b=((b&0x55555555u)<<1u)|((b&0xAAAAAAAAu)>>1u); b=((b&0x33333333u)<<2u)|((b&0xCCCCCCCCu)>>2u); b=((b&0x0F0F0F0Fu)<<4u)|((b&0xF0F0F0F0u)>>4u); b=((b&0x00FF00FFu)<<8u)|((b&0xFF00FF00u)>>8u); return float(b)*2.3283064365386963e-10; }
 void main(){ vec2 q=uv*2.-1.; vec3 N=normalize(uFace==0?vec3(1.,-q.y,-q.x):uFace==1?vec3(-1.,-q.y,q.x):uFace==2?vec3(q.x,1.,q.y):uFace==3?vec3(q.x,-1.,-q.y):uFace==4?vec3(q.x,-q.y,1.):vec3(-q.x,-q.y,-1.));
-  if(uRough<.01){ O=textureLod(uT,N,0.); return; }
+  if(uRough<.01){ O=textureLod(uT,N,uRough<0.?uLod:0.); return; }
   vec3 T=normalize(cross(abs(N.y)<.9?vec3(0,1,0):vec3(1,0,0),N)), B=cross(N,T); float a=uRough*uRough, w=0.; vec3 s=vec3(0.);
   for(uint i=0u;i<40u;i++){ float x=(float(i)+.5)/40., y=ri(i)*6.2831853; float c=sqrt((1.-x)/(1.+(a*a-1.)*x)), z=sqrt(1.-c*c); vec3 H=T*z*cos(y)+B*z*sin(y)+N*c; vec3 L=reflect(-N,H); float d=dot(N,L); if(d>0.){ s+=min(textureLod(uT,L,uLod).rgb,vec3(24.))*d; w+=d; } } O=vec4(s/w,1.); }`,
   );
@@ -39578,12 +39578,18 @@ function photographRoom(room) {
   });
   gl.bindTexture(gl.TEXTURE_CUBE_MAP, cubeRaw);
   gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
-  room.probe = room.own || (room.own = cubeTex());
-  for (let l = 0; l < mips(CUBE); l++) filterLevel(room.own, l);
+  room.probe = cubeTex();
+  for (let l = 0; l < mips(CUBE); l++) filterLevel(room.probe, l);
 }
-function filterLevel(to, l) {
+// Fills one level of a cube picture from the raw one, or lays the same level of another picture over it: part = how much of it
+function filterLevel(to, l, over = null, part = 1) {
   gl.disable(gl.DEPTH_TEST);
   gl.disable(gl.BLEND);
+  if (over) {
+    gl.enable(gl.BLEND);
+    gl.blendColor(0, 0, 0, part);
+    gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+  }
   gl.disable(gl.CULL_FACE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, cubeFbo);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, null);
@@ -39591,9 +39597,15 @@ function filterLevel(to, l) {
   P_filter.use();
   for (let f = 0; f < 6; f++) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, to, l);
-    P_filter.set({ uT: [0, cubeRaw], uFace: f, uRough: min(1, (l / 5.2) ** 2), uLod: max(0, l + 0.6) });
+    P_filter.set({
+      uT: [0, over || cubeRaw],
+      uFace: f,
+      uRough: over ? -1 : min(1, (l / 5.2) ** 2),
+      uLod: over ? l : max(0, l + 0.6),
+    });
     drawFull();
   }
+  gl.disable(gl.BLEND);
 }
 
 // ── The picture ──
@@ -39677,8 +39689,10 @@ function lightOf(room, eye, VP, raw) {
 }
 // mini: drawn as a miniature, 1 the first time and 2, 3 … for the miniatures inside the miniature
 // closer: 1 while the picture is made from the table, by the eyes of the figure. Then the figure itself is not drawn.
+// leafLight: light on the leaf of the door to the table, while the picture is made from the table
 let closer = 0,
-  crop = null; // crop: brings the part of the picture where a door is to the whole of it
+  crop = null, // crop: brings the part of the picture where a door is to the whole of it
+  leafLight = null;
 function drawRoom(room, eye, VP, raw, blend, mini = 0, more = 0) {
   const base = { ...lightOf(room, eye, VP, raw), uFine: closer && !mini ? (PHONE ? 512 : 1024) : 0, ...more },
     g = base.uGain,
@@ -39713,6 +39727,7 @@ function drawRoom(room, eye, VP, raw, blend, mini = 0, more = 0) {
   );
   const pose = (p) => ({
     uModel: closer && !mini && p.shut ? p.base : p.m, // from the table, the large door in the wall is shut
+    uSpill: (p.shut && !mini && leafLight) || base.uSpill,
     uLit: p.light || p.cube ? 1 : 0,
     uCube: p.light
       ? p.light
@@ -39770,8 +39785,9 @@ const FROM_TABLE = {
   model: (e) => e[0] < -7 || e[2] > 9.8,
   deep: () => true,
 };
+const lampOnTable = () => mul([0.34, 0.33, 0.31], rooms.model.level[0]); // the light of the model room's lamp on the miniature
 function drawMini(eye, V, P, VP, raw, blend, only) {
-  const spill = mul([0.34, 0.33, 0.31], rooms.model.level[0]);
+  const spill = lampOnTable();
   let E = eye,
     Q = VP,
     S = 1;
@@ -39961,7 +39977,10 @@ function drawWorld(eye, V, P, { raw = 0, only, w = W, h = HH, small = 0, other =
       k = [w / bw, h / bh];
     crop = [k[0], 0, 0, 0, 0, k[1], 0, 0, 0, 0, 1, 0, -a[0] * k[0], -a[1] * k[1], 0, 1];
     closer = small ? 0 : 1;
+    // shut, the leaf belongs to the miniature; open, to the room behind it. In between it goes from the one light to the other
+    leafLight = small ? mul(lampOnTable(), 1 - smooth(0, 0.85, d.open)) : null;
     solid(here, c);
+    leafLight = null;
     rest(here, c);
     closer = small;
     crop = null;
@@ -40086,7 +40105,7 @@ function shine(r, dt) {
   for (const k in r.glow) {
     const to = r.on[k] ? 1 : 0,
       was = r.glow[k];
-    r.glow[k] = abs(to - was) < 0.004 ? to : toward(was, to, dt, to > was ? 6 : 4.5);
+    r.glow[k] = abs(to - was) < 0.0002 ? to : toward(was, to, dt, to > was ? 6 : 4.5);
     if (r.glow[k] !== was) r.dirty = 1;
     if (first === undefined) first = r.glow[k];
     if (abs(r.glow[k] - first) > 0.002) same = false;
@@ -40324,11 +40343,13 @@ function live(dt) {
   }
 }
 
-// The mirror pictures of a room are renewed a little per frame, in a second copy, and then swapped
-const darkroom = { room: null, job: null };
+// The mirror pictures of a room are renewed a little per frame, in another copy. That copy is then laid over the one in use,
+// a little more in every frame, for as long as the next copy takes. So reflections follow a lamp evenly, not in steps.
+const darkroom = { job: null, last: null, frame: 0 };
+for (const r of Object.values(rooms)) Object.assign(r, { spare: [], fade: null, shot: 0 }); // shot: when the last copy was ready
 function* develop(room) {
   const P = M4.perspective(PI / 2, 1, 0.05, 3000),
-    to = room.spare || (room.spare = cubeTex());
+    to = room.spare.pop() || cubeTex();
   for (let i = 0; i < 6; i++) {
     const [dir, up] = FACES[i],
       back = mul(dir, -1),
@@ -40350,13 +40371,34 @@ function* develop(room) {
     filterLevel(to, l);
     if (l < 3) yield;
   }
-  room.spare = room.own;
-  room.own = room.probe = to;
+  if (room.fade) room.spare.push(room.fade.to); // from here on to the newer copy
+  const gap = darkroom.frame - room.shot;
+  room.fade = { to, left: gap > 40 ? 10 : gap };
+  room.shot = darkroom.frame;
+}
+function layOver(room) {
+  const f = room.fade;
+  if (f.left > 1) {
+    for (let l = 0; l < mips(CUBE); l++) filterLevel(room.probe, l, f.to, 1 / f.left);
+    f.left--;
+  } else {
+    room.spare.push(room.probe);
+    room.probe = f.to;
+    room.fade = null;
+  }
 }
 function photographs() {
+  darkroom.frame++;
+  for (const r of Object.values(rooms)) if (r.fade) layOver(r);
   if (!darkroom.job) {
-    const r = Object.values(rooms).find((r) => r.dirty && visible[r.name]);
+    // the room you are in has every other turn; of the rest, the one that has waited longest
+    const here = inRoom(),
+      wait = Object.values(rooms)
+        .filter((r) => r.dirty && visible[r.name])
+        .sort((a, b) => a.shot - b.shot),
+      r = wait.includes(here) && darkroom.last !== here ? here : wait.find((r) => r !== here) || wait[0];
     if (!r) return;
+    darkroom.last = r;
     r.dirty = r.dirty === 1 ? 0.9 : 0;
     darkroom.job = develop(r);
   } // once more after the last change
