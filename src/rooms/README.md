@@ -117,6 +117,13 @@ The page does not notice every such change. It compares only the number and the 
 - If you only move something, or change a colour or a lamp, the page keeps the old light. Shadows then stay in the old
   place, and nothing warns you.
 
+### Walls that other things stand against
+
+Make such a wall with `G.quad`, or with `cutOut` in the observatory if it has another outline, for example with a round
+hole. The light on it is stored as a picture, and the tool repairs the points in that picture that lie inside a frame, a
+panel or a pipe. `G.surf` stores the light only in its corner points. A corner point inside another thing stays dark, and
+the wall gets a dark, ragged patch around it.
+
 ### Requirements
 
 - [Node.js](https://nodejs.org/) 22 or later.
@@ -132,8 +139,9 @@ node src/rooms/tools/bake-light.mjs
 ```
 
 A number after the command sets how many light paths are followed for each point. Without it, the tool uses 768. The
-light now in the page was made with 768, which took 25 minutes. For a quick look, 32 gives a grainy result in a few
-minutes.
+light now in the page was made with 1024, which took 34 minutes. Only the white inner ring of the round window was made
+with 16,384: it is so close to the bright water that fewer paths give it a cloudy light. For a quick look, 32 gives a
+grainy result in a few minutes.
 
 To look at one room only, set `ROOM` to 0 (study), 1 (ship), 2 (observatory) or 3 (model room). The other rooms are then
 dark.
