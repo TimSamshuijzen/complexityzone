@@ -62,8 +62,8 @@ you cannot fall off it. Walk back up the steps and through the door, and you are
 size.
 
 **The record player.** Click on it. The arm swings over the record, and the music starts when the needle is in the
-groove. It plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
-music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
+groove. It plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same music
+returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
 
 ## The code
 
@@ -96,8 +96,9 @@ its `lamp`.
 
 The study is 9.6 by 7.4 metres. Its walls are in `rooms`, and nearly everything in it is placed from the walls or from
 the fireplace (`HEARTH`). The control room is 8.9 by 7.4 metres, with its half width in `HALF`, the start of the folded
-window wall in `BOW` and the width of the bays along the walls in `PITCH`. The observatory is 8.75 by 7.2 metres; `SIDE`
-is the shape of its hull and `FRAMES` are the places of its ribs. The model room is 6.8 by 5.6 metres.
+window wall in `BOW` and the width of the bays along the walls in `PITCH`. `PANE` holds the outlines of its windows,
+which the outer wall of the 1:10 model uses too. The observatory is 8.75 by 7.2 metres; `SIDE` is the shape of its hull
+and `FRAMES` are the places of its ribs. The model room is 6.8 by 5.6 metres.
 
 On the table, `player.small` is true. The place of the player is still counted in the metres of the rooms, so that
 walking and the steps work as everywhere else. Only the camera is moved to the matching point of the model (`MINI`).
@@ -120,10 +121,20 @@ The page does not notice every such change. It compares only the number and the 
 
 ### Walls that other things stand against
 
-Make such a wall with `G.quad`, or with `cutOut` in the observatory if it has another outline, for example with a round
-hole. The light on it is stored as a picture, and the tool repairs the points in that picture that lie inside a frame, a
-panel or a pipe. `G.surf` stores the light only in its corner points. A corner point inside another thing stays dark, and
-the wall gets a dark, ragged patch around it.
+Make such a wall with `G.quad`, with `cutOut` in the observatory if it has another outline, for example with a round
+hole, or with `pierced` if it has a window. The light on it is stored as a picture, and the tool repairs the points in
+that picture that lie inside a frame, a panel or a pipe. `G.surf` stores the light only in its corner points. A corner
+point inside another thing stays dark, and the wall gets a dark, ragged patch around it.
+
+### How the light is stored
+
+- `light-0` to `light-3` are four pictures (WebP) with the light on the flat surfaces: three groups of lamps, and the
+  direction of the light. Every surface has its own rectangle in them, a chart.
+- `light-r` holds the darkest and the brightest value of every chart. Each chart uses the full range of its picture, and
+  the page puts it back in its own range at the start. Without this, the compression leaves blocks of faint colour on
+  dim white walls.
+- `light-v` holds the light on everything else, in the corner points of the shapes.
+- `light-key` tells for which shapes the light was calculated.
 
 ### Requirements
 

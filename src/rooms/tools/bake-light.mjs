@@ -302,7 +302,7 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
     todo = Math.ceil(PATHS / per) * nS;
   let done = 0;
   for (let p = 0; p < PATHS; p += per)
-    for (let f = 0; f < nS;) {
+    for (let f = 0; f < nS; ) {
       const c = Math.min(chunk, nS - f),
         ub = new ArrayBuffer(64);
       new Uint32Array(ub).set([f, c, p, per, ...range]);
@@ -359,9 +359,14 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
   }
   const enc = (x) => Math.max(0, Math.min(255, (Math.log2(1 + x * LK) / LR) * 255)),
     byte = Math.round;
-  // Light map: mend points that lie inside other things, smooth the grain, and extend every chart into its margin
-  const layers = [0, 1, 2, 3].map(() => new Uint8ClampedArray(ATLAS * ATLAS * 4).fill(255));
-  let s = 0;
+  // Light map: mend points that lie inside other things and smooth the grain. Every chart is stretched to the full range of its
+  // picture, for each colour on its own: walls with little contrast then keep their fine shades, and as the three colours look
+  // almost the same after that, the compression, which is rough on colour, does little harm.
+  const layers = [0, 1, 2, 3].map(() => new Uint8ClampedArray(ATLAS * ATLAS * 4).fill(128)),
+    spans = new Uint8Array(charts.length * 24); // per chart and picture: the lowest red, green and blue, then the highest
+  for (const l of layers) for (let i = 3; i < l.length; i += 4) l[i] = 255;
+  let s = 0,
+    nth = 0;
   for (const c of charts) {
     const { w, h } = c,
       n = w * h;
@@ -465,6 +470,20 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
           }
       A = B;
     }
+    const R = spans.subarray(nth * 24, ++nth * 24);
+    for (let k = 0; k < 12; k++) {
+      let lo = 1,
+        hi = 0;
+      for (let i = k; i < n * 12; i += 12) {
+        lo = Math.min(lo, A[i]);
+        hi = Math.max(hi, A[i]);
+      }
+      const at = k + 3 * Math.floor(k / 3),
+        l = Math.max(0, Math.min(254, Math.floor(lo * 255)));
+      R[at] = l;
+      R[at + 3] = Math.max(l + 1, Math.min(255, Math.ceil(hi * 255)));
+      for (let i = k; i < n * 12; i += 12) A[i] = (A[i] * 255 - l) / (R[at + 3] - l);
+    }
     for (let y = -2; y < h + 2; y++)
       for (let x = -2; x < w + 2; x++) {
         const X = c.x + x,
@@ -487,7 +506,7 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
     const c = new OffscreenCanvas(ATLAS, ATLAS),
       x = c.getContext("2d");
     x.putImageData(new ImageData(layers[g], ATLAS, ATLAS), 0, 0);
-    res["light-" + g] = await b64(await c.convertToBlob({ type: "image/webp", quality: g === 3 ? 0.82 : 0.93 }));
+    res["light-" + g] = await b64(await c.convertToBlob({ type: "image/webp", quality: 0.93 }));
   }
   // Vertices: smooth the grain between neighbours that face the same way and are about equally lit
   const nV = nS - s,
@@ -586,9 +605,9 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
     for (let k = 0; k < 12; k++) V[i + k * nV] = byte(r[k]);
   }
   for (let k = 0; k < 12; k++) for (let i = nV - 1; i > 0; i--) V[k * nV + i] -= V[k * nV + i - 1];
-  res["light-v"] = await b64(
-    await new Response(new Blob([V]).stream().pipeThrough(new CompressionStream("gzip"))).blob(),
-  );
+  const zip = (b) => new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
+  res["light-v"] = await b64(await zip(V));
+  res["light-r"] = await b64(await zip(spans));
   res["light-key"] = window.__bake.key;
   say(
     `done in ${((performance.now() - t0) / 1000).toFixed(0)} s, ` +
