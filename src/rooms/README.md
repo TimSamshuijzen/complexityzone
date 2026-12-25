@@ -57,8 +57,8 @@ keys switch the lights of the four rooms. The small figure in blue jeans and a w
 
 **The door to the table.** It is in the south wall of the model room, near the west corner. When you walk through it,
 you are the small figure, 17 centimetres tall. Steps lead down to the table. You can walk all the way round the model,
-look in through its windows, and stand at the keys to switch the lights. You cannot fall off the table. Walk back up
-the steps and through the door, and you are in the model room again at your own size.
+look in through its windows, and stand at the keys to switch the lights. The table has a raised rim, and you cannot
+fall off it. Walk back up the steps and through the door, and you are in the model room again at your own size.
 
 The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
