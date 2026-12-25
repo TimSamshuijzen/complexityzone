@@ -8080,8 +8080,8 @@ art.log = [0, 1].map((s) =>
           ["15:20", "Slide box: new sample of"],
           ["", "mud. Mostly radiolarians."],
           ["17:10", "Large echo on the sonar."],
-          ["", "Length about 40 m, slow,"],
-          ["", "heading west. Not identified."],
+          ["", "Length about 16 m, slow,"],
+          ["", "heading east: a megalodon."],
           ["18:00", "Pressure 438 bar, water"],
           ["", "2.4 °C, current 4 cm/s."],
           ["21:40", "Humpback whales on"],
@@ -22833,7 +22833,7 @@ const sea = {
   glow: 1, // the searchlight: switched on, and how much of its light comes back into the room
   yaw: 0,
   pitch: 0, // where the beam points, seen from the lamp: 0, 0 is straight out of the window; yaw to the right (west), pitch up
-  giant: { near: 0 }, // the enormous animal: near goes from 0 to 1 while it passes
+  giant: { near: 0 }, // the megalodon: near goes from 0 to 1 while it passes
 };
 {
   // ── Light under water ──
@@ -22915,6 +22915,10 @@ vec3 shape(vec3 p){ float t=uTime;
     if(part==3){ float g=A.x, a=aB.y*g*1.2; p.y*=.35+.65*g; p.x*=mix(.62,1.12,g); p.zy=vec2(.175,0.)+rot(a)*(p.zy-vec2(.175,0.)); } if(part==4){ float s=max(0.,-p.y); p.x+=s*.35*sin(p.z*3.1-t*.55+s*5.); p.z+=s*.45*sin(p.z*1.3+t*.41+s*3.)+s*A.y; p.y*=.86+.14*sin(p.z*7.+t*.5); }
     if(part==5){ float s=aB.y; p+=vec3(sign(p.x)*.0,1.,0.)*s*s*A.z*sin(t*.55-s*1.3); p.z+=s*s*A.w; }
     vec3 f, c=bone(p.z,f), x=normalize(cross(vec3(0.,1.,0.),f)), y=cross(f,x); return c+x*p.x+y*p.y; }
+  if(uKind==12){ // the megalodon: the lower jaw drops, the fins bend a little, and it leans over in a curve
+    if(part==3){ float w=aB.y*A.y, s=1.98-p.z; s=.5*(s+sqrt(s*s+.04)); p.z+=w*.35*(-.60-p.y); p.y-=sin(w)*s; }
+    if(part==1){ float s=max(0.,abs(p.x)-1.1); p.y+=s*s*(.015+.022*sin(A.x*.5+sign(p.x))); } if(part==2) p.x+=.09*p.y*p.y*cos(A.x-5.9);
+    vec3 f, c=bone(p.z,f), x=normalize(cross(vec3(0.,1.,0.),f)), y=cross(f,x); p.xy=rot(mix(uF.x,uF.y,clamp(p.z/16.,0.,1.)))*p.xy; return c+x*p.x+y*p.y; }
   if(uKind==9){ // the lamp: part 1 turns, part 2 also tilts
     if(part==2) p.yz=rot(A.y)*p.yz; if(part>0) p.xz=rot(A.x)*p.xz; return p; }
   if(uKind==10){ float s=max(0.,p.y); p.xz+=vec2(sin(t*.5+A.x*7.+p.y*2.),cos(t*.37+A.x*5.+p.y*2.))*s*s*A.y; if(part==1) p.xz+=normalize(p.xz+1e-4)*.0*s; return p; }   // rooted in the ground, swaying a little
@@ -22960,7 +22964,7 @@ void main(){ part=int(aB.x+.5);
   // ── What light does to skin, jelly, fins, eyes and stone ──
   const SEA_FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
-in vec3 vP,vN,vO; in vec4 vC; in vec3 vB; in float vE; out vec4 O; uniform vec3 uGlowC; uniform float uSee; ${PUT}${SEA_LIGHT}${HAZE_GET}
+in vec3 vP,vN,vO; in vec4 vC; in vec3 vB; in float vE; out vec4 O; uniform vec3 uGlowC; uniform float uSee; uniform int uKind; ${PUT}${SEA_LIGHT}${HAZE_GET}
 float p2(float x){ return x*x; }
 // How fast the place changes from pixel to pixel is worked out before any choice of material. Otherwise the graphics card would have to
 // read the patterns of all the materials for every pixel, because it cannot choose a sharpness inside an if.
@@ -22971,8 +22975,9 @@ vec4 two(vec3 p,float k,float l){ l+=log2(k); return .5*(tx(p.xy*k,l)+tx(p.zy*k,
 // the relief of the skin: the same pattern read three times, one pixel apart
 vec3 bump(vec3 N,vec3 h){ vec3 r1=cross(Py,N), r2=cross(N,Px); float d=dot(Px,r1); vec3 g=sign(d)*((h.y-h.x)*r1+(h.z-h.x)*r2); return normalize(abs(d)*N-g); }
 float crag(vec3 p){ return two(p,1.3,lP).r*.24+tx((p.xz+p.y*vec2(.7,-.6))*4.1,lP+log2(4.1)).r*.05; }
-float hide(vec2 q,vec2 l){ return tx(q*vec2(.045,.09),l.x).a*.16+tx(q*vec2(.22,.55),l.y).r*.075; }
+float hide7(vec2 q,float l){ return tx(q*vec2(.05,.09),l-3.7).a*.05+tx(q*vec2(.24,.5),l-1.3).r*.028+tx(q*vec2(2.3,2.9),l+1.3).r*.0045; }
 float grain(vec3 p,vec2 k,vec2 w){ return dot(w,vec2(tx((p.xy+p.z*vec2(.7,-.6))*k.x,lO+log2(k.x)).r,tx((p.zy+p.x*vec2(-.6,.7))*k.y,lO+log2(k.y)).r)); }
+float flap(vec2 q){ float Y=q.y+.27, k=(q.x-3.34-.20*Y*Y+.05*Y)/.255, i=clamp(floor(k+.5),0.,4.), d=(k-i)*.255, u=Y/(.68-.045*i); return .040*max(0.,1.-u*u)*exp(d*9.)*smoothstep(.02,0.,d)*smoothstep(-.127,-.05,d); }   // the edge of a gill cover stands up a little in front of its slit
 vec3 relief(vec3 N,vec2 k,vec2 w){ float g=length(Px)/max(length(Ox),1e-5); return bump(N,g*vec3(grain(vO,k,w),grain(vO+Ox,k,w),grain(vO+Oy,k,w))); }
 void main(){ Px=dFdx(vP); Py=dFdy(vP); Ox=dFdx(vO); Oy=dFdy(vO); lP=.5*log2(max(dot(Px,Px),dot(Py,Py))+1e-14)+8.7; lO=.5*log2(max(dot(Ox,Ox),dot(Oy,Oy))+1e-14)+8.7; vec2 Bx=dFdx(vB.xy), By=dFdy(vB.xy), wB=abs(Bx)+abs(By);
   vec3 v=vP-uEye; float dist=length(v); v/=dist; vec3 N=normalize(vN); if(dot(N,v)>0.) N=-N; int m=int(vB.z+.5);
@@ -22985,24 +22990,27 @@ void main(){ Px=dFdx(vP); Py=dFdy(vP); Ox=dFdx(vO); Oy=dFdy(vO); lP=.5*log2(max(
   else if(m==5){ float s=abs(fract(vB.x)-.5)*2., w=wB.x*2., r=mix(smoothstep(.62,.9,s),.35,clamp(w,0.,1.)); al*=mix(.42,1.,r); alb*=.7+.7*r; jelly=.75; gloss=.25; }
   else if(m==6){ vec4 n=two(vP,.21,lP), f=two(vP,1.3,lP), g=tx((vP.xz+vP.y*vec2(.7,-.6))*4.1,lP+log2(4.1)); N=bump(N,vec3(f.r*.24+g.r*.05,crag(vP+Px),crag(vP+Py))); float up=N.y; vec3 rust=vec3(.50,.21,.075), pale=vec3(.80,.78,.68), soot=vec3(.085,.08,.085);
     alb=mix(soot,vec3(.20,.18,.165),smoothstep(.35,.7,f.a)); alb=mix(alb,rust,smoothstep(.50,.66,n.a+.18*(f.r-.5))*.85*(1.-vB.x*.7)); alb=mix(alb,pale*.6,smoothstep(.62,.76,n.r+.30*(g.r-.5))*(.25+.75*max(up,0.))); alb*=.62+1.1*f.r; gloss=.18; tight=14.; }
-  else if(m==7){ // old skin: folds, long scratches, round scars, the line of the mouth and the gill slits
-    vec2 q=vec2(vB.y,vB.x), qx=Bx.yx, qy=By.yx, lh=vec2(lev(qx*vec2(.045,.09),qy*vec2(.045,.09)),lev(qx*vec2(.22,.55),qy*vec2(.22,.55))); vec4 n=tx(q*vec2(.045,.09),lh.x), f=tx(q*vec2(.22,.55),lh.y), g=tx(q*vec2(1.7,2.4),lev(qx*vec2(1.7,2.4),qy*vec2(1.7,2.4))); float px=length(qx)+length(qy);
-    vec2 c=q*1.3+n.ra*1.2, c0=floor(c), w=fract(c)-.5; float r1=fract(sin(dot(c0,vec2(12.98,78.23)))*43758.5), r2=fract(r1*91.7), r3=fract(r1*37.3); vec2 e=w-vec2(r2-.5,r3-.5)*.5; float rr=.04+.10*r3*r2, cut=smoothstep(.018,.003,abs(length(e*vec2(1.,1.1))-rr)+(f.r-.5)*.02)*step(.55,r1)*smoothstep(.42,.60,tx(q*.31+r2,lev(qx,qy)-1.7).r)*.7;
-    float s1=tx(vec2(q.x*.030+q.y*.021,q.y*.16-q.x*.02),lev(qx,qy)-2.7).a-.5; cut=max(cut,smoothstep(.0045,.0008,abs(s1))*smoothstep(.45,.6,f.a));
-    alb*=.35+1.0*n.r+.35*(f.r-.5)+.30*g.r; alb=mix(alb,vec3(.40,.37,.34),cut*.5); alb=mix(alb,vec3(.30,.27,.22),smoothstep(.66,.8,g.a)*smoothstep(.55,.7,n.a)*.6);
-    float slit=1.; if(q.x<7.5){ float y=q.y+.05+(f.r-.5)*.12, k=(q.x-5.1-.17*(y+.05)*(y+.05)+(f.a-.5)*.06)/.36, i=floor(k+.5), d=abs(k-i)*.36, u=y/(.98-.075*i); slit=mix(1.,smoothstep(.0,.006+.034*max(0.,1.-u*u)+px,d-.012*max(0.,1.-u*u)),step(-.5,k)*step(k,4.5)*smoothstep(1.02,.86,abs(u))); y=q.y+.42+.13*q.x-.12*sin(q.x*1.6)+(f.r-.5)*.07; slit*=mix(1.,smoothstep(.008,.045+px,abs(y)),smoothstep(4.3,3.6,q.x)); }
-    alb*=.10+.90*slit; N=bump(N,vec3(n.a*.16+f.r*.075,hide(q+qx,lh),hide(q+qy,lh))); gloss=.45*slit; tight=16.; soft=.55; }
+  else if(m==7){ // skin of the megalodon: a dark back, a pale belly with a ragged border, gill slits, pores on the snout and old scars. vB.y tells which part: 0 body, 1 inside the mouth, 2 a flat fin, 3 an upright fin
+    float kind=vB.y; bool flat_=abs(kind-2.)<.5; vec3 o=vO, gx=Ox, gy=Oy; vec2 q=flat_?o.zx:o.zy, qx=flat_?gx.zx:gx.zy, qy=flat_?gy.zx:gy.zy; float px=length(qx)+length(qy), l0=lev(qx,qy); vec4 n=tx(q*vec2(.05,.09),l0-3.7), f=tx(q*vec2(.24,.5),l0-1.3), g=tx(q*vec2(2.3,2.9),l0+1.3);
+    float body=step(kind,.5), y=o.y, z=o.z; if(kind<.5){ float edge=-.12-.30*smoothstep(.6,5.5,z)+.42*smoothstep(8.5,12.6,z)+(n.r-.5)*.42+(f.r-.5)*.22; alb=mix(alb,vec3(.44,.43,.40),smoothstep(.07,-.05,y-edge)); }
+    vec2 c=q*1.7+n.ra*1.2, c0=floor(c), w=fract(c)-.5; float r1=fract(sin(dot(c0,vec2(12.98,78.23)))*43758.5), r2=fract(r1*91.7), r3=fract(r1*37.3); vec2 e=w-vec2(r2-.5,r3-.5)*.5; float rr=.04+.08*r3*r2, cut=smoothstep(.020,.004,abs(length(e*vec2(1.,1.1))-rr)+(f.r-.5)*.02)*step(.72,r1)*.45;
+    float s1=tx(vec2(q.x*.050+q.y*.034,q.y*.21-q.x*.03),l0-2.2).a-.5; cut=max(cut,smoothstep(.0040,.0008,abs(s1))*smoothstep(.50,.64,f.a)); cut*=step(kind,.5)+step(1.5,kind);
+    alb*=.52+.62*n.r+.34*(f.r-.5)+.26*g.r; alb=mix(alb,alb*1.6+vec3(.05),cut*.55);
+    float slit=1.; if(kind<.5&&z<5.){ float Y=y+.27+(f.r-.5)*.05, k=(z-3.34-.20*Y*Y+.05*Y)/.255, i=clamp(floor(k+.5),0.,4.), d=(k-i)*.255, u=Y/(.68-.045*i), open=max(0.,1.-u*u); slit=mix(1.,smoothstep(0.,.012+.022*open+px,abs(d)-.011*open),smoothstep(1.02,.90,abs(u)));
+      vec2 nose=vec2(z-.47-.10*(y+.06),y+.035)*mat2(.8,-.6,.6,.8); slit*=smoothstep(.0,.03+px,length(nose*vec2(1.,3.6))-.045); vec2 h=q*21.+n.ra*5., h0=floor(h); float hr=fract(sin(dot(h0,vec2(12.98,78.23)))*43758.5); h=fract(h)-.5-.5*vec2(hr-.5,fract(hr*91.7)-.5); alb*=1.-.45*smoothstep(.20,.08,length(h))*step(.35,hr)*smoothstep(1.4,.5,z)*smoothstep(.030,.012,px); }
+    alb*=.08+.92*slit; N=bump(N,vec3(n.a*.05+f.r*.028+g.r*.0045,hide7(q+qx,l0),hide7(q+qy,l0))+(kind<.5&&z<5.?vec3(flap(q),flap(q+qx),flap(q+qy)):vec3(0.))); gloss=(kind>.5&&kind<1.5?.9:.42)*slit; tight=20.; soft=.35; }
   else if(m==8){ vec4 n=two(vO,2.,lO); alb*=.82+.3*n.r; gloss=1.; tight=50.; }
   else if(m==9){ float s=abs(fract(vB.x)-.5)*2., k=abs(fract(vB.y)-.5)*2.; float r=max(smoothstep(.5,.85,s),smoothstep(.55,.88,k)); r=mix(r,.5,clamp(max(wB.x,wB.y)*1.6,0.,1.)); al*=mix(.18,1.,r); jelly=.6; gloss=.8; tight=60.; }
   if(skin.x>0.) N=relief(N,skin.xy,skin.zw);
-  float nv=max(-dot(N,v),0.), rim=1.-nv; vec3 l=uL-vP; float ld=length(l), z, sh=clear(vP); if(m==11){ vec3 x=normalize(cross(uD,vec3(.3,1.,.2)))*.009, y=cross(uD,x); sh=(sh+clear(vP+x+y*.4)+clear(vP-x-y*.4)+clear(vP+y-x*.4)+clear(vP-y+x*.4))*.2; } l/=ld; vec3 E0=uLamp*beam(vP,z)*exp(-K*ld), side=vec3(0.); if(m==7){ vec3 q=vP-uL; float x=dot(q,uD), r=length(q-uD*x)/max(x,.3); side=uLamp*.034*exp(-r*r*1.25)*smoothstep(-.2,1.,x)*exp(-K*ld*1.6)/(1.+ld*ld*.012)*(.5+.5*mix(1.,clear(vP+l*1.4),smoothstep(.24,.16,r))); }   // so big a body also catches the light that leaves the lamp sideways
+  float nv=max(-dot(N,v),0.), rim=1.-nv; vec3 l=uL-vP; float ld=length(l), z, sh=clear(vP); if(m==11){ vec3 x=normalize(cross(uD,vec3(.3,1.,.2)))*.009, y=cross(uD,x); sh=(sh+clear(vP+x+y*.4)+clear(vP-x-y*.4)+clear(vP+y-x*.4)+clear(vP-y+x*.4))*.2; } l/=ld; vec3 E0=uLamp*beam(vP,z)*exp(-K*ld), side=vec3(0.); if(m==7||m==8&&uKind==12||m==12){ vec3 q=vP-uL; float x=dot(q,uD), r=length(q-uD*x)/max(x,.3); side=uLamp*.060*exp(-r*r*1.25)*smoothstep(-.2,1.,x)*exp(-K*ld*1.6)/(1.+ld*ld*.012)*(.5+.5*mix(1.,clear(vP+l*1.4),smoothstep(.24,.16,r))); }   // so big a body also catches the light that leaves the lamp sideways
   vec3 E=side+E0*(m==11?mix(vec3(.17,.05,.04),vec3(1.),sh):vec3(sh)), Ef=E0*vec3(.012,.020,.022)*(.6+.4*N.y)+side*.12; float nl=dot(N,l), up=max(0.,-dot(l,v)); vec3 H=normalize(l-v); float hi=pow(max(dot(N,H),0.),tight)*gloss*(tight+8.)*.035;
   // the round window sends a little lamplight out, the working light below the hull shines on the ground, and some animals carry a lamp
   vec3 R=vec3(0.), r; float rd, rl; if(uRoom.r>.001){ r=${at3([DX, EYE.y, 11.74])}-vP; rd=dot(r,r); rl=sqrt(rd); R=uRoom*max(0.,-r.z/rl)/(1.+1.4*rd)*(.35+.65*max(0.,dot(N,r/rl))); }
   if(vP.y<-.6){ r=${at3([PORT[0] + 0.9, PORT[1] - 0.1, PORT[2] + 0.5])}-vP; rd=dot(r,r); rl=sqrt(rd); R+=uLow*smoothstep(-.6,-1.,vP.y)*(.2+.8*max(0.,dot(N,r/rl)))/(1.+.22*rd)*exp(-K*rl); }
   if(uOwnC.g>0.){ r=uOwn-vP; rd=dot(r,r); R+=uOwnC*(.25+.75*max(0.,dot(N,r*inversesqrt(rd+1e-6))))/(1.+rd*900.); }
   vec3 c; float a=al;
-  if(m==4){ // eye: dark pupil, a ring of colour, and a mirror behind the retina that throws the light straight back
+  if(m==12){ float back=pow(max(0.,dot(l,-v)),90.); c=mix(alb,vec3(.003),smoothstep(.62,.5,vB.x))*(E*max(nl,0.)+R)+E*vec3(.45,1.,.75)*back*.35*smoothstep(.62,.5,vB.x)+(E+R)*(pow(max(dot(N,H),0.),420.)*7.+.05*pow(1.-nv,4.)); }   // the eye of the megalodon: black, with a mirror behind the retina that only shows from the lamp
+  else if(m==4){ // eye: dark pupil, a ring of colour, and a mirror behind the retina that throws the light straight back
     float q=vB.x, pu=smoothstep(.60,.54,q); vec3 iris=alb*(.5+.8*tx(vec2(vB.y*2.,q*.4),lev(Bx,By)).r); float back=pow(max(0.,dot(l,-v)),5.); c=mix(iris,vec3(.004),pu)*(E*(.25+.75*max(nl,0.))+R)+pu*E*vec3(.55,1.,.72)*back*1.4+(E+R)*pow(max(dot(N,H),0.),240.)*5.; }
   else if(m==10){ c=em+vec3(.02); }
   else {
@@ -24887,155 +24895,366 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
     return F;
   }
 
-  // The enormous animal. Metres along the body from the snout, 40 of them.
-  const HUGE = 40,
-    HEAD = 2.9,
-    BODY3 = [
-      [-0.02, -0.1, 0.02, 0.02],
-      [0.35, -0.08, 0.5, 0.42],
-      [1.2, 0, 0.86, 0.88],
-      [2.6, 0.06, 1.1, 1.22],
-      [4.6, 0.02, 1.3, 1.55],
-      [7.5, -0.02, 1.45, 1.82],
-      [11.5, 0, 1.42, 1.86],
-      [16, 0.04, 1.2, 1.62],
-      [21, 0.06, 0.94, 1.3],
-      [26, 0.08, 0.7, 1.0],
-      [31, 0.1, 0.47, 0.72],
-      [35.5, 0.1, 0.28, 0.48],
-      [39, 0.1, 0.12, 0.28],
-      [40, 0.1, 0.02, 0.06],
-    ];
-  function giantMesh() {
+  // ── The megalodon ──
+  // Metres from the snout, 16 of them. For a shark of this length the head is about 4.7 metres, the back fin 1.6 metres and the tail 3.9 metres high.
+  const MEG = 16,
+    THROAT = 0.94,
+    HINGE = [-0.6, 1.98],
+    GAPE = 0.24;
+  // [from the snout, middle height, half width, half height]
+  const TRUNK = [
+    [0, 0.1, 0, 0],
+    [0.1, 0.1, 0.19, 0.15],
+    [0.45, 0.08, 0.47, 0.34],
+    [1.0, 0.03, 0.75, 0.57],
+    [1.7, -0.04, 0.95, 0.86],
+    [2.6, -0.05, 1.12, 1.08],
+    [3.6, -0.05, 1.24, 1.27],
+    [4.8, -0.04, 1.31, 1.42],
+    [6.2, -0.02, 1.28, 1.47],
+    [7.8, 0.01, 1.13, 1.35],
+    [9.4, 0.05, 0.88, 1.08],
+    [10.8, 0.08, 0.63, 0.77],
+    [12, 0.1, 0.42, 0.5],
+    [13, 0.12, 0.29, 0.31],
+    [13.7, 0.13, 0.2, 0.25],
+    [14.3, 0.13, 0.09, 0.2],
+    [14.6, 0.13, 0.03, 0.1],
+  ];
+  // a smooth line through the numbers that never overshoots them; the root of the distance makes the snout round
+  const along = (L) => {
+    const x = L.map((p) => sqrt(p[0])),
+      n = L.length - 1,
+      m = [1, 2, 3].map((k) => {
+        const d = (i) => (L[i + 1][k] - L[i][k]) / (x[i + 1] - x[i]);
+        return L.map((_, i) =>
+          !i ? d(0) : i === n ? d(n - 1) : d(i - 1) * d(i) <= 0 ? 0 : (2 * d(i - 1) * d(i)) / (d(i - 1) + d(i)),
+        );
+      });
+    return (z) => {
+      const q = sqrt(clamp(z, 0, L[n][0]));
+      let i = 0;
+      while (i < n - 1 && q > x[i + 1]) i++;
+      const h = x[i + 1] - x[i],
+        t = (q - x[i]) / h,
+        t2 = t * t,
+        t3 = t2 * t;
+      return m.map(
+        (s, k) =>
+          (2 * t3 - 3 * t2 + 1) * L[i][k + 1] +
+          (t3 - 2 * t2 + t) * h * s[i] +
+          (3 * t2 - 2 * t3) * L[i + 1][k + 1] +
+          (t3 - t2) * h * s[i + 1],
+      );
+    };
+  };
+  const trunk = along(TRUNK),
+    girth = (s) => {
+      const [, w, h] = trunk(s);
+      return 0.5 * (w + h);
+    };
+  function megalodon() {
     const F = new Flesh(),
-      S = hull3(BODY3),
-      zAt = (v) => {
-        const x = v * (BODY3.length - 1);
-        return x;
-      },
       g = (x, w) => Math.exp((-x * x) / (w * w)),
-      shape = (u, v) => {
-        const p = S(u, v),
-          a = u * TAU,
-          s = p[2],
-          c = Math.cos(a),
-          q = Math.sin(a),
-          R = hypot(p[0], p[1]) || 1;
-        let d =
-          0.1 * lump(c * 1.1 + s * 0.16, q * 1.1 + 9, 1.6) * min(1, s) +
-          0.035 * lump(c * 2 + s * 0.5, q * 2, 3) * min(1, s);
-        const side = abs(c),
-          mouth = -0.42 - 0.13 * s + 0.12 * Math.sin(s * 1.6);
-        if (s < 4.2) d -= 0.06 * g(p[1] - mouth, 0.17) * smooth(4.2, 3.2, s) * smooth(0, 0.4, s);
-        d += 0.1 * g(p[1] - 0.72, 0.2) * g(s - 2.7, 0.95) * side; // the line of the mouth, and the brow above the eye
-        d -= 0.1 * g(p[1] - 0.34, 0.26) * g(s - HEAD, 0.34) * side;
-        d += 0.05 * g(s - 6, 1.1) * side * smooth(1.1, 0.5, abs(p[1]));
-        if (q < -0.25) d += 0.022 * Math.sin(a * 20) * smooth(1.5, 3, s) * smooth(17, 11, s) * smooth(-0.25, -0.55, q);
-        return [p[0] + (d * p[0]) / R, p[1] + (d * p[1]) / R, s];
+      back = [0.15, 0.154, 0.152, 1],
+      white = [0.44, 0.43, 0.4, 1];
+    // the skin at angle a and z metres from the snout
+    const hide = (a, z) => {
+      const [y0, w, h] = trunk(z),
+        c = Math.cos(a),
+        s = Math.sin(a),
+        y = h * s,
+        side = abs(c);
+      let d = 0.022 * lump(c * 1.2 + z * 0.4, s * 1.2 + 5, 1.5) * min(1, z);
+      d += 0.055 * g(y - 0.36, 0.12) * g(z - 1.16, 0.42) * side - 0.05 * g(y - 0.15, 0.15) * g(z - 1.2, 0.2) * side; // the brow, and the socket of the eye
+      d +=
+        0.04 * g(z - 3.5, 0.8) * smooth(0.9, 0.2, abs(y + 0.25)) * side -
+        0.045 * g(z - 4.75, 0.3) * smooth(1, 0.3, abs(y + 0.3)) * side; // the gills stand out a little
+      d += 0.13 * g(y - 0.01, 0.05) * smooth(12.2, 13.2, z) * smooth(14.5, 13.8, z) * side; // the keels on the root of the tail
+      return [(w + d) * c, y0 + y + d * s, z];
+    };
+    // the mouth: b is the angle from straight below. The line of the lips runs from the middle of the underside up to the corners.
+    const low = (a) => {
+        const b = abs((((((a + PI / 2) / TAU) % 1) + 1.5) % 1) - 0.5) * TAU;
+        return min(1, b / THROAT);
+      },
+      lips = (q) => 0.98 + 1.0 * Math.pow(q, 1.9),
+      pull = (q, z) => smooth(1.02, 0.62, q) * smooth(3.2, 1.9, z);
+    const drop = (p, w) => {
+      const k = w * GAPE;
+      let s = HINGE[1] - p[2];
+      s = 0.5 * (s + sqrt(s * s + 0.04));
+      return [p[0] * (1 - 0.05 * w), p[1] - Math.sin(k) * s, p[2] + k * 0.35 * (HINGE[0] - p[1])];
+    };
+    const upper = (a) => {
+        const q = low(a),
+          z = lips(q),
+          p = hide(a, z),
+          e = 1 - q * q;
+        return [p[0] * (1 - 0.02 * e), p[1] + 0.015 * e, z];
+      },
+      lower = (a) => {
+        const q = low(a),
+          z = lips(q) + 0.07 * (1 - q * q) + 0.012;
+        return drop(hide(a, z), pull(q, z));
+      },
+      gorge = (a) => {
+        const q = low(a),
+          e = 1 - q * q,
+          p = hide(a, lips(q));
+        return [p[0] * mix(1, 0.4, e), mix(p[1], -0.42, e), p[2] + 1.3 * e];
       };
+    const A = 48,
+      B = 12,
+      C = 122,
+      N = A + B + C,
+      END = 14.6,
+      pull2 = [];
     F.skin(
       128,
-      190,
+      N,
       (u, v) => {
-        const w = v < 0.5 ? v * v * 0.9 + v * 0.55 : v;
-        return shape(u, clamp(w));
+        const a = u * TAU,
+          j = round(v * N),
+          q = low(a),
+          e = 1 - q * q;
+        if (j <= A) {
+          const t = Math.sin(((j / A) * PI) / 2) ** 2;
+          if (j === A) return upper(a);
+          return hide(a, lips(q) * t);
+        }
+        if (j < A + B) {
+          const s = (j - A) / B;
+          if (e <= 0) return hide(a, lips(1) + 0.012 * s);
+          const t = s < 0.5 ? 2 * s : 2 - 2 * s,
+            T = gorge(a),
+            P = s < 0.5 ? upper(a) : lower(a),
+            p = lerp3(P, T, t);
+          p[1] += (s < 0.5 ? 0.17 : -0.06) * Math.sin(PI * Math.pow(t, 0.7)) * e;
+          return p;
+        }
+        const t = (j - A - B) / C,
+          z0 = lips(q) + 0.07 * e + 0.012,
+          z = z0 + (END - z0) * mix(t * t, t, 0.42);
+        return drop(hide(a, z), pull(q, z));
       },
       {
         round: true,
+        part: 3,
         mat: 7,
-        c: (u, v, p) => tint([0.105, 0.098, 0.092, 1], [0.2, 0.185, 0.165, 1], smooth(0.1, -1.2, p[1]) * 0.8),
-        y: (u, v, p) => p[1],
-        z: (u, v, p) => p[2],
+        c: (u, v, p) => {
+          const j = v * N - A;
+          if (j < 0.5 || j > B - 0.5) return back;
+          const t = 1 - abs(j / B - 0.5) * 2,
+            e = 1 - low(u * TAU) ** 2;
+          return e < 0.01 ? back : tint([0.36, 0.15, 0.13, 1], [0.03, 0.008, 0.008, 1], smooth(0.12, 0.85, t));
+        },
+        y: (u, v, p) => {
+          const a = u * TAU,
+            j = round(v * N),
+            q = low(a);
+          return j <= A + B / 2 ? 0 : j < A + B ? pull(q, lips(q)) * (1 - (2 - (2 * (j - A)) / B)) : pull(q, p[2]);
+        },
+        z: (u, v) => {
+          const j = v * N - A;
+          return j > 0.5 && j < B - 0.5 && low(u * TAU) < 0.99 ? 1 : 0;
+        },
       },
     );
-    const skin = [0.115, 0.105, 0.098, 1];
-    for (const s of [-1, 1]) {
-      const at = [s * 1.045, 0.36, HEAD];
-      F.eye(at, [s, 0.02, -0.2], 0.185, [0.55, 0.4, 0.16], { mat: 4 });
-      for (const [r, th, x] of [
-        [0.205, 0.046, 1.095],
-        [0.285, 0.05, 1.075],
-      ])
-        F.rope(
-          (t) => {
-            const a = t * TAU,
-              k = 1 + 0.05 * wave(a, 3) + 0.03 * wave(a + r * 9, 7);
-            return [
-              s * (x + 0.012 * wave(a, 2)),
-              0.36 + r * 0.88 * k * Math.sin(a) + 0.012 * Math.cos(a * 2),
-              HEAD + r * 1.12 * k * Math.cos(a),
-            ];
+    F.body = F.i.length;
+    // teeth: broad above, slimmer below, the largest in front. They stand side by side along the lips.
+    const q = Rng(16),
+      ivory = [0.78, 0.74, 0.64, 1],
+      tooth = (p, d, w, h, wide, o) => {
+        const n = norm(cross(d, w));
+        F.skin(
+          8,
+          5,
+          (u, v) => {
+            const a = u * TAU,
+              k = (1 - v) * (1 + 0.25 * v) + 0.02;
+            return add(
+              mad(p, d, h * v),
+              add(mul(w, Math.cos(a) * wide * 0.5 * k), mul(n, Math.sin(a) * 0.022 * k + 0.01 * v * v)),
+            );
           },
-          60,
-          9,
-          (t) => th * (1 + 0.22 * wave(t * TAU + r * 20, 3) + 0.12 * wave(t * TAU, 8)),
-          { mat: 7, c: skin, y: (t) => t * 2, z: (u, t) => 60 + t * 5 },
+          { round: true, mat: 8, c: ivory, z: 0, y: 0, ...o },
         );
-      F.skin(
-        22,
-        32,
-        (u, t) => {
-          const c = u * TAU,
-            v = t * 1.3 - 0.3,
-            o = max(0, v),
-            w = 1.75 * (0.6 + 0.4 * smooth(-0.06, 0.3, v)) * (1 - 0.72 * o) * (1 - 0.55 * Math.pow(o, 6)),
-            th = 0.17 * (1 - o) * (1 - 0.5 * o) + 0.018;
-          return [
-            s * (1.12 + 2.5 * v),
-            -0.95 - 1.55 * v - 0.35 * v * v + th * Math.sin(c),
-            7.4 + 2.6 * v * v + 0.8 * v + w * 0.5 * Math.cos(c),
-          ];
-        },
-        {
-          round: true,
-          part: 5,
-          mat: 7,
-          c: skin,
-          y: (u, v) => max(0, v * 1.3 - 0.3),
-          z: (u, v) => 70 + v * 3.4 + 0.8 * Math.cos(u * TAU),
-        },
+      };
+    const rowOf = (lip, s, from, size, put) => {
+      let b = from,
+        way = 0,
+        need = 0,
+        w = size(0),
+        was = lip(-PI / 2 + s * b);
+      while (b < 0.95 * THROAT) {
+        b += 0.004;
+        const p = lip(-PI / 2 + s * b);
+        way += len(sub(p, was));
+        if (way >= need) {
+          const e = 1 - (b / THROAT) ** 2;
+          w = size(1 - e) * q.in(0.9, 1.06);
+          put(p, norm(sub(p, was)), w, e, -PI / 2 + s * b);
+          way = 0;
+          need = 0.5 * w + 0.5 * size(min(1, 1 - e + 0.1));
+        }
+        was = p;
+      }
+    };
+    for (const s of [-1, 1]) {
+      rowOf(
+        upper,
+        s,
+        0.062,
+        (k) => mix(0.142, 0.044, k ** 1.3),
+        (p, d, w, e, a) =>
+          tooth(
+            add(lerp3(p, gorge(a), 0.035), [0, 0.025, 0]),
+            norm([-s * 0.16 * (1 - e), -1, 0.2]),
+            d,
+            w * 1.06 + 0.025,
+            w * 1.1,
+            {},
+          ),
+      );
+      rowOf(
+        lower,
+        s,
+        0.05,
+        (k) => mix(0.104, 0.038, k ** 1.3),
+        (p, d, w, e, a) =>
+          tooth(add(lerp3(p, gorge(a), 0.05), [0, -0.03, 0]), norm([-s * 0.1, 1, 0.1]), d, w * 1.1 + 0.035, w * 0.96, {
+            part: 3,
+            y: pull(low(a), lips(low(a))),
+          }),
       );
     }
-    F.skin(
-      90,
-      6,
-      (u, v) => {
-        const z = mix(15.5, 40.6, u),
-          h =
-            (0.5 * smooth(0, 0.12, u) * (1 - 0.45 * smooth(0.3, 0.7, u)) + 1.05 * smooth(0.66, 0.92, u)) *
-            (1 - 0.1 * abs(wave(u * 70))) *
-            smooth(1.02, 0.97, u);
-        return [0, S(0.25, clamp(zToV(z)))[1] - 0.05 + h * v, z + 0.5 * v];
-      },
-      { mat: 7, c: skin, y: (u, v) => v * 0.9, z: (u, v) => 80 + u * 25 },
-    );
-    F.skin(
-      44,
-      6,
-      (u, v) => {
-        const z = mix(31, 40.6, u),
-          h = 1.15 * smooth(0.05, 0.75, u) * (1 - 0.1 * abs(wave(u * 40))) * smooth(1.02, 0.95, u);
-        return [0, S(0.75, clamp(zToV(z)))[1] + 0.05 - h * v, z + 0.5 * v];
-      },
-      { mat: 7, c: skin, y: (u, v) => v, z: (u, v) => 80 + u * 10 },
-    );
-    for (let i = 0; i < 46; i++) {
-      const z = 6.9 + i * 0.7,
-        a = -0.3 + 0.05 * wave(i * 0.8),
-        v = zToV(z);
-      for (const s of [-1, 1]) {
-        const p = shape((s > 0 ? a : PI - a) / TAU + 1, v);
-        F.light([p[0] * 1.012, p[1], z], 0.17, [0.16, 0.72, 1], { z, y: i, e: 0.85 });
-      }
+    // eyes
+    for (const s of [-1, 1]) {
+      const z = 1.2,
+        a = Math.asin(0.15 / trunk(z)[2]),
+        p = hide(s > 0 ? a : PI - a, z);
+      F.eye([p[0] - s * 0.062, p[1], z], [s, 0.02, -0.24], 0.108, [0.016, 0.018, 0.02], { mat: 12 });
     }
-    return F.done();
+    // a fin: the front edge at(v) from the root to the tip, how deep and how thick it is there, and the way its flat side looks
+    const fin = (nu, nv, at, deep, end, thick, flat, o) =>
+        F.skin(
+          nu,
+          nv,
+          (u, v) => {
+            v = o.two ? 0.5 - 0.5 * Math.cos(PI * v) : 1 - (1 - v) ** 2;
+            const a = u * TAU,
+              x = 0.5 - 0.5 * Math.cos(a),
+              t = (Math.sin(a) * (1.35 * sqrt(x) * (1 - x) + 0.06 * (1 - x))) / 0.52,
+              L0 = deep(v),
+              k = end(v),
+              L = L0 * k * (1 + (0.01 * Math.sin(v * 43) + 0.007 * Math.sin(v * 97 + 2)) * x);
+            return add(at(v), add([0, 0, L * x + 0.45 * L0 * (1 - k)], mul(flat(v), 0.5 * thick(v) * k ** 0.5 * t)));
+          },
+          { round: true, mat: 7, ...o },
+        ),
+      tip = (v) => sqrt(1 - smooth(0.86, 1, v) ** 2);
+    const top = (z) => trunk(z)[0] + trunk(z)[2],
+      below = (z) => trunk(z)[0] - trunk(z)[2];
+    for (const s of [-1, 1]) {
+      // the breast fins, dark above, white below with a dark tip
+      fin(
+        30,
+        44,
+        (v) => {
+          const k = v * 1.1 - 0.1,
+            o = max(0, k);
+          return [s * (1.06 + 2.42 * k), -0.7 - 0.98 * k - 0.22 * o * o, 4.3 + 1.42 * k + 0.85 * o * o];
+        },
+        (v) => 1.64 - 1.12 * Math.pow(v, 0.72),
+        tip,
+        (v) => 0.24 * (1 - 0.86 * v) + 0.012,
+        (v) => norm([s * 0.38, 1, 0]),
+        {
+          part: 1,
+          c: (u, v) =>
+            u < 0.5
+              ? tint(back, [0.09, 0.094, 0.096, 1], v)
+              : tint(white, [0.1, 0.1, 0.1, 1], smooth(0.74, 0.9, v + 0.06 * wave(u * 30))),
+          z: 2,
+          y: 0,
+        },
+      );
+      fin(
+        16,
+        16,
+        (v) => {
+          const k = v * 1.15 - 0.15;
+          return [s * (0.42 + 0.5 * k), below(9.3) + 0.22 - 0.62 * k, 9.05 + 0.62 * k + 0.16 * k * k];
+        },
+        (v) => 0.98 - 0.7 * v,
+        tip,
+        (v) => 0.11 * (1 - 0.8 * v) + 0.008,
+        (v) => norm([s, 0.6, 0]),
+        { part: 0, c: (u, v) => (u < 0.5 ? tint(back, white, 0.25) : white), z: 2, y: 0 },
+      );
+    }
+    const mid = (v) => [1, 0, 0];
+    fin(
+      30,
+      38,
+      (v) => {
+        const k = v * 1.08 - 0.08,
+          o = max(0, k);
+        return [0, top(6.2) - 0.1 + 1.72 * k, 5.62 + 1.12 * k + 0.42 * o * o];
+      },
+      (v) => 1.98 - 1.52 * Math.pow(v, 0.74),
+      tip,
+      (v) => 0.3 * (1 - 0.84 * v) + 0.014,
+      mid,
+      { c: (u, v) => tint(back, [0.095, 0.1, 0.1, 1], v * 0.8), z: 3, y: 0 },
+    );
+    fin(
+      14,
+      10,
+      (v) => [0, top(11.6) - 0.06 + 0.4 * v, 11.45 + 0.34 * v],
+      (v) => 0.46 - 0.26 * v,
+      tip,
+      (v) => 0.05 * (1 - 0.7 * v) + 0.006,
+      mid,
+      { c: back, z: 3, y: 0 },
+    );
+    fin(
+      14,
+      10,
+      (v) => [0, below(11.9) + 0.06 - 0.38 * v, 11.75 + 0.34 * v],
+      (v) => 0.44 - 0.25 * v,
+      tip,
+      (v) => 0.05 * (1 - 0.7 * v) + 0.006,
+      mid,
+      { c: tint(back, white, 0.6), z: 3, y: 0 },
+    );
+    // the tail: a crescent, its upper half a little longer, with a notch near the tip
+    fin(
+      30,
+      72,
+      (v) => {
+        const k = 2 * v - 1,
+          s = abs(k);
+        return [0, 0.13 + k * (k > 0 ? 2.16 : 1.7), 13.3 + (k > 0 ? 2.62 : 2.02) * Math.pow(s, 1.12) + 0.1 * (1 - s)];
+      },
+      (v) => {
+        const k = 2 * v - 1,
+          s = abs(k);
+        return 1.26 - 1.0 * Math.pow(s, 0.62) + (k > 0 ? 0.12 * smooth(0.8, 0.88, s) - 0.1 * g(s - 0.82, 0.025) : 0);
+      },
+      (v) => tip(abs(2 * v - 1)),
+      (v) => {
+        const s = abs(2 * v - 1);
+        return 0.23 * (1 - 0.86 * Math.pow(s, 0.7)) + 0.012;
+      },
+      mid,
+      { two: true, part: 2, c: (u, v) => tint(back, [0.1, 0.104, 0.104, 1], abs(2 * v - 1)), z: 3, y: 0 },
+    );
+    const m = F.done();
+    m.body = F.body;
+    return m;
   }
-  const zToV = (z) => {
-    for (let i = 1; i < BODY3.length; i++)
-      if (z <= BODY3[i][0])
-        return (i - 1 + (z - BODY3[i - 1][0]) / (BODY3[i][0] - BODY3[i - 1][0])) / (BODY3.length - 1);
-    return 1;
-  };
 
   // ── Who lives here, and what is known about them ──
   const crowd = [],
@@ -25264,8 +25483,8 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
       "It hangs on a unit that can turn and tilt. Water takes away red light first, so everything farther than about ten metres looks blue-green.",
     ],
     giant: [
-      "Not identified",
-      "Length measured by sonar: 40 metres. The longest blue whale ever measured was about 30 metres. Very little of the deep sea has been seen: the giant squid was first filmed there in 2012.",
+      "Megalodon",
+      "The largest shark known. It probably grew longer than 15 metres, with teeth of up to 18 centimetres, and it ate whales. It died out about 3.6 million years ago.",
     ],
   };
   const upright = (p, h, s, up = [0, 1, 0]) => {
@@ -25335,17 +25554,16 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
       k.mesh = k.make();
       for (let i = 0; i < k.n; i++) settleIn(k, i);
     }
-    big.mesh = giantMesh();
-    big.mesh.body = 128 * 190 * 6;
+    big.mesh = megalodon();
     big.c = {
-      k: { ...KINDS.siphon, name: FLOOR.giant[0], say: FLOOR.giant[1], mesh: big.mesh, kind: 8 },
+      k: { name: FLOOR.giant[0], say: FLOOR.giant[1], mesh: big.mesh, kind: 12, size: 1 },
       p: [0, 0, 0],
-      r: 24,
+      r: 9.5,
       hide: true,
-      gap: HUGE / 37.6,
+      gap: (MEG * 1.025) / 39,
       glow: [0, 0, 0],
-      A: [1, 0, 0.5, 0],
-      F: [0.22, 0.95, 0.33, 0.85],
+      A: [0, 0, 0, 0],
+      F: [0, 0, 0, 0],
       spine: new Array(120).fill(0),
     };
     crowd.push(big.c);
@@ -25507,7 +25725,7 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
     c.wait = any(25, 70);
   }
   function avoid(p, r) {
-    // away from the lamp, the hull, the ground, the chimneys, and the giant
+    // away from the lamp, the hull, the ground and the chimneys
     let f = [0, 0, 0];
     const push = (d, n, w) => {
         if (d < w) f = mad(f, n, (w - d) / w);
@@ -25762,23 +25980,34 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
     if (k === KINDS.phantom) c.mid = mad(c.p, c.h, -2.6);
   }
 
-  // ── Something enormous ──
+  // ── The megalodon passes ──
+  // It comes out of the dark, straight at the window, turns aside in front of it and leaves on the left. s = 0 is where the turn ends.
   const PATH = (() => {
-    const P = [];
-    let x = DX + 27;
-    const f = (x) => [x, 1.55 + 0.3 * Math.sin(x * 0.11), 15.62 + 0.0175 * (x - DX) ** 2];
-    while (x > DX - 70) {
-      P.push(f(x));
-      const d = 0.033 * (x - DX);
-      x -= 0.25 / sqrt(1 + d * d);
-    }
-    return P;
+    const D = 0.25,
+      bend = (s) => 0.0735 * smooth(-22, -17, s) * smooth(1, -3, s) + 0.013 * smooth(2, 8, s) * smooth(30, 20, s),
+      high = (s) => 1.62 + 1.7 * smooth(-10, -42, s) + 0.9 * smooth(4, 34, s),
+      run = (k) => {
+        const P = [];
+        let x = DX + 6,
+          z = 15.9,
+          a = 0;
+        for (let s = 0; abs(s) < 48; s += k * D) {
+          P.push([x, high(s), z, bend(s)]);
+          a += k * D * bend(s + (k * D) / 2);
+          x += k * D * Math.cos(a);
+          z += k * D * Math.sin(a);
+        }
+        return P;
+      };
+    return [...run(-1).reverse(), ...run(1).slice(1)];
   })();
   const pathAt = (q) => {
-    const i = q / 0.25;
-    if (i < 0) return mad(PATH[0], norm(sub(PATH[0], PATH[1])), -q);
-    const j = min(PATH.length - 2, floor(i));
-    return lerp3(PATH[j], PATH[j + 1], i - j);
+    const i = q / 0.25,
+      n = PATH.length - 1;
+    if (i < 0) return mad(PATH[0], norm(sub(PATH[0], PATH[1])), -q).concat(0);
+    if (i >= n) return mad(PATH[n], norm(sub(PATH[n], PATH[n - 1])), q - n * 0.25).concat(0);
+    const j = floor(i);
+    return PATH[j].map((v, k) => mix(v, PATH[j + 1][k], i - j));
   };
   function giantStep(dt) {
     const G2 = sea.giant,
@@ -25789,40 +26018,44 @@ precision highp float; in vec3 vP; in vec4 vC; in float vE; out vec4 O; uniform 
       if (big.next < 0) G2.start();
       return;
     }
-    big.q += 1.5 * dt;
-    const t = time,
-      S = big.c.spine;
+    big.q += 1.7 * dt;
+    const c = big.c,
+      S = c.spine,
+      beat = (time * TAU) / 5.2;
     let best = 99;
+    // the head hardly swings, the tail swings a metre and a half to each side
     for (let i = 0; i < 40; i++) {
-      const s = i * big.c.gap,
+      const s = i * c.gap,
         a = pathAt(big.q - s),
         b = pathAt(big.q - s + 0.3),
-        f = norm(sub(b, a)),
-        n = [f[2], 0, -f[0]],
-        k = s / HUGE,
-        w = (0.1 + 0.95 * Math.pow(k, 1.6)) * Math.sin(s * 0.3 - t * 0.8);
-      const p = add(a, mul(n, w));
-      p[1] += 0.16 * Math.sin(s * 0.17 - t * 0.4) * k;
+        f = norm(sub(b.slice(0, 3), a.slice(0, 3))),
+        k = s / MEG,
+        w = MEG * (0.016 - 0.062 * k + 0.138 * k * k) * Math.sin(s * 0.37 - beat),
+        p = [a[0] + f[2] * w, a[1], a[2] - f[0] * w];
       S[i * 3] = p[0];
       S[i * 3 + 1] = p[1];
       S[i * 3 + 2] = p[2];
-      if (i < 38) best = min(best, hypot(p[0] - DX, p[1] - 1.6, p[2] - 12) - 1.3 * (1 - k));
+      best = min(best, hypot(p[0] - DX, p[1] - 1.6, p[2] - 12) - girth(s));
     }
+    const lean = (q) => 4.2 * pathAt(q)[3],
+      far = 47.75 - big.q;
+    c.F = [lean(big.q - 2), lean(big.q - 13), 0, 0];
+    c.A = [beat, 0.03 * Math.sin(time * 0.9) + 0.24 * smooth(25, 18, far) * smooth(8, 13, far), 0, 0];
     big.spine = S;
-    big.c.mid = [S[57], S[58], S[59]];
-    big.c.hide = false;
-    big.c.m = ONE;
-    G2.near = smooth(13, 3.6, best);
-    if (big.q > HUGE + 47) {
+    c.p = c.mid = [S[57], S[58], S[59]];
+    c.hide = false;
+    c.m = ONE;
+    G2.near = smooth(13, 3.0, best);
+    if (big.q > 47.75 + 26 + MEG) {
       big.on = false;
-      big.c.hide = true;
+      c.hide = true;
       big.next = any(170, 330);
     }
   }
   sea.giant.start = () => {
     if (big.on) return;
     big.on = true;
-    big.q = 8;
+    big.q = 10;
     big.spine = big.c.spine;
     giantStep(0);
   };
@@ -26155,7 +26388,9 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
       P_flesh.set(own(big.c));
       gl.bindVertexArray(big.mesh.vao);
       gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.FRONT);
       some(0, big.mesh.body);
+      gl.cullFace(gl.BACK);
       gl.disable(gl.CULL_FACE);
       some(big.mesh.body, big.mesh.solid - big.mesh.body);
     } // first, because it hides so much
@@ -26308,8 +26543,7 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
     else P.push([c.still ? c.mid : c.p, WIDTH[id] || 0.3, glows]);
     return P;
   };
-  const girth = (s) => 1.62 * smooth(-1.2, 6, s) * (1 - 0.86 * smooth(14, 39, s));
-  // how far one can look before something big or the ground is in the way
+  // how far one can look before the megalodon or the ground is in the way
   function ends(eye, dir) {
     let g = 60,
       b = 1e9;
@@ -26341,10 +26575,7 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
           d2 = dot(q, q) - t * t;
         if (t > 0 && d2 < r * r) {
           const n = t - sqrt(r * r - d2);
-          if (n < b) {
-            b = n;
-            big.hitAt = i * big.c.gap;
-          }
+          if (n < b) b = n;
         }
       }
     return [g, b];
@@ -26419,7 +26650,7 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
         )
           found = { id: "smoker", p, t };
       }
-    if (!found && body < ground && (sea.power > 0.3 || (big.hitAt > 7 && big.hitAt < 38)))
+    if (!found && body < ground && body < 34 && sea.power > 0.3 && (body < 12 || beamAt(mad(eye, dir, body)) > 0.004))
       found = { id: "giant", p: mad(eye, dir, body), t: body };
     if (!found && ground < 60) {
       const p = mad(eye, dir, ground);
@@ -26475,7 +26706,7 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
           at = p;
         }
       }
-      hear(at, HUGE, card("giant").name);
+      hear(at, MEG, card("giant").name);
     }
     return out;
   }
@@ -26498,14 +26729,15 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
     trip = { n: 0, left: 16, to: null };
   function roam(dt) {
     if (big.on) {
+      // the megalodon first: its head until that has passed, then the part that is in front of the window
       const S = big.spine,
-        x = DX - 0.15,
+        x = DX + 0.5,
         head = [0, 1, 2].map((k) => mix(S[6 + k], S[9 + k], 0.5));
-      trip.left = 0;
-      if (head[0] < DX + 11 && head[0] > x) return add(head, [0.1, 0.34, -1]);
-      if (head[0] <= x)
-        for (let i = 1; i < 39; i++)
-          if (S[i * 3] > x) return [x, S[i * 3 + 1] + 0.55 * Math.sin(time * 0.21), S[i * 3 + 2]];
+      if (hypot(head[0] - DX, head[2] - 12) < 30) {
+        trip.left = 0;
+        if (head[0] < DX + 1.8) return add(head, [0, 0.1, 0]);
+        for (let i = 1; i < 39; i++) if (S[i * 3] < x) return [S[i * 3], S[i * 3 + 1] + 0.3, S[i * 3 + 2]];
+      }
     }
     if ((trip.left -= dt) < 0) {
       trip.n++;
@@ -26617,11 +26849,15 @@ void main(){ float r=dot(vU,vU); if(r>1.) discard; vec2 q=vU*.055+vA.xy; float n
         own = !this.want,
         [y, p] = this.want || toLamp(roam(dt));
       for (const [a, v, to, top] of [
-        ["yaw", "vy", y, own ? 0.13 : 0.75],
-        ["pitch", "vp", p, own ? 0.09 : 0.55],
+        ["yaw", "vy", y, own ? (big.on ? 0.3 : 0.13) : 0.75],
+        ["pitch", "vp", p, own ? (big.on ? 0.2 : 0.09) : 0.55],
       ]) {
         const w = own ? 1.1 : 3.4,
-          acc = clamp(w * w * (to - this[a]) - 2 * w * this[v], own ? -0.09 : -1.9, own ? 0.09 : 1.9);
+          acc = clamp(
+            w * w * (to - this[a]) - 2 * w * this[v],
+            own ? (big.on ? -0.2 : -0.09) : -1.9,
+            own ? (big.on ? 0.2 : 0.09) : 1.9,
+          );
         this[v] = clamp(this[v] + acc * dt, -top, top);
         this[a] += this[v] * dt;
       }
@@ -36521,7 +36757,7 @@ SPEC.reckon = function (S, T, out) {
     for (let y = floor(h * 0.6); y < h; y++) {
       const f = S.band[0] * Math.exp(step * (h - y));
       out[y] = -58 + 24 * sea.giant.near - (f / 60) ** 2 * 7 + 8 * Math.random();
-    } // the enormous animal
+    } // the megalodon
   const dab = (f, dB, wide) => {
     if (f < S.band[0] || f > S.band[1]) return;
     const y = this.at(S, f),
@@ -38645,7 +38881,7 @@ audio.startDeep = function (loop, G2) {
     u.connect(G2(0.004, t));
     u.start();
   }
-  // the enormous animal: pressure rather than sound
+  // the megalodon: the water that it pushes aside, felt rather than heard
   {
     const g = (hull.giant = G2(0)),
       p = [pan(-0.5, g), pan(0.5, g)];
@@ -38890,7 +39126,7 @@ audio.deep = function (here, dt) {
       e.done = true;
       this.hydroPlay(e, t + e.at - time);
     }
-  // the giant
+  // the megalodon: the hull creaks when it passes
   const near = clamp(sea.giant.near || 0);
   if (abs(near - h.near) > 0.004 || (near === 0 && h.near)) {
     if (!h.near && near) {
@@ -38905,13 +39141,7 @@ audio.deep = function (here, dt) {
   if (near > 0.35 && time > (h.answer || 0)) {
     h.answer = time + between(6, 11);
     this.groan(0.5 * near, 1);
-    if (near > 0.6 && !h.called) {
-      h.called = true;
-      const e = note(0, 7, 0.5, VOICE.moan, glide(52, 58, 49, 44), swell(0.35, 0.45), { lp: 300, wet: 2 });
-      this.hydroPlay(e, t + 0.1, hydro.at ? { dry: h.far, wet: h.wet } : h.strip);
-    }
   }
-  if (near < 0.1) h.called = false;
   if (!here) return;
   if (time > h.creak) {
     if (h.creak > time - 5) this.groan(between(0.5, 1));

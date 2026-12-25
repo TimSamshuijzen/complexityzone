@@ -41,7 +41,7 @@ There are 196 things to touch. Some of them:
 - **The model room:** the model of the four rooms, at a scale of 1 to 10, and the door that leads onto its table.
 
 **The searchlight.** Sit down in the chair at the round window. The beam then goes where you look. Point at an animal to
-read what it is. Now and then something very large swims past.
+read what it is. Now and then a megalodon swims past.
 
 **The aquarium.** It is a small simulation of an ecosystem. Plants and algae grow in the light, barbs, danios, shrimps
 and snails eat them, and pike cichlids hunt. Waste becomes food for the plants again. The screen beside it shows the
