@@ -26874,13 +26874,7 @@ function makeHologram() {
   const orbit = ring3(0.31, (a, b) => [a, 0, b], AMBER, 0.8),
     marker = [...Array(12)].map(() => new Array(10).fill(0));
   holo.shows = [
-    {
-      name: "The planet",
-      say: "The planet below the ship, with its coasts and a grid of latitude and longitude. The orange ring is the orbit of the ship.",
-      b: beam(L),
-      orbit: beam(orbit),
-      tilt: 0.41,
-    },
+    // the first one shows at the start
     {
       name: "You are here",
       say: "The four rooms: the study in orange, the ship in blue-green, the observatory in blue and the model room in white. The bright mark shows where you are standing.",
@@ -26888,6 +26882,13 @@ function makeHologram() {
       y: -0.02,
       slow: 0.0,
       live: beam(marker, true),
+    },
+    {
+      name: "The planet",
+      say: "The planet below the ship, with its coasts and a grid of latitude and longitude. The orange ring is the orbit of the ship.",
+      b: beam(L),
+      orbit: beam(orbit),
+      tilt: 0.41,
     },
     {
       name: "A tesseract",
@@ -26992,10 +26993,12 @@ rooms.ship.air = (eye, V, P, VP, raw, mini = 1) => {
   }
   if (s.live) {
     const k = PLAN,
-      x = player.x * k,
-      z = (player.z - MIDZ) * k,
+      at = [player.x, player.eye, player.z],
+      q = player.small ? apply(MINI.m, at) : at,
+      x = q[0] * k,
+      z = (q[2] - MIDZ) * k,
       y = -0.09,
-      h = player.eye * k + 0.008,
+      h = q[1] * k + 0.008,
       r = 0.012,
       M = [];
     for (let i = 0; i < 4; i++) {
