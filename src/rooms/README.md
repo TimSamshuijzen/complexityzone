@@ -30,7 +30,7 @@ the page hold the mouse, drag to look around and click to touch.
 
 ## What is in the rooms
 
-There are 194 things to touch. Some of them:
+There are 198 things to touch. Some of them:
 
 - **The study:** the telescope, the record player, the Curta, the blackboard, the open notebook, the books, the orrery,
   the fire and the lamps.
@@ -52,7 +52,8 @@ and V focus. Walk to step back. The box beside it holds two more slides.
 
 **The model.** It is not a separate drawing. The page draws the real rooms a second time, ten times smaller, with the
 ceilings left out. So the screens, the fire and the fish move in the model too. Click on a lamp in the model, and the
-real lamp switches. The small figure in blue jeans and a white shirt stands where you stand.
+real lamp switches. A small panel at the front of the table switches the lights of each of the four rooms. The small
+figure in blue jeans and a white shirt stands where you stand.
 
 The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
