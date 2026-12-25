@@ -52,7 +52,7 @@ and V focus. Walk to step back. The box beside it holds two more slides.
 
 **The model.** It is not a separate drawing. The page draws the real rooms a second time, ten times smaller, with the
 ceilings left out. So the screens, the fire and the fish move in the model too. Click on a lamp in the model, and the
-real lamp switches. The red figure stands where you stand.
+real lamp switches. The small figure in blue jeans and a white shirt stands where you stand.
 
 The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
