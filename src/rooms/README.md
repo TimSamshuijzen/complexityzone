@@ -30,7 +30,7 @@ the page hold the mouse, drag to look around and click to touch.
 
 ## What is in the rooms
 
-There are 198 things to touch. Some of them:
+There are 196 things to touch. Some of them:
 
 - **The study:** the telescope, the record player, the Curta, the blackboard, the open notebook, the books, the orrery,
   the fire and the lamps.
@@ -38,7 +38,7 @@ There are 198 things to touch. Some of them:
   the Game of Life, the prime sieve, the Lorenz attractor, ζ on the critical line, and a red button.
 - **The observatory:** the round window with its searchlight, the aquarium, the microscope, the listening station with
   sonar and underwater microphones, and the window in the floor.
-- **The model room:** the model of the four rooms, at a scale of 1 to 10.
+- **The model room:** the model of the four rooms, at a scale of 1 to 10, and the door that leads onto its table.
 
 **The searchlight.** Sit down in the chair at the round window. The beam then goes where you look. Point at an animal to
 read what it is. Now and then something very large swims past.
@@ -54,6 +54,11 @@ and V focus. Walk to step back. The box beside it holds two more slides.
 ceilings left out. So the screens, the fire and the fish move in the model too. Click on a lamp in the model, and the
 real lamp switches. South of the model room lies a flat panel with the name, a scale bar and a north arrow. Its four
 keys switch the lights of the four rooms. The small figure in blue jeans and a white shirt stands where you stand.
+
+**The door to the table.** It is in the south wall of the model room, near the west corner. When you walk through it,
+you are the small figure, 17 centimetres tall. Steps lead down to the table. You can walk all the way round the model,
+look in through its windows, and stand at the keys to switch the lights. You cannot fall off the table. Walk back up
+the steps and through the door, and you are in the model room again at your own size.
 
 The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
@@ -83,13 +88,19 @@ Sizes are in metres. The study is at negative x and the ship at positive x, with
 observatory lies behind the ship, at positive z. The model room lies behind the study and has a wall in common with it,
 but no door.
 
-`rooms` holds the four rooms: their walls, their light and their lamps. `doors` holds the three doors. A lamp that can
-be switched is a `bulb` with a key, and a `thing` with the same key as its `lamp`.
+`rooms` holds the four rooms: their walls, their light and their lamps. `doors` holds the three doors between them, and
+`gate` is the door to the table. A lamp that can be switched is a `bulb` with a key, and a `thing` with the same key as
+its `lamp`.
 
 The study is 9.6 by 7.4 metres. Its walls are in `rooms`, and nearly everything in it is placed from the walls or from
 the fireplace (`HEARTH`). The control room is 8.9 by 7.4 metres, with its half width in `HALF`, the start of the folded
 window wall in `BOW` and the width of the bays along the walls in `PITCH`. The observatory is 8.75 by 7.2 metres; `SIDE`
 is the shape of its hull and `FRAMES` are the places of its ribs. The model room is 6.8 by 5.6 metres.
+
+On the table, `player.small` is true. The place of the player is still counted in the metres of the rooms, so that
+walking and the steps work as everywhere else. Only the camera is moved to the matching point of the model (`MINI`).
+While the door is open, `drawWorld` makes the picture on the other side of it with a second camera. `footing` is the
+height of the ground on the table, and `around` holds what the figure cannot walk through.
 
 What hangs under a ceiling is put inside `G.lid`, so that the model can leave it out.
 
