@@ -13,12 +13,13 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PATHS = +(process.argv[2] || 768);
+const PATHS = +(process.argv[2] || 768),
+  ONLY = +(process.env.ROOM || -1); // ROOM=2: measure only this room (0 study, 1 ship, 2 observatory, 3 model room) and leave the others dark, for a quick look
 const PAGE = resolve(process.argv[3] || join(dirname(fileURLToPath(import.meta.url)), "..", "index.html"));
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 // ── the part that runs inside the page ──────────────────────────────────────
-async function bake(PATHS) {
+async function bake(PATHS, ONLY) {
   const say = (s) => console.log(s),
     t0 = performance.now(),
     { tris, albedo, glow, glows, spots, rooms, charts, ATLAS, LK, LR, weight } = window.__bake;
@@ -219,9 +220,9 @@ async function bake(PATHS) {
   glows.forEach((g, i) => gb.set([...g.color, g.group], i * 4));
   const ACC = nS * 64,
     acc = dev.createBuffer({ size: ACC, usage: S | GPUBufferUsage.COPY_SRC }),
-    uni = dev.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    uni = dev.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const code = `
-struct U { first:u32, count:u32, pass0:u32, per:u32, r0:vec4u, w:vec4f };
+struct U { first:u32, count:u32, pass0:u32, per:u32, lamps:array<vec4u,2>, w:vec4f };   // lamps: first and count for each of up to four rooms
 @group(0) @binding(0) var<uniform> u:U;
 @group(0) @binding(1) var<storage,read> spots:array<vec4f>;
 @group(0) @binding(2) var<storage,read> tri:array<vec4f>;
@@ -257,14 +258,14 @@ fn open(o:vec3f,d:vec3f)->bool{ ${window.__bake.windows
     .join(" ")} return false; }
 fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} return mix(vec3f(.30,.42,.62),vec3f(.10,.17,.34),clamp(d.y*1.6,0.,1.)); }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
-  if(id.x>=u.count){return;} let s=u.first+id.x; let P=spots[s*2u]; let N=spots[s*2u+1u].xyz; let room=u32(P.w); let first=select(u.r0.z,u.r0.x,room==0u); let cnt=select(u.r0.w,u.r0.y,room==0u);
+  if(id.x>=u.count){return;} let s=u.first+id.x; let P=spots[s*2u]; let N=spots[s*2u+1u].xyz; let room=u32(P.w); if(u.w.w>=0.&&f32(room)!=u.w.w){return;} let pair=u.lamps[room/2u]; let first=pair[(room%2u)*2u]; let cnt=pair[(room%2u)*2u+1u];
   var L=array<vec3f,3>(vec3f(0.),vec3f(0.),vec3f(0.)); var D=vec3f(0.); var W=0.; var bad=0.; seed=s*1973u+9277u; let j0=rnd(); let j1=rnd(); let j2=rnd(); let j3=rnd(); let j4=rnd();
   for(var k=0u;k<u.per;k++){ let it=u.pass0+k; seed=(s*1973u)^(it*926371u+7u); rnd(); let fi=f32(it);
     var o=P.xyz+N*.0012; var n=N; var thr=vec3f(1.); var dir0=vec3f(0.);
     for(var b=0;b<6;b++){
       if(cnt>0u){ // one lamp, chosen in proportion to what it could give here
         var total=0.; var li=first; var pw=0.; let pick=select(rnd(),fract(j2+fi*.61803399),b==0); var wt:array<f32,128>;
-        for(var q=0u;q<cnt;q++){ let a=lamp[(first+q)*4u]; let c=lamp[(first+q)*4u+3u].xyz; var w=dot(c,vec3f(.3,.55,.15)); if(a.w<1.5){ var m=a.xyz; if(a.w>.5){ m+=.5*(lamp[(first+q)*4u+1u].xyz+lamp[(first+q)*4u+2u].xyz); w*=length(cross(lamp[(first+q)*4u+1u].xyz,lamp[(first+q)*4u+2u].xyz)); } let d=m-o; let dd=dot(d,d); w*=(max(0.,dot(n,d)/sqrt(dd))+.12)/max(dd,.01); } else { w*=6.28*(1.-lamp[(first+q)*4u+1u].w)*step(0.,dot(n,a.xyz)+.7); } wt[q]=w+1e-7; total+=w+1e-7; }
+        for(var q=0u;q<cnt;q++){ let a=lamp[(first+q)*4u]; let c=lamp[(first+q)*4u+3u].xyz; var w=dot(c,vec3f(.3,.55,.15)); if(a.w<1.5){ var m=a.xyz; if(a.w>.5){ m+=.5*(lamp[(first+q)*4u+1u].xyz+lamp[(first+q)*4u+2u].xyz); w*=length(cross(lamp[(first+q)*4u+1u].xyz,lamp[(first+q)*4u+2u].xyz)); } let d=m-o; let dd=dot(d,d); w*=(max(0.,dot(n,d)/sqrt(dd))+.12)/max(dd,.01); if(a.w>.5){ w*=max(0.,-dot(normalize(cross(lamp[(first+q)*4u+1u].xyz,lamp[(first+q)*4u+2u].xyz)),d)/sqrt(dd))+.04; } } else { w*=6.28*(1.-lamp[(first+q)*4u+1u].w)*step(0.,dot(n,a.xyz)+.7); } wt[q]=w+1e-7; total+=w+1e-7; }
         var acc0=0.; for(var q=0u;q<cnt;q++){ let p=.65*wt[q]/total+.35/f32(cnt); acc0+=p; if(pick<=acc0||q==cnt-1u){ li=first+q; pw=p; break; } }
         let l0=lamp[li*4u]; let l1=lamp[li*4u+1u]; let l2=lamp[li*4u+2u]; let c=lamp[li*4u+3u].xyz/pw; var d=vec3f(0.); var far=0.; var g=0.;
         if(l0.w<.5){ let z=1.-2.*rnd(); let ph=6.2831853*rnd(); let r=sqrt(1.-z*z); let q=l0.xyz+l1.w*vec3f(r*cos(ph),r*sin(ph),z); d=q-o; let dd=dot(d,d); far=sqrt(dd); d/=far; g=max(0.,dot(n,d))/max(dd,.0025)/3.14159265; }
@@ -303,9 +304,9 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
   for (let p = 0; p < PATHS; p += per)
     for (let f = 0; f < nS;) {
       const c = Math.min(chunk, nS - f),
-        ub = new ArrayBuffer(48);
-      new Uint32Array(ub).set([f, c, p, per, ...range.slice(0, 4)]);
-      new Float32Array(ub).set([...weight, 0], 8);
+        ub = new ArrayBuffer(64);
+      new Uint32Array(ub).set([f, c, p, per, ...range]);
+      new Float32Array(ub).set([...weight, ONLY], 12);
       dev.queue.writeBuffer(uni, 0, ub);
       const e = dev.createCommandEncoder(),
         z = e.beginComputePass();
@@ -428,6 +429,8 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
               const v = A[o] + A[o + 1] + A[o + 2],
                 top = m[1] || v;
               if (v > top) for (let k = 0; k < 3; k++) B[o + k] = (A[o + k] * top) / v;
+              const low = m[m.length - 2];
+              if (v < low) for (let k = 0; k < 3; k++) B[o + k] = A[o + k] + (low - v) / 3;
             }
         A = B;
       } // no point may outshine its neighbours: such sparks are luck, not light
@@ -599,19 +602,18 @@ fn sky(d:vec3f,room:u32)->vec3f{ if(room!=0u||d.y<-.02){return vec3f(0.);} retur
 
 // ── the part that runs here ─────────────────────────────────────────────────
 const html = readFileSync(PAGE, "utf8"),
-  port = 9900 + Math.floor(Math.random() * 90),
   dir = mkdtempSync(join(tmpdir(), "bake-"));
 const server = http
   .createServer((q, r) => {
     r.setHeader("content-type", "text/html; charset=utf-8");
     r.end(q.url === "/" ? html : "");
   })
-  .listen(port + 100);
+  .listen(0, "127.0.0.1"); // 0: any port that is free
 const chrome = spawn(
   CHROME,
   [
     "--headless=new",
-    `--remote-debugging-port=${port}`,
+    "--remote-debugging-port=0",
     `--user-data-dir=${dir}`,
     "--use-angle=d3d11",
     "--enable-gpu",
@@ -626,13 +628,18 @@ let url;
 for (let i = 0; i < 80 && !url; i++) {
   await nap(150);
   try {
-    url = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(
-      (t) => t.type === "page",
-    )?.webSocketDebuggerUrl;
+    url = (
+      await (
+        await fetch(`http://127.0.0.1:${readFileSync(join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]}/json`)
+      ).json()
+    ).find((t) => t.type === "page")?.webSocketDebuggerUrl;
   } catch {}
 }
 const ws = new WebSocket(url);
 await new Promise((r) => (ws.onopen = r));
+ws.onclose = () => {
+  for (const [, no] of wait.values()) no(new Error("Chrome closed"));
+};
 let id = 0,
   broken = "";
 const wait = new Map(),
@@ -645,6 +652,7 @@ ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.id) {
     const [a, b] = wait.get(m.id);
+    wait.delete(m.id);
     m.error ? b(new Error(m.error.message)) : a(m.result);
   } else if (m.method === "Runtime.consoleAPICalled")
     console.log(" ", ...m.params.args.map((a) => a.value ?? a.description));
@@ -661,12 +669,12 @@ const run = async (expression) => {
 try {
   await send("Runtime.enable");
   await send("Page.enable");
-  await send("Page.navigate", { url: `http://localhost:${port + 100}/#bake` });
+  await send("Page.navigate", { url: `http://localhost:${server.address().port}/#bake` });
   for (let i = 0; !(await run("!!window.__bake").catch(() => 0)); i++) {
     if (i > 300 || broken) throw new Error("The page did not hand over its geometry");
     await nap(200);
   }
-  const names = await run(`(${bake})(${PATHS})`);
+  const names = await run(`(${bake})(${PATHS}, ${ONLY})`);
   let page = html;
   for (const n of names) {
     const data = await run(`window.__light['${n}']`),
@@ -676,11 +684,14 @@ try {
   }
   writeFileSync(PAGE, page);
   console.log(`Wrote ${PAGE}, ${(page.length / 1048576).toFixed(1)} MB`);
+} catch (e) {
+  console.log("Failed: " + e.message);
+  process.exitCode = 1;
 } finally {
   await send("Browser.close").catch(() => {});
   chrome.kill();
   server.close();
   await nap(500);
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
   process.exit();
 }

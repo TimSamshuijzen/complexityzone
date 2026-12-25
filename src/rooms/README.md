@@ -1,8 +1,14 @@
 # Rooms
 
-`index.html` is a self-contained page with no dependencies. It shows two rooms that you can walk through, with one door
-between them: a study in the hills at night, and the control room of a spaceship in orbit around a planet. All shapes,
-pictures and sounds are made by the code in the page. Only the light is calculated beforehand, by
+`index.html` is a self-contained page with no dependencies. It shows four rooms that you can walk through:
+
+- a study in the hills at night,
+- the control room of a spaceship in orbit around a planet,
+- a deep sea observatory, 4,300 metres below the surface of the ocean,
+- a white room with a model of the four rooms.
+
+The study opens to the control room, the control room to the observatory, and the observatory to the model room. All
+shapes, pictures and sounds are made by the code in the page. Only the light is calculated beforehand, by
 `tools/bake-light.mjs`, and stored in the page.
 
 The page loads nothing from outside. Open it from a server or straight from disk. It needs WebGL 2.
@@ -24,12 +30,29 @@ the page hold the mouse, drag to look around and click to touch.
 
 ## What is in the rooms
 
-There are 85 things to touch. Some of them:
+There are 194 things to touch. Some of them:
 
 - **The study:** the telescope, the record player, the Curta, the blackboard, the open notebook, the books, the orrery,
   the fire and the lamps.
 - **The control room:** the hologram table, the terminal, the tape deck, the receiver, the telephone, the time lever,
   the Game of Life, the prime sieve, the Lorenz attractor, ζ on the critical line, and a red button.
+- **The observatory:** the round window with its searchlight, the aquarium, the microscope, the listening station with
+  sonar and underwater microphones, and the window in the floor.
+- **The model room:** the model of the four rooms, at a scale of 1 to 10.
+
+**The searchlight.** Sit down in the chair at the round window. The beam then goes where you look. Point at an animal to
+read what it is. Now and then something very large swims past.
+
+**The aquarium.** It is a small simulation of an ecosystem. Plants and algae grow in the light, barbs, danios, shrimps
+and snails eat them, and pike cichlids hunt. Waste becomes food for the plants again. The screen beside it shows the
+numbers.
+
+**The microscope.** Click on it to look through it. The mouse moves the slide, scroll changes the magnification, and R
+and V focus. Walk to step back. The box beside it holds two more slides.
+
+**The model.** It is not a separate drawing. The page draws the real rooms a second time, ten times smaller, with the
+ceilings left out. So the screens, the fire and the fish move in the model too. Click on a lamp in the model, and the
+real lamp switches. The red figure stands where you stand.
 
 The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
@@ -43,18 +66,31 @@ The script in `index.html` has numbered sections, each with a title in a comment
 | 1–3     | vectors and matrices, materials, the geometry builder          |
 | 4, 4b   | WebGL and shaders, pictures drawn for the textures             |
 | 5       | the study                                                      |
-| 6, 7    | the ship: lettering and signs, then the room itself            |
-| 8, 9    | the views from the windows, the screens and the hologram       |
-| 10      | sound                                                          |
+| 6, 6b   | lettering and signs, charts and papers for the observatory     |
+| 7       | the ship                                                       |
+| 7b–7f   | the observatory: hull, aquarium, microscope, laboratory, sonar |
+| 7g, 7h  | the model room, the doors of the observatory                   |
+| 8, 8b   | the views from the windows: hills and planet, the deep sea     |
+| 9       | the screens and the hologram                                   |
+| 9b–9d   | life in the aquarium, the world in the microscope, sonar       |
+| 10, 10b | sound                                                          |
 | 11      | baked light and drawing                                        |
 | 12–14   | what moves by itself, walking and sitting, what things do      |
 | 15, 16  | mouse, keys, thumbs and captions, then the start and main loop |
 
-Sizes are in metres. The study is at negative x and the ship at positive x, with the door between them at x = 0.
+Sizes are in metres. The study is at negative x and the ship at positive x, with the door between them at x = 0. The
+observatory lies behind the ship, at positive z. The model room lies behind the study and has a wall in common with it,
+but no door.
+
+`rooms` holds the four rooms: their walls, their light and their lamps. `doors` holds the three doors. A lamp that can
+be switched is a `bulb` with a key, and a `thing` with the same key as its `lamp`.
 
 The study is 9.6 by 7.4 metres. Its walls are in `rooms`, and nearly everything in it is placed from the walls or from
 the fireplace (`HEARTH`). The control room is 8.9 by 7.4 metres, with its half width in `HALF`, the start of the folded
-window wall in `BOW` and the width of the bays along the walls in `PITCH`.
+window wall in `BOW` and the width of the bays along the walls in `PITCH`. The observatory is 8.75 by 7.2 metres; `SIDE`
+is the shape of its hull and `FRAMES` are the places of its ribs. The model room is 6.8 by 5.6 metres.
+
+What hangs under a ceiling is put inside `G.lid`, so that the model can leave it out.
 
 ## The light
 
@@ -79,11 +115,15 @@ The page does not notice every such change. It compares only the number and the 
 From the repository root:
 
 ```bash
-node src/rooms/tools/bake-light.mjs 1024
+node src/rooms/tools/bake-light.mjs
 ```
 
-The number is how many light paths are followed for each point; without it, the tool uses 768. The light now in the page
-was made with 1024, which took 18 minutes. For a quick look, 64 takes about a minute and a half and gives a grainier result.
+A number after the command sets how many light paths are followed for each point. Without it, the tool uses 768. The
+light now in the page was made with 768, which took 25 minutes. For a quick look, 32 gives a grainy result in a few
+minutes.
+
+To look at one room only, set `ROOM` to 0 (study), 1 (ship), 2 (observatory) or 3 (model room). The other rooms are then
+dark.
 
 The tool writes the light into `index.html` and replaces the old light. To try something first, give it a copy of the
 page:
