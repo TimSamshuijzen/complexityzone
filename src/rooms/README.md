@@ -61,7 +61,8 @@ model, look in through its windows, and switch the lights with the keys of the p
 you cannot fall off it. Walk back up the steps and through the door, and you are in the model room again at your own
 size.
 
-The record player plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
+**The record player.** Click on it. The arm swings over the record, and the music starts when the needle is in the
+groove. It plays seven loops of 17, 19, 23, 29, 31, 37 and 53 seconds. These are different primes, so the same
 music returns only after their product, which is 415 years. The loops and their notes are in `LOOPS` in the code.
 
 ## The code
