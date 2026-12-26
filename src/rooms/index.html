@@ -41327,6 +41327,15 @@ const inSight = (eye, dir) => {
   return ((!t || t.window) && roomOf(eye) === rooms.deep && sea.at(eye, dir)) || t;
 };
 const FAR_KEYS = 6.2;
+// The walls are not in the list of things. So what lies in the next room is within reach only if the ray goes through the
+// opening of the door, and from the doorway itself only what you see past its sides.
+const inOpening = (d, p) => abs(p[2 - d.axis] - d.at[1 - d.axis / 2]) < 0.5 && p[1] > 0 && p[1] < 2.1;
+const inDoorway = (d, p) => p[d.axis] > d.lim[0] && p[d.axis] < d.lim[1] && inOpening(d, p);
+const leadsTo = (d, room, from, dir) => {
+  const v = dir[d.axis],
+    at = (t) => mad(from, dir, max(0, (t - from[d.axis]) / v));
+  return v * (room === d.a ? -1 : 1) > 0 && d.lim.every((t) => inOpening(d, at(t)));
+};
 function pick(from, dir, reach = 3.1) {
   if (player.small) {
     // the figure reaches as far as you do, but ten times less. The light switches work from twice that distance, if the block of resin is not in between
@@ -41350,12 +41359,13 @@ function pick(from, dir, reach = 3.1) {
       : out && aimed([out], apply(MINI.back, from), dir, reach, 0.02);
   }
   const here = roomOf(from),
-    seen = new Set([
-      here,
-      ...others(here)
-        .filter((d) => d.open > 0.7)
-        .map((d) => (d.a === here ? d.b : d.a)),
-    ]);
+    seen = new Set(),
+    inside = [...others(here), gate].find((d) => inDoorway(d, from));
+  if (!inside || leadsTo(inside, here, from, dir)) seen.add(here);
+  for (const d of others(here)) {
+    const next = d.a === here ? d.b : d.a;
+    if (d.open > 0.7 && leadsTo(d, next, from, dir)) seen.add(next);
+  }
   let best = aimed(
     things.filter((t) => seen.has(t.room) && !t.mini),
     from,
