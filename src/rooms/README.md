@@ -28,6 +28,8 @@ The page loads nothing from outside. Open it from a server or straight from disk
 On a touch screen, the left thumb walks, the right thumb looks around, and a tap touches. If the browser does not let
 the page hold the mouse, drag to look around and click to touch.
 
+The text about an object disappears after a few seconds, or sooner when you walk on or turn away.
+
 ## What is in the rooms
 
 There are 196 things to touch. Some of them:

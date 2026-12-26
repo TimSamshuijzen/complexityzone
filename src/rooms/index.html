@@ -41191,6 +41191,7 @@ function standUp() {
     s = q.seat;
   if (!s || s.leaving) return;
   s.leaving = true;
+  say("");
   if (q.scope) q.scope = 0;
   const o = { x: s.out[0], z: s.out[s.out.length - 1] };
   pushOut(o);
@@ -42355,23 +42356,31 @@ const $ = (id) => document.getElementById(id),
 let walking = false,
   target = null,
   sayUntil = 0,
+  sayFrom = null,
   lockable = !!canvas.requestPointerLock,
   held = false,
   pointer = null;
-// A caption. Without a time it stays as long as it takes to read.
+// A caption. Without a time it stays as long as it takes to read, or until you leave it behind.
 function say(title, text = "", seconds, quote) {
-  const e = $("say");
+  const e = $("say"),
+    n = (title || "").length + (text || "").length;
+  e.classList.toggle("on", n > 0);
+  sayUntil = 0;
+  if (!n) return; // it fades out with its text
   e.children[0].textContent = quote ? title.replace(/^(?![“…])(.*)$/s, "“$1”") : title || "";
   e.children[1].textContent = text || "";
   e.classList.toggle("quote", !!quote);
-  const n = (title || "").length + (text || "").length;
-  if (!n) {
-    sayUntil = 0;
-    e.classList.remove("on");
-    return;
-  }
-  e.classList.add("on");
-  sayUntil = time + (seconds || 2.6 + n * 0.062);
+  sayUntil = time + (seconds || 1 + n * 0.038);
+  sayFrom = seconds ? null : { x: player.x, z: player.z, dir: camera().forward, time };
+}
+// One step away from where you stood, or turned so far that what was in the middle leaves the picture. After a click while
+// you walk, the text still shows for a second.
+function leftBehind() {
+  const s = sayFrom,
+    q = player;
+  return (
+    s && time > s.time + 1 && (hypot(q.x - s.x, q.z - s.z) > 0.7 || dot(camera().forward, s.dir) < Math.cos(q.fov / 2))
+  );
 }
 const locked = () => document.pointerLockElement === canvas;
 function grab() {
@@ -42671,10 +42680,7 @@ function step(dt) {
   moveDoors(dt);
   live(dt);
   scopeRing = toward(scopeRing, player.scope, dt, 7);
-  if (sayUntil && time > sayUntil) {
-    sayUntil = 0;
-    $("say").classList.remove("on");
-  }
+  if (sayUntil && (time > sayUntil || leftBehind())) say("");
   const r = inRoom(),
     k = smooth(0, 0.8, r.lit),
     want =
