@@ -1,0 +1,2 @@
+# build.sh and the patch only work with these line endings
+* text=auto eol=lf

@@ -1,0 +1,43 @@
+diff --git a/keyboards/keychron/common/analog_matrix/analog_matrix.c b/keyboards/keychron/common/analog_matrix/analog_matrix.c
+index 9b24c4c..b993a9e 100644
+--- a/keyboards/keychron/common/analog_matrix/analog_matrix.c
++++ b/keyboards/keychron/common/analog_matrix/analog_matrix.c
+@@ -52,7 +52,9 @@
+ #    define CONST_D1 -2.99368e-8
+ #endif
+ 
+-#define TRAVEL_POLYNOMIAL(x) (CONST_A1 + CONST_B1 * x + CONST_C1 * x * x + CONST_D1 * x * x * x)
++#ifndef TRAVEL_POLYNOMIAL
++#    define TRAVEL_POLYNOMIAL(x) (CONST_A1 + CONST_B1 * x + CONST_C1 * x * x + CONST_D1 * x * x * x)
++#endif
+ 
+ enum {
+     CALIB_OFF = 0,
+diff --git a/keyboards/keychron/common/analog_matrix/analog_matrix.h b/keyboards/keychron/common/analog_matrix/analog_matrix.h
+index 0528afc..f672ec3 100644
+--- a/keyboards/keychron/common/analog_matrix/analog_matrix.h
++++ b/keyboards/keychron/common/analog_matrix/analog_matrix.h
+@@ -23,7 +23,9 @@
+ #include "analog_matrix_eeconfig.h"
+ #include "analog_matrix_type.h"
+ 
+-#define FULL_TRAVEL_UNIT 40
++#ifndef FULL_TRAVEL_UNIT
++#    define FULL_TRAVEL_UNIT 40
++#endif
+ 
+ #ifndef DEFAULT_ACTUATION_POINT
+ #    define DEFAULT_ACTUATION_POINT 20
+diff --git a/keyboards/keychron/common/analog_matrix/analog_matrix_eeconfig.h b/keyboards/keychron/common/analog_matrix/analog_matrix_eeconfig.h
+index bf14e44..799ca77 100644
+--- a/keyboards/keychron/common/analog_matrix/analog_matrix_eeconfig.h
++++ b/keyboards/keychron/common/analog_matrix/analog_matrix_eeconfig.h
+@@ -51,7 +51,7 @@
+ #define OFFSET_CALIBRATION 0
+ #define OFFSET_CURRENT_PROFILE (OFFSET_CALIBRATION + 1)
+ 
+-#define OFFSET_CALIBRATED_DATA_START (OFFSET_CURRENT_PROFILE)
++#define OFFSET_CALIBRATED_DATA_START (OFFSET_CURRENT_PROFILE + 1)
+ #define OFFSET_CALIBRATED_DATA_END (OFFSET_CALIBRATED_DATA_START + MATRIX_ROWS * MATRIX_COLS * SIZE_OF_CALIB_VALUE_T)
+ 
+ #define OFFSET_PROFILES_START (OFFSET_CALIBRATED_DATA_END)
