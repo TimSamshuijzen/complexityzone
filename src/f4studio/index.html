@@ -39,14 +39,15 @@
     height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: #33383b; cursor: pointer; white-space: nowrap;
   }
   .bar button:hover, .small:hover { background: #3e4447; }
+  #f4-status { flex: 1 0 auto; }
   #run { padding: 0 18px; border-color: #fff; background: var(--case); color: #1d2022; font-weight: 600; }
   #run:hover { background: #fff; }
   #run:disabled { opacity: .5; cursor: default; }
-  #status { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; color: var(--quiet); }
-  #status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5b6165; }
-  #status.busy::before { background: var(--yellow); }
-  #status.on::before { background: #43d17a; box-shadow: 0 0 8px #43d17a; }
-  #status.bad::before { background: #ff5a4f; }
+  .status { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; color: var(--quiet); white-space: nowrap; }
+  .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5b6165; }
+  .status.busy::before { background: var(--yellow); }
+  .status.on::before { background: #43d17a; box-shadow: 0 0 8px #43d17a; }
+  .status.bad::before { background: #ff5a4f; }
   .tabs { display: flex; margin-left: auto; }
   .bar .tabs button { border-radius: 0; background: none; color: var(--quiet); font-family: var(--mono); font-size: 13px; }
   .bar .tabs button:first-child { border-radius: 7px 0 0 7px; border-right: 0; }
@@ -90,7 +91,7 @@
 
   .try { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; overflow: auto; }
   .f4 {
-    --size: clamp(250px, 44vh, 350px);
+    --size: clamp(230px, 40vh, 350px);
     flex: none; align-self: center; width: var(--size); height: var(--size); margin: 6px 0 14px; padding: calc(var(--size) * .085);
     border-radius: calc(var(--size) * .09); background: linear-gradient(#fbfaf8, var(--case) 30%, #e2e0dc);
     box-shadow: inset 0 0 0 1px #fff, inset 0 -3px 5px #0000001f, 0 9px 0 var(--case-shade), 0 10px 0 1px #b5b2ae, 0 26px 34px #0008;
@@ -169,7 +170,7 @@
       <button id="examples-open" popovertarget="examples">Examples</button>
       <button id="open" title="Open a C file from your computer">Open</button>
       <button id="save" title="Download the program as main.c">Download</button>
-      <span id="status" class="busy" role="status">Loading the compiler…</span>
+      <span id="status" class="status busy" role="status">Loading the compiler…</span>
       <div class="tabs" role="group" aria-label="File">
         <button id="tab-main" aria-pressed="true">main.c</button><button id="tab-api" aria-pressed="false" title="Everything your program can use">f4.h</button>
       </div>
@@ -182,6 +183,12 @@
   </section>
 
   <section class="try" aria-label="Simulator">
+    <div class="bar" id="f4-bar" hidden>
+      <button id="f4-run" title="Compile the program and run it on your F4, until you stop it or unplug the F4">Run on F4</button>
+      <button id="f4-keep" title="Also start the program each time you plug in the F4" hidden>Keep on F4</button>
+      <button id="f4-stop" hidden>Stop</button>
+      <span id="f4-status" class="status" role="status">Not connected</span>
+    </div>
     <div class="f4"><div class="plate" id="keys"></div></div>
     <p class="hint">Hold a key: lower on the key is deeper. <span>Or use <kbd>Q</kbd> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> to press all the way.</span></p>
     <div class="computer">
@@ -195,7 +202,7 @@
 <div id="examples" popover></div>
 <input id="file" type="file" accept=".c,.h,.txt,text/plain" hidden>
 
-<footer>Programs run in the simulator for now, not yet on the F4 itself. Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>.</footer>
+<footer><span id="no-hid" hidden>To run programs on a real F4, open this page in Chrome or Edge on a computer. </span>Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>.</footer>
 
 <!-- The files that the compiler gets. f4.h is also the second tab of the editor. -->
 <script type="text/plain" id="f4.h" data-header>
@@ -292,7 +299,7 @@ enum { MOUSE_LEFT = 1 << 28, MOUSE_RIGHT = 1 << 29, MOUSE_MIDDLE = 1 << 30 };
 </script>
 <script type="text/plain" id="f4_runtime.c">
 // f4_runtime.c - the functions of f4.h. It is compiled together with the program. What it needs from outside is
-// in the f4_host_ functions: the simulator has them now, and the firmware of the F4 can have the same ones.
+// in the f4_host_ functions: the simulator has them, and for the F4 they are in f4_device.c.
 
 #include "f4.h"
 #include <stdarg.h>
@@ -744,6 +751,124 @@ float powf(float x, float y) {
   return y != truncf(y) ? NAN : fmodf(y, 2) != 0 ? -expf(y * logf(-x)) : expf(y * logf(-x));
 }
 </script>
+<script type="text/plain" id="f4_device.c">
+// f4_device.c - connects a program to the firmware of the F4. It is only in programs for the F4 itself: in the
+// simulator, simulator-worker.js does this.
+
+#include "f4_link.h"
+#include <string.h>
+
+void f4_run_start(void);
+void f4_run_ms(float a, float b, float c, float d);
+static void step(void);
+
+__attribute__((section(".link"), used)) f4_link_t f4_link = {.magic = F4_MAGIC, .start = f4_run_start, .step = step};
+
+static void step(void) { f4_run_ms(f4_link.travel[0], f4_link.travel[1], f4_link.travel[2], f4_link.travel[3]); }
+
+void f4_host_keys(int modifiers, const uint8_t keys[6]) {
+  f4_link.modifiers = (uint8_t)modifiers;
+  memcpy(f4_link.keys, keys, 6);
+  f4_link.news |= F4_NEW_KEYS;
+}
+void f4_host_media(int usage) {
+  f4_link.media = (uint16_t)usage;
+  f4_link.news |= F4_NEW_MEDIA;
+}
+void f4_host_mouse(int buttons, int right, int down, int scroll_down) {
+  f4_link.buttons = (uint8_t)buttons;
+  f4_link.right = (int8_t)right;
+  f4_link.down = (int8_t)down;
+  f4_link.scroll = (int8_t)scroll_down;
+  f4_link.news |= F4_NEW_MOUSE;
+}
+void f4_host_light(int key, int colour, int level) { f4_link.light[key] = (uint32_t)level << 24 | (colour & 0xFFFFFF); }
+void f4_host_text(const char *text, int length) {
+  if (f4_link.text_length + length + 1 > (int)sizeof f4_link.text) {
+    f4_link.text_lost = 1;
+    return;
+  }
+  memcpy(f4_link.text + f4_link.text_length, text, length);
+  f4_link.text_length += (uint16_t)(length + 1);
+  f4_link.text[f4_link.text_length - 1] = '\n';
+}
+int f4_host_random(void) {
+  uint32_t x = f4_link.random ? f4_link.random : 1;
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  return (int)(f4_link.random = x);
+}
+void f4_host_save(int slot, int value) {
+  f4_link.saved[slot] = value;
+  f4_link.news |= F4_NEW_SAVED;
+}
+int f4_host_load(int slot) { return f4_link.saved[slot]; }
+
+// Clang uses these names for the F4 when it copies or clears memory by itself.
+#define SAME_AS(name) __attribute__((alias(#name)))
+void __aeabi_memcpy(void *to, const void *from, size_t n) { memcpy(to, from, n); }
+void __aeabi_memcpy4(void *to, const void *from, size_t n) SAME_AS(__aeabi_memcpy);
+void __aeabi_memcpy8(void *to, const void *from, size_t n) SAME_AS(__aeabi_memcpy);
+void __aeabi_memmove(void *to, const void *from, size_t n) { memmove(to, from, n); }
+void __aeabi_memmove4(void *to, const void *from, size_t n) SAME_AS(__aeabi_memmove);
+void __aeabi_memmove8(void *to, const void *from, size_t n) SAME_AS(__aeabi_memmove);
+void __aeabi_memset(void *to, size_t n, int value) { memset(to, value, n); }
+void __aeabi_memset4(void *to, size_t n, int value) SAME_AS(__aeabi_memset);
+void __aeabi_memset8(void *to, size_t n, int value) SAME_AS(__aeabi_memset);
+void __aeabi_memclr(void *to, size_t n) { memset(to, 0, n); }
+void __aeabi_memclr4(void *to, size_t n) SAME_AS(__aeabi_memclr);
+void __aeabi_memclr8(void *to, size_t n) SAME_AS(__aeabi_memclr);
+</script>
+<script type="text/plain" id="f4_link.h" data-header>
+// f4_link.h - the memory that the F4 firmware and a program share. It is at the start of the program.
+#ifndef F4_LINK_H
+#define F4_LINK_H
+
+#include <stdint.h>
+
+#define F4_MEMORY 0x20008000        // the 64 KB that a program can use: first the stack, then the program
+#define F4_MEMORY_SIZE 0x10000
+#define F4_STACK_SIZE 0x2000
+#define F4_PROGRAM (F4_MEMORY + F4_STACK_SIZE)
+#define F4_PROGRAM_SIZE (F4_MEMORY_SIZE - F4_STACK_SIZE)
+#define F4_MAGIC 0x31503446         // "F4P1". The 1 is the version of this file
+
+enum { F4_NEW_KEYS = 1, F4_NEW_MEDIA = 2, F4_NEW_MOUSE = 4, F4_NEW_SAVED = 8 };
+
+typedef struct {
+  uint32_t magic;
+  uint32_t id;                      // programs with the same id share the numbers of f4_save()
+  void (*start)(void);              // the firmware calls this once,
+  void (*step)(void);               // and then this each millisecond
+  // from the firmware
+  float travel[4];                  // of the keys, in mm
+  uint32_t random;                  // a different number at each start
+  int32_t saved[16];                // the numbers of f4_save(), also back to the firmware
+  // to the firmware
+  uint32_t light[4];                // the level in the high byte, then red, green and blue
+  uint32_t news;                    // F4_NEW_...: what changed in this step
+  uint8_t modifiers, keys[6];
+  uint8_t buttons;
+  int8_t right, down, scroll;       // of the mouse, in this step
+  uint8_t text_lost;                // there was more text than fits
+  uint16_t media;
+  uint16_t text_length;
+  char text[1024];                  // the lines of f4_print() in this step, each with \n
+} f4_link_t;
+
+#endif
+</script>
+<script type="text/plain" id="f4.ld">
+/* f4.ld - where the parts of a program go in the memory of the F4. The addresses are the ones in f4_link.h. */
+MEMORY { ram : ORIGIN = 0x2000A000, LENGTH = 56K }
+ENTRY(f4_link)
+SECTIONS {
+  .program : { KEEP(*(.link)) *(.text .text.*) *(.rodata .rodata.*) *(.data .data.*) . = ALIGN(4); } > ram
+  .bss (NOLOAD) : { *(.bss .bss.*) *(COMMON) } > ram
+  /DISCARD/ : { *(.ARM.*) *(.comment) *(.note*) }
+}
+</script>
 <script type="text/plain" id="math.h" data-header>
 #pragma once
 // For float: the F4 calculates with float in hardware, and has no hardware for double.
@@ -1088,13 +1213,17 @@ void loop(void) {
 </script>
 <!-- The compiler: one WebAssembly program with Clang and the linker, in a worker. -->
 <script type="text/plain" id="compiler-worker.js">
-const FLAGS = ['--target=wasm32', '-std=gnu23', '-O2', '-nostdinc', '-isystem', '/f4', '-Wall',
+const SIMULATOR = ['--target=wasm32'];
+const F4 = ['--target=thumbv7em-none-eabihf', '-mcpu=cortex-m4', '-mfloat-abi=hard', '-mfpu=fpv4-sp-d16',
+  '-ffunction-sections', '-fdata-sections', '-ffp-contract=off'];  // off: the same results as in the simulator
+const FLAGS = ['-std=gnu23', '-O2', '-nostdinc', '-isystem', '/f4', '-Wall',
   '-fno-color-diagnostics', '-fno-caret-diagnostics', '-fmessage-length=0',
   // as on the F4: char has no sign, an enum is as small as possible, and 0.5 is a float
   '-funsigned-char', '-fshort-enums', '-Xclang', '-cl-single-precision-constant'];
 let llvm;          // the compiler, ready to start
-let headers;       // the files of the F4 for each program
-let library;       // the runtime and the C library, compiled
+let given;         // the source files from the page
+let library;       // the runtime and the C library, compiled for the simulator
+let f4Library;     // the same for the F4, from the first time that a program for the F4 is made
 
 async function load(url) {
   try { importScripts(url + 'llvm.js'); } catch { throw new Error('the server does not have it, or there is no connection'); }
@@ -1142,10 +1271,34 @@ async function run(files, args, want) {
 }
 
 const compile = (name, text, ...more) =>
-  run({ ...headers, [name]: text }, ['clang', ...FLAGS, ...more, '-c', name, '-o', 'made.o'], 'made.o');
+  run({ ...given.headers, [name]: text }, ['clang', ...FLAGS, ...more, '-c', name, '-o', 'made.o'], 'made.o');
+
+// Compiles a file that comes with the page: that must always go well.
+async function compileOwn(name, text, ...more) {
+  const { messages, made } = await compile(name, text, '-fno-builtin', ...more);
+  if (!made) throw new Error(messages.join('\n'));
+  return made;
+}
+
+async function buildForF4(text) {
+  const main = await compile('main.c', text, ...F4);
+  if (!main.made) return main;
+  if (!f4Library) {
+    const response = await fetch(given.url + 'arm-math.c');
+    if (!response.ok) throw new Error('arm-math.c is not on the server');
+    f4Library = {
+      'library.o': await compileOwn('library.c', given.library + given.device, ...F4),
+      'math.o': await compileOwn('arm-math.c', await response.text(), ...F4, '-w'),
+      'f4.ld': given.linkerScript,
+    };
+  }
+  const linked = await run({ 'main.o': main.made, ...f4Library },
+    ['ld.lld', '-T', 'f4.ld', 'main.o', 'library.o', 'math.o', '--gc-sections', '--oformat=binary', '-o', 'made.bin'], 'made.bin');
+  return { messages: [...main.messages, ...linked.messages], made: linked.made };
+}
 
 async function build(text) {
-  const main = await compile('main.c', text);
+  const main = await compile('main.c', text, ...SIMULATOR);
   if (!main.made) return main;
   const linked = await run({ 'main.o': main.made, 'library.o': library },
     ['wasm-ld', 'main.o', 'library.o', '--no-entry', '--gc-sections', '--stack-first', '-z', 'stack-size=8192',
@@ -1156,13 +1309,13 @@ async function build(text) {
 onmessage = async ({ data }) => {
   if (data.url) {
     try {
+      given = data;
       llvm = await load(data.url);
-      headers = data.headers;
-      const { messages, made } = await compile('library.c', data.library, '-fno-builtin');
-      if (!made) throw new Error(messages.join('\n'));
-      library = made;
+      library = await compileOwn('library.c', data.library, ...SIMULATOR);
       postMessage({ ready: true });
     } catch (error) { postMessage({ failed: error.message }); }
+  } else if (data.forF4) {
+    postMessage({ forF4: true, ...await buildForF4(data.text).catch((error) => ({ messages: [`error: ${error.message}`], made: null })) });
   } else {
     postMessage({ id: data.id, ...await build(data.text) });
   }
@@ -1250,7 +1403,7 @@ const store = {
 
 function setStatus(text, kind = '') {
   $('status').textContent = text;
-  $('status').className = kind;
+  $('status').className = `status ${kind}`;
 }
 
 // ---- Output ----
@@ -1327,6 +1480,7 @@ function load(text, name) {
   code = text.replace(/\r\n?/g, '\n');
   store.set('code', code);
   store.set('saved', '{}');
+  store.set('id', '');
   wrongLines.clear();
   showFile(false);
   run([`Loaded: ${name}. `, ...(mine && mine !== code ? [element('button', { textContent: 'Bring back my code', onclick: () => load(mine, 'your code') })] : [])]);
@@ -1398,13 +1552,15 @@ function run(first = []) {
 
 // A message of the compiler as text for the output, or '' for one that does not help.
 function explain(message) {
+  if (/^>>> |^$/.test(message)) return '';
   if (/undefined symbol: loop\b/.test(message)) return 'main.c has no function loop(). Each program needs one: void loop(void) { }';
-  if (/initial memory too small/.test(message)) return 'The program needs more memory than the F4 has.';
-  if (/^wasm-ld: error: .*undefined symbol: /.test(message)) return `There is no function ${message.split('undefined symbol: ')[1]}().`;
+  if (/initial memory too small|will not fit in region/.test(message)) return 'The program needs more memory than the F4 has.';
+  if (/^(wasm-ld|ld\.lld): error: .*undefined symbol: /.test(message)) return `There is no function ${message.split('undefined symbol: ')[1]}().`;
   return /^\d+ (error|warning)s?|: note: |^In file included/.test(message) ? '' : message;
 }
 
-function showBuild({ messages, made }) {
+// Shows the messages of the compiler. It gives the number of errors as text.
+function showMessages({ messages, made }) {
   wrongLines = new Set();
   let errors = 0;
   for (const message of messages) {
@@ -1417,8 +1573,13 @@ function showBuild({ messages, made }) {
     print(kind ? element('button', { textContent: text, title: 'Go to this line', onclick: () => goToLine(Number(line), Number(column)) }) : text, isError ? 'error' : 'warning');
   }
   if (!showsApi) paint();
-  if (!made) return setStatus(errors === 1 ? '1 error' : `${errors} errors`, 'bad');
-  startProgram(made);
+  return errors === 1 ? '1 error' : `${errors} errors`;
+}
+
+function showBuild(result) {
+  const errors = showMessages(result);
+  if (result.made) startProgram(result.made);
+  else setStatus(errors, 'bad');
 }
 
 function startCompiler() {
@@ -1435,14 +1596,18 @@ function startCompiler() {
     if (data.failed) failed(`${data.failed}. Reload the page to try again.`);
     if (data.ready) {
       ready = true;
-      $('run').disabled = false;
+      $('run').disabled = $('f4-run').disabled = $('f4-keep').disabled = false;
       run(heading);
     }
-    if (data.id === build && data.messages) showBuild(data);
+    if (data.forF4) f4Build(data);
+    else if (data.id === build && data.messages) showBuild(data);
   };
   const headers = {};
   for (const script of document.querySelectorAll('[data-header]')) headers[`/f4/${script.id}`] = script.textContent.replace(/^\n/, '');
-  compiler.postMessage({ url: new URL('compiler/', location.href).href, headers, library: block('f4_runtime.c') + block('libc.c') });
+  compiler.postMessage({
+    url: new URL('compiler/', location.href).href, headers, library: block('f4_runtime.c') + block('libc.c'),
+    device: block('f4_device.c'), linkerScript: block('f4.ld'),
+  });
 }
 
 $('run').onclick = () => run();
@@ -1693,6 +1858,184 @@ $('clear').onclick = () => {
   $('pointer').setAttribute('hidden', '');
   newest = null;
 };
+
+// ---- The real F4, over WebHID ----
+
+// The commands of the firmware: see f4_loader.c. A message is 32 bytes: 0xF4, the command, and the rest.
+const [STATUS, BEGIN, DATA, START, STOP, FORGET, TEXT] = [1, 2, 3, 4, 5, 6, 7];
+const F4_NAME = 'Keychron F4 Studio';  // with this name, the F4 has the firmware that runs programs
+const VERSION = 1;
+const [STOPPED, RUNNING, CRASHED, HANGS] = [0, 1, 2, 3];
+
+let f4 = null;             // the connection
+let f4State = STOPPED;
+let f4Keeps = false;       // a program starts when the F4 is plugged in
+let f4Busy = false;        // a program is on its way to the F4
+let f4Work = Promise.resolve();
+let f4Answer = () => {};   // gets the next message from the F4
+let f4Build = () => {};    // gets the program from the compiler
+
+const isLink = (device) => device.vendorId === 0x3434 && device.productId === 0x0464 && device.collections.some((part) => part.usagePage === 0xFF60 && part.usage === 0x61);
+const message = (command, bytes = []) => { const data = new Uint8Array(32); data.set([0xF4, command, ...bytes]); return data; };
+const words = (...values) => [...new Uint8Array(new Uint32Array(values).buffer)];
+
+// Does one thing after the other: an answer belongs to the last question.
+const inTurn = (work) => (f4Work = f4Work.then(work, work));
+
+function askF4(command, bytes, time = 2000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the F4 does not answer')), time);
+    f4Answer = (data) => {
+      if (data[0] !== 0xF4 || data[1] !== command) return;
+      clearTimeout(timer);
+      resolve(data);
+    };
+    if (f4) f4.sendReport(0, message(command, bytes)).catch(reject);
+    else reject(new Error('the F4 is not connected'));
+  });
+}
+
+function showF4(text, kind = '') {
+  $('f4-status').textContent = text;
+  $('f4-status').className = `status ${kind}`;
+  $('f4-keep').hidden = !f4;
+  $('f4-stop').hidden = !f4 || (f4State !== RUNNING && !f4Keeps);
+  $('f4-stop').textContent = f4State === RUNNING ? 'Stop' : 'Remove';
+  $('f4-stop').title = f4State === RUNNING ? 'Stop the program on the F4: the normal keys come back' : 'Take the kept program off the F4';
+}
+
+async function openF4(device) {
+  if (device.productName !== F4_NAME) throw new Error('this F4 has other firmware, which cannot run programs. Installing the Studio firmware from this page is not possible yet');
+  await device.open();
+  device.oninputreport = (event) => f4Answer(new Uint8Array(event.data.buffer));
+  f4 = device;
+  const status = await inTurn(() => askF4(STATUS));
+  if (status[2] !== VERSION) {
+    f4 = null;
+    throw new Error('the firmware of this F4 is for another version of this page');
+  }
+  followF4(status);
+}
+
+function explainCrash(status) {
+  const [cause, address] = new Uint32Array(status.slice(8, 16).buffer);
+  if (cause & 1 << 25) return 'it divided by zero';
+  if (cause & 0x1818 || (address >= 0x20007000 && address < 0x20008000)) return 'its stack is full. Perhaps a function calls itself without end, or has a very large array';
+  if (cause & 0xFFFF) return `it used memory that is not its own${address ? ` (address 0x${address.toString(16)})` : ''}`;
+  return 'it reached a place without valid code';
+}
+
+function followF4(status) {
+  const before = f4State;
+  f4State = status[3];
+  f4Keeps = Boolean(status[4]);
+  if (before === RUNNING && f4State === CRASHED) print(`F4: the program stopped: ${explainCrash(status)}.`, 'error');
+  if (before === RUNNING && f4State === HANGS) print('F4: the program stopped: setup() or loop() does not return.', 'error');
+  if (!f4Busy) showF4(['Connected', 'Running', 'Stopped', 'Stopped'][f4State], ['', 'on', 'bad', 'bad'][f4State]);
+}
+
+// Asks for the state and for the lines of f4_print().
+async function lookAtF4() {
+  const status = await askF4(STATUS);
+  let text = '';
+  for (let left = status[5] ? 40 : 0; left; left--) {
+    const part = await askF4(TEXT);
+    text += new TextDecoder('latin1').decode(part.slice(3, 3 + part[2]));
+    if (part[2] < 29) break;
+  }
+  f4Line += text;
+  const lines = f4Line.split('\n');
+  f4Line = lines.pop();
+  if (status[6]) print('F4: … (some lines are missing)');
+  for (const line of lines) print(`F4: ${line}`);
+  followF4(status);
+}
+let f4Line = '';           // the start of a line, until the rest comes
+let f4Looking = false;
+setInterval(() => {
+  if (!f4 || f4Looking || f4Busy) return;
+  f4Looking = true;
+  inTurn(lookAtF4).catch(() => {}).finally(() => { f4Looking = false; });
+}, 100);
+
+function crc32(bytes) {
+  let crc = -1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = crc >>> 1 ^ (crc & 1 ? 0xEDB88320 : 0);
+  }
+  return ~crc >>> 0;
+}
+
+async function sendProgram(program, keep) {
+  await askF4(BEGIN);
+  for (let block = 0; block * 28 < program.length; block++) await f4.sendReport(0, message(DATA, [block & 255, block >> 8, ...program.subarray(block * 28, block * 28 + 28)]));
+  return askF4(START, [0, 0, ...words(program.length, crc32(program)), keep ? 1 : 0], 15000);
+}
+
+async function runOnF4(keep) {
+  if (f4Busy) return;
+  f4Busy = true;
+  try {
+    if (!f4) {
+      const device = (await navigator.hid.requestDevice({ filters: [{ vendorId: 0x3434, productId: 0x0464, usagePage: 0xFF60, usage: 0x61 }] })).find(isLink);
+      if (!device) return;
+      await openF4(device);
+    }
+    showF4('Compiling…', 'busy');
+    $('output').replaceChildren();
+    const result = await new Promise((resolve) => {
+      f4Build = resolve;
+      compiler.postMessage({ forF4: true, text: code });
+    });
+    showMessages(result);
+    if (!result.made) return;
+    showF4('Sending…', 'busy');
+    // Programs with the same number share the numbers of f4_save(). Another program in the editor has another one.
+    if (!Number(store.get('id'))) store.set('id', crypto.getRandomValues(new Uint32Array(1))[0] >>> 1 || 1);
+    new DataView(result.made.buffer, result.made.byteOffset).setUint32(4, Number(store.get('id')) || 1, true);
+    f4Line = '';
+    let answer = await inTurn(() => sendProgram(result.made, keep));
+    if (answer[2] === 1) answer = await inTurn(() => sendProgram(result.made, keep));  // once more
+    if (answer[2] === 1) throw new Error('the program did not arrive well on the F4');
+    f4State = RUNNING;  // for the message of a program that already stopped
+    if (answer[2] === 2) print('The program runs, but the F4 could not keep it.', 'error');
+    else if (keep) print('Kept on the F4: the program starts each time you plug in the F4. To skip it once, hold the front right key while you plug in the F4.', 'info');
+    else print('Runs on the F4, until you stop it or unplug the F4.', 'info');
+  } catch (error) {
+    print(`F4: ${error.message}.`, 'error');
+  } finally {
+    f4Busy = false;
+    if (f4) inTurn(lookAtF4).catch(() => showF4('No answer', 'bad'));
+    else showF4('Not connected');
+  }
+}
+
+$('f4-run').onclick = () => runOnF4(false);
+$('f4-keep').onclick = () => runOnF4(true);
+$('f4-stop').onclick = () => inTurn(async () => {
+  await askF4(f4State === RUNNING ? STOP : FORGET);
+  await lookAtF4();
+}).catch((error) => print(`F4: ${error.message}.`, 'error'));
+
+// An F4 that you chose before connects by itself.
+async function findF4() {
+  const device = (await navigator.hid.getDevices()).find((one) => isLink(one) && one.productName === F4_NAME);
+  if (device && !f4) await openF4(device);
+}
+
+if (navigator.hid) {
+  $('f4-bar').hidden = false;
+  $('f4-run').disabled = $('f4-keep').disabled = true;  // until the compiler is ready
+  navigator.hid.addEventListener('connect', () => findF4().catch(() => {}));
+  navigator.hid.addEventListener('disconnect', ({ device }) => {
+    if (device !== f4) return;
+    f4 = null;
+    f4State = STOPPED;
+    showF4('Not connected');
+  });
+  findF4().catch(() => {});
+} else $('no-hid').hidden = false;
 
 showFile(false);
 startSimulator();

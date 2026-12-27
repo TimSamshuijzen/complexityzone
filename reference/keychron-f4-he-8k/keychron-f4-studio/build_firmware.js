@@ -4,11 +4,12 @@
 // build_firmware.js - builds the F4 firmware with the browser compiler, in the way the page does it: one
 // loaded compiler, a new instance of it for each file, all files in memory, and a number of workers.
 //
-//   node build_firmware.js COMPILER PLATFORM OUT [WORKERS]
+//   node build_firmware.js COMPILER PLATFORM OUT [WORKERS] [SOURCES]
 //
 //   COMPILER  the folder with llvm.js and llvm.wasm
 //   PLATFORM  the folder that make_platform.sh makes
 //   OUT       gets f4.elf, f4.bin and f4.map
+//   SOURCES   another list of files to compile, for test_loader.js
 'use strict';
 const fs = require('fs');
 const path = require('path').posix;
@@ -98,11 +99,11 @@ async function work({ compiler, platform, module }) {
   parentPort.postMessage({ ready: true });
 }
 
-async function main([compiler, platform, out, count = '4']) {
+async function main([compiler, platform, out, count = '4', sources = `${platform}/sources`]) {
   const read = (name) => fs.readFileSync(`${platform}/${name}`, 'utf8');
   const cflags = words(read('cflags'));
   const asflags = words(read('asflags')).filter((flag) => !/^-Wa,|^-mno-thumb-interwork$|^-fsingle-precision/.test(flag));
-  const jobs = read('sources').trim().split('\n').map((line) => {
+  const jobs = fs.readFileSync(sources, 'utf8').trim().split('\n').map((line) => {
     const [file, ...own] = line.split(' ');   // a source file, and the options that are only for that file
     return { file, flags: [...(file.endsWith('.S') ? asflags : cflags), ...own] };
   });

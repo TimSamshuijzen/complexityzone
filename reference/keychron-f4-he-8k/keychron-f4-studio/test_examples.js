@@ -6,38 +6,7 @@
 //
 //   node test_examples.js
 'use strict';
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const zlib = require('zlib');
-
-const SITE = path.join(__dirname, '../../../src/f4studio');
-const page = fs.readFileSync(`${SITE}/index.html`, 'utf8').replace(/\r\n/g, '\n');
-const blocks = [...page.matchAll(/<script type="text\/plain"(?: id="([^"]+)")?( data-\w+)?>\n([\s\S]*?)<\/script>/g)]
-  .map(([, id, kind, text]) => ({ id, kind: kind?.trim(), text }));
-const block = (id) => blocks.find((one) => one.id === id).text;
-const examples = blocks.filter((one) => one.kind === 'data-example').map(({ text }) => ({ name: /^\/\/ (.*)/.exec(text)[1], text }));
-
-// The compiler worker of the page, with only its messages and its load of the compiler replaced.
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'f4studio-'));
-fs.copyFileSync(`${SITE}/compiler/llvm.js`, `${folder}/llvm.js`);
-const createLLVM = require(`${folder}/llvm.js`);
-const llvm = new WebAssembly.Module(zlib.gunzipSync(fs.readFileSync(`${SITE}/compiler/llvm.wasm.gz`)));
-const CHIP = "['--target=thumbv7em-none-eabihf', '-mcpu=cortex-m4', '-mfloat-abi=hard', '-mfpu=fpv4-sp-d16'";
-function compilerFor(chip) {
-  const worker = block('compiler-worker.js').replace("['--target=wasm32'", chip ? CHIP : "['--target=wasm32'");
-  return new Function('createLLVM', 'given', 'postMessage', `let onmessage; ${worker}
-    llvm = given.llvm; headers = given.headers;
-    return { compile, build, setLibrary(made) { library = made; } };`)(createLLVM, { llvm, headers }, () => {});
-}
-const headers = Object.fromEntries(blocks.filter((one) => one.kind === 'data-header').map(({ id, text }) => [`/f4/${id}`, text]));
-
-let failures = 0;
-function check(name, got, want) {
-  const good = JSON.stringify(got) === JSON.stringify(want);
-  if (!good) failures++;
-  console.log(`${good ? 'ok    ' : 'FAILED'} ${name}${good ? '' : `: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`}`);
-}
+const { examples, startCompiler, check, finish } = require('./page.js');
 
 // Runs a program, as the simulator worker does, and keeps the reports to the computer.
 class F4 {
@@ -70,16 +39,13 @@ class F4 {
 }
 
 (async () => {
+  const compile = await startCompiler();
   const programs = {};
-  for (const chip of [false, true]) {
-    const tools = compilerFor(chip);
-    const library = await tools.compile('library.c', block('f4_runtime.c') + block('libc.c'), '-fno-builtin');
-    check(`library for ${chip ? 'the F4' : 'the simulator'}`, [library.messages, Boolean(library.made)], [[], true]);
-    tools.setLibrary(library.made);
-    for (const { name, text } of examples) {
-      const result = await (chip ? tools.compile('main.c', text) : tools.build(text));
-      check(`  ${name}`, [result.messages, Boolean(result.made)], [[], true]);
-      if (!chip) programs[name] = result.made;
+  for (const { name, text } of examples) {
+    for (const forF4 of [false, true]) {
+      const { messages, made } = await compile(text, forF4);
+      check(`${name}, for the ${forF4 ? 'F4' : 'simulator'}`, [messages, Boolean(made)], [[], true]);
+      if (!forF4) programs[name] = made;
     }
   }
   let f4 = new F4(programs['AI coding keys']);
@@ -98,7 +64,5 @@ class F4 {
   check('volume up', f4.press(3, 3.5).slice(0, 2), ['media 233', 'media 0']);
   f4 = new F4(programs['AI prompts']);
   check('a sentence', f4.press(3, 2).length, 2 * 'Continue with the next step. '.length);
-  fs.rmSync(folder, { recursive: true, force: true });
-  console.log(failures ? `${failures} FAILED` : 'All good');
-  process.exitCode = failures ? 1 : 0;
+  finish();
 })();

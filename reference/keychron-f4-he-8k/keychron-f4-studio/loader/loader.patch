@@ -1,0 +1,47 @@
+Changes for the program loader: the firmware uses only the first 32 KB of the RAM, two functions get another name because
+the loader comes before them, and the keypad has another name, so that the page knows that it can run programs.
+
+--- a/lib/chibios-contrib/os/common/startup/ARMCMx/compilers/GCC/ld/AT32F405xB.ld
++++ b/lib/chibios-contrib/os/common/startup/ARMCMx/compilers/GCC/ld/AT32F405xB.ld
+@@ -30,7 +30,7 @@
+     flash5 (rx) : org = 0x00000000, len = 0
+     flash6 (rx) : org = 0x00000000, len = 0
+     flash7 (rx) : org = 0x00000000, len = 0
+-    ram0   (wx) : org = 0x20000000, len = 70k
++    ram0   (wx) : org = 0x20000000, len = 32k
+     ram1   (wx) : org = 0x00000000, len = 0
+     ram2   (wx) : org = 0x00000000, len = 0
+     ram3   (wx) : org = 0x00000000, len = 0
+--- a/lib/chibios/os/common/ports/ARMv7-M/chcore.c
++++ b/lib/chibios/os/common/ports/ARMv7-M/chcore.c
+@@ -120,7 +120,7 @@
+  * @note    The SVC vector is only used in advanced kernel mode.
+  */
+ /*lint -save -e9075 [8.4] All symbols are invoked from asm context.*/
+-void SVC_Handler(void) {
++void chibios_svc_handler(void) {
+ /*lint -restore*/
+   uint32_t psp = __get_PSP();
+ 
+--- a/keyboards/keychron/common/keychron_raw_hid.c
++++ b/keyboards/keychron/common/keychron_raw_hid.c
+@@ -272,7 +272,7 @@
+ }
+ 
+ #    if defined(VIA_ENABLE)
+-bool via_command_kb(uint8_t src, uint8_t *data, uint8_t length) {
++bool keychron_via_command_kb(uint8_t src, uint8_t *data, uint8_t length) {
+     return kc_raw_hid_rx(src, data, length);
+ }
+ 
+--- a/.build/obj_keychron_f4_he_8k_default/src/info_config.h
++++ b/.build/obj_keychron_f4_he_8k_default/src/info_config.h
+@@ -66,7 +66,7 @@
+ #endif // MANUFACTURER
+ 
+ #ifndef PRODUCT
+-#    define PRODUCT "Keychron F4 HE 8K QMK"
++#    define PRODUCT "Keychron F4 Studio"
+ #endif // PRODUCT
+ 
+ #ifndef PRODUCT_ID

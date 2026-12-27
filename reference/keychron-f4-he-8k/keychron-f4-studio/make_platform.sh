@@ -4,14 +4,14 @@
 #
 # make_platform.sh - collects everything that the browser compiler needs to build the F4 firmware: the source files
 # that the GCC build used (QMK, ChibiOS, Keychron), the headers of newlib and of Clang, two functions of
-# compiler-rt, f4_libc.c, and the compiler options. The QMK folder is only read.
+# compiler-rt, f4_libc.c, the program loader, and the compiler options. The QMK folder is only read.
 #
 #   make_platform.sh [OUT]      OUT is ~/.cache/f4studio/platform if it is not given
 #
 # First run ../keychron-f4-he-8k-qmk/build.sh (it leaves the lists of files and options) and build_compiler.sh.
 #
 # OUT gets:
-#   w/        the source files, with clang.patch      newlib/, clang/   the headers
+#   w/        the source files, with both patches      newlib/, clang/   the headers
 #   rt/       f4_libc.c and compiler-rt               cflags, asflags   the options for C and for assembly
 #   sources   the files to compile, in the order of the link; after a file, the options for only that file
 set -euo pipefail
@@ -46,6 +46,8 @@ one_per_line() { tr ' \\' '\n\n' | sed 's/:$//'; }    # the file names in a list
   | python3 -c 'import os.path, sys; print("\n".join(sorted({os.path.normpath(line.strip()) for line in sys.stdin})))' > "$OUT/files"
 tar cf - -T "$OUT/files" | tar xf - -C "$OUT/w"
 patch -s -p1 -d "$OUT/w" < "$HERE/clang.patch"
+patch -s -p1 -d "$OUT/w" < "$HERE/loader/loader.patch"
+mkdir "$OUT/w/loader"; cp "$HERE"/loader/*.[ch] "$OUT/w/loader/"
 
 cp -r "$GCC/include/newlib" "$OUT/newlib"; rm -rf "$OUT/newlib/c++"
 cp -r "$W/build/lib/clang/23/include" "$OUT/clang"
@@ -69,4 +71,5 @@ for object in $(cat "$BUILD/obj.txt"); do
     for file in $ASSEMBLY; do if [ "$(basename "$file" .S)" = "$(basename "$object" .o)" ]; then echo "$file"; fi; done
   fi
 done > "$OUT/sources"
+printf 'loader/f4_loader.c\nloader/f4_sandbox.c\n' >> "$OUT/sources"
 echo "$(wc -l < "$OUT/files") files, $(wc -l < "$OUT/sources") to compile: $OUT"

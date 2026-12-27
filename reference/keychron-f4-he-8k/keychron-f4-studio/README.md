@@ -1,10 +1,10 @@
 # Keychron F4 Studio: compiler and firmware build
 
-Keychron F4 Studio (`src/f4studio/`) compiles C programs for the F4 in the page. This folder has the scripts that make its compiler, and a test that builds the complete F4 firmware with it.
+Keychron F4 Studio (`src/f4studio/`) compiles C programs for the F4 in the page. This folder has the scripts that make its compiler, and the firmware that runs these programs on the F4.
 
 The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly program. It can make two kinds of programs:
 
-- **ARM**, for the chip in the F4 (Cortex-M4F).
+- **ARM**, for the chip in the F4 (Cortex-M4F): the firmware, and the programs that the page sends to the F4.
 - **WebAssembly**, for the simulator in the page.
 
 ## Files
@@ -13,21 +13,57 @@ The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly p
 |---|---|
 | `build_compiler.sh` | Builds the compiler in WSL, in `~/.cache/f4studio`. Takes about half an hour. |
 | `build_compiler.sh site` | Puts the compiler in `src/f4studio/compiler/`, compressed. |
-| `make_platform.sh` | Collects the source files, headers and options of the firmware. The QMK folder is only read. |
+| `make_arm_math.js` | Makes `src/f4studio/compiler/arm-math.c`: calculations with `double` and 64-bit numbers, which the chip has no instructions for. |
+| `make_platform.sh` | Collects the source files, headers and options of the firmware, and adds the program loader. The QMK folder is only read. |
+| `loader/` | The program loader: see below. |
 | `clang.patch` | Small changes in four files that Clang and its linker need. |
 | `f4_libc.c` | The few C library functions that the firmware uses. |
 | `build_firmware.js` | Builds the firmware with the browser compiler, in Node: `f4.bin`, `f4.elf` and `f4.map`. |
-| `test_examples.js` | Compiles the examples of the page, for the simulator and for the F4's chip, and tries most of them. |
+| `test_examples.js` | Compiles the examples of the page, for the simulator and for the F4, and tries most of them in the simulator. |
+| `test_loader.js` | Runs the program loader in an emulator, without the F4. |
+| `page.js` | For these tests: takes the text blocks and the compiler worker out of the page. |
 
 ## The page
 
 `src/f4studio/index.html` has the editor, the compiler and the simulator. Its parts are text blocks in that file:
 
 - `f4.h`: the functions that a program can use.
-- `f4_runtime.c` and `libc.c`: the code behind these functions, compiled together with each program. The page needs only eight functions from outside, `f4_host_...`. The simulator has them. The firmware needs the same eight to run a program on the F4.
+- `f4_runtime.c` and `libc.c`: the code behind these functions, compiled together with each program. They need only eight functions from outside, `f4_host_...`. The simulator has them, and `f4_device.c` has them for the F4.
+- `f4_link.h` and `f4.ld`: the memory that a program and the firmware share, and the places of a program in memory. `f4_link.h` is a copy of `loader/f4_link.h`: change both.
 - The examples, and the workers of the compiler and the simulator.
 
-Programs run in the simulator only: the page cannot send them to the F4 yet. Test the examples with `node test_examples.js`.
+Test the examples with `node test_examples.js`.
+
+## Programs on the F4
+
+The page sends a program to the F4 over WebHID, so this works in Chrome and Edge on a computer. The connection is the raw HID connection that VIA uses too. The page only talks to a keypad with the USB name "Keychron F4 Studio": that is the firmware with the program loader.
+
+- **Run on F4**: the program runs from RAM, until you stop it or unplug the F4.
+- **Keep on F4**: the F4 also keeps the program in flash, and starts it when you plug it in. Hold the front right key while you plug in the F4 to skip this once.
+- While a program runs, the normal key layout and lights are off. After **Stop** they are back.
+
+| Memory | For |
+|---|---|
+| RAM, first 32 KB | the firmware |
+| RAM, 8 KB and 56 KB after that | the stack of the program, and the program with its data |
+| Flash, first 128 KB | the firmware |
+| Flash, from 128 KB | the kept program |
+| Flash, 2 KB from 188 KB | the numbers of `f4_save()`, written at most once in 10 seconds and when a program stops |
+| Flash, last 6 KB | the settings of QMK |
+
+A mistake in a program cannot harm the firmware. The program runs in the unprivileged mode of the chip, and the memory protection unit gives it only its own 64 KB of RAM, and the flash to read. When it breaks a rule, divides by zero, or takes longer than half a second in `setup()` or `loop()`, the firmware stops it, releases all keys, and the page tells why.
+
+Any program on the computer that can use the raw HID connection can also send a program to the F4, in the same way as VIA can change the key layout.
+
+The files in `loader/`:
+
+| File | What it does |
+|---|---|
+| `f4_loader.c` | The commands of the page, the kept program, the numbers, and the connection with QMK. |
+| `f4_sandbox.c` | Runs a function of the program without rights, and always comes back. |
+| `f4_link.h` | The memory that a program and the firmware share. |
+| `loader.patch` | Small changes in the firmware: 32 KB of RAM, two functions with another name, and the USB name. |
+| `test_main.c` | Runs the loader in an emulator: only for `test_loader.js`. |
 
 ## Build the firmware
 
@@ -40,25 +76,41 @@ node build_firmware.js ~/.cache/f4studio/out ~/.cache/f4studio/platform ~/.cache
 
 This takes about 20 seconds with 4 workers. These scripts do not write to the keypad.
 
+### Test the loader without the F4
+
+`test_loader.js` needs `qemu-system-arm`. Build the loader with `loader/test_main.c` in place of the rest of the firmware, and run it:
+
+```bash
+P=~/.cache/f4studio; OS=lib/chibios/os/common
+cp loader/*.[ch] $P/platform/w/loader/
+printf '%s\n' $OS/startup/ARMCMx/compilers/GCC/{crt0_v7m.S,vectors.S,crt1.c} $OS/ports/ARMv7-M/compilers/GCC/chcoreasm.S $OS/ports/ARMv7-M/chcore.c loader/{f4_loader,f4_sandbox,test_main}.c > $P/sources-test
+node build_firmware.js $P/out $P/platform $P/firmware-test 4 $P/sources-test
+node test_loader.js qemu-system-arm $P/firmware-test/f4.elf
+```
+
+The test sends all examples and a program with 60,000 characters of calculations to the emulator, and compares what they do with the simulator. It also runs 26 programs with mistakes, and tests the transfer, the kept program and the numbers. The loader, the start-up code and the interrupt code are the real ones. The keys, the USB connection, the lights and the flash are not.
+
 ## Results on 27 December 2026
 
-| | GCC 14.2 | Clang in WebAssembly |
-|---|---|---|
-| Firmware size | 76,196 bytes | 87,776 bytes |
-| RAM for data | 9,664 bytes | 9,204 bytes |
-| Deepest stack in an interrupt | 104 bytes | 88 bytes |
-| Deepest stack in the main loop | 644 bytes | 600 bytes |
+| | GCC 14.2 | Clang in WebAssembly | with the program loader |
+|---|---|---|---|
+| Firmware size | 76,196 bytes | 87,776 bytes | 93,100 bytes |
+| RAM for data | 9,664 bytes | 9,204 bytes | 11,388 bytes |
+| Deepest stack in an interrupt | 104 bytes | 88 bytes | 88 bytes |
+| Deepest stack in the main loop | 644 bytes | 600 bytes | 600 bytes |
 
 The stack numbers follow direct calls only, not calls through function pointers.
 
-Compared with the GCC build:
+The build without the program loader, compared with the GCC build:
 
 - The interrupt tables have the same handlers in the same places.
 - All tables and variables with the same name start with the same data. This includes the key layout and the USB descriptions.
 - 113 sizes, alignments and positions of data structures are the same, including those of the saved settings.
 - There are no double-precision calculations, and nothing unlocks the option bytes of the chip.
 
-The Clang build was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, the key layout and the four sensors read correctly, and all four keys and the lights work.
+The build without the program loader was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, the key layout and the four sensors read correctly, and all four keys and the lights work.
+
+The build with the program loader is not on the keypad yet. In the emulator, all tests pass. Except for the loader, its data and handlers are the same as in the build without it.
 
 ## Good to know
 
