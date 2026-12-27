@@ -1,7 +1,18 @@
-# Keychron F4 HE 8K
+# F4 Studio
 
-Notes on opening the Keychron F4 HE 8K, a keypad with four magnetic keys, to find out which chip it uses, on making a
-backup of its firmware, and on preparing new firmware. All of this was done on 27 December 2026.
+[F4 Studio](https://complexity.zone/f4studio/) is a web app for writing small C programs for the Keychron F4 HE 8K, a
+keypad with four magnetic keys. A program can send keys, text and mouse movements, react to how deep each key is, and
+control the light below each key. The compiler and a simulator run in the page, so you can try a program without the
+keypad. If you prefer to let an AI write the program, VIBE turns your idea into a prompt for it.
+
+In Chrome or Edge on a computer, F4 Studio can also run your program on a real F4. The keypad then needs the Studio
+firmware, which the page can install. The page first saves a copy of the firmware that is on the keypad, so that you can
+go back. F4 Studio is not made by Keychron.
+
+The app is in `index.html`. How it was built and tested is in
+[its own notes](../../reference/keychron-f4-he-8k/keychron-f4-studio/README.md). The rest of this file is about the
+keypad: opening it to find out which chip it uses, making a backup of its firmware, and preparing new firmware. All of
+that was done on 27 December 2026.
 
 ![The two boards side by side, with the main chip at the top right](img/keychron-f4-he.jpg)
 
