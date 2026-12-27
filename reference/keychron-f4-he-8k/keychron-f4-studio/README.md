@@ -110,7 +110,7 @@ The build without the program loader, compared with the GCC build:
 
 The build without the program loader was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, the key layout and the four sensors read correctly, and all four keys and the lights work.
 
-The build with the program loader was flashed on the same day, and read back without differences. Programs run on the real chip: 9,592 bytes arrive in about 60 ms, and ten programs with mistakes were all stopped, as in the emulator. A first build had a fault that all Clang builds before it had too (see "Good to know"): sometimes a `float` changed when an interrupt came. The build of 93,104 bytes has the correction. On the real chip, it gave the right 62,679 characters of calculations in three of three runs.
+The build with the program loader was flashed on the same day, and read back without differences. Programs run on the real chip: 9,592 bytes arrive in about 60 ms, and ten programs with mistakes were all stopped, as in the emulator. A first build had a fault that all Clang builds before it had too (see "Good to know"): sometimes a `float` changed when an interrupt came. The build of 93,104 bytes has the correction. On the real chip, it gave the right 62,679 characters of calculations in three of three runs. All four keys, the lights, and running and keeping a program from the page work.
 
 ## Good to know
 
