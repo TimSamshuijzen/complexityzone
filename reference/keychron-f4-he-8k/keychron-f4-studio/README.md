@@ -33,6 +33,9 @@ The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly p
 - `f4_runtime.c` and `libc.c`: the code behind these functions, compiled together with each program. They need only eight functions from outside, `f4_host_...`. The simulator has them, and `f4_device.c` has them for the F4.
 - `f4_link.h` and `f4.ld`: the memory that a program and the firmware share, and the places of a program in memory. `f4_link.h` is a copy of `loader/f4_link.h`: change both.
 - The examples, and the workers of the compiler and the simulator.
+- `vibe-rules-text`: the part of the VIBE prompt that is the same for each idea. After it, the page adds all of `f4.h`.
+
+Each example also has a picture in the gallery: the icons and the lights of its keys. That is `LOOKS` in the script of the page, by the name of the example.
 
 Test the examples with `node test_examples.js`.
 

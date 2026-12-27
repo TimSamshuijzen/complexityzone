@@ -17,16 +17,17 @@
     --red: #ff8a80; --yellow: #f5c451; --blue: #7ab8ff; --green: #7fd89a;
     --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #596166 transparent; }
   html, body { height: 100%; margin: 0; }
   body { display: flex; flex-direction: column; background: var(--desk); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
-  .banner { flex: none; display: flex; align-items: center; gap: 4px 28px; min-height: 40px; padding: 0 16px; background: var(--desk-low); }
-  .banner a { color: #80cccc; font: 14px monospace; letter-spacing: .04em; text-decoration: none; }
-  .banner a:hover { text-decoration: underline; }
+  .banner { flex: none; display: flex; align-items: center; gap: 4px 28px; min-height: 46px; padding: 0 16px; background: var(--desk-low); }
+  .banner nav { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+  .home { color: #80cccc; font: 14px monospace; letter-spacing: .04em; text-decoration: none; }
+  .home:hover { text-decoration: underline; }
   h1 { margin: 0; font-size: 16px; font-weight: 600; }
 
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 440px); gap: 18px; padding: 14px 16px 6px; }
@@ -36,19 +37,19 @@
 
   .button, .small {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 35px; padding: 0 14px; border: 0; border-radius: 8px;
-    background: linear-gradient(#4a5257, #3a4145); color: #f2f0ec; font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none;
+    background: linear-gradient(#4a5257, #3a4145); color: #f2f0ec; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none;
     box-shadow: inset 0 1px 0 #ffffff30, inset 0 0 0 1px #ffffff0f, 0 3px 0 #171a1c, 0 5px 7px #0005; transition: transform .06s, box-shadow .06s, background .15s, color .15s;
   }
   .button svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .full { fill: currentColor; stroke-width: 1.5; }
-  .button:enabled:hover, .small:enabled:hover { background: linear-gradient(#566066, #434b50); }
-  .button:enabled:active, .small:enabled:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff1c, inset 0 0 0 1px #ffffff0f, 0 1px 0 #171a1c, 0 1px 2px #0005; }
+  .button:not(:disabled):hover, .small:not(:disabled):hover { background: linear-gradient(#566066, #434b50); }
+  .button:not(:disabled):active, .small:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff1c, inset 0 0 0 1px #ffffff0f, 0 1px 0 #171a1c, 0 1px 2px #0005; }
   .button.main { background: linear-gradient(#fdfcfb, #dfdcd7); color: #1d2022; font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 3px 0 #8d8a85, 0 5px 7px #0006; }
-  .button.main:enabled:hover { background: linear-gradient(#fff, #ece9e5); }
-  .button.main:enabled:active { box-shadow: inset 0 1px 0 #fff, 0 1px 0 #8d8a85, 0 1px 2px #0006; }
+  .button.main:not(:disabled):hover { background: linear-gradient(#fff, #ece9e5); }
+  .button.main:not(:disabled):active { box-shadow: inset 0 1px 0 #fff, 0 1px 0 #8d8a85, 0 1px 2px #0006; }
   .button:disabled { background: #30363a; color: #7d8488; box-shadow: inset 0 0 0 1px #ffffff0a, 0 3px 0 #1c1f21; cursor: default; transform: none; }
   .button:disabled svg { color: inherit; }
-  .go { color: #1f9d50; } .halt { color: var(--red); } .keep { color: var(--blue); } .list { color: var(--yellow); }
+  .go { color: #1f9d50; } .halt { color: var(--red); } .keep { color: var(--blue); }
   .small { height: 28px; padding: 0 11px; border-radius: 7px; font-size: 12.5px; box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff0d, 0 2px 0 #171a1c; }
   .small svg { width: 14px; height: 14px; }
   .bar { display: flex; gap: 8px; padding-bottom: 3px; }
@@ -63,11 +64,15 @@
   .program { display: grid; grid-template: auto minmax(0, 1fr) clamp(136px, 21vh, 200px) / minmax(0, 1fr); gap: 11px; min-width: 0; min-height: 0; }
   .editor, .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--code); }
   .editor:has(textarea:focus-visible) { border-color: #59778f; }
+  .tabs .small, .panel .small { height: 22px; padding: 0 9px; border-radius: 6px; font-size: 12px; box-shadow: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff0d, 0 1.5px 0 #0e1011; }
+  .tabs .small { align-self: center; margin-right: 7px; }
+  #open { margin-left: auto; }
+  .panel .small { margin-left: auto; margin-right: -5px; min-width: 58px; }
   .tabs { flex: none; display: flex; border-bottom: 1px solid var(--line); background: var(--desk-low); }
-  .tabs button { height: 31px; padding: 0 18px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--quiet); font: 13px var(--mono); cursor: pointer; }
-  .tabs button:hover { color: var(--text); }
-  .tabs button[aria-pressed=true] { background: var(--code); color: var(--text); box-shadow: inset 0 2px 0 var(--yellow); }
-  .tabs button:focus-visible { outline-offset: -3px; }
+  .tabs [aria-pressed] { height: 33px; padding: 0 18px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--quiet); font: 13px var(--mono); cursor: pointer; }
+  .tabs [aria-pressed]:hover { color: var(--text); }
+  .tabs [aria-pressed=true] { background: var(--code); color: var(--text); box-shadow: inset 0 2px 0 var(--yellow); }
+  .tabs [aria-pressed]:focus-visible { outline-offset: -3px; }
   .below { display: flex; gap: 11px; min-height: 0; }
   .result { flex: 1; }
   .panel header { flex: none; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--desk-low); font-size: 13px; }
@@ -102,11 +107,32 @@
   #output .warning { color: var(--yellow); }
   #output button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-  #examples { inset: auto; width: min(430px, calc(100vw - 24px)); max-height: 80vh; margin: 0; padding: 6px; overflow: auto; border: 1px solid #50575c; border-radius: 10px; background: #33383b; color: var(--text); box-shadow: 0 12px 40px #0009; }
-  #examples button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
-  #examples button:hover, #examples button:focus-visible { background: #454c50; }
-  #examples b { display: block; font-weight: 600; }
-  #examples span { display: block; color: #bfc3c4; font-size: 13px; }
+  /* ---- A small F4 with four keys: the picture of an example, and the ideas of VIBE ----
+     All sizes are in em, so the font size makes it small or large. --c: the light of a key, --l: its level. */
+
+  .pad { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: .026em; flex: none; box-sizing: border-box; width: 1em; height: 1em; padding: .024em; border: .058em solid #f4f2f0; border-radius: .125em; background: #8b8d89; box-shadow: inset 0 0 0 .011em #232526, 0 .035em 0 #bdbab6, 0 .07em .09em #0007; }
+  .pad .keycap { --l: .55; position: relative; display: grid; place-items: center; min-width: 0; border-radius: .02em; box-shadow: 0 0 .05em .03em color-mix(in srgb, var(--c) calc(var(--l) * 100%), transparent);
+    background: linear-gradient(color-mix(in srgb, var(--c) calc(var(--l) * 48%), transparent), color-mix(in srgb, var(--c) calc(var(--l) * 48%), transparent)), conic-gradient(from 45deg at 48% 46%, #c3c1c0 25%, #cbc9c8 0 50%, #e2e1e0 0 75%, #ecebea 0); transition: box-shadow .2s; }
+  .pad .keycap::before { content: ""; position: absolute; inset: 4% 15% 18%; border-radius: .055em; background: linear-gradient(90deg, #dfdedd, #f3f2f1); background-color: #fff; box-shadow: inset 0 0 0 .006em #fff9, inset 0 0 0 1em color-mix(in srgb, var(--c) calc(var(--l) * 34%), transparent); }
+  .pad svg { position: relative; width: .23em; height: .23em; margin-top: -.045em; fill: none; stroke: #55585a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .pad .off { --l: 0; }
+
+  /* ---- The gallery of examples ---- */
+
+  .gallery { display: flex; gap: 8px; min-width: 0; margin: -4px; padding: 4px 4px 9px; overflow: auto hidden; }
+  .card { flex: 1 0 92px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 9px 5px 6px; border: 0; border-radius: 9px; background: linear-gradient(#444c51, #373e42); color: #d5d4d0; cursor: pointer; user-select: none; -webkit-user-select: none;
+    box-shadow: inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff0d, 0 3px 0 #171a1c, 0 5px 7px #0004; transition: transform .06s, box-shadow .06s, background .15s, color .15s; }
+  .card .pad { font-size: 46px; }
+  .card b { display: grid; place-items: center; height: 28px; font-size: 12px; font-weight: 500; line-height: 14px; text-align: center; text-wrap: balance; }
+  .card:hover { background: linear-gradient(#515b60, #434b50); color: #fff; }
+  .card:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff1c, 0 1px 0 #171a1c, 0 1px 2px #0005; }
+  .card:hover .keycap:not(.off), .card[aria-pressed=true] .keycap:not(.off) { --l: 1; }
+  .card[aria-pressed=true] { background: linear-gradient(#596368, #485055); color: #fff; box-shadow: inset 0 2px 0 var(--yellow), inset 0 0 0 1px #ffffff1f, 0 3px 0 #171a1c, 0 5px 7px #0004; }
+  .card:focus-visible { outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .keycap { animation: push .5s calc(var(--n) * .11s) ease-in-out; }
+    @keyframes push { 40% { transform: scale(.88); } }
+  }
 
   /* ---- The F4 ---- */
 
@@ -114,7 +140,7 @@
   .try { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: auto; }
 
   /* The keypad, in millimetres. --d: how deep a key is, 0 to 1. --c and --l: the colour and the level of its light. */
-  .f4 { flex: none; display: block; width: 100%; height: clamp(270px, 37vh, 420px); user-select: none; -webkit-user-select: none; }
+  .f4 { flex: none; display: block; width: 100%; height: clamp(270px, 36vh, 420px); user-select: none; -webkit-user-select: none; }
   .f4 text { font-family: system-ui, "Segoe UI", sans-serif; }
   .key { --d: 0; --c: #000; --l: 0; cursor: pointer; touch-action: none; outline: none; }
   .glow { fill: var(--c); opacity: var(--l); filter: blur(.8px); }
@@ -168,17 +194,82 @@
   footer { flex: none; padding: 4px 16px 9px; color: var(--quiet); font-size: 12px; }
   footer a { color: inherit; }
 
+  /* ---- The windows: About, VIBE, and the firmware of the F4 ---- */
+
+  dialog { overscroll-behavior: contain; max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid #50575c; border-radius: 14px; background: #2f3437; color: var(--text); box-shadow: 0 20px 60px #000a; }
+  dialog::backdrop { background: #0c0e0fb8; }
+  dialog a { color: var(--blue); text-underline-offset: 2px; }
+  .head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px 14px; padding: 14px 16px 13px 24px; border-bottom: 1px solid #454c50; background: #292d30; }
+  .head h2 { font-size: 18px; }
+  .head p { margin: 0; color: var(--quiet); }
+  .head .button { margin-left: auto; }
+
+  /* ---- About ---- */
+
+  #about { width: 780px; }
+  .about { padding: 20px 30px 28px; font-size: 14.5px; line-height: 1.6; }
+  .about p { margin: 10px 0 0; }
+  .about .lead { margin: 0; font-size: 18px; line-height: 1.5; }
+  .about h3 { margin: 30px 0 0; font-size: 16px; font-weight: 600; }
+  .about ol, .about ul { margin: 10px 0 0; padding-left: 22px; }
+  .about li { margin-top: 5px; padding-left: 3px; }
+  .about li::marker { color: var(--quiet); }
+  .about dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 10px 0 0; }
+  .about dt, .about dd { margin: 0; padding: 7px 0; border-top: 1px solid #434a4e; }
+  .about dt { padding-right: 26px; color: var(--quiet); }
+  .about code { color: #d9dcdd; font: 13px var(--mono); }
+  .about dd code { white-space: nowrap; }
+  .about pre { margin: 12px 0 0; padding: 12px 16px; overflow: auto; border-radius: 9px; background: var(--code); font: 13px/1.6 var(--mono); }
+  .about kbd, .steps kbd { padding: 1px 6px; border: 1px solid #596166; border-bottom-width: 2px; border-radius: 5px; background: #3b4246; font: 12px var(--mono); }
+
+  /* ---- VIBE: the light of the four keys shines from behind its button and its window ---- */
+
+  .vibe-key { position: relative; z-index: 0; height: 30px; margin: 0 4px 0 6px; padding: 0 17px 1px; border: 0; border-radius: 8px; background: linear-gradient(#fff, #e3e0dc); color: #1d2022; font-size: 13px; font-weight: 700; letter-spacing: .09em; cursor: pointer; box-shadow: inset 0 0 0 1.5px #fff, inset 0 -3px 3px #0000001f; transition: transform .06s; }
+  .vibe-key::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: inherit; }
+  .vibe-key::after { content: ""; position: absolute; z-index: -2; inset: -5px -7px; border-radius: 12px; background: conic-gradient(from calc(45deg + var(--turn)), #ffb800, #1fd655 25%, #2f6bff 50%, #ff3b3b 75%, #ffb800); filter: blur(6px); opacity: .85; transition: opacity .2s; }
+  .vibe-key:hover::after { opacity: 1; }
+  .vibe-key:active { transform: scale(.95); }
+  @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .vibe-key:hover::after { animation: turn 2.4s linear infinite; }
+    @keyframes turn { to { --turn: 360deg; } }
+  }
+
+  #vibe { width: 1120px; box-shadow: -14px -14px 60px -18px #ff3b3bb8, 14px -14px 60px -18px #ffb800a0, -14px 14px 60px -18px #2f6bffc8, 14px 14px 60px -18px #1fd655a0; }
+  #vibe h3 { display: flex; align-items: center; justify-content: space-between; height: 28px; margin: 0 0 9px; font-size: 14px; font-weight: 600; }
+  .vibe { display: grid; grid-template-columns: 196px minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px; padding: 18px 24px 22px; }
+  .vibe .pad { font-size: 196px; }
+  .vibe .keycap { --l: .3; align-content: center; gap: .03em; padding: 0 0 .055em; border: 0; color: #4b4e50; cursor: pointer; }
+  .vibe .keycap b { position: relative; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+  .vibe .keycap svg { width: .115em; height: .115em; margin: 0; stroke-width: 1.35; }
+  .vibe .keycap:hover { --l: .7; }
+  .vibe .keycap[aria-pressed=true] { --l: 1; color: #1d2022; transform: scale(.96); }
+  .vibe .keycap[aria-pressed=true] svg { stroke: #1d2022; }
+  .vibe .keycap:active { transform: scale(.93); }
+  .vibe .keycap:focus-visible { z-index: 1; }
+  .tip { margin: 20px 0 0; color: var(--quiet); font-size: 13px; }
+  #vibe-idea, #vibe-prompt { display: block; width: 100%; height: clamp(230px, 46vh, 400px); margin: 0; padding: 12px 15px; border: 0; border-radius: 9px; overflow: auto; }
+  #vibe-idea { resize: none; background: #f7f6f3; color: #1f2224; font: 15px/1.55 system-ui, "Segoe UI", sans-serif; }
+  #vibe-idea::placeholder { color: #6d7174; }
+  #vibe-prompt { background: var(--code); color: #b9bfc1; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #vibe-prompt mark { border-radius: 3px; background: #f5c45130; color: #ffe0a0; box-shadow: 0 0 0 2px #f5c45130; }
+  .steps { display: flex; align-items: center; gap: 16px; margin: 0; padding: 16px 24px 4px; border-top: 1px solid #454c50; list-style: none; }
+  .steps li { display: flex; align-items: center; gap: 16px; }
+  .steps li:not(:first-child)::before { content: ""; flex: none; width: 8px; height: 8px; border: solid #7b8387; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .steps .button { min-width: 172px; }
+  .steps .button svg { color: #1f9d50; }
+  #vibe-note { min-height: 21px; margin: 0; padding: 10px 24px 20px; color: var(--quiet); font-size: 13px; }
+  #vibe-note.bad { color: var(--red); }
+
   /* ---- The firmware of the F4 ---- */
 
-  #firmware { width: min(620px, calc(100vw - 20px)); padding: 20px 22px 20px; border: 1px solid #50575c; border-radius: 12px; background: #2f3437; color: var(--text); box-shadow: 0 20px 60px #000a; }
-  #firmware::backdrop { background: #0f1112a0; }
+  #firmware { width: 620px; padding: 20px 22px; }
   #firmware h2 { font-size: 17px; }
   #firmware p { margin: 10px 0 0; }
   #firmware ol { margin: 12px 0 0; padding-left: 20px; }
   #firmware li { margin-top: 8px; padding-left: 4px; }
   #firmware li::marker { color: var(--quiet); font-weight: 600; }
   #firmware li b { display: block; font-weight: 600; }
-  #firmware a { color: var(--blue); }
   #firmware-steps { transition: opacity .2s; }
   #firmware-steps.done { opacity: .45; }
   #firmware #firmware-text { min-height: 6em; margin-top: 14px; padding-top: 12px; border-top: 1px solid #454c50; }  /* room for the longest text */
@@ -188,40 +279,74 @@
   #firmware .bar { flex-wrap: wrap; gap: 11px 8px; margin-top: 16px; }
   #firmware-close { margin-left: auto; }
 
-  @media (max-width: 1080px) { .words, .try .bar h2 { display: none; } }  /* only the icon, for Open and Download */
+  @media (max-width: 1080px) { .words, .try .bar h2 { display: none; } }  /* only the icon */
+  @media (max-width: 1000px) {
+    .vibe { grid-template-columns: 196px minmax(0, 1fr); }
+    .vibe section:last-child { grid-column: 1 / -1; }
+    #vibe-idea { height: 230px; }
+    #vibe-prompt { height: 170px; }
+    .steps { flex-wrap: wrap; }
+  }
   @media (max-width: 820px) {
     body { height: auto; }
     .banner { flex-wrap: wrap; padding: 9px 12px; }
-    .banner h1 { flex-basis: 100%; }
+    .banner h1 { flex-basis: 100%; order: 1; }
+    .head { padding: 12px 12px 11px 16px; }
+    .about { padding: 16px 16px 24px; }
+    .about dl { display: block; }
+    .about dd { padding: 0 0 8px; border: 0; }
+    .about dd code { white-space: normal; }
+    .about dt { padding: 7px 0 0; }
     main { display: block; padding: 10px 12px; }
     .program { grid-template-rows: auto 56vh auto; }
     .below { flex-direction: column; }
     #f4-bar { width: auto; }
     .result { flex: none; height: 170px; }
     .bar { gap: 7px; }
-    .button { padding: 0 11px; }
+    .button:not(.small) { padding: 0 11px; }
     .try { margin-top: 18px; overflow: visible; }
     .f4 { height: auto; max-height: 460px; }
     .boards svg { height: auto; }
     .screen { min-height: 80px; }
+    .vibe { gap: 16px; grid-template-columns: 150px minmax(0, 1fr); padding: 12px 16px 16px; }
+    .vibe section:first-child { display: contents; }
+    #vibe section:first-child h3 { grid-column: 1 / -1; margin-bottom: -8px; }
+    .vibe section { grid-column: 1 / -1; }
+    .vibe .pad { font-size: 150px; }
+    .vibe .keycap b { font-size: 10px; }
+    .tip { align-self: center; margin: 0; }
+    #vibe-idea, #vibe-prompt { height: 168px; }
+    .steps { display: grid; gap: 11px; padding: 14px 16px 4px; }
+    .steps li::before { display: none; }
+    .steps .button { width: 100%; }
+    #vibe-note { padding: 8px 16px 16px; }
     footer { padding: 10px 12px 16px; }
   }
-  @media (max-width: 380px) { .bar { gap: 5px; } .button { gap: 6px; padding: 0 9px; } }
+  @media (max-width: 380px) { .bar { gap: 5px; } .button:not(.small) { gap: 6px; padding: 0 9px; } .banner nav { gap: 6px; } }
   @media (pointer: coarse) {  /* a phone or a tablet */
     .code pre, .code textarea { font-size: 16px; line-height: 24px; }  /* a smaller text box makes an iPhone zoom in */
     .letter, .hint span { display: none; }
+    #vibe-idea { font-size: 16px; }
   }
 </style>
 </head>
 <body>
-<div class="banner"><a href="https://complexity.zone">complexity.zone</a><h1>Keychron F4 Studio</h1></div>
+<div class="banner"><a class="home" href="https://complexity.zone">complexity.zone</a><h1>Keychron F4 Studio</h1>
+  <nav aria-label="About this page">
+    <button id="about-open" class="button small" aria-haspopup="dialog">About</button>
+    <a class="button small" href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/f4studio" target="_blank" rel="noopener" title="The source of this page, on GitHub" aria-label="GitHub"><svg><use href="#i-github"/></svg><span class="words">GitHub</span></a>
+    <button id="vibe-open" class="vibe-key" aria-haspopup="dialog" title="Tell your idea, and let an AI write the program">VIBE</button>
+  </nav>
+</div>
 
 <!-- The icons of the buttons -->
 <svg hidden>
   <symbol id="i-run" viewBox="0 0 16 16"><path class="full" d="M4.8 3v10l8-5z"/></symbol>
   <symbol id="i-stop" viewBox="0 0 16 16"><rect class="full" x="3.7" y="3.7" width="8.6" height="8.6" rx="1"/></symbol>
   <symbol id="i-keep" viewBox="0 0 16 16"><path class="full" d="M4.5 2.5h7v11L8 10.6l-3.5 2.9z"/></symbol>
-  <symbol id="i-list" viewBox="0 0 16 16"><path d="M6 4h7.5M6 8h7.5M6 12h7.5M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.8 5.8h7.4v7.4H5.8zM3.6 10.2h-.8V2.8h7.4v.8"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 16 16"><path d="M5.8 3.4H3.6v10h8.8v-10h-2.2M5.8 2.2h4.4v2.6H5.8zM8 7.2v3.6M6.3 9.3 8 11l1.7-1.7"/></symbol>
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
   <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.8 12.4V4.2c0-.5.4-.9.9-.9h3.2l1.5 1.8h5.9c.5 0 .9.4.9.9v6.4c0 .5-.4.9-.9.9H2.7c-.5 0-.9-.4-.9-.9z"/></symbol>
   <symbol id="i-save" viewBox="0 0 16 16"><path d="M8 2.2v7.6M4.7 6.8 8 10l3.3-3.2M2.5 13.4h11"/></symbol>
   <symbol id="i-chip" viewBox="0 0 16 16"><path d="M4.2 4.2h7.6v7.6H4.2zM6 1.8v2.4M10 1.8v2.4M6 11.8v2.4M10 11.8v2.4M1.8 6h2.4M1.8 10h2.4M11.8 6h2.4M11.8 10h2.4"/></symbol>
@@ -229,14 +354,12 @@
 
 <main>
   <section class="program" aria-label="Your program">
-    <div class="bar">
-      <button id="examples-open" class="button" popovertarget="examples"><svg class="list"><use href="#i-list"/></svg>Examples</button>
-      <button id="open" class="button" title="Open a C file from your computer" aria-label="Open"><svg><use href="#i-open"/></svg><span class="words">Open</span></button>
-      <button id="save" class="button" title="Download the program as main.c" aria-label="Download"><svg><use href="#i-save"/></svg><span class="words">Download</span></button>
-    </div>
+    <div class="gallery" id="examples" role="group" aria-label="Examples"></div>
     <div class="editor">
       <div class="tabs" role="group" aria-label="File">
         <button id="tab-main" aria-pressed="true">main.c</button><button id="tab-api" aria-pressed="false" title="Everything your program can use">f4.h</button>
+        <button id="open" class="button small" title="Open a C file from your computer" aria-label="Open"><svg><use href="#i-open"/></svg><span class="words">Open</span></button>
+        <button id="save" class="button small" title="Download the program as main.c" aria-label="Download"><svg><use href="#i-save"/></svg><span class="words">Download</span></button>
       </div>
       <div class="code" id="code">
         <pre id="lines" aria-hidden="true"></pre>
@@ -254,7 +377,7 @@
         </div>
       </section>
       <section class="panel result" aria-label="Output">
-        <header><h2>Output</h2></header>
+        <header><h2>Output</h2><button id="output-copy" class="button small" title="Copy these lines, for example for your AI" disabled>Copy</button></header>
         <ul id="output"></ul>
       </section>
     </div>
@@ -319,9 +442,101 @@
   </section>
 </main>
 
-<div id="examples" popover></div>
 <input id="file" type="file" accept=".c,.h,.txt,text/plain" hidden>
 
+<!-- ABOUT -->
+<dialog id="about" aria-labelledby="about-title">
+  <header class="head"><h2 id="about-title">Keychron F4 Studio</h2><button class="button small" data-close>Close</button></header>
+  <div class="about">
+    <p class="lead">Write a small C program for the Keychron F4 HE 8K, a keypad with four magnetic keys. Try it in the simulator, then run it on your real F4.</p>
+    <p>The compiler, the simulator and the firmware installer all run in this page. Your code stays in your browser. This is an independent project, with <a href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/f4studio" target="_blank" rel="noopener">its source on GitHub</a>. It is not made by Keychron.</p>
+
+    <h3>Start here</h3>
+    <ol>
+      <li>Choose an example at the top. It starts at once.</li>
+      <li>Hold a key of the simulator. The lower you hold it, the deeper it goes.</li>
+      <li>Change the code, and click Run or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</li>
+    </ol>
+
+    <h3>The simulator</h3>
+    <dl>
+      <dt>Mouse or finger</dt><dd>Presses a key 0.5 to 3.5 mm deep. The ruler beside the key shows how deep.</dd>
+      <dt><kbd>Q</kbd> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd></dt><dd>Press a key all the way, when you are not typing in the code.</dd>
+      <dt>Sent to the computer</dt><dd>What a real F4 sends: keys, text, the mouse. The simulator only shows it.</dd>
+      <dt>Output</dt><dd>Mistakes in your code, and the lines of <code>f4_print()</code>. Click a mistake to go to its line.</dd>
+    </dl>
+
+    <h3>A program</h3>
+<pre>#include "f4.h"
+
+void setup(void) { }  // once, at the start. You can leave it out
+void loop(void) { }   // 1000 times a second</pre>
+    <p>So <code>loop()</code> looks at the keys, sends something if needed, and returns. It never waits. The tab f4.h shows everything that a program can use:</p>
+    <dl>
+      <dt>How deep a key is</dt><dd><code>f4_travel</code>, <code>f4_down</code>, <code>f4_pushed</code>, <code>f4_released</code></dd>
+      <dt>Keys and text</dt><dd><code>f4_key</code>, <code>f4_tap</code>, <code>f4_press</code>, <code>f4_release</code>, <code>f4_type</code>, <code>f4_pause</code></dd>
+      <dt>Mouse</dt><dd><code>f4_mouse</code>, <code>f4_scroll</code></dd>
+      <dt>Lights</dt><dd><code>f4_light</code>, <code>f4_rgb</code>, <code>f4_hue</code></dd>
+      <dt>Time and chance</dt><dd><code>f4_ms</code>, <code>f4_random</code></dd>
+      <dt>Numbers that stay</dt><dd><code>f4_save</code>, <code>f4_load</code>, also without power</dd>
+    </dl>
+
+    <h3>Let an AI write it</h3>
+    <p>Click VIBE, and tell your idea. VIBE makes a prompt with your idea, the rules for a program, and all of f4.h. Paste that in a chat with an AI. Then copy its answer and paste it in this page: your program starts.</p>
+
+    <h3>On your real F4</h3>
+    <ul>
+      <li>You need Chrome or Edge on a computer, and the Studio firmware on the F4. The Firmware button installs it, at your own risk. It first saves a copy of everything on the F4, so that you can go back.</li>
+      <li>Run on F4 starts your program, until you stop it or unplug the F4.</li>
+      <li>Keep on F4 also starts it each time you plug in the F4, on any computer. To skip it once, hold the front right key while you plug in the F4.</li>
+      <li>All this was tested on one F4 HE 8K, with Chrome on Windows 11. It was not tested on macOS or Linux.</li>
+    </ul>
+
+    <h3>Inside the F4</h3>
+    <dl>
+      <dt>Chip</dt><dd>Artery AT32F405, an ARM Cortex-M4F of up to 216 MHz</dd>
+      <dt>Memory</dt><dd>256 KB of flash and 102 KB of RAM. Your program can use 64 KB of that RAM.</dd>
+      <dt>Keys</dt><dd>Four magnetic sensors, which measure how deep each key is</dd>
+      <dt>Lights</dt><dd>One colour light below each key</dd>
+    </dl>
+
+    <h3>Made with</h3>
+    <p>The compiler is Clang 23 from <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, built with <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a> and <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>. The Studio firmware uses QMK and ChibiOS, with the GPL as licence: <a href="firmware/source.tar.gz">its source</a>.</p>
+  </div>
+</dialog>
+
+<!-- VIBE: an idea of the user goes into a prompt for an AI, and the answer of the AI comes back as a program. -->
+<dialog id="vibe" aria-labelledby="vibe-title">
+  <header class="head"><h2 id="vibe-title">VIBE</h2><p>Tell your idea. An AI writes the program.</p><button class="button small" data-close>Close</button></header>
+  <div class="vibe">
+    <section aria-label="Ideas to start with">
+      <h3>Push a key for an idea</h3>
+      <div class="pad" id="vibe-ideas"></div>
+      <p class="tip">Or write your own. Tell what each key does, what changes with the depth, and what the lights show.</p>
+    </section>
+    <section>
+      <h3><label for="vibe-idea">Your idea</label><button class="button small" id="vibe-clear">Clear</button></h3>
+      <textarea id="vibe-idea" placeholder="Write your idea here." spellcheck="false"></textarea>
+    </section>
+    <section>
+      <h3 id="vibe-prompt-title">The prompt for the AI</h3>
+<pre id="vibe-prompt" tabindex="0" aria-labelledby="vibe-prompt-title">Write a program for the Keychron F4 that does my idea. It is for Keychron F4 Studio (https://complexity.zone/f4studio/), and I test it there.
+
+My idea: <mark id="vibe-mark"></mark>
+
+<span id="vibe-rules"></span></pre>
+    </section>
+  </div>
+  <ol class="steps">
+    <li><button class="button main" id="vibe-copy"><svg><use href="#i-copy"/></svg><span>Copy the prompt</span></button></li>
+    <li>Paste it in a new chat with an AI. Then copy the answer.</li>
+    <li><button class="button main" id="vibe-paste" title="You can also press Ctrl+V, or drop a C file on this page"><svg><use href="#i-paste"/></svg><span>Paste the answer</span></button></li>
+    <li>Your program starts.</li>
+  </ol>
+  <p id="vibe-note" role="status"></p>
+</dialog>
+
+<!-- FIRMWARE -->
 <dialog id="firmware" aria-labelledby="firmware-title">
   <h2 id="firmware-title">Firmware of the F4</h2>
   <div id="firmware-steps">
@@ -345,6 +560,25 @@
 
 <footer><span id="no-hid" hidden>To run programs on a real F4, open this page in Chrome or Edge on a computer. </span>Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>. The Studio firmware uses QMK and ChibiOS, licence: GPL. <a href="firmware/source.tar.gz">Its source</a>.</footer>
 
+<!-- The part of the prompt of VIBE that is the same for each idea. After it comes f4.h. -->
+<script type="text/plain" id="vibe-rules-text">
+The Keychron F4 HE 8K is a small USB keypad with four keys in a square: two at the back and two at the front. The keys are magnetic, so a program knows how deep each key is: 0 to 3.5 mm. Below each key is a colour light. The F4 has no screen and no sound. For the computer it is a keyboard and a mouse. Keychron F4 Studio compiles C programs for the F4 in the browser, runs them in a simulator, and can put them on a real F4.
+
+Give me all of main.c in one code block. After it, tell me in a few lines what each key does. I paste your answer in F4 Studio and try it. Then I tell you what to change, or I give you the text of the Output panel. After each change, give me all of main.c again.
+
+Rules for the program:
+- One file, main.c, in C, not C++. The first line is a comment with a short name for the program, the next lines say in simple words what it does. It includes "f4.h", and has a function loop(). setup() is optional. f4.h is below: read all of it, and use only what it has.
+- loop() runs 1000 times a second and must return at once. Never wait in it. For something that takes time, remember in static variables what goes on, and compare f4_ms() with the time that it started.
+- Use the depth of the keys where that makes the program better. f4_pushed(key, 1.7) is a normal press, and f4_pushed(key, 3) a deep one. Each of them is true in one loop() only, each time the key goes deeper than that, and you can use several depths of one key. Depths from 0.5 to 3.3 mm are easy to reach, and the first 0.3 mm must do nothing. A deep press passes the depth of a normal press on its way down. So when one key has a normal and a deep action, do the normal action when the key comes back up without having been deep.
+- The lights are the only display. Use colour, level, blinking and slow breathing to show what the program does and what each key is for. While the program waits for me, at least one light is on.
+- Send something to the computer once for each press, and not again in each loop(). Only f4_key(), f4_mouse() and f4_scroll() are for each loop(). Each f4_press() needs an f4_release(). Typing goes at about 250 characters a second.
+- If my idea uses shortcuts of a program or of the computer, use the ones for Windows, unless I say something else.
+- f4_save() writes to flash memory, which wears out. Use it only when a number changed that must stay without power, never in each loop().
+- f4_print() writes a line in the Output panel of F4 Studio. Use it for a score or a result, a few lines at most.
+- The program and its variables fit in 56 KB, and the stack is 8 KB. There is no malloc(), no printf(), and there are no files. Of the C library there is only: fabsf, sqrtf, fminf, fmaxf, floorf, ceilf, truncf, roundf, fmodf, sinf, cosf, tanf, atanf, atan2f, expf, logf, powf, M_PI, abs, rand, srand, snprintf, memcpy, memmove, memset, memcmp, strlen, strcmp, strncmp, strcpy, strcat and strchr. f4.h includes the headers for them. Calculate with float, not double.
+
+Here is f4.h:
+</script>
 <!-- The files that the compiler gets. f4.h is also the second tab of the editor. -->
 <script type="text/plain" id="f4.h" data-header>
 // f4.h - everything a program for the Keychron F4 can use
@@ -1680,6 +1914,7 @@ function paint() {
   const wrong = (row) => !showsApi && wrongLines.has(row + 1);
   $('paint').innerHTML = rows.map((row, index) => (wrong(index) ? `<mark>${row || ' '}</mark>` : row)).join('\n') + '\n';
   $('lines').innerHTML = rows.map((row, index) => (wrong(index) ? `<b>${index + 1}</b>` : index + 1)).join('\n') + '\n';
+  showCard();
 }
 
 function showFile(api) {
@@ -1750,16 +1985,132 @@ function saveFile(name, content, type = '') {
 }
 $('save').onclick = () => saveFile('main.c', code, 'text/plain');
 
-for (const example of EXAMPLES) {
-  const button = element('button', {}, element('b', { textContent: example.name }), element('span', { textContent: example.about }));
-  button.onclick = () => { $('examples').hidePopover(); load(example.code, example.name); };
-  $('examples').append(button);
+// ---- The gallery: a card for each example, with a small F4 that shows what its keys do ----
+
+const ICONS = {  // on a square of 12 by 12, with the middle at 0, 0
+  stop: '<path d="M-3-3l6 6M3-3l-6 6"/>', enter: '<path d="M4-3.4v3.6h-7.4M-.8-2.6-3.5.2-.8 3"/>', deep: '<path d="M0-4.2v6M-2.7-.8 0 1.9 2.7-.8M-3.4 4.4h6.8"/>', tab: '<path d="M-4.4 0h6.2M-.8-2.8 2 0l-2.8 2.8M4.6-3.2v6.4"/>',
+  mic: '<path d="M-1.6-3a1.6 1.6 0 0 1 3.2 0v2.2a1.6 1.6 0 0 1-3.2 0zM-3.8-.8a3.8 3.8 0 0 0 7.6 0M0 3v1.7"/>', up: '<path d="M0 4v-8M-3.2-.9 0-4.1l3.2 3.2"/>', down: '<path d="M0-4v8M-3.2.9 0 4.1 3.2.9"/>', left: '<path d="M4 0h-8M-.9-3.2-4.1 0l3.2 3.2"/>', right: '<path d="M-4 0h8M.9-3.2 4.1 0 .9 3.2"/>',
+  undo: '<path d="M-1.6-4-4-1.6-1.6.8M-3.7-1.6h4.4a2.8 2.8 0 0 1 0 5.6h-2.4"/>', find: '<circle cx="-.7" cy="-.7" r="3.1"/><path d="M1.7 1.7l2.6 2.6"/>', copy: '<path d="M-1.4-1.4h5.5v5.5h-5.5zM-3.2 1.4h-.9v-5.5h5.5v.9"/>', paste: '<path d="M-1.6-3.2h-1.8v7.4h6.8v-7.4H1.6M-1.6-4.4h3.2v2.2h-3.2z"/>',
+  more: '<path d="M-3.6 0h7.2M0-3.6v7.2"/>', less: '<path d="M-3.6 0h7.2"/>', ask: '<path d="M-2.4-2a2.4 2.4 0 1 1 3.6 2.1C.3.6 0 1 0 1.8M0 4.1v.1"/>', check: '<path d="M-3.9.4l2.6 2.6 5.2-5.8"/>',
+  w: '<path d="M-4-3.2-2 3.2 0-1.8l2 5 2-6.4"/>', a: '<path d="M-3.2 3.4 0-3.6l3.2 7M-2.1 1.1h4.2"/>', s: '<path d="M2.6-2.4C1.8-3.9-2.5-4-2.5-1.7S2.8-.2 2.8 1.8-1.9 4.2-2.8 2.3"/>', d: '<path d="M-2.6-3.4h1.7a3.4 3.4 0 0 1 0 6.8h-1.7z"/>',
+  star: '<path d="M0-4.4l1.3 2.8 3.1.4-2.3 2.1.6 3L0 2.4l-2.7 1.5.6-3-2.3-2.1 3.1-.4z"/>', clock: '<circle r="4.2"/><path d="M0-2.3V0l1.8 1.2"/>', film: '<path d="M-4.4-3.3h8.8v6.6h-8.8zM-1.2-1.5 1.7 0l-2.9 1.5z"/>', light: '<path d="M0-4.6v2M0 2.6v2M-4.6 0h2M2.6 0h2M-3.2-3.2l1.3 1.3M1.9 1.9l1.3 1.3M3.2-3.2 1.9-1.9M-1.9 1.9l-1.3 1.3"/>',
+};
+const LOOKS = {  // for each key, in the order of KEYS: its icon, and the colour of its light. No colour: the light is off
+  'AI coding keys': [['stop', '#ff3b30'], ['tab', '#ffb800'], ['mic', '#3b78ff'], ['enter', '#1fd655']],
+  'Deep Enter': [['stop'], ['tab'], ['mic'], ['deep', '#ff8a00']],
+  'Two in one': [['undo', '#00d5ff'], ['find', '#ff2d90'], ['copy', '#ff2d90'], ['paste', '#00d5ff']],
+  'Scroll and volume': [['up', '#3b78ff'], ['down', '#3b78ff'], ['less', '#a040ff'], ['more', '#a040ff']],
+  'Mouse': [['up', '#fff'], ['down', '#fff'], ['left', '#fff'], ['right', '#fff']],
+  'AI prompts': [['ask', '#ff3b30'], ['find', '#e8c400'], ['check', '#1fd655'], ['right', '#00b7ff']],
+  'Rapid trigger, for games': [['w', '#1fd655'], ['s', '#ff3b30'], ['a', '#ff3b30'], ['d', '#1fd655']],
+  'Memory game': [['', '#ff3b30'], ['', '#ffb800'], ['', '#3b78ff'], ['', '#1fd655']],
+  'My program': [[''], [''], [''], ['enter', '#1fd655']],
+};
+const icon = (name) => `<svg viewBox="-6 -6 12 12" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
+
+const cards = EXAMPLES.map((example) => {
+  const caps = (LOOKS[example.name] ?? LOOKS['My program']).map(([name, colour], n) => `<span class="keycap${colour ? '' : ' off'}" style="--n: ${n}; --c: ${colour ?? '#fff'}">${icon(name)}</span>`);
+  const card = element('button', { className: 'card', title: example.about, onclick: () => load(example.code, example.name) });
+  card.innerHTML = `<span class="pad">${caps.join('')}</span><b>${escapeHtml(example.name)}</b>`;
+  $('examples').append(card);
+  return card;
+});
+// The card of the program in the editor is lit, until you change the program.
+function showCard() { cards.forEach((card, index) => card.setAttribute('aria-pressed', String(EXAMPLES[index].code === code))); }
+
+// ---- The windows, and VIBE ----
+
+for (const name of ['about', 'vibe']) {
+  $(`${name}-open`).onclick = () => { $(name).showModal(); $(name).scrollTop = 0; if (name === 'vibe') tellVibe(); };
+  $(name).querySelector('[data-close]').onclick = () => $(name).close();
+  $(name).onpointerdown = (event) => { if (event.target === $(name)) $(name).close(); };  // a click beside the window
 }
-$('examples').addEventListener('beforetoggle', () => {
-  const place = $('examples-open').getBoundingClientRect();
-  $('examples').style.left = `${Math.max(12, Math.min(place.left, innerWidth - 446))}px`;
-  $('examples').style.top = `${place.bottom + 6}px`;
-  $('examples').style.maxHeight = `${innerHeight - place.bottom - 20}px`;
+
+const IDEAS = [  // the four keys of the small F4 in VIBE: a name, an icon, a colour, and the idea
+  ['GAME', 'star', '#ff3b30', 'A reaction game. A key lights up green: I must push it before its light fades out. Each hit makes the game a little faster. Sometimes a key lights up red: then I must not touch it. A miss or a wrong key costs one of my three lives, and all lights flash red once. When the game is over, the lights show it, and the score and the best score go to the Output panel. The best score stays without power. While the game waits, a slow wave goes over the lights, and any key starts a new game.'],
+  ['TIMER', 'clock', '#ffb800', 'A focus timer that uses only the lights. The front right key starts 25 minutes of work. The four lights together are the time that is left: they are green, and fade out one after the other. Then all lights breathe blue for a break of 5 minutes, and after that they blink until I push a key. The front left key pauses and goes on: the lights that are on turn yellow during a pause. A deep press on the back left key starts again from the beginning. To test it: while I hold the back right key, the time goes faster, up to 300 times at the bottom.'],
+  ['VIDEO', 'film', '#3b78ff', 'Keys for editing video in DaVinci Resolve on Windows. The back keys go back and forward through the video: a press is one frame (the left and right arrow keys), and when I hold a key, it repeats, faster when I press deeper, up to 40 frames a second. The front left key cuts the clip at the playhead with Ctrl+B on a normal press, and undoes with Ctrl+Z on a deep press. The front right key plays and stops with the space bar. Each key has its own colour, and gets brighter the deeper it is.'],
+  ['LIGHTS', 'light', '#1fd655', 'A light show that I play with my fingers. When I do nothing, the four lights drift slowly through the colours of the northern lights. A press sends a wave of a new colour from that key to the keys beside it, and then to the key across: the deeper the press, the brighter and faster the wave. Waves mix where they meet. When all four keys are down at once, the lights sparkle white like fireworks. It sends nothing to the computer.'],
+];
+$('vibe-rules').textContent = `${block('vibe-rules-text').trimEnd()}\n\n\`\`\`c\n${block('f4.h').trimEnd()}\n\`\`\`\n`;
+
+const ideaKeys = IDEAS.map(([name, picture, colour, idea]) => {
+  const key = element('button', { className: 'keycap', title: 'An idea to start with', onclick: () => showIdea(idea) });
+  key.style.setProperty('--c', colour);
+  key.innerHTML = `${icon(picture)}<b>${name}</b>`;
+  $('vibe-ideas').append(key);
+  return key;
+});
+function showIdea(text) {
+  if ($('vibe-idea').value !== text) { $('vibe-idea').value = text; $('vibe-idea').scrollTop = 0; }
+  store.set('idea', text);
+  $('vibe-mark').textContent = text.trim() || '(write your idea first)';
+  $('vibe-copy').disabled = $('vibe-clear').disabled = !text.trim();
+  ideaKeys.forEach((key, index) => key.setAttribute('aria-pressed', String(IDEAS[index][3] === text)));
+}
+$('vibe-idea').oninput = () => showIdea($('vibe-idea').value);
+$('vibe-clear').onclick = () => { showIdea(''); $('vibe-idea').focus(); };
+showIdea(store.get('idea') || IDEAS[0][3]);
+
+function tellVibe(text = 'Use a strong AI model: a weaker one makes more mistakes. When something is wrong, tell the AI in the same chat. For mistakes in the code, click Copy in the Output panel.', kind = '') {
+  $('vibe-note').textContent = text;
+  $('vibe-note').className = kind;
+}
+
+// A button that copies. It tells for a moment that it did, in the place of its own text.
+function copyButton(button, text) {
+  const label = button.querySelector('span') ?? button, name = label.textContent;
+  let timer;
+  button.onclick = async () => {
+    let done = true;
+    try { await navigator.clipboard.writeText(text()); } catch { done = false; }
+    label.textContent = done ? 'Copied' : 'Not copied';
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = name; }, 2000);
+  };
+}
+copyButton($('vibe-copy'), () => $('vibe-prompt').textContent);
+copyButton($('output-copy'), () => [...$('output').querySelectorAll('li:not(.info)')].map((line) => line.textContent).join('\n'));
+new MutationObserver(() => { $('output-copy').disabled = !$('output').querySelector('li:not(.info)'); }).observe($('output'), { childList: true });
+
+// Finds the program in the answer of an AI: the longest block of code with a loop(). Copied from a page, the answer has no
+// marks around the code. Then the program goes from the first comment or #include to the last }.
+function programIn(text) {
+  const isProgram = (part) => /\bvoid\s+loop\s*\([^)]*\)\s*\{/.test(part);
+  const blocks = [...text.matchAll(/^[ \t]*```[^\n]*\n([\s\S]*?)(?:^[ \t]*```|$(?![\s\S]))/gm)].map((match) => match[1]).filter(isProgram);
+  return blocks.sort((a, b) => b.length - a.length)[0] ?? (isProgram(text) && !text.includes('```') ? /^(?:\/[/*]|#include)[\s\S]*\};?[ \t]*$/m.exec(text)?.[0] ?? text : undefined);
+}
+const closeWindows = () => { for (const name of ['about', 'vibe']) $(name).close(); };
+function takeAnswer(text) {
+  const program = programIn(text ?? '')?.trim();
+  if (!program) return false;
+  closeWindows();
+  load(program + '\n', /^\/\/ *(?:main\.c *[-:–] *)?(.{1,40})$/m.exec(program.split('\n')[0])?.[1].trim() || 'the program of the AI');
+  return true;
+}
+$('vibe-paste').onclick = async () => {
+  let text;
+  try { text = await navigator.clipboard.readText(); } catch { return tellVibe('The browser does not let this page read what you copied. Press Ctrl+V here instead.', 'bad'); }
+  if (!takeAnswer(text)) tellVibe('What you copied has no program for the F4. Copy the answer of the AI, or only its code, and try again.', 'bad');
+};
+// Ctrl+V does the same, also when VIBE is closed. In the code and in the idea it pastes text as always, but a program that
+// is pasted in the idea is an answer.
+document.addEventListener('paste', (event) => {
+  if ($('firmware').open || (event.target === $('source') && !showsApi)) return;
+  if (takeAnswer(event.clipboardData.getData('text/plain'))) event.preventDefault();
+  else if ($('vibe').open && event.target !== $('vibe-idea')) tellVibe('What you copied has no program for the F4. Copy the answer of the AI, or only its code, and try again.', 'bad');
+});
+
+// A C file that you drop on the page opens, as with the Open button.
+addEventListener('dragover', (event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); });
+addEventListener('drop', async (event) => {
+  const [file] = event.dataTransfer.files;
+  if (!file) return;
+  event.preventDefault();
+  if ($('firmware').open || !/\.(c|h|txt)$/i.test(file.name)) return;
+  const text = await file.text();
+  closeWindows();
+  load(text, file.name);
 });
 
 // ---- Compile and run ----
@@ -1844,7 +2195,7 @@ function startCompiler() {
 $('run').onclick = () => run();
 $('stop').onclick = () => { stop(); setStatus('Stopped'); };
 addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || document.querySelector('dialog[open]')) return;
   event.preventDefault();
   run();
 });
@@ -2155,7 +2506,7 @@ function release(index) {
 }
 function releaseAll() { for (let index = 0; index < 4; index++) release(index); }
 
-const isTyping = (node) => node.matches?.('textarea, input');
+const isTyping = (node) => node.matches?.('textarea, input') || document.querySelector('dialog[open]');
 const letterKey = (event) => KEYS.findIndex(([, letter]) => letter === event.key.toLowerCase());
 addEventListener('keydown', (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target) || letterKey(event) < 0) return;
@@ -2446,11 +2797,15 @@ $('f4-stop').onclick = () => inTurn(async () => {
   await lookAtF4();
 }).catch((error) => print(`F4: ${error.message}.`, 'error'));
 
-// The F4 is a keyboard too. A button that you click keeps the focus, so Enter on the F4 would press it again.
-addEventListener('click', ({ detail, target }) => {
+// The F4 is a keyboard too. A button that you click keeps the focus, so Enter on the F4 would press it again. This runs
+// before the action of the button, because a window that closes gives the focus back, and after it, because a window that
+// opens takes the focus.
+function dropFocus({ detail, target }) {
   const byMouse = detail > 0;
   if ((byMouse || target.closest('#f4-run, #f4-keep, #f4-stop')) && document.activeElement.matches('button, a')) document.activeElement.blur();
-});
+}
+addEventListener('click', dropFocus, true);
+addEventListener('click', dropFocus);
 
 // An F4 that you chose before connects by itself.
 async function findF4() {
@@ -2720,6 +3075,7 @@ if (navigator.hid) {
 } else $('no-hid').hidden = false;
 
 showFile(false);
+cards.find((card) => card.getAttribute('aria-pressed') === 'true')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 startSimulator();
 startCompiler();
 </script>
