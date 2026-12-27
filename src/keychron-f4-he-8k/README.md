@@ -119,8 +119,8 @@ Start the bootloader as described above, then run this in the backup folder:
 ```
 
 This was tested on 27 December 2026. The backup was written without errors, and the flash was read back and was
-identical to the file. The keypad then started in normal mode. The keypad still had its original firmware at that
-moment, so the test does not show that the backup can replace other firmware.
+identical to the file. The keypad then started in normal mode, and all four keys and lights worked. The keypad still had
+its original firmware at that moment, so the test does not show that the backup can replace other firmware.
 
 - Use this file only for this keypad.
 - Do not write the option bytes back.
@@ -128,7 +128,8 @@ moment, so the test does not show that the backup can replace other firmware.
 
 ## Pins
 
-These pins come from reading the firmware. They have not been measured on the boards.
+These pins come from reading the firmware. They have not been measured on the boards, but the keys and lights work with
+the QMK build, which uses the sensor pins and the two light pins from these tables.
 
 The keys form a grid of 2 by 2. Left and right are as seen from the side with the Keychron logo, and the front row is
 the one nearest to the logo.
@@ -157,7 +158,7 @@ settings. The backup does not include the external memory.
 
 ## Options for new firmware
 
-Only the backup has been written to the keypad so far, to test restoring it.
+The keypad now runs the [QMK build](#a-qmk-build) described below.
 
 | Option                           | Notes                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------- |
@@ -171,8 +172,8 @@ of chips.
 
 ## A QMK build
 
-The F4 is not in Keychron's version of QMK, so a version for it was made. It compiles, but **it has not been on the
-keypad yet**. The files are in
+The F4 is not in Keychron's version of QMK, so a version for it was made. It was put on the keypad on 27 December 2026.
+The files are in
 [reference/keychron-f4-he-8k/keychron-f4-he-8k-qmk](../../reference/keychron-f4-he-8k/keychron-f4-he-8k-qmk/).
 
 | File                         | Contents                                                         |
@@ -185,7 +186,7 @@ keypad yet**. The files are in
 Keychron's code reads the sensors through a shift register, which the F4 does not use. The new code in `sensors.c` reads
 the four pins directly.
 
-What was checked, without the keypad:
+What was checked before it was put on the keypad:
 
 - The chip's clock, the lights, the sensor converter and the external memory are set up in the same way as in the
   original.
@@ -193,6 +194,13 @@ What was checked, without the keypad:
   keyboard, mouse, Launcher and console interfaces.
 - The code for the sensors was run on a PC with simulated sensor values. Each key worked alone and together with the
   others, and was pressed at about 1.7 mm.
+
+What was checked on the keypad:
+
+- The flash was read back, and was identical to the file.
+- It starts, and Windows shows it as `Keychron F4 HE 8K QMK`.
+- With no key pressed, the four sensors give values from 3051 to 3092. The original firmware expects about 3059.
+- All four keys and lights work.
 
 Differences from the original:
 
@@ -205,7 +213,7 @@ Differences from the original:
 
 ### Flashing it
 
-**This has not been tested.** Start the bootloader as described above, then run this in the folder of the build:
+Start the bootloader as described above, then run this in the folder of the build:
 
 ```powershell
 & $dfu -d 2E3C:DF11 -a 0 -s 0x08000000:leave -D f4-he-8k-qmk.bin
@@ -216,9 +224,8 @@ the firmware.
 
 ## Still unknown
 
-- Whether the pins in the tables are right. A continuity test on the boards, or flashing the QMK build, can show this.
-- Whether the QMK build works on the keypad, and whether the Keychron Launcher accepts it.
-- Whether the external memory chip is on the boards, and what is in it.
+- Whether the Keychron Launcher accepts the QMK build.
+- Whether the external memory chip is on the boards. The QMK build found no calibration in it.
 - Whether the backup can replace other firmware.
 - Where Keychron publishes the source code or a firmware file for the F4. Neither was found in its GitHub repositories
   or on its [firmware page][firmware-page].
