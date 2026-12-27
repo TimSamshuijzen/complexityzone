@@ -79,6 +79,8 @@ The button **Firmware** opens a window that installs the Studio firmware on an F
 
 The page never uses the second part of the bootloader (the option bytes of the chip), and never erases the whole chip or unlocks it. When something goes wrong while it writes, the F4 does not start, but its bootloader still works: do the steps again.
 
+Tested on 27 December 2026 with a simulated bootloader (unplugging at several moments, a wrong byte, another keyboard, a wrong file, no driver), and then on the real F4 in Chrome on Windows. The page put the original firmware of Keychron back, and then installed the Studio firmware on it. The copy that it made in between was identical to the original backup. Not tested: macOS, Linux, and Edge.
+
 ## Build the firmware
 
 First run `../keychron-f4-he-8k-qmk/build.sh` (the GCC build) and `build_compiler.sh`. Then, in WSL:

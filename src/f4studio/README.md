@@ -120,7 +120,11 @@ Start the bootloader as described above, then run this in the backup folder:
 
 This was tested on 27 December 2026. The backup was written without errors, and the flash was read back and was
 identical to the file. The keypad then started in normal mode, and all four keys and lights worked. The keypad still had
-its original firmware at that moment, so the test does not show that the backup can replace other firmware.
+its original firmware at that moment.
+
+Later that day, the backup also replaced other firmware: the page of Keychron F4 Studio put it back in place of the
+Studio firmware, and read it back without differences. The keypad started by itself with the original firmware. A copy
+that the page then made was identical to the backup.
 
 - Use this file only for this keypad.
 - Do not write the option bytes back.
@@ -158,7 +162,8 @@ settings. The backup does not include the external memory.
 
 ## Options for new firmware
 
-The keypad now runs the [QMK build](#a-qmk-build) described below.
+The keypad now runs the Studio firmware, which is the [QMK build](#a-qmk-build) below with a loader for programs. The page
+of [Keychron F4 Studio](https://complexity.zone/f4studio/) installs it, and can put back a copy of the original.
 
 | Option                           | Notes                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------- |
@@ -242,7 +247,6 @@ the firmware.
 
 - Whether the Keychron Launcher accepts the QMK build.
 - Whether the external memory chip is on the boards. The QMK build found no calibration in it.
-- Whether the backup can replace other firmware.
 - Where Keychron publishes the source code or a firmware file for the F4. Neither was found in its GitHub repositories
   or on its [firmware page][firmware-page].
 
