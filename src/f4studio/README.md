@@ -14,11 +14,6 @@ The app is in `index.html`. How it was built and tested is in
 keypad: opening it to find out which chip it uses, making a backup of its firmware, and preparing new firmware. All of
 that was done on 27 December 2026.
 
-![The two boards side by side, with the main chip at the top right](img/keychron-f4-he.jpg)
-
-_Left: the lower board, on its metal plate, with the lights and the sockets. Right: the upper board, turned over, with
-the main chip (U1)._
-
 ## The chip
 
 The keypad has one main chip, an Artery AT32F405RCT7-7. The CPU and the memory are both inside it.
