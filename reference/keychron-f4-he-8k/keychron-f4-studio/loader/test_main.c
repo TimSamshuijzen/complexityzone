@@ -79,8 +79,6 @@ CH_IRQ_HANDLER(SysTick_Handler) {
         chVTDoResetI(timer);
         timer_function(timer, NULL);
     }
-    volatile float work = ticks;  // an interrupt can use the FPU too
-    work = work * 1.5f + 1;
     CH_IRQ_EPILOGUE();
 }
 
@@ -95,6 +93,11 @@ CH_IRQ_HANDLER(Vector44) {  // interrupt 1, with a higher priority: it comes in 
     CH_IRQ_PROLOGUE();
     static uint32_t count;
     if (++count % 3) NVIC_SetPendingIRQ(0);
+    // Some interrupts use the FPU, and most do not: the FPU registers of the program must stay the same in both cases.
+    if (count % 4 == 0) {
+        volatile float work = count;
+        work = work * 1.5f + 1;
+    }
     CH_IRQ_EPILOGUE();
 }
 

@@ -96,3 +96,16 @@ Changes in QMK, Keychron's code and ChibiOS that Clang and its linker need. GCC'
          .get_report         = _get_report,                                                                                                     \
          .set_report         = _set_report,                                                                                                     \
          .reset_report       = _reset_report,                                                                                                   \
+--- a/lib/chibios/os/common/ports/ARMv7-M/chcore.c
++++ b/lib/chibios/os/common/ports/ARMv7-M/chcore.c
+@@ -318,7 +318,9 @@
+ 
+ #if CORTEX_USE_FPU == TRUE
+     /* Enforcing a lazy FPU state save by accessing the FPCSR register.*/
+-    (void) __get_FPSCR();
++    /* Clang leaves out __get_FPSCR() when its result is not used. */
++    uint32_t fpscr;
++    __asm volatile ("vmrs %0, fpscr" : "=r" (fpscr));
+ #endif
+ 
+ #if PORT_USE_SYSCALL == TRUE

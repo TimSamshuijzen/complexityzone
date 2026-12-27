@@ -94,7 +94,7 @@ The test sends all examples and a program with 60,000 characters of calculations
 
 | | GCC 14.2 | Clang in WebAssembly | with the program loader |
 |---|---|---|---|
-| Firmware size | 76,196 bytes | 87,776 bytes | 93,100 bytes |
+| Firmware size | 76,196 bytes | 87,776 bytes | 93,104 bytes |
 | RAM for data | 9,664 bytes | 9,204 bytes | 11,388 bytes |
 | Deepest stack in an interrupt | 104 bytes | 88 bytes | 88 bytes |
 | Deepest stack in the main loop | 644 bytes | 600 bytes | 600 bytes |
@@ -110,10 +110,11 @@ The build without the program loader, compared with the GCC build:
 
 The build without the program loader was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, the key layout and the four sensors read correctly, and all four keys and the lights work.
 
-The build with the program loader is not on the keypad yet. In the emulator, all tests pass. Except for the loader, its data and handlers are the same as in the build without it.
+The build with the program loader was flashed on the same day, and read back without differences. Programs run on the real chip: 9,592 bytes arrive in about 60 ms, and ten programs with mistakes were all stopped, as in the emulator. A first build had a fault that all Clang builds before it had too (see "Good to know"): sometimes a `float` changed when an interrupt came. The build of 93,104 bytes has the correction. On the real chip, it gave the right 62,679 characters of calculations in three of three runs.
 
 ## Good to know
 
 - `-fshort-enums` is necessary. GCC gives an enum the smallest type that fits, and Clang does not do that by itself. Without it, the layout of data structures is different.
 - Clang starts a second program for assembly files, and a page cannot do that. `build_firmware.js` therefore does those files in two runs: first `-E`, then the assembly.
+- Clang leaves out `(void) __get_FPSCR();`, because nothing uses the result. ChibiOS does that at the end of each interrupt to make the chip save its FPU registers. Without it, they come back with other values. `clang.patch` has an instruction in its place that Clang keeps. `test_loader.js` finds this fault, because most interrupts in `test_main.c` do not use the FPU.
 - QMK compiles `board.c` with an option of its own (`init_hooks.h`). `make_platform.sh` copies it.
