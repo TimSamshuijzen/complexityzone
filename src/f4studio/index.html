@@ -2148,6 +2148,12 @@ $('f4-stop').onclick = () => inTurn(async () => {
   await lookAtF4();
 }).catch((error) => print(`F4: ${error.message}.`, 'error'));
 
+// The F4 is a keyboard too. A button that you click keeps the focus, so Enter on the F4 would press it again.
+addEventListener('click', ({ detail, target }) => {
+  const byMouse = detail > 0;
+  if ((byMouse || target.closest('#f4-run, #f4-keep, #f4-stop')) && document.activeElement.matches('button, a')) document.activeElement.blur();
+});
+
 // An F4 that you chose before connects by itself.
 async function findF4() {
   const device = (await navigator.hid.getDevices()).find((one) => isLink(one) && one.productName === F4_NAME);
