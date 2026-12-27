@@ -1342,7 +1342,9 @@ char *strchr(const char *text, int c);
 #include "f4.h"
 
 void loop(void) {
-  f4_key(FRONT_RIGHT, KEY_ENTER);
+  f4_light(BACK_LEFT, BLUE, f4_travel(BACK_LEFT) / F4_FULL_TRAVEL);
+  f4_light(BACK_RIGHT, WHITE, f4_travel(BACK_RIGHT) / F4_FULL_TRAVEL);
+  f4_light(FRONT_LEFT, RED, f4_travel(FRONT_LEFT) / F4_FULL_TRAVEL);
   f4_light(FRONT_RIGHT, GREEN, f4_travel(FRONT_RIGHT) / F4_FULL_TRAVEL);
 }
 </script>
