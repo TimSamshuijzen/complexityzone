@@ -135,11 +135,11 @@
 
   /* ---- The F4 ---- */
 
-  .try .bar h2 { align-self: center; }
   .try { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: auto; }
 
   /* The keypad, in millimetres. --d: how deep a key is, 0 to 1. --c and --l: the colour and the level of its light. */
-  .f4 { flex: none; display: block; width: 100%; height: clamp(270px, 36vh, 420px); user-select: none; -webkit-user-select: none; }
+  .try > h2 { margin-bottom: -4px; }
+  .f4 { flex: none; display: block; width: 100%; height: clamp(256px, 47vh - 99px, 420px); user-select: none; -webkit-user-select: none; }
   .f4 text { font-family: system-ui, "Segoe UI", sans-serif; }
   .key { --d: 0; --c: #000; --l: 0; cursor: pointer; touch-action: none; outline: none; }
   .glow { fill: var(--c); opacity: var(--l); filter: blur(.8px); }
@@ -163,7 +163,7 @@
   /* ---- The two circuit boards ---- */
 
   .boards { flex: none; margin: 0; }
-  .boards svg { display: block; width: 100%; height: clamp(164px, 21vh, 250px); }
+  .boards svg { display: block; width: 100%; height: clamp(156px, 20.5vh, 250px); }
   .boards text { fill: #dfe3e4; font: 600 1.12px/1 var(--mono); }
   .boards .caption { fill: var(--quiet); font: 2.7px system-ui, "Segoe UI", sans-serif; }
   .silk { fill: none; stroke: #cfd4d6; stroke-width: .17; }
@@ -277,7 +277,7 @@
   #firmware .bar { flex-wrap: wrap; gap: 11px 8px; margin-top: 16px; }
   #firmware-close { margin-left: auto; }
 
-  @media (max-width: 1080px) { .words, .try .bar h2 { display: none; } }  /* only the icon */
+  @media (max-width: 1080px) { .words { display: none; } }  /* only the icon */
   @media (max-width: 1000px) {
     .vibe { grid-template-columns: 214px minmax(0, 1fr); }
     .vibe section:last-child { grid-column: 1 / -1; }
@@ -380,12 +380,12 @@
     </div>
   </section>
 
-  <section class="try" aria-label="Simulator">
+  <section class="try" aria-labelledby="try-title">
+    <h2 id="try-title">Simulator</h2>
     <div class="bar">
       <button id="run" class="button main" title="Compile and run in the simulator (Ctrl+Enter)" disabled><svg class="go"><use href="#i-run"/></svg>Run</button>
       <button id="stop" class="button" title="Stop the program" disabled><svg class="halt"><use href="#i-stop"/></svg>Stop</button>
       <span id="status" class="status busy" role="status">Loading the compiler…</span>
-      <h2>Simulator</h2>
     </div>
 
     <!-- The keypad from above, in millimetres, after pictures of the real one. The script adds the four keys. -->
@@ -1867,12 +1867,27 @@ function setStatus(text, kind = '') {
 
 // ---- Output ----
 
-function print(content, kind = '') {
+const printed = [];  // the lines that are not shown yet. A program can print 1000 lines a second, and showing them one by one is slow
+let printTimer = 0;
+
+function showPrinted() {
+  if (!printed.length) return void (printTimer = 0);
   const box = $('output');
   const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 5;
-  box.append(element('li', { className: kind }, content));
+  box.append(...printed.splice(0).slice(-300));
   while (box.childElementCount > 300) box.firstChild.remove();
   if (atEnd) box.scrollTop = box.scrollHeight;
+  printTimer = setTimeout(showPrinted, 16);
+}
+
+function print(content, kind = '') {
+  printed.push(element('li', { className: kind }, content));
+  if (!printTimer) showPrinted();
+}
+
+function clearOutput() {
+  printed.length = 0;
+  $('output').replaceChildren();
 }
 
 // ---- The editor ----
@@ -2121,7 +2136,7 @@ function run(first = []) {
   heading = first;
   if (!ready) return;  // the program starts when the compiler is ready
   stop();
-  $('output').replaceChildren();
+  clearOutput();
   if (heading.length) print(element('span', {}, ...heading), 'info');
   setStatus('Compiling…', 'busy');
   compiler.postMessage({ id: ++build, text: code });
@@ -2758,7 +2773,7 @@ async function runOnF4(keep) {
       await openF4(device);
     }
     showF4('Compiling…', 'busy');
-    $('output').replaceChildren();
+    clearOutput();
     const result = await new Promise((resolve) => {
       f4Build = resolve;
       compiler.postMessage({ forF4: true, text: code });
