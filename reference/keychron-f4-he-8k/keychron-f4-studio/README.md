@@ -47,7 +47,7 @@ Compared with the GCC build:
 - 113 sizes, alignments and positions of data structures are the same, including those of the saved settings.
 - There are no double-precision calculations, and nothing unlocks the option bytes of the chip.
 
-The Clang build was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, and the key layout and the four sensors read correctly. Pressing the keys and the lights are not confirmed yet.
+The Clang build was flashed to the keypad on 27 December 2026 and read back without differences. It starts, Windows sees all its parts, the key layout and the four sensors read correctly, and all four keys and the lights work.
 
 ## Good to know
 
