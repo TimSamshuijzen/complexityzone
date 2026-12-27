@@ -6,7 +6,7 @@
 # simulator of Keychron F4 Studio) and ARM (the chip of the F4). Made after build_compiler.sh of FM-1 Studio.
 #
 #   build_compiler.sh        builds the compiler in ~/.cache/f4studio (F4_WASM gives another place)
-#   build_compiler.sh site   puts the built compiler, compressed, in src/keychron-f4-he-8k/compiler
+#   build_compiler.sh site   puts the built compiler, compressed, in src/f4studio/compiler
 #
 # It runs on Linux x86-64 (on Windows: in WSL) and needs git, python3, g++, cmake and ninja.
 # If FM-1 Studio's compiler was built on this computer (~/.cache/fm1studio/wasm), its LLVM source,
@@ -31,7 +31,7 @@ step() { printf '\n== %s %s\n' "$(date +%H:%M:%S)" "$*"; }
 # ---- To the site ----
 
 if [ "${1:-}" = site ]; then
-    SITE=$(cd "$HERE/../../.." && pwd)/src/keychron-f4-he-8k/compiler
+    SITE=$(cd "$HERE/../../.." && pwd)/src/f4studio/compiler
     [ -f "$W/out/llvm.wasm" ] || die "no compiler in $W/out: run build_compiler.sh first"
     mkdir -p "$SITE/licences"
     gzip -9 -n -c "$W/out/llvm.wasm" > "$SITE/llvm.wasm.gz"

@@ -1,6 +1,6 @@
 # Keychron F4 Studio: compiler and firmware build
 
-Keychron F4 Studio (`src/keychron-f4-he-8k/`) compiles C programs for the F4 in the page. This folder has the scripts that make its compiler, and a test that builds the complete F4 firmware with it.
+Keychron F4 Studio (`src/f4studio/`) compiles C programs for the F4 in the page. This folder has the scripts that make its compiler, and a test that builds the complete F4 firmware with it.
 
 The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly program. It can make two kinds of programs:
 
@@ -12,7 +12,7 @@ The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly p
 | File | What it does |
 |---|---|
 | `build_compiler.sh` | Builds the compiler in WSL, in `~/.cache/f4studio`. Takes about half an hour. |
-| `build_compiler.sh site` | Puts the compiler in `src/keychron-f4-he-8k/compiler/`, compressed. |
+| `build_compiler.sh site` | Puts the compiler in `src/f4studio/compiler/`, compressed. |
 | `make_platform.sh` | Collects the source files, headers and options of the firmware. The QMK folder is only read. |
 | `clang.patch` | Small changes in four files that Clang and its linker need. |
 | `f4_libc.c` | The few C library functions that the firmware uses. |
