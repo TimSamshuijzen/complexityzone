@@ -21,7 +21,8 @@ The keypad has one main chip, an Artery AT32F405RCT7-7. The CPU and the memory a
 | SRAM  | 102 KB (96 + 6 KB)                       | [Artery][artery]                                       |
 | USB   | High speed, for polling at up to 8000 Hz | [Artery][artery] and Keychron's specifications         |
 
-There is no printed marking on the chip, and no separate memory chip was found on either board.
+There is no printed marking on the chip. The firmware can also use a small external memory chip (see [Pins](#pins)), but
+no such chip was recognised on the boards.
 
 ## What was done
 
@@ -80,6 +81,13 @@ keys and lights worked.
 
 These commands only read the chip. The chip is not locked against reading.
 
+### 4. Finding the pins
+
+1. Disassembled the firmware from the backup with `arm-none-eabi-objdump`, which also comes with the Arduino IDE.
+2. Compared the code with Keychron's published source for its other magnetic keyboards, in
+   [Keychron's version of QMK][qmk]. The firmware of the F4 is built from much of the same code.
+3. Listed every pin that the firmware sets up.
+
 ## The backup
 
 The files are in
@@ -114,6 +122,35 @@ What the flash contains:
 - Do not write the option bytes back.
 - Do not use the `unprotect` or `mass-erase` options of `dfu-util`. They erase the flash.
 
+## Pins
+
+These pins come from reading the firmware. They have not been measured on the boards.
+
+The keys form a grid of 2 by 2. Left and right are as seen from the side with the Keychron logo, and the front row is
+the one nearest to the logo.
+
+| Key         | Row, column | Light     | Sensor pin | ADC1 channel | Default key |
+| ----------- | ----------- | --------- | ---------- | ------------ | ----------- |
+| Back left   | 0, 0        | 0 (`LD1`) | `PB0`      | 8            | Keypad 1    |
+| Back right  | 0, 1        | 1 (`LD2`) | `PA3`      | 3            | Keypad 2    |
+| Front left  | 1, 0        | 2 (`LD3`) | `PA5`      | 5            | Keypad 3    |
+| Front right | 1, 1        | 3 (`LD4`) | `PA4`      | 4            | Keypad 4    |
+
+Each sensor has its own pin, so the firmware does not have to switch between rows or columns.
+
+| Function              | Pins                      | Details                                                                  |
+| --------------------- | ------------------------- | ------------------------------------------------------------------------ |
+| Light data            | `PA7`                     | Four WS2812-type lights in one chain, order green-red-blue, sent by SPI1 |
+| Light power           | `PB3`                     | High is on, low is off                                                   |
+| External memory (I2C) | `PA8` clock, `PC9` data   | I2C3, address `0x51`, addresses of 2 bytes                               |
+| External memory lock  | `PA9`                     | Low while writing                                                        |
+| Unclear               | `PB12` to `PB15`          | Outputs, always low                                                      |
+| Unclear               | `PC6`, `PC7`, `PC8`       | Outputs for the Windows, Mac and Caps Lock lights on other keyboards     |
+| Debug                 | `PA13` data, `PA14` clock | The standard pins for `SWDIO` and `SWCLK`; not set up by the firmware    |
+
+In Keychron's published code, the external memory holds the calibration of the sensors, with a second copy in the saved
+settings. The backup does not include the external memory.
+
 ## Options for new firmware
 
 Nothing has been written to the keypad yet.
@@ -121,17 +158,20 @@ Nothing has been written to the keypad yet.
 | Option                           | Notes                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------- |
 | [Keychron Launcher][launcher]    | Changes keys, macros and switch settings in the browser. Needs no new firmware. |
-| [Keychron's version of QMK][qmk] | Supports the AT32F405 and magnetic switches. The F4 is not in it.               |
+| [Keychron's version of QMK][qmk] | Supports the AT32F405 and magnetic switches. The F4 is not in it. See below.    |
 | [libhmk][libhmk]                 | Supports the AT32F405 at 8000 Hz, but not the lights.                           |
 | Own firmware                     | With Artery's tools or TinyUSB.                                                 |
+
+The published QMK code reads the sensors through a shift register, which the F4 does not use. A version for the F4 needs
+its own code to read the four pins.
 
 [MKF][mkf], Keychron's open-source firmware for magnetic keyboards, is not an option. It is made for a different family
 of chips.
 
 ## Still unknown
 
-- Which pins of the chip connect to the four sensors and the four lights. New firmware needs this. It could come from
-  Keychron's source code, from tracing the boards, or from studying the backup.
+- Whether the pins in the tables are right. A continuity test on the boards, or a small test firmware, can show this.
+- Whether the external memory chip is on the boards, and what is in it.
 - Whether the backup can be restored.
 - Where Keychron publishes the source code or a firmware file for the F4. Neither was found in its GitHub repositories
   or on its [firmware page][firmware-page].
