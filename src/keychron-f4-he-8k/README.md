@@ -212,7 +212,7 @@ What was checked on the keypad:
 - All four keys and lights work.
 
 These checks were done with the first version, in which the keys sent keypad 1 to 4. The version with the keys above was
-flashed later that day. It was also read back and was identical, and the keypad reports the four new keys.
+flashed later that day. It was also read back and was identical, and all four new keys work.
 
 Differences from the original:
 
