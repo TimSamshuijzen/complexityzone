@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Tim Samshuijzen
 //
 // page.js - for the tests: takes f4.h, the library, the examples and the compiler worker out of the page
-// (src/f4studio/index.html), and runs that worker in Node.
+// (src/f4studio/index.html), and runs that worker in Node. build_firmware.js uses it too.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -15,15 +15,23 @@ const blocks = [...page.matchAll(/<script type="text\/plain"(?: id="([^"]+)")?( 
 const block = (id) => blocks.find((one) => one.id === id).text;
 const examples = blocks.filter((one) => one.kind === 'data-example').map(({ text }) => ({ name: /^\/\/ (.*)/.exec(text)[1], text }));
 
-// Starts the worker. It gives a function that compiles a program for the simulator or for the F4.
-async function startCompiler() {
+function loadLLVM() {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'f4studio-'));
   fs.copyFileSync(`${SITE}/compiler/llvm.js`, `${folder}/llvm.js`);  // away from a package.json that could change its type
   const createLLVM = require(`${folder}/llvm.js`);
   fs.rmSync(folder, { recursive: true });
+  return createLLVM;
+}
+
+// The worker of the page. It gives the function that takes its messages.
+const startWorker = (createLLVM, postMessage) =>
+  new Function('createLLVM', 'importScripts', 'fetch', 'postMessage', `let onmessage; ${block('compiler-worker.js')}; return onmessage;`)(
+    createLLVM, () => {}, async (url) => new Response(fs.readFileSync(url)), postMessage);
+
+// Starts the compiler. It gives a function that compiles a program for the simulator or for the F4.
+async function startCompiler() {
   let answer;
-  const worker = new Function('createLLVM', 'importScripts', 'fetch', 'postMessage', `let onmessage; ${block('compiler-worker.js')}; return onmessage;`)(
-    createLLVM, () => {}, async (url) => new Response(fs.readFileSync(url)), (message) => { if (!message.progress) answer(message); });
+  const worker = startWorker(loadLLVM(), (message) => { if (!message.progress) answer(message); });
   const ask = (data) => new Promise((resolve) => { answer = resolve; worker({ data }); });
   const ready = await ask({
     url: `${SITE}/compiler/`, library: block('f4_runtime.c') + block('libc.c'), device: block('f4_device.c'), linkerScript: block('f4.ld'),
@@ -44,4 +52,4 @@ function finish() {
   process.exitCode = failures ? 1 : 0;
 }
 
-module.exports = { block, examples, startCompiler, check, finish };
+module.exports = { SITE, block, examples, loadLLVM, startWorker, startCompiler, check, finish };

@@ -7,15 +7,18 @@
 # compiler-rt, f4_libc.c, the program loader, and the compiler options. The QMK folder is only read.
 #
 #   make_platform.sh [OUT]      OUT is ~/.cache/f4studio/platform if it is not given
+#   make_platform.sh site       also packs it for the page: src/f4studio/firmware/source.tar.gz
 #
 # First run ../keychron-f4-he-8k-qmk/build.sh (it leaves the lists of files and options) and build_compiler.sh.
 #
 # OUT gets:
-#   w/        the source files, with both patches      newlib/, clang/   the headers
-#   rt/       f4_libc.c and compiler-rt               cflags, asflags   the options for C and for assembly
+#   w/        the source files, with both patches      newlib/, clang-res/   the headers
+#   rt/       f4_libc.c and compiler-rt               cflags, asflags       the options for C and for assembly
 #   sources   the files to compile, in the order of the link; after a file, the options for only that file
+#   licences/ and README.txt
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SITE=; if [ "${1:-}" = site ]; then SITE=$HERE/../../../src/f4studio/firmware; shift; fi
 OUT=${1:-$HOME/.cache/f4studio/platform}
 W=${F4_WASM:-$HOME/.cache/f4studio}
 QMK=${F4_QMK:-$HOME/keychron-f4-qmk}
@@ -50,7 +53,8 @@ patch -s -p1 -d "$OUT/w" < "$HERE/loader/loader.patch"
 mkdir "$OUT/w/loader"; cp "$HERE"/loader/*.[ch] "$OUT/w/loader/"
 
 cp -r "$GCC/include/newlib" "$OUT/newlib"; rm -rf "$OUT/newlib/c++"
-cp -r "$W/build/lib/clang/23/include" "$OUT/clang"
+mkdir -p "$OUT/clang-res/include"
+cp "$W"/build/lib/clang/23/include/{__float_*,__stdarg_*,__stddef_*,float,limits,stdarg,stdbool,stddef,stdint}.h "$OUT/clang-res/include/"
 B=$LLVM/compiler-rt/lib/builtins
 cp "$B"/*.h "$B"/*.inc "$B/udivmoddi4.c" "$OUT/rt/builtins/"
 cp "$B/arm/aeabi_uldivmod.S" "$OUT/rt/builtins/arm/"
@@ -72,4 +76,20 @@ for object in $(cat "$BUILD/obj.txt"); do
   fi
 done > "$OUT/sources"
 printf 'loader/f4_loader.c\nloader/f4_sandbox.c\n' >> "$OUT/sources"
+
+mkdir "$OUT/licences"
+cp LICENSE "$OUT/licences/GPL-2.0.txt"
+cp lib/chibios/license.txt "$OUT/licences/GPL-3.0.txt"
+cp lib/printf/LICENSE "$OUT/licences/printf.txt"
+cp "$LLVM/LICENSE.TXT" "$OUT/licences/Apache-2.0-and-LLVM.txt"
+cp "$GCC/share/doc/libnewlib-arm-none-eabi/copyright" "$OUT/licences/newlib.txt"
+cp "$HERE/source-readme.txt" "$OUT/README.txt"
 echo "$(wc -l < "$OUT/files") files, $(wc -l < "$OUT/sources") to compile: $OUT"
+
+# The same files give the same archive: sorted, and without dates and owners.
+if [ -n "$SITE" ]; then
+  mkdir -p "$SITE"
+  tar cf - -C "$OUT" --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX \
+    README.txt asflags cflags clang-res licences newlib rt sources w | gzip -9n > "$SITE/source.tar.gz"
+  echo "$(stat -c %s "$SITE/source.tar.gz") bytes: src/f4studio/firmware/source.tar.gz"
+fi

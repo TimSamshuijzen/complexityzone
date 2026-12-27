@@ -140,6 +140,24 @@
   footer { flex: none; padding: 4px 16px 9px; color: var(--quiet); font-size: 12px; }
   footer a { color: inherit; }
 
+  /* ---- The firmware of the F4 ---- */
+
+  #firmware { width: min(520px, calc(100vw - 24px)); padding: 20px 22px 18px; border: 1px solid #50575c; border-radius: 12px; background: #2f3437; color: var(--text); box-shadow: 0 20px 60px #000a; }
+  #firmware::backdrop { background: #0f1112a0; }
+  #firmware h2 { font-size: 17px; }
+  #firmware p { margin: 10px 0 0; }
+  #firmware ol { margin: 12px 0 0; padding-left: 20px; }
+  #firmware li { margin-top: 8px; padding-left: 4px; }
+  #firmware li::marker { color: var(--quiet); font-weight: 600; }
+  #firmware li b { display: block; font-weight: 600; }
+  #firmware a { color: var(--blue); }
+  #firmware progress { display: block; width: 100%; height: 8px; margin-top: 16px; accent-color: #43d17a; }
+  #firmware .bar { margin-top: 18px; }
+  #firmware .main { border-color: #fff; background: var(--case); color: #1d2022; font-weight: 600; }
+  #firmware .main:hover { background: #fff; }
+  #firmware-close { margin-left: auto; }
+  #firmware-text.bad { color: var(--red); }
+
   @media (max-width: 820px) {
     body { height: auto; }
     .banner { flex-wrap: wrap; padding: 9px 12px; }
@@ -188,6 +206,7 @@
       <button id="f4-keep" title="Also start the program each time you plug in the F4" hidden>Keep on F4</button>
       <button id="f4-stop" hidden>Stop</button>
       <span id="f4-status" class="status" role="status">Not connected</span>
+      <button id="f4-firmware" title="Install the Studio firmware on an F4, or put back the firmware that it had">Firmware</button>
     </div>
     <div class="f4"><div class="plate" id="keys"></div></div>
     <p class="hint">Hold a key: lower on the key is deeper. <span>Or use <kbd>Q</kbd> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> to press all the way.</span></p>
@@ -202,7 +221,28 @@
 <div id="examples" popover></div>
 <input id="file" type="file" accept=".c,.h,.txt,text/plain" hidden>
 
-<footer><span id="no-hid" hidden>To run programs on a real F4, open this page in Chrome or Edge on a computer. </span>Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>.</footer>
+<dialog id="firmware" aria-labelledby="firmware-title">
+  <h2 id="firmware-title">Firmware of the F4</h2>
+  <div id="firmware-steps">
+    <p>To run your programs, an F4 HE 8K needs the Studio firmware, in place of Keychron’s own. It is not made by Keychron. This page first saves a copy of everything that is on the F4, so that you can go back.</p>
+    <ol>
+      <li><b>Start the F4 for new firmware</b> Unplug it. Push the small button in the hole between the two front keys, and hold it while you plug in the F4. The keys do not work now: that is right. With the Studio firmware, you can hold the back left key in place of the button.</li>
+      <li id="firmware-driver"><b>The first time, give Windows a driver for it</b> Open <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> and choose “DFU in FS Mode”, with the USB ID 2E3C DF11. If you see another ID, go back to step 1. Choose the driver WinUSB, and click Install Driver.</li>
+      <li><b>Choose the F4</b> In the list of the browser, it is also called “DFU in FS Mode”. This only reads the F4.</li>
+    </ol>
+  </div>
+  <p id="firmware-text" role="status"></p>
+  <progress id="firmware-progress" aria-label="Progress" hidden></progress>
+  <div class="bar">
+    <button id="firmware-choose" class="main">Choose the F4</button>
+    <button id="firmware-install" class="main">Install the Studio firmware</button>
+    <button id="firmware-restore" title="Choose a copy that this page saved, and put it on the F4">Put back a copy</button>
+    <button id="firmware-close">Close</button>
+  </div>
+  <input id="firmware-file" type="file" accept=".bin" hidden>
+</dialog>
+
+<footer><span id="no-hid" hidden>To run programs on a real F4, open this page in Chrome or Edge on a computer. </span>Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>. The Studio firmware uses QMK and ChibiOS, licence: GPL. <a href="firmware/source.tar.gz">Its source</a>.</footer>
 
 <!-- The files that the compiler gets. f4.h is also the second tab of the editor. -->
 <script type="text/plain" id="f4.h" data-header>
@@ -1224,6 +1264,8 @@ let llvm;          // the compiler, ready to start
 let given;         // the source files from the page
 let library;       // the runtime and the C library, compiled for the simulator
 let f4Library;     // the same for the F4, from the first time that a program for the F4 is made
+let source;        // the files of the firmware, for a worker that helps to build it
+let jobs;          // what must be compiled for the firmware: the options for Clang, for each file
 
 async function load(url) {
   try { importScripts(url + 'llvm.js'); } catch { throw new Error('the server does not have it, or there is no connection'); }
@@ -1240,16 +1282,19 @@ async function load(url) {
     if (total && size / total - shown > 0.01) postMessage({ progress: shown = Math.min(size / total, 0.99) });
   }
   postMessage({ progress: 1 });
+  return WebAssembly.compile(await unpack(new Blob(parts)));
+}
+
+async function unpack(file) {
   // Some servers unpack the file themselves. A packed file starts with 1F 8B.
-  const file = new Blob(parts);
   const start = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   const packed = start[0] === 0x1F && start[1] === 0x8B;
   const content = packed ? file.stream().pipeThrough(new DecompressionStream('gzip')) : file.stream();
-  return WebAssembly.compile(await new Response(content).arrayBuffer());
+  return new Response(content).arrayBuffer();
 }
 
-// Runs one tool with its own files, in memory. `want` is the file that it makes.
-async function run(files, args, want) {
+// Runs one tool in a folder, with its own files, in memory. `want` is the file that it makes.
+async function run(files, args, want, folder = '/work') {
   const messages = [];
   const tool = await createLLVM({
     thisProgram: 'llvm',
@@ -1260,10 +1305,14 @@ async function run(files, args, want) {
       return {};
     },
   });
-  tool.FS.mkdirTree('/f4');
-  tool.FS.mkdirTree('/work');
-  tool.FS.chdir('/work');
-  for (const [name, content] of Object.entries(files)) tool.FS.writeFile(name, content);
+  tool.FS.mkdirTree(folder);
+  tool.FS.chdir(folder);
+  const folders = new Set(['']);
+  for (const [name, content] of Object.entries(files)) {
+    const place = name.slice(0, Math.max(0, name.lastIndexOf('/')));
+    if (!folders.has(place)) { tool.FS.mkdirTree(place); folders.add(place); }
+    tool.FS.writeFile(name, content, { canOwn: true });  // without a copy
+  }
   let code;
   try { code = tool.callMain(args); } catch (error) { code = error.status ?? String(error); }
   if (typeof code === 'string') messages.push(`error: the compiler stopped: ${code}`);
@@ -1306,13 +1355,91 @@ async function build(text) {
   return { messages: [...main.messages, ...linked.messages], made: linked.made };
 }
 
+// ---- The firmware of the F4 ----
+// It has too many files for one worker. The page starts a few more, and gives each one the number of a file to
+// compile. At the end, one of them gets everything that they made, and links the firmware.
+
+const FIRMWARE = ['--target=thumbv7em-none-eabihf', '-fshort-enums', '-fno-color-diagnostics', '-fmessage-length=0',
+  '-resource-dir', '/clang-res', '-nostdlibinc', '-isystem', '/newlib'];
+const CHIP = ['-mcpu=cortex-m4', '-mthumb', '-mfloat-abi=hard', '-mfpu=fpv4-sp-d16'];
+
+// The files of a tar archive. Each one has a header of 512 bytes, and starts at a multiple of 512.
+function untar(archive) {
+  const files = {};
+  const text = (at, length) => new TextDecoder().decode(archive.subarray(at, at + length)).split('\0')[0];
+  for (let at = 0, size; archive[at]; at += 512 + Math.ceil(size / 512) * 512) {
+    size = parseInt(text(at + 124, 12), 8);
+    const folder = text(at + 345, 155);  // only for a long name
+    if (text(at + 156, 1) === '0') files[`/${folder && folder + '/'}${text(at, 100)}`] = archive.subarray(at + 512, at + 512 + size);
+  }
+  return files;
+}
+
+async function openSource(file) {
+  source = untar(new Uint8Array(await unpack(new Blob([file]))));
+  const read = (name) => new TextDecoder().decode(source[name]).trim();
+  // The options are written as for a shell: with quotes, and with a \ before a quote that must stay.
+  const options = (name) => [...read(name).matchAll(/(?:\\.|"(?:\\.|[^"])*"|[^\s"\\])+/g)].map(([word]) => word.replace(/\\(.)|"/g, (all, character) => character ?? ''));
+  const forC = options('/cflags');
+  const forAssembly = options('/asflags').filter((option) => !/^-Wa,|^-mno-thumb-interwork$|^-fsingle-precision/.test(option));
+  jobs = read('/sources').split('\n').map((line) => {
+    const [name, ...own] = line.split(' ');
+    return [name, ...(name.endsWith('.S') ? forAssembly : forC), ...own];
+  });
+  jobs.push(['/rt/f4_libc.c', ...CHIP, '-Os', '-ffreestanding', '-fno-builtin', '-ffunction-sections']);
+  for (const name of ['arm/aeabi_uldivmod.S', 'udivmoddi4.c']) jobs.push([`/rt/builtins/${name}`, ...CHIP, '-Os', '-ffunction-sections', '-DCOMPILER_RT_ARMHF_TARGET']);
+}
+
+async function compileForFirmware([name, ...options]) {
+  if (!name.endsWith('.S')) return run(source, ['clang', ...FIRMWARE, ...options, '-c', name, '-o', '/made.o'], '/made.o', '/w');
+  // Clang starts itself again for the assembly, and a page cannot do that. So these are two runs.
+  const first = await run(source, ['clang', ...FIRMWARE, ...options, '-E', name, '-o', '/made.s'], '/made.s', '/w');
+  return first.made ? run({ '/made.s': first.made }, ['clang', ...FIRMWARE, ...CHIP, '-c', '/made.s', '-o', '/made.o'], '/made.o', '/w') : first;
+}
+
+// The bytes for the flash: the parts of the ELF file that must be loaded, at their places.
+function flashImage(elf) {
+  const view = new DataView(elf.buffer, elf.byteOffset, elf.byteLength);
+  const parts = [];
+  for (let i = 0, at = view.getUint32(28, true); i < view.getUint16(44, true); i++, at += view.getUint16(42, true)) {
+    const [type, offset, , place, size] = [0, 4, 8, 12, 16].map((field) => view.getUint32(at + field, true));
+    if (type === 1 && size) parts.push({ start: place - 0x08000000, bytes: elf.subarray(offset, offset + size) });
+  }
+  const image = new Uint8Array(Math.max(...parts.map(({ start, bytes }) => start + bytes.length))).fill(0xFF);
+  for (const { start, bytes } of parts) image.set(bytes, start);
+  return image;
+}
+
+async function linkFirmware(objects) {
+  const names = objects.map((object, index) => `/objects/${index}.o`);
+  const ld = 'os/common/startup/ARMCMx/compilers/GCC/ld';
+  const { messages, made: elf } = await run({ ...source, ...Object.fromEntries(names.map((name, index) => [name, objects[index]])) },
+    ['ld.lld', '-T', `lib/chibios-contrib/${ld}/AT32F405xB.ld`, '-L', `lib/chibios/${ld}`, '--gc-sections',
+      '--defsym=__process_stack_size__=0x2000', '--defsym=__main_stack_size__=0x400', ...names, '-o', '/f4.elf'], '/f4.elf', '/w');
+  return { messages, made: elf && flashImage(elf), elf };
+}
+
+// ---- The work that the page asks for ----
+
+async function help({ url, module, archive, job, objects }) {
+  if (url) {
+    importScripts(url + 'llvm.js');
+    llvm = module;
+    await openSource(archive);
+    return { jobs: jobs.length };
+  }
+  return objects ? linkFirmware(objects) : compileForFirmware(jobs[job]);
+}
+
 onmessage = async ({ data }) => {
-  if (data.url) {
+  if (data.forFirmware) {
+    postMessage(await help(data).catch((error) => ({ messages: [`error: ${error.message}`], made: null })));
+  } else if (data.url) {
     try {
       given = data;
       llvm = await load(data.url);
       library = await compileOwn('library.c', data.library, ...SIMULATOR);
-      postMessage({ ready: true });
+      postMessage({ ready: true, llvm });
     } catch (error) { postMessage({ failed: error.message }); }
   } else if (data.forF4) {
     postMessage({ forF4: true, ...await buildForF4(data.text).catch((error) => ({ messages: [`error: ${error.message}`], made: null })) });
@@ -1515,11 +1642,12 @@ $('file').onchange = async () => {
   if (file) load(await file.text(), file.name);
   $('file').value = '';
 };
-$('save').onclick = () => {
-  const url = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
-  element('a', { href: url, download: 'main.c' }).click();
+function saveFile(name, content, type = '') {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  element('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-};
+}
+$('save').onclick = () => saveFile('main.c', code, 'text/plain');
 
 for (const example of EXAMPLES) {
   const button = element('button', {}, element('b', { textContent: example.name }), element('span', { textContent: example.about }));
@@ -1536,6 +1664,7 @@ $('examples').addEventListener('beforetoggle', () => {
 // ---- Compile and run ----
 
 let compiler;          // the worker
+let llvm;              // the compiler itself, for the workers that build the firmware
 let ready = false;     // the compiler can compile
 let build = 0;         // the number of the last compile
 let heading = [];      // the first line of the output of the next program
@@ -1596,7 +1725,8 @@ function startCompiler() {
     if (data.failed) failed(`${data.failed}. Reload the page to try again.`);
     if (data.ready) {
       ready = true;
-      $('run').disabled = $('f4-run').disabled = $('f4-keep').disabled = false;
+      llvm = data.llvm;
+      for (const id of ['run', 'f4-run', 'f4-keep', 'f4-firmware']) $(id).disabled = false;
       run(heading);
     }
     if (data.forF4) f4Build(data);
@@ -1905,14 +2035,13 @@ function showF4(text, kind = '') {
 }
 
 async function openF4(device) {
-  if (device.productName !== F4_NAME) throw new Error('this F4 has other firmware, which cannot run programs. Installing the Studio firmware from this page is not possible yet');
   await device.open();
   device.oninputreport = (event) => f4Answer(new Uint8Array(event.data.buffer));
   f4 = device;
   const status = await inTurn(() => askF4(STATUS));
   if (status[2] !== VERSION) {
     f4 = null;
-    throw new Error('the firmware of this F4 is for another version of this page');
+    throw new Error('the firmware of this F4 is for another version of this page. Click Firmware to install it again');
   }
   followF4(status);
 }
@@ -1980,6 +2109,7 @@ async function runOnF4(keep) {
     if (!f4) {
       const device = (await navigator.hid.requestDevice({ filters: [{ vendorId: 0x3434, productId: 0x0464, usagePage: 0xFF60, usage: 0x61 }] })).find(isLink);
       if (!device) return;
+      if (device.productName !== F4_NAME) return $('f4-firmware').click();  // it cannot run programs yet
       await openF4(device);
     }
     showF4('Compiling…', 'busy');
@@ -2024,9 +2154,258 @@ async function findF4() {
   if (device && !f4) await openF4(device);
 }
 
+// ---- The firmware of the F4, over WebUSB ----
+
+// The bootloader is a part of the chip. No firmware can change it: when something goes wrong, you can always start
+// again. It uses DFU, with two extra commands: the address for what follows, and the erase of a sector.
+const FLASH = 0x08000000, FLASH_SIZE = 0x40000, SECTOR = 2048;
+const [DNLOAD, UPLOAD, GETSTATUS, CLRSTATUS, ABORT] = [1, 2, 3, 4, 6];
+const [SET_ADDRESS, ERASE] = [0x21, 0x41];
+const [IDLE, WORKING, FAILED] = [2, 4, 10];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+class Bootloader {
+  constructor(device) { this.device = device; }
+
+  async open() {
+    await this.device.open();
+    if (!this.device.configuration) await this.device.selectConfiguration(1);
+    const name = this.device.configuration.interfaces[0].alternates[0].interfaceName;
+    if (name && !name.includes('/0x08000000/128*002Kg')) throw new Error('This is not an F4: its chip has another memory');
+    await this.device.claimInterface(0);
+    await this.device.selectAlternateInterface(0, 0);  // the flash. 1 is for the settings of the chip: never use it
+    await this.wait();
+  }
+  setup(request, value) { return { requestType: 'class', recipient: 'interface', request, value, index: 0 }; }
+  async send(request, value, data = new Uint8Array()) {
+    const { status } = await this.device.controlTransferOut(this.setup(request, value), data);
+    if (status !== 'ok') throw new Error('The F4 refused a command');
+  }
+  async receive(request, value, length) {
+    const { status, data } = await this.device.controlTransferIn(this.setup(request, value), length);
+    if (status !== 'ok' || data.byteLength !== length) throw new Error('The F4 did not answer well');
+    return new Uint8Array(data.buffer, data.byteOffset, length);
+  }
+  async status() {
+    const [error, low, middle, high, state] = await this.receive(GETSTATUS, 0, 6);
+    return { error, time: low | middle << 8 | high << 16, state };
+  }
+  // Makes the bootloader ready for the next thing, also after a mistake.
+  async wait() {
+    for (let turn = 0; turn < 5; turn++) {
+      const { state } = await this.status();
+      if (state === IDLE) return;
+      await this.send(state === FAILED ? CLRSTATUS : ABORT, 0);
+    }
+    throw new Error('The F4 does not become ready');
+  }
+  // Sends a command (block 0) or data (block 2), and waits until it is done.
+  async download(block, data) {
+    await this.send(DNLOAD, block, data);
+    for (const start = performance.now(); performance.now() - start < 10000;) {
+      const { error, time, state } = await this.status();
+      if (error) throw new Error(`The F4 could not do this (error ${error})`);
+      if (state !== WORKING) return;
+      await sleep(time);
+    }
+    throw new Error('The F4 takes too long');
+  }
+  command(code, address) { return this.download(0, Uint8Array.from([code, ...words(address)])); }
+
+  async read(show) {
+    await this.command(SET_ADDRESS, FLASH);
+    await this.wait();
+    const flash = new Uint8Array(FLASH_SIZE);
+    for (let at = 0; at < FLASH_SIZE; at += SECTOR) {
+      flash.set(await this.receive(UPLOAD, 2 + at / SECTOR, SECTOR), at);
+      show((at + SECTOR) / FLASH_SIZE);
+    }
+    await this.wait();
+    return flash;
+  }
+  async write(at, data) {
+    await this.command(ERASE, FLASH + at);
+    if (data.every((byte) => byte === 0xFF)) return;
+    await this.command(SET_ADDRESS, FLASH + at);
+    await this.download(2, data);
+  }
+  // Starts the firmware. The F4 leaves the bootloader, so an error is normal here.
+  async leave() {
+    try {
+      await this.wait();
+      await this.command(SET_ADDRESS, FLASH);
+      await this.send(DNLOAD, 2);
+      await this.status();
+    } catch { /* it has left */ }
+    await this.device.close().catch(() => {});
+  }
+}
+
+// The page builds the firmware from its source. It must be exactly the firmware that was tested on a real F4.
+const FIRMWARE = '36c2e2f5a142dd906af9e8ee3342c5100001cdf859dc1a3a47a95e0cd4887eca';  // SHA-256
+
+async function buildFirmware(show) {
+  const response = await fetch('firmware/source.tar.gz');
+  if (!response.ok) throw new Error('The source of the firmware is not on the server');
+  const archive = await response.arrayBuffer();
+  const workers = [];
+  const ask = (worker, message) => new Promise((resolve, reject) => {
+    worker.onerror = () => reject(new Error('The compiler stopped'));
+    worker.onmessage = ({ data }) => (data.made === null ? reject(new Error(`The firmware could not be built: ${data.messages.join(' ')}`)) : resolve(data));
+    worker.postMessage({ forFirmware: true, ...message });
+  });
+  try {
+    const objects = [];
+    let next = 0, done = 0;
+    await Promise.all(Array.from({ length: Math.min(4, Math.max(1, navigator.hardwareConcurrency - 1)) }, async () => {
+      const worker = startWorker('compiler-worker.js');
+      workers.push(worker);
+      const { jobs } = await ask(worker, { url: new URL('compiler/', location.href).href, module: llvm, archive });
+      while (next < jobs) {
+        const job = next++;
+        objects[job] = (await ask(worker, { job })).made;
+        show(++done / jobs);
+      }
+    }));
+    const { made } = await ask(workers[0], { objects });
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', made));
+    if ([...hash].map((byte) => byte.toString(16).padStart(2, '0')).join('') !== FIRMWARE) throw new Error('The firmware is not the same as the one that was tested');
+    return made;
+  } finally {
+    for (const worker of workers) worker.terminate();
+  }
+}
+
+// The USB devices that the firmware in a flash is for. Each firmware has a description that starts with 12 01 00 02.
+function usbIds(flash) {
+  const found = [];
+  const id = (at) => (flash[at] | flash[at + 1] << 8).toString(16).padStart(4, '0');
+  for (let at = 0; at + 12 <= flash.length; at++) {
+    if (flash[at] === 0x12 && flash[at + 1] === 1 && flash[at + 2] === 0 && flash[at + 3] === 2 && flash[at + 7] === 64) found.push(`${id(at + 8)}:${id(at + 10)}`);
+  }
+  return found;
+}
+const F4_ID = '3434:0464';
+const keepsProgram = (flash) => new DataView(flash.buffer).getUint32(0x20000, true) === 0x4B503446;  // see f4_loader.c
+const firmwareName = (flash) => /Keychron F4[\w ]*/.exec(new TextDecoder('utf-16le').decode(flash))?.[0];
+
+let bootloader = null;  // the F4 that you chose
+let onF4 = null;        // everything that is on it: 256 KB
+let copyName = '';      // the file with the last copy
+let writing = false;
+
+// Shows one state of the window: a text, the buttons that you can use, and how far the work is.
+function showFirmware(text, { buttons = [], progress, bad = false, steps = false } = {}) {
+  $('firmware-steps').hidden = !steps;
+  $('firmware-text').textContent = text;
+  $('firmware-text').className = bad ? 'bad' : '';
+  $('firmware-text').hidden = !text;
+  $('firmware-progress').hidden = progress === undefined;
+  if (progress !== undefined) $('firmware-progress').value = progress;
+  for (const name of ['choose', 'install', 'restore', 'close']) $(`firmware-${name}`).hidden = !buttons.includes(name);
+}
+const firmwareStart = (text = '', bad = false) => showFirmware(text, { steps: true, bad, buttons: ['choose', 'close'] });
+
+// Does a part of the work. After an error, you start again with the steps.
+async function firmwareWork(work) {
+  try { await work(); } catch (error) {
+    await bootloader?.device.close().catch(() => {});
+    bootloader = null;
+    const reason = error instanceof DOMException ? 'The connection with the F4 stopped' : error.message;
+    firmwareStart(`${reason}. ${writing ? 'The firmware on the F4 is not complete now. Start again with step 1. Your copy is still good' : 'Nothing on the F4 was changed'}.`, true);
+  }
+  writing = false;
+}
+
+$('firmware-choose').onclick = () => firmwareWork(async () => {
+  let device;
+  try { device = await navigator.usb.requestDevice({ filters: [{ vendorId: 0x2E3C, productId: 0xDF11 }] }); } catch { return; }  // nothing chosen
+  const chosen = bootloader = new Bootloader(device);
+  showFirmware('Reading the F4…', { progress: 0 });
+  try { await chosen.open(); } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+    throw new Error(isWindows ? 'Windows has no driver for it yet: do step 2, and choose the F4 again'
+      : `The browser cannot open it: ${error.message.replace(/\.$/, '')}${/Linux/.test(navigator.userAgent) ? '. Linux needs a udev rule for the USB device 2e3c:df11' : ''}`);
+  }
+  onF4 = await chosen.read((progress) => showFirmware('Reading the F4…', { progress }));
+  const ids = usbIds(onF4);
+  if (ids.length && !ids.includes(F4_ID)) throw new Error(`This is not an F4 HE 8K, but another keyboard with the same chip (${ids[0]})`);
+  const now = new Date();
+  copyName = `f4-copy-${new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[T:]/g, '-')}.bin`;
+  saveFile(copyName, onF4);
+  const about = ids.length ? `This F4 has the firmware “${firmwareName(onF4) ?? 'without a name'}”.` : 'There is no complete firmware on it, so the page cannot see what it is. Only go on if this is an F4 HE 8K.';
+  const good = store.get('good-copy');  // from before a write that did not finish
+  const copy = good && good !== copyName ? `The last time did not finish. To go back, use the copy from before that: ${good}. What is on the F4 now is saved as ${copyName}.`
+    : !ids.length ? `What is on it now is saved as ${copyName}.`
+    : `A copy is in your downloads: ${copyName}. Keep it: with that file, you can go back.`;
+  showFirmware(`${about} ${copy}`, { buttons: ['install', 'restore', 'close'] });
+});
+
+// Makes the flash equal to `wanted`: writes only the sectors that are different, and then reads everything again.
+// It gives the number of sectors that were different.
+async function writeFlash(wanted) {
+  const sectors = [];
+  for (let at = 0; at < FLASH_SIZE; at += SECTOR) if (wanted.subarray(at, at + SECTOR).some((byte, index) => byte !== onF4[at + index])) sectors.push(at);
+  writing = true;
+  if (!store.get('good-copy')) store.set('good-copy', copyName);
+  for (const [index, at] of sectors.entries()) {
+    showFirmware('Writing. Do not unplug the F4…', { progress: index / sectors.length });
+    await bootloader.write(at, wanted.subarray(at, at + SECTOR));
+  }
+  const now = await bootloader.read((progress) => showFirmware('Checking…', { progress }));
+  if (now.some((byte, at) => byte !== wanted[at])) throw new Error('The F4 does not have exactly what was sent');
+  writing = false;
+  store.set('good-copy', '');
+  await bootloader.leave();
+  bootloader = null;
+  return sectors.length;
+}
+
+$('firmware-install').onclick = () => firmwareWork(async () => {
+  const building = 'Building the firmware from its source…';
+  showFirmware(building, { progress: 0 });
+  const firmware = await buildFirmware((progress) => showFirmware(building, { progress }));
+  const wanted = onF4.slice();  // what is after the firmware stays: the settings, and a kept program
+  wanted.fill(0xFF, 0, Math.ceil(firmware.length / SECTOR) * SECTOR);
+  wanted.set(firmware);
+  const done = await writeFlash(wanted) ? 'Done: the F4 has the Studio firmware.' : 'The F4 already had this Studio firmware, so nothing was written.';
+  const keys = 'Esc, Shift+Tab, Windows+H and Enter';
+  const now = keepsProgram(wanted) ? `The program that you kept on it still runs, in place of the normal keys. For the normal keys (${keys}), click Stop and then Remove, next to Run on F4.`
+    : `Its keys are now ${keys}. To run a program, click Run on F4 and choose “Keychron F4 Studio”.`;
+  showFirmware(`${done} ${now} If the F4 does not start, unplug it and plug it in again.`, { buttons: ['close'] });
+});
+
+$('firmware-restore').onclick = () => $('firmware-file').click();
+$('firmware-file').onchange = () => firmwareWork(async () => {
+  const [file] = $('firmware-file').files;
+  if (!file) return;
+  const wanted = new Uint8Array(await file.arrayBuffer());
+  $('firmware-file').value = '';
+  if (wanted.length !== FLASH_SIZE || !usbIds(wanted).includes(F4_ID)) {
+    return showFirmware(`${file.name} is not a copy of an F4 HE 8K. Such a file has 262,144 bytes, and firmware for the F4.`, { bad: true, buttons: ['install', 'restore', 'close'] });
+  }
+  await writeFlash(wanted);
+  showFirmware(`Done: the F4 has the firmware “${firmwareName(wanted) ?? 'without a name'}” of your copy. If it does not start by itself, unplug it and plug it in again.`, { buttons: ['close'] });
+});
+
+const isWindows = /Windows/.test(navigator.userAgent);
+$('firmware-driver').hidden = !isWindows;
+$('f4-firmware').onclick = () => {
+  if (!bootloader) firmwareStart();
+  $('firmware').showModal();
+};
+$('firmware-close').onclick = () => $('firmware').close();
+$('firmware').oncancel = (event) => { if ($('firmware-close').hidden) event.preventDefault(); };  // Esc, during the work
+addEventListener('beforeunload', (event) => { if (writing) event.preventDefault(); });
+navigator.usb?.addEventListener('disconnect', ({ device }) => {
+  if (device !== bootloader?.device || $('firmware-close').hidden) return;  // during the work, that gives an error itself
+  bootloader = null;
+  firmwareStart('The F4 was unplugged. Start again with step 1.');
+});
+
 if (navigator.hid) {
   $('f4-bar').hidden = false;
-  $('f4-run').disabled = $('f4-keep').disabled = true;  // until the compiler is ready
+  $('f4-run').disabled = $('f4-keep').disabled = $('f4-firmware').disabled = true;  // until the compiler is ready
   navigator.hid.addEventListener('connect', () => findF4().catch(() => {}));
   navigator.hid.addEventListener('disconnect', ({ device }) => {
     if (device !== f4) return;

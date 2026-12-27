@@ -15,13 +15,15 @@ The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly p
 | `build_compiler.sh site` | Puts the compiler in `src/f4studio/compiler/`, compressed. |
 | `make_arm_math.js` | Makes `src/f4studio/compiler/arm-math.c`: calculations with `double` and 64-bit numbers, which the chip has no instructions for. |
 | `make_platform.sh` | Collects the source files, headers and options of the firmware, and adds the program loader. The QMK folder is only read. |
+| `make_platform.sh site` | Also packs them for the page: `src/f4studio/firmware/source.tar.gz`. |
+| `source-readme.txt` | The README in that archive. |
 | `loader/` | The program loader: see below. |
 | `clang.patch` | Small changes in four files that Clang and its linker need. |
 | `f4_libc.c` | The few C library functions that the firmware uses. |
-| `build_firmware.js` | Builds the firmware with the browser compiler, in Node: `f4.bin`, `f4.elf` and `f4.map`. |
+| `build_firmware.js` | Builds the firmware in Node, with the compiler and the worker of the page: `f4.bin` and `f4.elf`. |
 | `test_examples.js` | Compiles the examples of the page, for the simulator and for the F4, and tries most of them in the simulator. |
 | `test_loader.js` | Runs the program loader in an emulator, without the F4. |
-| `page.js` | For these tests: takes the text blocks and the compiler worker out of the page. |
+| `page.js` | For these tests and `build_firmware.js`: takes the text blocks and the compiler worker out of the page. |
 
 ## The page
 
@@ -65,16 +67,30 @@ The files in `loader/`:
 | `loader.patch` | Small changes in the firmware: 32 KB of RAM, two functions with another name, and the USB name. |
 | `test_main.c` | Runs the loader in an emulator: only for `test_loader.js`. |
 
+## Install the firmware from the page
+
+The button **Firmware** opens a window that installs the Studio firmware on an F4, or puts back a copy of the firmware that it had. This uses WebUSB, and the bootloader that is in the chip (`2E3C:DF11`). On Windows, that bootloader needs the WinUSB driver once: see `src/f4studio/README.md`.
+
+1. The page reads all 256 KB of the flash, and saves them as `f4-copy-….bin`. Nothing is written before that.
+2. It looks for the USB ID `3434:0464` in what it read. It refuses another keyboard with the same chip. An F4 with incomplete firmware may have no ID: then the page says that it cannot see what it is.
+3. It builds the firmware from `firmware/source.tar.gz`, with up to four workers, and checks its SHA-256. This takes about 15 seconds. The archive is the complete source, with the licences.
+4. It writes only the sectors of 2 KB that are different, reads all 256 KB again, and compares every byte. The settings and a kept program stay.
+5. It starts the firmware.
+
+The page never uses the second part of the bootloader (the option bytes of the chip), and never erases the whole chip or unlocks it. When something goes wrong while it writes, the F4 does not start, but its bootloader still works: do the steps again.
+
 ## Build the firmware
 
 First run `../keychron-f4-he-8k-qmk/build.sh` (the GCC build) and `build_compiler.sh`. Then, in WSL:
 
 ```bash
-./make_platform.sh
-node build_firmware.js ~/.cache/f4studio/out ~/.cache/f4studio/platform ~/.cache/f4studio/firmware 4
+./make_platform.sh site
+node build_firmware.js ~/.cache/f4studio/firmware
 ```
 
-This takes about 20 seconds with 4 workers. These scripts do not write to the keypad.
+This takes 20 to 30 seconds with 4 workers. These scripts do not write to the keypad.
+
+`build_firmware.js` shows the SHA-256 of the firmware. The page only installs a firmware with the SHA-256 in `FIRMWARE` in `index.html`, so change it there, but only after a test on a real F4.
 
 ### Test the loader without the F4
 
@@ -82,9 +98,9 @@ This takes about 20 seconds with 4 workers. These scripts do not write to the ke
 
 ```bash
 P=~/.cache/f4studio; OS=lib/chibios/os/common
-cp loader/*.[ch] $P/platform/w/loader/
-printf '%s\n' $OS/startup/ARMCMx/compilers/GCC/{crt0_v7m.S,vectors.S,crt1.c} $OS/ports/ARMv7-M/compilers/GCC/chcoreasm.S $OS/ports/ARMv7-M/chcore.c loader/{f4_loader,f4_sandbox,test_main}.c > $P/sources-test
-node build_firmware.js $P/out $P/platform $P/firmware-test 4 $P/sources-test
+rm -rf $P/platform-test; cp -r $P/platform $P/platform-test; cp loader/*.[ch] $P/platform-test/w/loader/
+printf '%s\n' $OS/startup/ARMCMx/compilers/GCC/{crt0_v7m.S,vectors.S,crt1.c} $OS/ports/ARMv7-M/compilers/GCC/chcoreasm.S $OS/ports/ARMv7-M/chcore.c loader/{f4_loader,f4_sandbox,test_main}.c > $P/platform-test/sources
+node build_firmware.js $P/firmware-test 4 $P/platform-test
 node test_loader.js qemu-system-arm $P/firmware-test/f4.elf
 ```
 
