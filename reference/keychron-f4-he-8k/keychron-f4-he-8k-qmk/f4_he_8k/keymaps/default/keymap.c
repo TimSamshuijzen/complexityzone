@@ -3,9 +3,11 @@
 
 // The top row is the back of the keypad. The Keychron logo is at the front.
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    // Stop, switch mode (Shift + Tab in Claude Code)
+    // Dictate (Windows + H), accept
     [0] = LAYOUT(
-        KC_P1, KC_P2,
-        KC_P3, KC_P4),
+        KC_ESC,  S(KC_TAB),
+        G(KC_H), KC_ENT),
     [1] = LAYOUT(
         _______, _______,
         _______, _______),

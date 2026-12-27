@@ -186,6 +186,15 @@ The files are in
 Keychron's code reads the sensors through a shift register, which the F4 does not use. The new code in `sensors.c` reads
 the four pins directly.
 
+The keys:
+
+| Key         | Sends       | Use                                       |
+| ----------- | ----------- | ----------------------------------------- |
+| Back left   | Esc         | Stop                                      |
+| Back right  | Shift + Tab | Switch the permission mode in Claude Code |
+| Front left  | Windows + H | Start dictation in Windows                |
+| Front right | Enter       | Accept                                    |
+
 What was checked before it was put on the keypad:
 
 - The chip's clock, the lights, the sensor converter and the external memory are set up in the same way as in the
@@ -201,6 +210,9 @@ What was checked on the keypad:
 - It starts, and Windows shows it as `Keychron F4 HE 8K QMK`.
 - With no key pressed, the four sensors give values from 3051 to 3092. The original firmware expects about 3059.
 - All four keys and lights work.
+
+These checks were done with the first version, in which the keys sent keypad 1 to 4. The version with the keys above was
+flashed later that day. It was also read back and was identical, and the keypad reports the four new keys.
 
 Differences from the original:
 
@@ -218,6 +230,10 @@ Start the bootloader as described above, then run this in the folder of the buil
 ```powershell
 & $dfu -d 2E3C:DF11 -a 0 -s 0x08000000:leave -D f4-he-8k-qmk.bin
 ```
+
+To change the keys later, edit `keymap.c`, run `build.sh` and flash the new file. Start the bootloader by holding the
+back left key, not the reset button, while plugging in. The build also keeps the keys in its settings, and only replaces
+them when the build date is another day. Holding the back left key clears those settings.
 
 To go back to the original, restore the backup. The reset button starts the factory bootloader, which does not depend on
 the firmware.
