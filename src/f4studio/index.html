@@ -24,7 +24,7 @@
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
-  .banner { flex: none; display: flex; align-items: center; gap: 4px 28px; min-height: 46px; padding: 0 16px; background: var(--desk-low); }
+  .banner { flex: none; display: flex; align-items: center; gap: 4px 28px; min-height: 40px; padding: 0 16px; background: var(--desk-low); }
   .banner nav { display: flex; align-items: center; gap: 9px; margin-left: auto; }
   .home { color: #80cccc; font: 14px monospace; letter-spacing: .04em; text-decoration: none; }
   .home:hover { text-decoration: underline; }
@@ -66,10 +66,9 @@
   .editor:has(textarea:focus-visible) { border-color: #59778f; }
   .tabs .small, .panel .small { height: 22px; padding: 0 9px; border-radius: 6px; font-size: 12px; box-shadow: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff0d, 0 1.5px 0 #0e1011; }
   .tabs .small { align-self: center; margin-right: 7px; }
-  #open { margin-left: auto; }
   .panel .small { margin-left: auto; margin-right: -5px; min-width: 58px; }
   .tabs { flex: none; display: flex; border-bottom: 1px solid var(--line); background: var(--desk-low); }
-  .tabs [aria-pressed] { height: 33px; padding: 0 18px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--quiet); font: 13px var(--mono); cursor: pointer; }
+  .tabs [aria-pressed] { height: 36px; padding: 0 18px; border: 0; border-right: 1px solid var(--line); background: none; color: var(--quiet); font: 13px var(--mono); cursor: pointer; }
   .tabs [aria-pressed]:hover { color: var(--text); }
   .tabs [aria-pressed=true] { background: var(--code); color: var(--text); box-shadow: inset 0 2px 0 var(--yellow); }
   .tabs [aria-pressed]:focus-visible { outline-offset: -3px; }
@@ -107,7 +106,7 @@
   #output .warning { color: var(--yellow); }
   #output button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-  /* ---- A small F4 with four keys: the picture of an example, and the ideas of VIBE ----
+  /* ---- A small F4 with four keys: the picture of an example ----
      All sizes are in em, so the font size makes it small or large. --c: the light of a key, --l: its level. */
 
   .pad { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: .026em; flex: none; box-sizing: border-box; width: 1em; height: 1em; padding: .024em; border: .058em solid #f4f2f0; border-radius: .125em; background: #8b8d89; box-shadow: inset 0 0 0 .011em #232526, 0 .035em 0 #bdbab6, 0 .07em .09em #0007; }
@@ -224,9 +223,9 @@
 
   /* ---- VIBE: the light of the four keys shines from behind its button and its window ---- */
 
-  .vibe-key { position: relative; z-index: 0; height: 30px; margin: 0 4px 0 6px; padding: 0 17px 1px; border: 0; border-radius: 8px; background: linear-gradient(#fff, #e3e0dc); color: #1d2022; font-size: 13px; font-weight: 700; letter-spacing: .09em; cursor: pointer; box-shadow: inset 0 0 0 1.5px #fff, inset 0 -3px 3px #0000001f; transition: transform .06s; }
+  .vibe-key { position: relative; z-index: 0; flex: none; align-self: center; height: 24px; margin: 0 17px 0 auto; padding: 0 14px 1px; border: 0; border-radius: 7px; background: linear-gradient(#fff, #e3e0dc); color: #1d2022; font-size: 12px; font-weight: 700; letter-spacing: .09em; cursor: pointer; box-shadow: inset 0 0 0 1.5px #fff, inset 0 -3px 3px #0000001f; transition: transform .06s; }
   .vibe-key::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: inherit; }
-  .vibe-key::after { content: ""; position: absolute; z-index: -2; inset: -5px -7px; border-radius: 12px; background: conic-gradient(from calc(45deg + var(--turn)), #ffb800, #1fd655 25%, #2f6bff 50%, #ff3b3b 75%, #ffb800); filter: blur(6px); opacity: .85; transition: opacity .2s; }
+  .vibe-key::after { content: ""; position: absolute; z-index: -2; inset: -3px -5px; border-radius: 10px; background: conic-gradient(from calc(45deg + var(--turn)), #ffb800, #1fd655 25%, #2f6bff 50%, #ff3b3b 75%, #ffb800); filter: blur(5px); opacity: .85; transition: opacity .2s; }
   .vibe-key:hover::after { opacity: 1; }
   .vibe-key:active { transform: scale(.95); }
   @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -237,17 +236,16 @@
 
   #vibe { width: 1120px; box-shadow: -14px -14px 60px -18px #ff3b3bb8, 14px -14px 60px -18px #ffb800a0, -14px 14px 60px -18px #2f6bffc8, 14px 14px 60px -18px #1fd655a0; }
   #vibe h3 { display: flex; align-items: center; justify-content: space-between; height: 28px; margin: 0 0 9px; font-size: 14px; font-weight: 600; }
-  .vibe { display: grid; grid-template-columns: 196px minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px; padding: 18px 24px 22px; }
-  .vibe .pad { font-size: 196px; }
-  .vibe .keycap { --l: .3; align-content: center; gap: .03em; padding: 0 0 .055em; border: 0; color: #4b4e50; cursor: pointer; }
-  .vibe .keycap b { position: relative; font-size: 11px; font-weight: 700; letter-spacing: .05em; }
-  .vibe .keycap svg { width: .115em; height: .115em; margin: 0; stroke-width: 1.35; }
-  .vibe .keycap:hover { --l: .7; }
-  .vibe .keycap[aria-pressed=true] { --l: 1; color: #1d2022; transform: scale(.96); }
-  .vibe .keycap[aria-pressed=true] svg { stroke: #1d2022; }
-  .vibe .keycap:active { transform: scale(.93); }
-  .vibe .keycap:focus-visible { z-index: 1; }
-  .tip { margin: 20px 0 0; color: var(--quiet); font-size: 13px; }
+  .vibe { display: grid; grid-template-columns: 214px minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px; padding: 18px 24px 22px; }
+  #vibe-ideas { display: grid; gap: 7px; }  /* a list, and not like the keys of an F4: you choose with the mouse, not on the F4 */
+  .idea { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 8px 10px 9px 13px; border: 1px solid #454c50; border-radius: 9px; background: #363c40; text-align: left; cursor: pointer; transition: background .15s, border-color .15s; }
+  .idea svg { grid-row: span 2; width: 22px; height: 22px; fill: none; stroke: var(--quiet); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+  .idea b { font-size: 13.5px; font-weight: 600; }
+  .idea small { color: var(--quiet); font-size: 12px; line-height: 16px; }
+  .idea:hover { border-color: #5f686d; background: #3f464a; }
+  .idea[aria-pressed=true] { border-color: var(--yellow); background: #444b4f; }
+  .idea[aria-pressed=true] svg { stroke: var(--yellow); }
+  .tip { margin: 14px 0 0; color: var(--quiet); font-size: 13px; }
   #vibe-idea, #vibe-prompt { display: block; width: 100%; height: clamp(230px, 46vh, 400px); margin: 0; padding: 12px 15px; border: 0; border-radius: 9px; overflow: auto; }
   #vibe-idea { resize: none; background: #f7f6f3; color: #1f2224; font: 15px/1.55 system-ui, "Segoe UI", sans-serif; }
   #vibe-idea::placeholder { color: #6d7174; }
@@ -281,7 +279,7 @@
 
   @media (max-width: 1080px) { .words, .try .bar h2 { display: none; } }  /* only the icon */
   @media (max-width: 1000px) {
-    .vibe { grid-template-columns: 196px minmax(0, 1fr); }
+    .vibe { grid-template-columns: 214px minmax(0, 1fr); }
     .vibe section:last-child { grid-column: 1 / -1; }
     #vibe-idea { height: 230px; }
     #vibe-prompt { height: 170px; }
@@ -308,13 +306,12 @@
     .f4 { height: auto; max-height: 460px; }
     .boards svg { height: auto; }
     .screen { min-height: 80px; }
-    .vibe { gap: 16px; grid-template-columns: 150px minmax(0, 1fr); padding: 12px 16px 16px; }
-    .vibe section:first-child { display: contents; }
-    #vibe section:first-child h3 { grid-column: 1 / -1; margin-bottom: -8px; }
-    .vibe section { grid-column: 1 / -1; }
-    .vibe .pad { font-size: 150px; }
-    .vibe .keycap b { font-size: 10px; }
-    .tip { align-self: center; margin: 0; }
+    .vibe { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 12px 16px 16px; }
+    #vibe-ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .idea { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding: 9px 2px 7px; }
+    .idea svg { grid-row: auto; }
+    .idea small { display: none; }
+    .tip { margin-top: 10px; }
     #vibe-idea, #vibe-prompt { height: 168px; }
     .steps { display: grid; gap: 11px; padding: 14px 16px 4px; }
     .steps li::before { display: none; }
@@ -335,7 +332,6 @@
   <nav aria-label="About this page">
     <button id="about-open" class="button small" aria-haspopup="dialog">About</button>
     <a class="button small" href="https://github.com/TimSamshuijzen/complexityzone/tree/main/src/f4studio" target="_blank" rel="noopener" title="The source of this page, on GitHub" aria-label="GitHub"><svg><use href="#i-github"/></svg><span class="words">GitHub</span></a>
-    <button id="vibe-open" class="vibe-key" aria-haspopup="dialog" title="Tell your idea, and let an AI write the program">VIBE</button>
   </nav>
 </div>
 
@@ -358,6 +354,7 @@
     <div class="editor">
       <div class="tabs" role="group" aria-label="File">
         <button id="tab-main" aria-pressed="true">main.c</button><button id="tab-api" aria-pressed="false" title="Everything your program can use">f4.h</button>
+        <button id="vibe-open" class="vibe-key" aria-haspopup="dialog" title="Tell your idea, and let an AI write the program">VIBE</button>
         <button id="open" class="button small" title="Open a C file from your computer" aria-label="Open"><svg><use href="#i-open"/></svg><span class="words">Open</span></button>
         <button id="save" class="button small" title="Download the program as main.c" aria-label="Download"><svg><use href="#i-save"/></svg><span class="words">Download</span></button>
       </div>
@@ -509,9 +506,9 @@ void loop(void) { }   // 1000 times a second</pre>
 <dialog id="vibe" aria-labelledby="vibe-title">
   <header class="head"><h2 id="vibe-title">VIBE</h2><p>Tell your idea. An AI writes the program.</p><button class="button small" data-close>Close</button></header>
   <div class="vibe">
-    <section aria-label="Ideas to start with">
-      <h3>Push a key for an idea</h3>
-      <div class="pad" id="vibe-ideas"></div>
+    <section>
+      <h3 id="vibe-ideas-title">Start with an idea</h3>
+      <div id="vibe-ideas" role="group" aria-labelledby="vibe-ideas-title"></div>
       <p class="tip">Or write your own. Tell what each key does, what changes with the depth, and what the lights show.</p>
     </section>
     <section>
@@ -2026,27 +2023,26 @@ for (const name of ['about', 'vibe']) {
   $(name).onpointerdown = (event) => { if (event.target === $(name)) $(name).close(); };  // a click beside the window
 }
 
-const IDEAS = [  // the four keys of the small F4 in VIBE: a name, an icon, a colour, and the idea
-  ['GAME', 'star', '#ff3b30', 'A reaction game. A key lights up green: I must push it before its light fades out. Each hit makes the game a little faster. Sometimes a key lights up red: then I must not touch it. A miss or a wrong key costs one of my three lives, and all lights flash red once. When the game is over, the lights show it, and the score and the best score go to the Output panel. The best score stays without power. While the game waits, a slow wave goes over the lights, and any key starts a new game.'],
-  ['TIMER', 'clock', '#ffb800', 'A focus timer that uses only the lights. The front right key starts 25 minutes of work. The four lights together are the time that is left: they are green, and fade out one after the other. Then all lights breathe blue for a break of 5 minutes, and after that they blink until I push a key. The front left key pauses and goes on: the lights that are on turn yellow during a pause. A deep press on the back left key starts again from the beginning. To test it: while I hold the back right key, the time goes faster, up to 300 times at the bottom.'],
-  ['VIDEO', 'film', '#3b78ff', 'Keys for editing video in DaVinci Resolve on Windows. The back keys go back and forward through the video: a press is one frame (the left and right arrow keys), and when I hold a key, it repeats, faster when I press deeper, up to 40 frames a second. The front left key cuts the clip at the playhead with Ctrl+B on a normal press, and undoes with Ctrl+Z on a deep press. The front right key plays and stops with the space bar. Each key has its own colour, and gets brighter the deeper it is.'],
-  ['LIGHTS', 'light', '#1fd655', 'A light show that I play with my fingers. When I do nothing, the four lights drift slowly through the colours of the northern lights. A press sends a wave of a new colour from that key to the keys beside it, and then to the key across: the deeper the press, the brighter and faster the wave. Waves mix where they meet. When all four keys are down at once, the lights sparkle white like fireworks. It sends nothing to the computer.'],
+const IDEAS = [  // to start with in VIBE: a name, an icon, a short line, and the idea
+  ['Game', 'star', 'Be quick, but not on red', 'A reaction game. A key lights up green: I must push it before its light fades out. Each hit makes the game a little faster. Sometimes a key lights up red: then I must not touch it. A miss or a wrong key costs one of my three lives, and all lights flash red once. When the game is over, the lights show it, and the score and the best score go to the Output panel. The best score stays without power. While the game waits, a slow wave goes over the lights, and any key starts a new game.'],
+  ['Timer', 'clock', '25 minutes of focus', 'A focus timer that uses only the lights. The front right key starts 25 minutes of work. The four lights together are the time that is left: they are green, and fade out one after the other. Then all lights breathe blue for a break of 5 minutes, and after that they blink until I push a key. The front left key pauses and goes on: the lights that are on turn yellow during a pause. A deep press on the back left key starts again from the beginning. To test it: while I hold the back right key, the time goes faster, up to 300 times at the bottom.'],
+  ['Video', 'film', 'Keys for DaVinci Resolve', 'Keys for editing video in DaVinci Resolve on Windows. The back keys go back and forward through the video: a press is one frame (the left and right arrow keys), and when I hold a key, it repeats, faster when I press deeper, up to 40 frames a second. The front left key cuts the clip at the playhead with Ctrl+B on a normal press, and undoes with Ctrl+Z on a deep press. The front right key plays and stops with the space bar. Each key has its own colour, and gets brighter the deeper it is.'],
+  ['Lights', 'light', 'Northern lights to play with', 'A light show that I play with my fingers. When I do nothing, the four lights drift slowly through the colours of the northern lights. A press sends a wave of a new colour from that key to the keys beside it, and then to the key across: the deeper the press, the brighter and faster the wave. Waves mix where they meet. When all four keys are down at once, the lights sparkle white like fireworks. It sends nothing to the computer.'],
 ];
 $('vibe-rules').textContent = `${block('vibe-rules-text').trimEnd()}\n\n\`\`\`c\n${block('f4.h').trimEnd()}\n\`\`\`\n`;
 
-const ideaKeys = IDEAS.map(([name, picture, colour, idea]) => {
-  const key = element('button', { className: 'keycap', title: 'An idea to start with', onclick: () => showIdea(idea) });
-  key.style.setProperty('--c', colour);
-  key.innerHTML = `${icon(picture)}<b>${name}</b>`;
-  $('vibe-ideas').append(key);
-  return key;
+const ideaButtons = IDEAS.map(([name, picture, about, idea]) => {
+  const button = element('button', { className: 'idea', onclick: () => showIdea(idea) });
+  button.innerHTML = `${icon(picture)}<b>${name}</b><small>${about}</small>`;
+  $('vibe-ideas').append(button);
+  return button;
 });
 function showIdea(text) {
   if ($('vibe-idea').value !== text) { $('vibe-idea').value = text; $('vibe-idea').scrollTop = 0; }
   store.set('idea', text);
   $('vibe-mark').textContent = text.trim() || '(write your idea first)';
   $('vibe-copy').disabled = $('vibe-clear').disabled = !text.trim();
-  ideaKeys.forEach((key, index) => key.setAttribute('aria-pressed', String(IDEAS[index][3] === text)));
+  ideaButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(IDEAS[index][3] === text)));
 }
 $('vibe-idea').oninput = () => showIdea($('vibe-idea').value);
 $('vibe-clear').onclick = () => { showIdea(''); $('vibe-idea').focus(); };
