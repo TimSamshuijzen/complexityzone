@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24272a">
+<title>Keychron F4 Studio</title>
+<meta name="description" content="Write a small C program for the Keychron F4, a keypad with four magnetic keys, and try it in a simulator. The compiler runs in the page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23eceae7'/%3E%3Crect x='5' y='5' width='10' height='10' rx='2.5' fill='%23e5484d'/%3E%3Crect x='17' y='5' width='10' height='10' rx='2.5' fill='%23f0b429'/%3E%3Crect x='5' y='17' width='10' height='10' rx='2.5' fill='%233b82f6'/%3E%3Crect x='17' y='17' width='10' height='10' rx='2.5' fill='%232fa866'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --desk: #2b2f32; --desk-low: #24272a; --code: #191c1e; --line: #3c4145;
+    --text: #e8e6e1; --quiet: #a2a7a9;
+    --case: #efedea; --case-shade: #cfccc8; --plate: #dedbd3; --hole: #131415; --ink: #3a3c3e;
+    /* the lights of the F4, also for the colours of the code */
+    --red: #ff8a80; --yellow: #f5c451; --blue: #7ab8ff; --green: #7fd89a;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--desk); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .banner { flex: none; display: flex; align-items: center; gap: 4px 28px; min-height: 40px; padding: 0 16px; background: var(--desk-low); }
+  .banner a { color: #80cccc; font: 14px monospace; letter-spacing: .04em; text-decoration: none; }
+  .banner a:hover { text-decoration: underline; }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px); gap: 16px; padding: 12px 16px 6px; }
+
+  /* ---- The program: buttons, code, output ---- */
+
+  .program { display: grid; grid-template-rows: auto minmax(0, 1fr) clamp(64px, 18vh, 168px); gap: 10px; min-width: 0; min-height: 0; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .bar button, .small {
+    height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: #33383b; cursor: pointer; white-space: nowrap;
+  }
+  .bar button:hover, .small:hover { background: #3e4447; }
+  #run { padding: 0 18px; border-color: #fff; background: var(--case); color: #1d2022; font-weight: 600; }
+  #run:hover { background: #fff; }
+  #run:disabled { opacity: .5; cursor: default; }
+  #status { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; color: var(--quiet); }
+  #status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5b6165; }
+  #status.busy::before { background: var(--yellow); }
+  #status.on::before { background: #43d17a; box-shadow: 0 0 8px #43d17a; }
+  #status.bad::before { background: #ff5a4f; }
+  .tabs { display: flex; margin-left: auto; }
+  .bar .tabs button { border-radius: 0; background: none; color: var(--quiet); font-family: var(--mono); font-size: 13px; }
+  .bar .tabs button:first-child { border-radius: 7px 0 0 7px; border-right: 0; }
+  .bar .tabs button:last-child { border-radius: 0 7px 7px 0; }
+  .bar .tabs button[aria-pressed=true] { background: var(--code); color: var(--text); }
+
+  /* The text box is transparent. Below it is the same text with colours, in the same place. */
+  .code { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; overflow: auto; border: 1px solid var(--line); border-radius: 9px; background: var(--code); }
+  .code:has(textarea:focus-visible) { border-color: #59778f; }
+  .code pre, .code textarea { margin: 0; border: 0; padding: 12px 14px; font: 13.5px/21px var(--mono); letter-spacing: 0; tab-size: 2; white-space: pre; }
+  #lines { position: sticky; left: 0; z-index: 1; min-height: 100%; padding-right: 10px; background: var(--code); color: #646b70; text-align: right; user-select: none; }
+  #lines b { color: #ff8a80; font-weight: 700; }
+  .text { position: relative; width: max-content; min-width: 100%; min-height: 100%; }
+  #paint { min-height: 100%; color: #dcdad5; }
+  #paint .c { color: #8a9296; }
+  #paint .k { color: var(--yellow); }
+  #paint .s { color: var(--green); }
+  #paint .n { color: var(--red); }
+  #paint .f { color: var(--blue); }
+  #paint .p { color: #c0a8e8; }
+  #paint mark { display: inline-block; min-width: calc(100% + 28px); margin: 0 -14px; padding: 0 14px; background: #ff5a4f2b; color: inherit; }
+  #source { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: hidden; background: none; color: transparent; caret-color: #fff; }
+  #source:focus-visible { outline: none; }
+  #source::selection { background: #4a7fb566; }
+
+  #output { margin: 0; padding: 8px 12px; overflow: auto; list-style: none; border: 1px solid var(--line); border-radius: 9px; background: var(--code); font: 12.5px/19px var(--mono); }
+  #output:empty::before { content: "Errors, and the lines of f4_print(), appear here."; color: #858c90; }
+  #output li { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #output .info { color: var(--quiet); }
+  #output .error { color: var(--red); }
+  #output .warning { color: var(--yellow); }
+  #output button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  #examples { inset: auto; width: min(430px, calc(100vw - 24px)); max-height: 80vh; margin: 0; padding: 6px; overflow: auto; border: 1px solid #50575c; border-radius: 10px; background: #33383b; color: var(--text); box-shadow: 0 12px 40px #0009; }
+  #examples button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+  #examples button:hover, #examples button:focus-visible { background: #454c50; }
+  #examples b { display: block; font-weight: 600; }
+  #examples span { display: block; color: #bfc3c4; font-size: 13px; }
+
+  /* ---- The F4 ---- */
+
+  .try { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; overflow: auto; }
+  .f4 {
+    --size: clamp(250px, 44vh, 350px);
+    flex: none; align-self: center; width: var(--size); height: var(--size); margin: 6px 0 14px; padding: calc(var(--size) * .085);
+    border-radius: calc(var(--size) * .09); background: linear-gradient(#fbfaf8, var(--case) 30%, #e2e0dc);
+    box-shadow: inset 0 0 0 1px #fff, inset 0 -3px 5px #0000001f, 0 9px 0 var(--case-shade), 0 10px 0 1px #b5b2ae, 0 26px 34px #0008;
+    user-select: none; -webkit-user-select: none;
+  }
+  .plate { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 5%; height: 100%; padding: 4%; border-radius: 7%; background: var(--plate); box-shadow: inset 0 2px 5px #0003; }
+  /* --d: how deep, 0 to 1. --c and --l: the colour and the level of the light */
+  .key { --d: 0; --c: #000; --l: 0; position: relative; border-radius: 9%; background: var(--hole); cursor: pointer; touch-action: none; }
+  .key::before { content: ""; position: absolute; inset: -5%; border-radius: 14%; background: var(--c); opacity: calc(var(--l) * .95); filter: blur(9px); }
+  .cap {
+    position: absolute; inset: 7% 7% 13%; border-radius: 13%; overflow: hidden;
+    transform: translateY(calc(var(--d) * 8%)); background: linear-gradient(#fdfcfb, #e9e7e4);
+    box-shadow: inset 0 0 0 1px #ffffffb0, inset 0 -3px 6px #00000024, 0 calc((1 - var(--d)) * 12px) 0 -1px #c9c6c2, 0 calc((1 - var(--d)) * 14px + 1px) 5px #000a;
+  }
+  .cap::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, var(--c), #0000 95%); opacity: calc(var(--l) * .62); }
+  .cap span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-size: calc(var(--size) * .062); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cap kbd { position: absolute; left: 9%; top: 6%; color: #75787a; font: 600 11px/1.3 system-ui, sans-serif; }
+  .key:focus-visible { outline-offset: 5px; }
+  /* The ruler, beside the key: the marks are where a press on the key goes that deep. */
+  .ruler { position: absolute; top: 7%; bottom: 13%; right: calc(100% + 15%); width: 10%; color: #6d6963; font: 600 11px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .key:nth-child(even) .ruler { right: auto; left: calc(100% + 15%); }
+  .ruler i { position: absolute; right: 0; transform: translateY(-50%); font-style: normal; }
+  .key:nth-child(even) .ruler i { right: auto; left: 0; }
+  .ruler::after { content: ""; position: absolute; right: -12px; top: calc((var(--d) * 3.5 - .5) / 3 * 100%); width: 11px; height: 2px; margin-top: -1px; border-radius: 1px; background: #c4342b; opacity: min(1, calc(var(--d) * 7 - .5)); }
+  .key:nth-child(even) .ruler::after { right: auto; left: -12px; }
+  .hint { margin: 0; color: var(--quiet); font-size: 13px; text-align: center; text-wrap: balance; }
+  .hint kbd { font: 600 12px var(--mono); color: var(--text); }
+
+  /* ---- What the computer gets ---- */
+
+  .computer { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 170px; }
+  .computer header { display: flex; align-items: center; justify-content: space-between; }
+  h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .small { height: 26px; padding: 0 10px; font-size: 12.5px; }
+  .screen { position: relative; flex: 1; min-height: 70px; padding: 10px 12px; overflow: auto; border-radius: 9px; background: #f7f6f3; color: #1f2224; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  #typed { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #typed:empty::before { content: "What your program types appears here."; color: #6d7174; }
+  #typed:not(:empty)::after { content: ""; display: inline-block; width: 1.5px; height: 1.1em; margin-left: 1px; vertical-align: -.2em; background: #1f2224; }
+  #pointer { position: absolute; left: 0; top: 0; width: 17px; height: 22px; fill: #111; stroke: #fff; stroke-width: 1.5; }
+  #pointer.click { fill: #2f7df0; }
+  #sent { display: flex; flex-wrap: wrap; gap: 6px; height: 64px; margin: 0; padding: 2px; overflow: hidden; list-style: none; }
+  #sent li { height: 26px; padding: 0 9px; border: 1px solid #555c61; border-radius: 6px; background: #393f43; font-size: 13px; line-height: 24px; white-space: nowrap; }
+  #sent li.down { border-color: #fff; background: var(--case); color: #1d2022; }
+  #sent small { margin-left: 5px; font-size: 12px; opacity: .75; }
+
+  footer { flex: none; padding: 4px 16px 9px; color: var(--quiet); font-size: 12px; }
+  footer a { color: inherit; }
+
+  @media (max-width: 820px) {
+    body { height: auto; }
+    .banner { flex-wrap: wrap; padding: 9px 12px; }
+    .banner h1 { flex-basis: 100%; }
+    main { display: block; padding: 10px 12px; }
+    .program { grid-template-rows: auto 56vh auto; }
+    #output { min-height: 48px; max-height: 190px; }
+    .tabs { margin-left: 0; }
+    #status { flex-basis: 100%; order: 1; }
+    .try { margin-top: 16px; overflow: visible; }
+    .f4 { --size: min(330px, 84vw); }
+    footer { padding: 10px 12px 16px; }
+  }
+  @media (pointer: coarse) {  /* a phone or a tablet */
+    .code pre, .code textarea { font-size: 16px; line-height: 24px; }  /* a smaller text box makes an iPhone zoom in */
+    .cap kbd, .hint span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="banner"><a href="https://complexity.zone">complexity.zone</a><h1>Keychron F4 Studio</h1></div>
+
+<main>
+  <section class="program" aria-label="Your program">
+    <div class="bar">
+      <button id="run" title="Compile and run (Ctrl+Enter)" disabled>Run</button>
+      <button id="stop" title="Stop the program" hidden>Stop</button>
+      <button id="examples-open" popovertarget="examples">Examples</button>
+      <button id="open" title="Open a C file from your computer">Open</button>
+      <button id="save" title="Download the program as main.c">Download</button>
+      <span id="status" class="busy" role="status">Loading the compiler…</span>
+      <div class="tabs" role="group" aria-label="File">
+        <button id="tab-main" aria-pressed="true">main.c</button><button id="tab-api" aria-pressed="false" title="Everything your program can use">f4.h</button>
+      </div>
+    </div>
+    <div class="code" id="code">
+      <pre id="lines" aria-hidden="true"></pre>
+      <div class="text"><pre id="paint" aria-hidden="true"></pre><textarea id="source" aria-label="Code" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div>
+    </div>
+    <ul id="output" aria-label="Output"></ul>
+  </section>
+
+  <section class="try" aria-label="Simulator">
+    <div class="f4"><div class="plate" id="keys"></div></div>
+    <p class="hint">Hold a key: lower on the key is deeper. <span>Or use <kbd>Q</kbd> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> to press all the way.</span></p>
+    <div class="computer">
+      <header><h2>Sent to the computer</h2><button class="small" id="clear">Clear</button></header>
+      <div class="screen" id="screen"><span id="typed"></span><svg id="pointer" viewBox="0 0 17 22" aria-hidden="true" hidden><path d="M1.5 1.5v16l4-3.6 2.6 6 2.9-1.2-2.6-5.9h5.6z"/></svg></div>
+      <ol id="sent" aria-label="Keys and mouse, newest first"></ol>
+    </div>
+  </section>
+</main>
+
+<div id="examples" popover></div>
+<input id="file" type="file" accept=".c,.h,.txt,text/plain" hidden>
+
+<footer>Programs run in the simulator for now, not yet on the F4 itself. Not made by Keychron. The compiler is Clang 23, licences: <a href="compiler/licences/LLVM-LICENSE.TXT">LLVM</a>, <a href="compiler/licences/Emscripten-LICENSE.txt">Emscripten</a>, <a href="compiler/licences/musl-COPYRIGHT.txt">musl</a>.</footer>
+
+<!-- The files that the compiler gets. f4.h is also the second tab of the editor. -->
+<script type="text/plain" id="f4.h" data-header>
+// f4.h - everything a program for the Keychron F4 can use
+//
+// A program has a function loop(). The F4 calls it 1000 times a second. So loop() looks at the keys,
+// sends something if needed, and returns: it never waits. setup() is optional, and runs once at the start.
+
+#ifndef F4_H
+#define F4_H
+
+#include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+void setup(void);
+void loop(void);
+
+// ---- The four keys ----
+
+enum { BACK_LEFT, BACK_RIGHT, FRONT_LEFT, FRONT_RIGHT };  // the names of the keys: 0, 1, 2, 3
+#define F4_KEYS 4
+#define F4_FULL_TRAVEL 3.5f                // mm, from the top to the bottom
+
+float f4_travel(int key);                  // how deep the key is now, in mm: 0 to 3.5
+bool f4_down(int key);                     // the key is down: from 1.7 mm, until it comes back above 1.5 mm
+bool f4_pushed(int key, float mm);         // true once, when the key goes deeper than mm
+bool f4_released(int key, float mm);       // true once, when the key comes back above mm
+
+// ---- To the computer ----
+// A code is a key from the lists below, also with CTRL, SHIFT, ALT or WIN: CTRL + KEY_C
+
+void f4_key(int key, int code);            // makes a key of the F4 work as a normal key. Call it in each loop()
+void f4_tap(int code);                     // presses and releases
+void f4_press(int code);                   // presses, and holds until f4_release()
+void f4_release(int code);
+void f4_type(const char *text);            // types text, for a computer with a US keyboard layout
+void f4_pause(int ms);                     // what you send after this comes later. loop() itself does not wait
+void f4_mouse(float right, float down);    // moves the mouse. Small parts of a step add up
+void f4_scroll(float down);                // scrolls, in lines. Small parts of a line add up
+
+// ---- The light below each key ----
+
+void f4_light(int key, int colour, float level);  // level: 0 (off) to 1. It stays until you change it
+int f4_rgb(int red, int green, int blue);  // a colour of your own: 0 to 255 each
+int f4_hue(float turn);                    // a colour of the rainbow: 0 is red, 1/3 green, 2/3 blue, 1 red again
+
+enum {
+  RED = 0xFF0000, ORANGE = 0xFF6000, YELLOW = 0xFFC000, GREEN = 0x00FF00, CYAN = 0x00FFFF,
+  BLUE = 0x0000FF, PURPLE = 0x8000FF, PINK = 0xFF0080, WHITE = 0xFFFFFF
+};
+
+// ---- Other ----
+
+uint32_t f4_ms(void);                      // the time since the program started, in milliseconds
+int f4_random(int n);                      // a random number: 0 to n - 1
+void f4_save(int slot, int value);         // keeps a number, also without power. slot: 0 to 15
+int f4_load(int slot);                     // the number in that slot, or 0
+void f4_print(const char *format, ...)     // a line in the Output panel, as printf() does it
+  __attribute__((format(printf, 1, 2)));
+
+// ---- Codes ----
+
+enum { CTRL = 0x100, SHIFT = 0x200, ALT = 0x400, WIN = 0x800, CMD = 0x800, ALT_GR = 0x4000 };
+
+enum {
+  KEY_A = 0x04, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J, KEY_K, KEY_L, KEY_M,
+  KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R, KEY_S, KEY_T, KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z,
+  KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0,
+  KEY_ENTER, KEY_ESC, KEY_BACKSPACE, KEY_TAB, KEY_SPACE,
+  KEY_MINUS, KEY_EQUAL, KEY_LEFT_BRACKET, KEY_RIGHT_BRACKET, KEY_BACKSLASH,
+  KEY_SEMICOLON = 0x33, KEY_QUOTE, KEY_GRAVE, KEY_COMMA, KEY_DOT, KEY_SLASH, KEY_CAPS_LOCK,
+  KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12,
+  KEY_PRINT_SCREEN, KEY_SCROLL_LOCK, KEY_PAUSE, KEY_INSERT, KEY_HOME, KEY_PAGE_UP, KEY_DELETE,
+  KEY_END, KEY_PAGE_DOWN, KEY_RIGHT, KEY_LEFT, KEY_DOWN, KEY_UP,
+  KEY_MENU = 0x65,
+  KEY_F13 = 0x68, KEY_F14, KEY_F15, KEY_F16, KEY_F17, KEY_F18,
+  KEY_F19, KEY_F20, KEY_F21, KEY_F22, KEY_F23, KEY_F24
+};
+
+enum {
+  KEY_VOLUME_UP = 0xE9 << 16, KEY_VOLUME_DOWN = 0xEA << 16, KEY_MUTE = 0xE2 << 16,
+  KEY_PLAY = 0xCD << 16, KEY_NEXT = 0xB5 << 16, KEY_PREVIOUS = 0xB6 << 16,
+  KEY_BRIGHTNESS_UP = 0x6F << 16, KEY_BRIGHTNESS_DOWN = 0x70 << 16
+};
+
+enum { MOUSE_LEFT = 1 << 28, MOUSE_RIGHT = 1 << 29, MOUSE_MIDDLE = 1 << 30 };
+
+#endif
+</script>
+<script type="text/plain" id="f4_runtime.c">
+// f4_runtime.c - the functions of f4.h. It is compiled together with the program. What it needs from outside is
+// in the f4_host_ functions: the simulator has them now, and the firmware of the F4 can have the same ones.
+
+#include "f4.h"
+#include <stdarg.h>
+
+// ---- From outside ----
+
+#ifdef __wasm__
+#define FROM_HOST(name) __attribute__((import_module("f4"), import_name(#name))) f4_host_##name
+#define FOR_HOST(name) __attribute__((export_name(#name))) f4_run_##name
+#else
+#define FROM_HOST(name) f4_host_##name
+#define FOR_HOST(name) f4_run_##name
+#endif
+
+void FROM_HOST(keys)(int modifiers, const uint8_t keys[6]);        // the keyboard keys that are down now
+void FROM_HOST(media)(int usage);                                  // the media key that is down now, or 0
+void FROM_HOST(mouse)(int buttons, int right, int down, int scroll_down);
+void FROM_HOST(light)(int key, int colour, int level);             // level: 0 to 255
+void FROM_HOST(text)(const char *text, int length);
+int FROM_HOST(random)(void);                                       // 32 random bits
+void FROM_HOST(save)(int slot, int value);
+int FROM_HOST(load)(int slot);
+
+// ---- The keys ----
+
+#define STILL 0.03f  // mm: a smaller change is noise of the sensor
+
+static uint32_t now;
+static float travel[F4_KEYS], before[F4_KEYS];  // in this call of loop(), and in the one before
+static bool down[F4_KEYS];
+
+static bool is_key(int key) { return key >= 0 && key < F4_KEYS; }
+
+float f4_travel(int key) { return is_key(key) ? travel[key] : 0; }
+bool f4_down(int key) { return is_key(key) && down[key]; }
+bool f4_pushed(int key, float mm) { return is_key(key) && before[key] < mm && travel[key] >= mm; }
+bool f4_released(int key, float mm) { return is_key(key) && before[key] >= mm && travel[key] < mm; }
+
+static void take_travel(int key, float mm) {
+  mm = fminf(fmaxf(mm, 0), F4_FULL_TRAVEL);
+  before[key] = travel[key];
+  if (fabsf(mm - travel[key]) >= STILL || mm == 0 || mm == F4_FULL_TRAVEL) travel[key] = mm;
+  if (travel[key] >= 1.7f) down[key] = true;
+  if (travel[key] < 1.5f) down[key] = false;
+}
+
+// ---- To the computer: a row of actions. Each 2 ms, one of them goes to the computer ----
+
+enum { PRESS, RELEASE, TAP, PAUSE };
+typedef struct { uint8_t what; int code; } action_t;
+
+#define ROW 1024
+#define HELD 8
+
+static action_t row[ROW];
+static int first, waiting;
+static uint32_t next_time;
+static int held[HELD], held_count;  // the codes that are down
+static bool tapping;                // the first action in the row is a tap, and its key is down
+static bool full;
+
+static void add(int what, int code) {
+  // A part of the row stays free for the release of keys that are down.
+  if (waiting >= (what == RELEASE ? ROW : ROW - 32)) {
+    if (!full) f4_print("Too much to send at once: the rest is skipped.");
+    full = true;
+    return;
+  }
+  row[(first + waiting++) % ROW] = (action_t){what, code};
+}
+
+void f4_tap(int code) { add(TAP, code); }
+void f4_press(int code) { add(PRESS, code); }
+void f4_release(int code) { add(RELEASE, code); }
+void f4_pause(int ms) { if (ms > 0) add(PAUSE, ms); }
+
+void f4_key(int key, int code) {
+  static int sent[F4_KEYS];  // the code that this key holds down
+  if (!is_key(key)) return;
+  if (sent[key] && (!down[key] || sent[key] != code)) { f4_release(sent[key]); sent[key] = 0; }
+  if (down[key] && !sent[key]) { f4_press(code); sent[key] = code; }
+}
+
+static int code_of(char c) {
+  static const char plain[] = "1234567890\n\e\b\t -=[]\\\1;'`,./";  // from KEY_1
+  static const char shifted[] = "!@#$%^&*()\1\1\1\1\1_+{}|\1:\"~<>?";
+  if (c >= 'a' && c <= 'z') return KEY_A + c - 'a';
+  if (c >= 'A' && c <= 'Z') return SHIFT + KEY_A + c - 'A';
+  if (c > 1) for (int i = 0; plain[i]; i++) {
+    if (plain[i] == c) return KEY_1 + i;
+    if (shifted[i] == c) return SHIFT + KEY_1 + i;
+  }
+  return 0;
+}
+
+void f4_type(const char *text) {
+  for (; *text; text++) {
+    int code = code_of(*text);
+    if (code) f4_tap(code);
+  }
+}
+
+static float mouse_right, mouse_down, scroll;  // not sent yet
+
+void f4_mouse(float right, float down) { mouse_right += right; mouse_down += down; }
+void f4_scroll(float down) { scroll += down; }
+
+static int whole_part(float *value) {
+  int whole = (int)fminf(fmaxf(*value, -127), 127);
+  *value -= whole;
+  return whole;
+}
+
+static void hold(int code) {
+  if (held_count < HELD) held[held_count++] = code;
+}
+
+static void let_go(int code) {
+  for (int i = 0; i < held_count; i++) {
+    if (held[i] != code) continue;
+    held[i] = held[--held_count];
+    return;
+  }
+}
+
+// Takes the next action from the row, when it is time for it.
+static void next_action(void) {
+  if (!waiting || (int32_t)(now - next_time) < 0) return;
+  action_t *action = &row[first];
+  bool done = true;
+  next_time = now + 2;
+  switch (action->what) {
+    case PRESS: hold(action->code); break;
+    case RELEASE: let_go(action->code); break;
+    case PAUSE: next_time = now + action->code; break;
+    case TAP:
+      if (tapping) let_go(action->code); else hold(action->code);
+      done = tapping;
+      tapping = !tapping;
+      break;
+  }
+  if (done) {
+    first = (first + 1) % ROW;
+    if (!--waiting) full = false;
+  }
+}
+
+// Tells the computer what is down now, when that changed.
+static void send(void) {
+  static uint8_t sent_keys[6];
+  static int sent_modifiers, sent_media, sent_buttons;
+  uint8_t keys[6] = {0};
+  int modifiers = 0, media = 0, buttons = 0, count = 0;
+  for (int i = 0; i < held_count; i++) {
+    int code = held[i], key = code & 0xFF;
+    modifiers |= code >> 8 & 0xFF;
+    if (key && count < 6) keys[count++] = key;
+    if (code >> 16 & 0xFFF) media = code >> 16 & 0xFFF;
+    buttons |= code >> 28 & 7;
+  }
+  if (modifiers != sent_modifiers || memcmp(keys, sent_keys, 6)) {
+    f4_host_keys(modifiers, keys);
+    memcpy(sent_keys, keys, 6);
+    sent_modifiers = modifiers;
+  }
+  if (media != sent_media) f4_host_media(sent_media = media);
+  int right = whole_part(&mouse_right), down_ = whole_part(&mouse_down), lines = whole_part(&scroll);
+  if (buttons != sent_buttons || right || down_ || lines) f4_host_mouse(sent_buttons = buttons, right, down_, lines);
+}
+
+// ---- The lights ----
+
+void f4_light(int key, int colour, float level) {
+  static int sent[F4_KEYS][2];
+  if (!is_key(key)) return;
+  int bright = (int)(fminf(fmaxf(level, 0), 1) * 255 + 0.5f);
+  if (sent[key][0] == colour && sent[key][1] == bright) return;
+  f4_host_light(key, sent[key][0] = colour, sent[key][1] = bright);
+}
+
+static int byte_of(int value) { return value < 0 ? 0 : value > 255 ? 255 : value; }
+
+int f4_rgb(int red, int green, int blue) { return byte_of(red) << 16 | byte_of(green) << 8 | byte_of(blue); }
+
+int f4_hue(float turn) {
+  turn = (turn - floorf(turn)) * 6;
+  int part[3];
+  for (int i = 0; i < 3; i++) {
+    float away = fabsf(turn - 2 * i);            // from red, green or blue, in sixths of a turn
+    away = fminf(away, 6 - away);
+    part[i] = (int)(fminf(fmaxf(2 - away, 0), 1) * 255);
+  }
+  return f4_rgb(part[0], part[1], part[2]);
+}
+
+// ---- Other ----
+
+uint32_t f4_ms(void) { return now; }
+int f4_random(int n) { return n > 1 ? (int)((uint32_t)f4_host_random() % (uint32_t)n) : 0; }
+void f4_save(int slot, int value) { if (slot >= 0 && slot < 16 && f4_host_load(slot) != value) f4_host_save(slot, value); }
+int f4_load(int slot) { return slot >= 0 && slot < 16 ? f4_host_load(slot) : 0; }
+
+void f4_print(const char *format, ...) {
+  char text[200];
+  va_list list;
+  va_start(list, format);
+  int length = vsnprintf(text, sizeof text, format, list);
+  va_end(list);
+  f4_host_text(text, length < (int)sizeof text ? length : (int)sizeof text - 1);
+}
+
+// ---- What the simulator and the firmware call ----
+
+__attribute__((weak)) void setup(void) {}
+
+void FOR_HOST(start)(void) { setup(); }
+
+void FOR_HOST(ms)(float a, float b, float c, float d) {  // each millisecond, with the travel of the four keys in mm
+  const float mm[F4_KEYS] = {a, b, c, d};
+  now++;
+  for (int key = 0; key < F4_KEYS; key++) take_travel(key, mm[key]);
+  loop();
+  next_action();
+  send();
+}
+</script>
+<script type="text/plain" id="libc.c">
+// libc.c - a small C library: the functions of string.h, stdlib.h, stdio.h and math.h that the Studio has
+
+#include <math.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// ---- string.h ----
+
+void *memcpy(void *to, const void *from, size_t n) {
+  char *t = to;
+  const char *f = from;
+  while (n--) *t++ = *f++;
+  return to;
+}
+void *memmove(void *to, const void *from, size_t n) {
+  char *t = to;
+  const char *f = from;
+  if (t < f) while (n--) *t++ = *f++;
+  else while (n--) t[n] = f[n];
+  return to;
+}
+void *memset(void *to, int value, size_t n) {
+  char *t = to;
+  while (n--) *t++ = (char)value;
+  return to;
+}
+int memcmp(const void *a, const void *b, size_t n) {
+  const unsigned char *x = a, *y = b;
+  for (; n--; x++, y++) if (*x != *y) return *x - *y;
+  return 0;
+}
+size_t strlen(const char *text) {
+  const char *end = text;
+  while (*end) end++;
+  return end - text;
+}
+int strcmp(const char *a, const char *b) {
+  while (*a && *a == *b) a++, b++;
+  return (unsigned char)*a - (unsigned char)*b;
+}
+int strncmp(const char *a, const char *b, size_t n) {
+  while (n && *a && *a == *b) a++, b++, n--;
+  return n ? (unsigned char)*a - (unsigned char)*b : 0;
+}
+char *strcpy(char *to, const char *from) { memcpy(to, from, strlen(from) + 1); return to; }
+char *strcat(char *to, const char *from) { strcpy(to + strlen(to), from); return to; }
+char *strchr(const char *text, int c) {
+  for (; *text != (char)c; text++) if (!*text) return NULL;
+  return (char *)text;
+}
+
+// ---- stdlib.h ----
+
+static uint32_t seed = 1;
+
+int abs(int value) { return value < 0 ? -value : value; }
+void srand(unsigned value) { seed = value ? value : 1; }
+int rand(void) {
+  seed ^= seed << 13;
+  seed ^= seed >> 17;
+  seed ^= seed << 5;
+  return (int)(seed & RAND_MAX);
+}
+
+// ---- stdio.h ----
+
+typedef struct { char *text; size_t size, length; } out_t;
+
+static void put(out_t *out, char c) {
+  if (out->length + 1 < out->size) out->text[out->length] = c;
+  out->length++;
+}
+
+static void put_field(out_t *out, const char *sign, const char *digits, int width, bool left, bool zeros) {
+  int fill = width - (int)strlen(sign) - (int)strlen(digits);
+  if (!left && !zeros) while (fill-- > 0) put(out, ' ');
+  while (*sign) put(out, *sign++);
+  if (!left && zeros) while (fill-- > 0) put(out, '0');
+  while (*digits) put(out, *digits++);
+  if (left) while (fill-- > 0) put(out, ' ');
+}
+
+static char *number(char *end, uint32_t value, unsigned base, char ten) {  // writes to the left from end
+  *end = 0;
+  do {
+    unsigned digit = value % base;
+    *--end = (char)(digit < 10 ? '0' + digit : ten + digit - 10);
+  } while (value /= base);
+  return end;
+}
+
+// %d %i %u %x %X %c %s %p %f %%, with - 0 + , a width and a precision. %f shows numbers up to 4294967295.
+int vsnprintf(char *text, size_t size, const char *format, va_list list) {
+  out_t out = {text, size, 0};
+  for (; *format; format++) {
+    if (*format != '%') { put(&out, *format); continue; }
+    bool left = false, zeros = false, plus = false;
+    for (format++; *format == '-' || *format == '0' || *format == '+'; format++) {
+      if (*format == '-') left = true;
+      if (*format == '0') zeros = true;
+      if (*format == '+') plus = true;
+    }
+    int width = 0, precision = -1;
+    for (; *format >= '0' && *format <= '9'; format++) width = 10 * width + *format - '0';
+    if (*format == '.') for (format++, precision = 0; *format >= '0' && *format <= '9'; format++) precision = 10 * precision + *format - '0';
+    while (*format == 'l' || *format == 'h' || *format == 'z') format++;
+    char digits[48];
+    char *end = digits + 24;
+    const char *sign = plus ? "+" : "";
+    switch (*format) {
+      case 'd': case 'i': {
+        int value = va_arg(list, int);
+        put_field(&out, value < 0 ? "-" : sign, number(end, value < 0 ? 0u - (uint32_t)value : (uint32_t)value, 10, 'a'), width, left, zeros);
+        break;
+      }
+      case 'u': put_field(&out, "", number(end, va_arg(list, unsigned), 10, 'a'), width, left, zeros); break;
+      case 'p': case 'x': put_field(&out, "", number(end, va_arg(list, unsigned), 16, 'a'), width, left, zeros); break;
+      case 'X': put_field(&out, "", number(end, va_arg(list, unsigned), 16, 'A'), width, left, zeros); break;
+      case 'c': digits[0] = (char)va_arg(list, int); digits[1] = 0; put_field(&out, "", digits, width, left, false); break;
+      case 's': {
+        const char *from = va_arg(list, const char *);
+        if (!from) from = "(null)";
+        int length = 0;
+        while (from[length] && length != precision) length++;
+        if (!left) for (int i = length; i < width; i++) put(&out, ' ');
+        for (int i = 0; i < length; i++) put(&out, from[i]);
+        if (left) for (int i = length; i < width; i++) put(&out, ' ');
+        break;
+      }
+      case 'f': {
+        float value = (float)va_arg(list, double);
+        if (value < 0) { sign = "-"; value = -value; }
+        if (precision < 0) precision = 6;
+        if (precision > 9) precision = 9;
+        if (!(value < 4294967040.0f)) { put_field(&out, sign, value == value ? "inf" : "nan", width, left, false); break; }
+        uint32_t whole = (uint32_t)value, power = 1;
+        for (int i = 0; i < precision; i++) power *= 10;
+        uint32_t part = (uint32_t)((value - (float)whole) * (float)power + 0.5f);
+        if (part >= power) { part -= power; whole++; }
+        char *begin = number(end, whole, 10, 'a');
+        if (precision) {
+          *end = '.';
+          for (int i = precision; i > 0; i--, part /= 10) end[i] = (char)('0' + part % 10);
+          end[precision + 1] = 0;
+        }
+        put_field(&out, sign, begin, width, left, zeros);
+        break;
+      }
+      case 0: format--; break;
+      default: put(&out, *format);
+    }
+  }
+  if (size) text[out.length < size ? out.length : size - 1] = 0;
+  return (int)out.length;
+}
+
+int snprintf(char *text, size_t size, const char *format, ...) {
+  va_list list;
+  va_start(list, format);
+  int length = vsnprintf(text, size, format, list);
+  va_end(list);
+  return length;
+}
+
+// ---- math.h: for float ----
+
+float truncf(float x) { return fabsf(x) < 8388608 ? (float)(int)x : x; }  // larger numbers are always whole
+float floorf(float x) { float whole = truncf(x); return whole > x ? whole - 1 : whole; }
+float ceilf(float x) { return -floorf(-x); }
+float roundf(float x) { return x < 0 ? ceilf(x - 0.5f) : floorf(x + 0.5f); }
+float fmodf(float x, float y) { return x - truncf(x / y) * y; }
+
+float sinf(float x) {
+  x -= floorf(x / (2 * M_PI) + 0.5f) * (2 * M_PI);               // -pi to pi
+  if (x > M_PI / 2) x = M_PI - x;                                  // -pi/2 to pi/2
+  if (x < -M_PI / 2) x = -M_PI - x;
+  float s = x * x;
+  return x * (1 + s * (-0.1666666664f + s * (8.3333315e-3f + s * (-1.98409e-4f + s * (2.7526e-6f + s * -2.39e-8f)))));
+}
+float cosf(float x) { return sinf(x + M_PI / 2); }
+float tanf(float x) { return sinf(x) / cosf(x); }
+
+float atanf(float x) {
+  float a = fabsf(x), y = 0, sign = x < 0 ? -1 : 1;
+  if (a > 2.414213562f) { y = M_PI / 2; a = -1 / a; }
+  else if (a > 0.4142135624f) { y = M_PI / 4; a = (a - 1) / (a + 1); }
+  float s = a * a;
+  return sign * (y + a * (1 + s * (-3.33329491539e-1f + s * (1.99777106478e-1f + s * (-1.38776856032e-1f + s * 8.05374449538e-2f)))));
+}
+float atan2f(float y, float x) {
+  if (x == 0) return y > 0 ? M_PI / 2 : y < 0 ? -M_PI / 2 : 0;
+  return atanf(y / x) + (x > 0 ? 0 : y >= 0 ? M_PI : -M_PI);
+}
+
+float expf(float x) {
+  if (x > 88.7f) return INFINITY;
+  if (x < -87) return 0;
+  float n = floorf(x * 1.44269504088896341f + 0.5f);
+  x -= n * 0.693359375f;
+  x -= n * -2.12194440e-4f;
+  union { uint32_t bits; float value; } power = {(uint32_t)((int)n + 127) << 23};
+  if (n > 127) power.bits = 254u << 23, x += 0.693147181f;
+  return (1 + x * (1 + x * (0.5f + x * (1.6666665459e-1f + x * (4.1665795894e-2f + x * (8.3334519073e-3f + x * 1.3981999507e-3f)))))) * power.value;
+}
+float logf(float x) {
+  if (x <= 0) return x == 0 ? -INFINITY : NAN;
+  union { float value; uint32_t bits; } u = {x};
+  int e = (int)(u.bits >> 23) - 127;
+  u.bits = (u.bits & 0x7FFFFF) | 127u << 23;
+  if (u.value > 1.41421356f) { u.value /= 2; e++; }
+  float s = (u.value - 1) / (u.value + 1), z = s * s;
+  return (float)e * 0.693147181f + 2 * s * (1 + z * (0.333333333f + z * (0.2f + z * (0.142857143f + z * 0.111111111f))));
+}
+float powf(float x, float y) {
+  if (y == 0) return 1;
+  if (x == 0) return y > 0 ? 0 : INFINITY;
+  if (x > 0) return expf(y * logf(x));
+  return y != truncf(y) ? NAN : fmodf(y, 2) != 0 ? -expf(y * logf(-x)) : expf(y * logf(-x));
+}
+</script>
+<script type="text/plain" id="math.h" data-header>
+#pragma once
+// For float: the F4 calculates with float in hardware, and has no hardware for double.
+#define M_PI 3.14159265f
+#define INFINITY __builtin_inff()
+#define NAN __builtin_nanf("")
+static inline float fabsf(float x) { return __builtin_fabsf(x); }
+static inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+static inline float fminf(float a, float b) { return a < b ? a : b; }
+static inline float fmaxf(float a, float b) { return a > b ? a : b; }
+float floorf(float x);
+float ceilf(float x);
+float truncf(float x);
+float roundf(float x);
+float fmodf(float x, float y);
+float sinf(float x);
+float cosf(float x);
+float tanf(float x);
+float atanf(float x);
+float atan2f(float y, float x);
+float expf(float x);
+float logf(float x);
+float powf(float x, float y);
+</script>
+<script type="text/plain" id="stdarg.h" data-header>
+#pragma once
+typedef __builtin_va_list va_list;
+#define va_start(list, last) __builtin_va_start(list, last)
+#define va_arg(list, type) __builtin_va_arg(list, type)
+#define va_copy(to, from) __builtin_va_copy(to, from)
+#define va_end(list) __builtin_va_end(list)
+</script>
+<script type="text/plain" id="stdbool.h" data-header>
+#pragma once
+// bool, true and false are part of the language in C23
+</script>
+<script type="text/plain" id="stddef.h" data-header>
+#pragma once
+typedef __SIZE_TYPE__ size_t;
+typedef __PTRDIFF_TYPE__ ptrdiff_t;
+#define NULL ((void *)0)
+#define offsetof(type, member) __builtin_offsetof(type, member)
+</script>
+<script type="text/plain" id="stdint.h" data-header>
+#pragma once
+typedef __INT8_TYPE__ int8_t;
+typedef __INT16_TYPE__ int16_t;
+typedef __INT32_TYPE__ int32_t;
+typedef __INT64_TYPE__ int64_t;
+typedef __UINT8_TYPE__ uint8_t;
+typedef __UINT16_TYPE__ uint16_t;
+typedef __UINT32_TYPE__ uint32_t;
+typedef __UINT64_TYPE__ uint64_t;
+typedef __INTPTR_TYPE__ intptr_t;
+typedef __UINTPTR_TYPE__ uintptr_t;
+#define INT8_MIN (-128)
+#define INT8_MAX 127
+#define UINT8_MAX 255
+#define INT16_MIN (-32768)
+#define INT16_MAX 32767
+#define UINT16_MAX 65535
+#define INT32_MIN (-2147483647 - 1)
+#define INT32_MAX 2147483647
+#define UINT32_MAX 4294967295u
+</script>
+<script type="text/plain" id="stdio.h" data-header>
+#pragma once
+#include <stdarg.h>
+#include <stddef.h>
+int snprintf(char *text, size_t size, const char *format, ...) __attribute__((format(printf, 3, 4)));
+int vsnprintf(char *text, size_t size, const char *format, va_list list);
+</script>
+<script type="text/plain" id="stdlib.h" data-header>
+#pragma once
+#include <stddef.h>
+#define RAND_MAX 0x7FFFFFFF
+int abs(int value);
+int rand(void);
+void srand(unsigned seed);
+</script>
+<script type="text/plain" id="string.h" data-header>
+#pragma once
+#include <stddef.h>
+void *memcpy(void *to, const void *from, size_t n);
+void *memmove(void *to, const void *from, size_t n);
+void *memset(void *to, int value, size_t n);
+int memcmp(const void *a, const void *b, size_t n);
+size_t strlen(const char *text);
+int strcmp(const char *a, const char *b);
+int strncmp(const char *a, const char *b, size_t n);
+char *strcpy(char *to, const char *from);
+char *strcat(char *to, const char *from);
+char *strchr(const char *text, int c);
+</script>
+<!-- The examples. The first line is the name, and the comment lines below it are the description. -->
+<script type="text/plain" data-example>
+// AI coding keys
+// Four keys for working with a coding agent, such as Claude Code. A key lights up while it is down.
+
+#include "f4.h"
+
+void loop(void) {
+  f4_key(BACK_LEFT, KEY_ESC);           // stop
+  f4_key(BACK_RIGHT, SHIFT + KEY_TAB);  // the next mode
+  f4_key(FRONT_LEFT, WIN + KEY_H);      // voice typing in Windows
+  f4_key(FRONT_RIGHT, KEY_ENTER);       // send, or say yes
+
+  const int colour[F4_KEYS] = {RED, YELLOW, BLUE, GREEN};
+  for (int key = 0; key < F4_KEYS; key++)
+    f4_light(key, colour[key], f4_down(key) ? 1 : 0.2);
+}
+</script>
+<script type="text/plain" data-example>
+// Deep Enter
+// The front right key sends Enter only on a deep press, so you cannot say yes by accident.
+// Its light grows from orange, and turns green when Enter is sent.
+
+#include "f4.h"
+
+#define DEEP 3.0  // mm. All the way down is 3.5
+
+void loop(void) {
+  if (f4_pushed(FRONT_RIGHT, DEEP)) f4_tap(KEY_ENTER);
+
+  float mm = f4_travel(FRONT_RIGHT);
+  if (mm < DEEP) f4_light(FRONT_RIGHT, ORANGE, 0.1 + 0.6 * mm / DEEP);
+  else f4_light(FRONT_RIGHT, GREEN, 1);
+
+  f4_key(BACK_LEFT, KEY_ESC);
+  f4_key(BACK_RIGHT, SHIFT + KEY_TAB);
+  f4_key(FRONT_LEFT, WIN + KEY_H);
+}
+</script>
+<script type="text/plain" data-example>
+// Two in one
+// Each key does two things: one on a light press, the other on a deep press.
+
+#include "f4.h"
+
+#define DEEP 3.0  // mm
+
+const struct { int light, deep; } action[F4_KEYS] = {
+  [BACK_LEFT]   = {CTRL + KEY_Z, CTRL + KEY_Y},          // undo, redo
+  [BACK_RIGHT]  = {CTRL + KEY_F, CTRL + SHIFT + KEY_F},  // find, find in all files
+  [FRONT_LEFT]  = {CTRL + KEY_C, CTRL + KEY_X},          // copy, cut
+  [FRONT_RIGHT] = {CTRL + KEY_V, CTRL + SHIFT + KEY_V},  // paste, paste without the formatting
+};
+
+float deepest[F4_KEYS];  // how deep this press went
+
+void loop(void) {
+  for (int key = 0; key < F4_KEYS; key++) {
+    deepest[key] = fmaxf(deepest[key], f4_travel(key));
+
+    // The deep action comes at once. The light one waits until you let go: the press can still go deeper.
+    if (f4_pushed(key, DEEP)) f4_tap(action[key].deep);
+    if (f4_released(key, 0.5)) {
+      if (deepest[key] >= 1 && deepest[key] < DEEP) f4_tap(action[key].light);
+      deepest[key] = 0;
+    }
+
+    f4_light(key, deepest[key] < DEEP ? CYAN : PINK, 0.15 + 0.85 * f4_travel(key) / F4_FULL_TRAVEL);
+  }
+}
+</script>
+<script type="text/plain" data-example>
+// Scroll and volume
+// The deeper you press, the faster it goes. Back keys: scroll up and down. Front keys: volume down and up.
+
+#include "f4.h"
+
+// The speed for a depth: slow and exact at first, fast at the bottom.
+float speed(int key) {
+  float mm = fmaxf(f4_travel(key) - 0.3, 0);  // the first 0.3 mm does nothing
+  return mm * mm;                              // 0 to 10
+}
+
+void loop(void) {
+  // loop() runs 1000 times a second, so a speed per second is divided by 1000.
+  f4_scroll((speed(BACK_RIGHT) - speed(BACK_LEFT)) * 5 / 1000);  // up to 50 lines a second
+
+  static float steps;
+  steps += (speed(FRONT_RIGHT) - speed(FRONT_LEFT)) * 2 / 1000;  // up to 20 steps a second
+  if (steps >= 1) { f4_tap(KEY_VOLUME_UP); steps--; }
+  if (steps <= -1) { f4_tap(KEY_VOLUME_DOWN); steps++; }
+
+  for (int key = 0; key < F4_KEYS; key++)
+    f4_light(key, key < FRONT_LEFT ? BLUE : PURPLE, 0.1 + 0.9 * f4_travel(key) / F4_FULL_TRAVEL);
+}
+</script>
+<script type="text/plain" data-example>
+// Mouse
+// The four keys move the mouse: up, down, left and right. The deeper, the faster.
+// Press the two front keys together to click.
+
+#include "f4.h"
+
+float speed(int key) {
+  float mm = fmaxf(f4_travel(key) - 0.3, 0);
+  return mm * mm * 0.06;  // steps in each ms: up to 0.6
+}
+
+void loop(void) {
+  static bool clicking;
+  bool both = f4_down(FRONT_LEFT) && f4_down(FRONT_RIGHT);
+  if (both && !clicking) f4_press(MOUSE_LEFT);
+  if (!both && clicking) f4_release(MOUSE_LEFT);
+  clicking = both;
+
+  float right = both ? 0 : speed(FRONT_RIGHT) - speed(FRONT_LEFT);
+  f4_mouse(right, speed(BACK_RIGHT) - speed(BACK_LEFT));
+
+  for (int key = 0; key < F4_KEYS; key++)
+    f4_light(key, clicking && key >= FRONT_LEFT ? GREEN : WHITE, 0.1 + 0.9 * f4_travel(key) / F4_FULL_TRAVEL);
+}
+</script>
+<script type="text/plain" data-example>
+// AI prompts
+// Each key types a sentence for a coding agent. Press on to the bottom to send it at once.
+
+#include "f4.h"
+
+const char *const prompt[F4_KEYS] = {
+  [BACK_LEFT]   = "Explain this code in simple words. ",
+  [BACK_RIGHT]  = "Find the cause of this bug, but don't change anything yet. ",
+  [FRONT_LEFT]  = "Write a test for this change, and run it. ",
+  [FRONT_RIGHT] = "Continue with the next step. ",
+};
+
+void loop(void) {
+  for (int key = 0; key < F4_KEYS; key++) {
+    if (f4_pushed(key, 1.7)) f4_type(prompt[key]);
+    if (f4_pushed(key, 3.3)) f4_tap(KEY_ENTER);
+
+    // A slow rainbow. A key is white while it is down.
+    int colour = f4_down(key) ? WHITE : f4_hue(f4_ms() / 8000.0 + key * 0.12);
+    f4_light(key, colour, f4_down(key) ? 1 : 0.5);
+  }
+}
+</script>
+<script type="text/plain" data-example>
+// Rapid trigger, for games
+// A key counts as released as soon as it goes up a little, at any depth, and as pressed as soon as it goes
+// down again. So you can press again without letting go all the way.
+
+#include "f4.h"
+
+#define STEP 0.2  // mm: how far a key must move to change
+
+const int code[F4_KEYS] = {
+  [BACK_LEFT] = KEY_W, [BACK_RIGHT] = KEY_S, [FRONT_LEFT] = KEY_A, [FRONT_RIGHT] = KEY_D
+};
+
+void loop(void) {
+  static bool pressed[F4_KEYS];
+  static float turn[F4_KEYS];  // the deepest point of a press, or the highest point after it
+
+  for (int key = 0; key < F4_KEYS; key++) {
+    float mm = f4_travel(key);
+    turn[key] = pressed[key] ? fmaxf(turn[key], mm) : fminf(turn[key], mm);
+
+    bool press = !pressed[key] && mm > turn[key] + STEP;
+    bool release = pressed[key] && (mm < turn[key] - STEP || mm == 0);
+    if (press) f4_press(code[key]);
+    if (release) f4_release(code[key]);
+    if (press || release) {
+      pressed[key] = press;
+      turn[key] = mm;
+    }
+    f4_light(key, pressed[key] ? GREEN : RED, pressed[key] ? 1 : 0.2);
+  }
+}
+</script>
+<script type="text/plain" data-example>
+// Memory game
+// Watch the lights, then press the keys in the same order. Each round adds one. Press a key to start.
+// The best score is kept, also without power.
+
+#include "f4.h"
+
+const int colour[F4_KEYS] = {RED, YELLOW, BLUE, GREEN};
+
+enum { READY, SHOW, REPEAT, LOST } state = READY;
+int song[100];
+int length, at;
+uint32_t since;  // when the state, or the light that shows now, started
+
+void go(int next) { state = next; at = 0; since = f4_ms(); }
+
+void add_one(void) {
+  song[length++] = f4_random(F4_KEYS);
+  go(SHOW);
+}
+
+void lost(void) {
+  int score = length - 1;
+  if (score > f4_load(0)) f4_save(0, score);
+  f4_print("Score %d, best %d. Press a key to play again.", score, f4_load(0));
+  go(LOST);
+}
+
+void setup(void) { f4_print("Best score: %d. Press a key to start.", f4_load(0)); }
+
+void loop(void) {
+  uint32_t time = f4_ms() - since;
+  int pushed = -1;
+  for (int key = 0; key < F4_KEYS; key++) if (f4_pushed(key, 1.7)) pushed = key;
+
+  if (state == READY || (state == LOST && time > 1000)) {
+    if (pushed >= 0) { length = 0; add_one(); }
+
+  } else if (state == SHOW) {  // 600 ms of dark, then 400 ms of light for each step
+    if (time >= 1000) { at++; since += 1000; }
+    if (at == length) go(REPEAT);
+
+  } else if (state == REPEAT && pushed >= 0) {
+    if (pushed != song[at]) lost();
+    else if (++at == length) { f4_print("Round %d done", length); if (length < 100) add_one(); }
+  }
+
+  time = f4_ms() - since;
+  for (int key = 0; key < F4_KEYS; key++) {
+    float level = 0;
+    if (state == READY) level = 0.5 + 0.4 * sinf(f4_ms() / 400.0 + key * M_PI / 2);
+    if (state == SHOW) level = song[at] == key && time >= 600 ? 1 : 0;
+    if (state == REPEAT) level = f4_down(key) ? 1 : 0.15;
+    if (state == LOST) level = time / 150 % 2 ? 0 : 0.8;
+    f4_light(key, state == LOST ? RED : colour[key], level);
+  }
+}
+</script>
+<script type="text/plain" data-example>
+// My program
+// A small start for a program of your own.
+
+#include "f4.h"
+
+void loop(void) {
+  f4_key(FRONT_RIGHT, KEY_ENTER);
+  f4_light(FRONT_RIGHT, GREEN, f4_travel(FRONT_RIGHT) / F4_FULL_TRAVEL);
+}
+</script>
+<!-- The compiler: one WebAssembly program with Clang and the linker, in a worker. -->
+<script type="text/plain" id="compiler-worker.js">
+const FLAGS = ['--target=wasm32', '-std=gnu23', '-O2', '-nostdinc', '-isystem', '/f4', '-Wall',
+  '-fno-color-diagnostics', '-fno-caret-diagnostics', '-fmessage-length=0',
+  // as on the F4: char has no sign, an enum is as small as possible, and 0.5 is a float
+  '-funsigned-char', '-fshort-enums', '-Xclang', '-cl-single-precision-constant'];
+let llvm;          // the compiler, ready to start
+let headers;       // the files of the F4 for each program
+let library;       // the runtime and the C library, compiled
+
+async function load(url) {
+  try { importScripts(url + 'llvm.js'); } catch { throw new Error('the server does not have it, or there is no connection'); }
+  const response = await fetch(url + 'llvm.wasm.gz');
+  if (!response.ok) throw new Error(`the server answered ${response.status}`);
+  const total = Number(response.headers.get('content-length'));
+  const reader = response.body.getReader();
+  const parts = [];
+  for (let size = 0, shown = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.length;
+    if (total && size / total - shown > 0.01) postMessage({ progress: shown = Math.min(size / total, 0.99) });
+  }
+  postMessage({ progress: 1 });
+  // Some servers unpack the file themselves. A packed file starts with 1F 8B.
+  const file = new Blob(parts);
+  const start = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  const packed = start[0] === 0x1F && start[1] === 0x8B;
+  const content = packed ? file.stream().pipeThrough(new DecompressionStream('gzip')) : file.stream();
+  return WebAssembly.compile(await new Response(content).arrayBuffer());
+}
+
+// Runs one tool with its own files, in memory. `want` is the file that it makes.
+async function run(files, args, want) {
+  const messages = [];
+  const tool = await createLLVM({
+    thisProgram: 'llvm',
+    print: (text) => messages.push(text),
+    printErr: (text) => messages.push(text),
+    instantiateWasm: (imports, done) => {
+      WebAssembly.instantiate(llvm, imports).then((instance) => done(instance, llvm));
+      return {};
+    },
+  });
+  tool.FS.mkdirTree('/f4');
+  tool.FS.mkdirTree('/work');
+  tool.FS.chdir('/work');
+  for (const [name, content] of Object.entries(files)) tool.FS.writeFile(name, content);
+  let code;
+  try { code = tool.callMain(args); } catch (error) { code = error.status ?? String(error); }
+  if (typeof code === 'string') messages.push(`error: the compiler stopped: ${code}`);
+  return { messages, made: code === 0 ? tool.FS.readFile(want) : null };
+}
+
+const compile = (name, text, ...more) =>
+  run({ ...headers, [name]: text }, ['clang', ...FLAGS, ...more, '-c', name, '-o', 'made.o'], 'made.o');
+
+async function build(text) {
+  const main = await compile('main.c', text);
+  if (!main.made) return main;
+  const linked = await run({ 'main.o': main.made, 'library.o': library },
+    ['wasm-ld', 'main.o', 'library.o', '--no-entry', '--gc-sections', '--stack-first', '-z', 'stack-size=8192',
+      '--initial-memory=131072', '--max-memory=131072', '-o', 'made.wasm'], 'made.wasm');
+  return { messages: [...main.messages, ...linked.messages], made: linked.made };
+}
+
+onmessage = async ({ data }) => {
+  if (data.url) {
+    try {
+      llvm = await load(data.url);
+      headers = data.headers;
+      const { messages, made } = await compile('library.c', data.library, '-fno-builtin');
+      if (!made) throw new Error(messages.join('\n'));
+      library = made;
+      postMessage({ ready: true });
+    } catch (error) { postMessage({ failed: error.message }); }
+  } else {
+    postMessage({ id: data.id, ...await build(data.text) });
+  }
+};
+</script>
+
+<!-- The simulator: the four keys and the program, 1000 steps a second. It is a worker, so a program that hangs
+     does not stop the page. -->
+<script type="text/plain" id="simulator-worker.js">
+const FULL = 3.5, SPEED = 0.06;  // mm, and mm in each ms: a key is down in about 60 ms
+let program = null;              // the exports of the compiled program
+let target = [0, 0, 0, 0], travel = [0, 0, 0, 0];
+let events = [], lines = 0, lights = [], changed = true;
+let last = performance.now();
+
+function text(at, length) {
+  if (++lines <= 50) events.push({ text: new TextDecoder().decode(new Uint8Array(program.memory.buffer, at, length)) });
+}
+
+function start({ made, saved }) {
+  const instance = new WebAssembly.Instance(new WebAssembly.Module(made), {
+    f4: {
+      keys: (modifiers, at) => events.push({ modifiers, keys: [...new Uint8Array(program.memory.buffer, at, 6)].filter(Boolean) }),
+      media: (media) => events.push({ media }),
+      mouse: (buttons, right, down, scroll) => events.push({ buttons, right, down, scroll }),
+      light: (key, colour, level) => { lights[key] = [colour, level]; changed = true; },
+      text,
+      random: () => crypto.getRandomValues(new Int32Array(1))[0],
+      save: (slot, value) => { saved[slot] = value; events.push({ saved }); },
+      load: (slot) => saved[slot] ?? 0,
+    },
+  });
+  program = instance.exports;
+  program.start();
+}
+
+function step() {
+  for (let key = 0; key < 4; key++) {
+    const way = target[key] - travel[key];
+    if (!way) continue;
+    travel[key] = Math.abs(way) <= SPEED ? target[key] : travel[key] + Math.sign(way) * SPEED;
+    changed = true;
+  }
+  program?.ms(...travel);
+}
+
+function safely(work) {
+  try { work(); } catch (error) { program = null; events.push({ crash: error.message }); }
+}
+
+setInterval(() => {
+  const now = performance.now();
+  if (now - last > 100) last = now - 100;  // the computer was too busy: the time in the program goes slower
+  safely(() => { for (; now - last >= 1; last++) step(); });
+  if (lines > 50) events.push({ text: `… and ${lines - 50} more lines` });
+  if (changed || events.length) postMessage({ travel, lights, events });
+  events = [];
+  lines = 0;
+  changed = false;
+}, 8);
+
+onmessage = ({ data }) => {
+  if (data.made) safely(() => start(data));
+  if (data.target) target = data.target;
+  if (data.ping) postMessage({ pong: true });
+};
+</script>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const block = (id) => $(id).textContent.replace(/^\n/, '');
+const element = (tag, properties = {}, ...children) => {
+  const made = Object.assign(document.createElement(tag), properties);
+  made.append(...children);
+  return made;
+};
+const startWorker = (id) => new Worker(URL.createObjectURL(new Blob([block(id)], { type: 'text/javascript' })));
+
+// What stays in this browser: the program, and the numbers of f4_save().
+const store = {
+  get(name) { try { return localStorage.getItem('f4studio.' + name); } catch { return null; } },
+  set(name, value) { try { localStorage.setItem('f4studio.' + name, value); } catch { /* the browser does not permit it */ } },
+};
+
+function setStatus(text, kind = '') {
+  $('status').textContent = text;
+  $('status').className = kind;
+}
+
+// ---- Output ----
+
+function print(content, kind = '') {
+  const box = $('output');
+  const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 5;
+  box.append(element('li', { className: kind }, content));
+  while (box.childElementCount > 300) box.firstChild.remove();
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+
+// ---- The editor ----
+
+const EXAMPLES = [...document.querySelectorAll('[data-example]')].map((script) => {
+  const code = script.textContent.replace(/^\n/, '');
+  const [name, ...about] = /^(\/\/.*\n)+/.exec(code)[0].trim().split('\n').map((line) => line.slice(3));
+  return { name, about: about.join(' '), code };
+});
+const WORDS = new Set(('auto bool break case char const constexpr continue default do double else enum extern false float for goto if inline int ' +
+  'long nullptr register return short signed sizeof static static_assert struct switch true typedef typeof union unsigned void volatile while').split(' '));
+const NAMES = new Set(block('f4.h').replace(/\/\/.*/g, '').match(/\b(f4_\w+|[A-Z][A-Z0-9_]+)\b/g));
+const TOKEN = /(\/\/.*|\/\*[\s\S]*?(?:\*\/|$(?![\s\S])))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[ \t]*[a-z]+(?:[ \t]*<[^>\n]*>)?)|\b(\d[\w.]*)|\b([A-Za-z_]\w*)/gm;
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+let code = store.get('code') ?? EXAMPLES[0].code;  // main.c
+let mine = store.get('mine');                      // the last code of your own that made place for another program
+let showsApi = false;                              // the editor shows f4.h
+let wrongLines = new Set();                        // the lines of main.c with an error
+
+function colours(text) {
+  let html = '', last = 0;
+  for (const match of text.matchAll(TOKEN)) {
+    const [all, comment, string, start, number, word] = match;
+    const kind = comment ? 'c' : string ? 's' : start ? 'p' : number ? 'n' : WORDS.has(word) || /^u?int\d+_t$|^size_t$/.test(word) ? 'k' : NAMES.has(word) ? 'f' : '';
+    html += escapeHtml(text.slice(last, match.index));
+    // a span for each line, so that the text can be split at the line breaks
+    html += kind ? all.split('\n').map((line) => `<span class="${kind}">${escapeHtml(line)}</span>`).join('\n') : all;
+    last = match.index + all.length;
+  }
+  return html + escapeHtml(text.slice(last));
+}
+
+function paint() {
+  const rows = colours($('source').value).split('\n');
+  const wrong = (row) => !showsApi && wrongLines.has(row + 1);
+  $('paint').innerHTML = rows.map((row, index) => (wrong(index) ? `<mark>${row || ' '}</mark>` : row)).join('\n') + '\n';
+  $('lines').innerHTML = rows.map((row, index) => (wrong(index) ? `<b>${index + 1}</b>` : index + 1)).join('\n') + '\n';
+}
+
+function showFile(api) {
+  showsApi = api;
+  $('source').value = api ? block('f4.h') : code;
+  $('source').readOnly = api;
+  $('source').setAttribute('aria-label', api ? 'f4.h, read only' : 'Code of main.c');
+  $('tab-main').setAttribute('aria-pressed', String(!api));
+  $('tab-api').setAttribute('aria-pressed', String(api));
+  $('code').scrollTo(0, 0);
+  paint();
+}
+
+function goToLine(line, column) {
+  if (showsApi) showFile(false);
+  const at = code.split('\n').slice(0, line - 1).reduce((sum, row) => sum + row.length + 1, 0) + column - 1;
+  $('source').focus({ preventScroll: true });
+  $('source').setSelectionRange(at, at);
+  const height = parseFloat(getComputedStyle($('source')).lineHeight);
+  $('code').scrollTo(0, (line - 1) * height - $('code').clientHeight / 3);
+}
+
+// Puts another program in the editor, and starts it. Code of your own is kept: a line in the output brings it back.
+function load(text, name) {
+  if (code.trim() && !EXAMPLES.some((example) => example.code === code)) store.set('mine', mine = code);
+  code = text.replace(/\r\n?/g, '\n');
+  store.set('code', code);
+  store.set('saved', '{}');
+  wrongLines.clear();
+  showFile(false);
+  run([`Loaded: ${name}. `, ...(mine && mine !== code ? [element('button', { textContent: 'Bring back my code', onclick: () => load(mine, 'your code') })] : [])]);
+}
+
+$('source').oninput = () => {
+  if (wrongLines.size && $('source').value.split('\n').length !== code.split('\n').length) wrongLines.clear();  // the lines moved
+  code = $('source').value;
+  store.set('code', code);
+  paint();
+};
+
+$('source').onkeydown = (event) => {
+  if (showsApi || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  const box = $('source');
+  const insert = (text) => { event.preventDefault(); document.execCommand('insertText', false, text); };  // keeps the undo history
+  const line = box.value.slice(box.value.lastIndexOf('\n', box.selectionStart - 1) + 1, box.selectionStart);
+  const indent = /^ */.exec(line)[0];
+  if (event.key === 'Tab' && !event.shiftKey) insert('  ');
+  else if (event.key === 'Enter') insert('\n' + indent + (/[{(]\s*$/.test(line) ? '  ' : ''));
+  else if (event.key === '}' && line && line === indent && box.selectionStart === box.selectionEnd) {
+    box.setSelectionRange(box.selectionStart - Math.min(2, indent.length), box.selectionStart);
+    insert('}');
+  } else if (event.key === 'Escape') box.blur();  // so that Tab can leave the editor, and Q W A S work
+};
+
+$('tab-main').onclick = () => { if (showsApi) showFile(false); };
+$('tab-api').onclick = () => { if (!showsApi) showFile(true); };
+$('open').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const [file] = $('file').files;
+  if (file) load(await file.text(), file.name);
+  $('file').value = '';
+};
+$('save').onclick = () => {
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+  element('a', { href: url, download: 'main.c' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
+for (const example of EXAMPLES) {
+  const button = element('button', {}, element('b', { textContent: example.name }), element('span', { textContent: example.about }));
+  button.onclick = () => { $('examples').hidePopover(); load(example.code, example.name); };
+  $('examples').append(button);
+}
+$('examples').addEventListener('beforetoggle', () => {
+  const place = $('examples-open').getBoundingClientRect();
+  $('examples').style.left = `${Math.max(12, Math.min(place.left, innerWidth - 446))}px`;
+  $('examples').style.top = `${place.bottom + 6}px`;
+  $('examples').style.maxHeight = `${innerHeight - place.bottom - 20}px`;
+});
+
+// ---- Compile and run ----
+
+let compiler;          // the worker
+let ready = false;     // the compiler can compile
+let build = 0;         // the number of the last compile
+let heading = [];      // the first line of the output of the next program
+
+function run(first = []) {
+  heading = first;
+  if (!ready) return;  // the program starts when the compiler is ready
+  stop();
+  $('output').replaceChildren();
+  if (heading.length) print(element('span', {}, ...heading), 'info');
+  setStatus('Compiling…', 'busy');
+  compiler.postMessage({ id: ++build, text: code });
+}
+
+// A message of the compiler as text for the output, or '' for one that does not help.
+function explain(message) {
+  if (/undefined symbol: loop\b/.test(message)) return 'main.c has no function loop(). Each program needs one: void loop(void) { }';
+  if (/initial memory too small/.test(message)) return 'The program needs more memory than the F4 has.';
+  if (/^wasm-ld: error: .*undefined symbol: /.test(message)) return `There is no function ${message.split('undefined symbol: ')[1]}().`;
+  return /^\d+ (error|warning)s?|: note: |^In file included/.test(message) ? '' : message;
+}
+
+function showBuild({ messages, made }) {
+  wrongLines = new Set();
+  let errors = 0;
+  for (const message of messages) {
+    const [, line, column, kind, about] = /^main\.c:(\d+):(\d+): (?:fatal )?(error|warning): (.*)$/.exec(message) ?? [];
+    const text = kind ? `Line ${line}: ${about.replace(/ \[-W[\w-]+\]$/, '')}` : explain(message);
+    if (!text) continue;
+    const isError = kind ? kind === 'error' : !made;
+    if (isError) errors++;
+    if (kind === 'error') wrongLines.add(Number(line));
+    print(kind ? element('button', { textContent: text, title: 'Go to this line', onclick: () => goToLine(Number(line), Number(column)) }) : text, isError ? 'error' : 'warning');
+  }
+  if (!showsApi) paint();
+  if (!made) return setStatus(errors === 1 ? '1 error' : `${errors} errors`, 'bad');
+  startProgram(made);
+}
+
+function startCompiler() {
+  const failed = (reason) => {
+    setStatus('No compiler', 'bad');
+    print(`The compiler did not load: ${reason}`, 'error');
+  };
+  if (location.protocol === 'file:') return failed('open this page through a web server, not as a file.');
+  if (!('DecompressionStream' in window)) return failed('this browser is too old.');
+  compiler = startWorker('compiler-worker.js');
+  compiler.onerror = (event) => failed(event.message || 'it could not start. Reload the page to try again.');
+  compiler.onmessage = ({ data }) => {
+    if (data.progress) setStatus(data.progress < 1 ? `Loading the compiler: ${Math.round(100 * data.progress)}%` : 'Starting the compiler…', 'busy');
+    if (data.failed) failed(`${data.failed}. Reload the page to try again.`);
+    if (data.ready) {
+      ready = true;
+      $('run').disabled = false;
+      run(heading);
+    }
+    if (data.id === build && data.messages) showBuild(data);
+  };
+  const headers = {};
+  for (const script of document.querySelectorAll('[data-header]')) headers[`/f4/${script.id}`] = script.textContent.replace(/^\n/, '');
+  compiler.postMessage({ url: new URL('compiler/', location.href).href, headers, library: block('f4_runtime.c') + block('libc.c') });
+}
+
+$('run').onclick = () => run();
+$('stop').onclick = () => { stop(); setStatus('Stopped'); };
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+  event.preventDefault();
+  run();
+});
+
+// ---- The simulator ----
+
+let simulator = null;  // the worker
+let running = false;   // it has a program
+let unanswered = 0;    // the pings without an answer
+
+function startSimulator() {
+  simulator?.terminate();
+  simulator = startWorker('simulator-worker.js');
+  simulator.onmessage = ({ data }) => (data.pong ? (unanswered = 0) : showState(data));
+  simulator.postMessage({ target });
+  unanswered = 0;
+  showLights([]);
+}
+
+function startProgram(made) {
+  startSimulator();
+  running = true;
+  $('stop').hidden = false;
+  setStatus('Running', 'on');
+  simulator.postMessage({ made, saved: JSON.parse(store.get('saved') ?? '{}') });
+}
+
+function stop() {
+  if (!running) return;
+  running = false;
+  $('stop').hidden = true;
+  releaseAll();
+  startSimulator();  // without a program: the keys still move
+}
+
+// The worker answers a ping between two steps of the program. No answer: the program hangs.
+setInterval(() => {
+  if (running && ++unanswered > 4) {
+    stop();
+    setStatus('Stopped', 'bad');
+    print('The program hangs: setup() or loop() does not return. Is there a loop that never ends?', 'error');
+  } else simulator.postMessage({ ping: true });
+}, 500);
+
+function showState({ travel, lights, events }) {
+  travel.forEach(showTravel);
+  showLights(lights);
+  for (const event of events) {
+    if (event.text !== undefined) print(event.text);
+    else if (event.saved) store.set('saved', JSON.stringify(event.saved));
+    else if (event.crash) {
+      stop();
+      setStatus('Stopped', 'bad');
+      print(`The program stopped: ${event.crash}.`, 'error');
+      return;
+    } else showSent(event);
+  }
+}
+
+// ---- The keys ----
+
+const KEYS = [['Back left', 'q'], ['Back right', 'w'], ['Front left', 'a'], ['Front right', 's']];
+const FULL = 3.5;                 // mm
+const SHORTEST = 90;              // ms: a shorter click still presses the key all the way
+const target = [0, 0, 0, 0];      // how deep each key must go
+const pressedAt = [0, 0, 0, 0];
+
+const keys = KEYS.map(([name, letter], index) => {
+  const depth = element('span', { textContent: '0.0 mm' });
+  const ruler = element('div', { className: 'ruler' });
+  for (const mm of [1, 2, 3]) ruler.append(element('i', { textContent: `${mm}`, style: `top: ${(mm - 0.5) / 3 * 100}%` }));
+  const cap = element('div', { className: 'cap' }, element('kbd', { textContent: letter.toUpperCase() }), depth);
+  const key = element('div', { className: 'key', tabIndex: 0 }, cap, ruler);
+  for (const [attribute, value] of Object.entries({ role: 'slider', 'aria-label': `${name} key`, 'aria-orientation': 'vertical', 'aria-valuemin': 0, 'aria-valuemax': FULL, 'aria-valuenow': 0, 'aria-valuetext': '0.0 mm' })) key.setAttribute(attribute, value);
+  $('keys').append(key);
+
+  // The top of the cap is 0.5 mm deep and the bottom 3.5 mm: a click in the middle is a normal press.
+  const depthAt = (event) => {
+    const box = ruler.getBoundingClientRect();
+    return Math.min(FULL, Math.max(0.5, 0.5 + 3 * (event.clientY - box.top) / box.height));
+  };
+  key.onpointerdown = (event) => {
+    if (event.button) return;
+    key.setPointerCapture(event.pointerId);
+    press(index, depthAt(event));
+  };
+  key.onpointermove = (event) => { if (key.hasPointerCapture(event.pointerId)) moveKey(index, depthAt(event)); };
+  key.onlostpointercapture = () => release(index);
+  key.oncontextmenu = (event) => event.preventDefault();
+  key.onkeydown = (event) => {  // with the arrow keys, a key stays at a depth
+    const way = { ArrowDown: 0.1, ArrowUp: -0.1, PageDown: 1, PageUp: -1, End: FULL, Home: -FULL }[event.key];
+    if (!way) return;
+    event.preventDefault();
+    moveKey(index, Math.round(10 * Math.min(FULL, Math.max(0, target[index] + way))) / 10);
+  };
+  key.onblur = () => release(index);
+  return { key, depth, shown: 0 };
+});
+
+function moveKey(index, mm) {
+  target[index] = mm;
+  simulator.postMessage({ target });
+}
+function press(index, mm) {
+  pressedAt[index] = performance.now();
+  moveKey(index, mm);
+}
+function release(index) {
+  const started = pressedAt[index];
+  const early = started + SHORTEST - performance.now();
+  if (early > 0) setTimeout(() => { if (pressedAt[index] === started) moveKey(index, 0); }, early);
+  else if (target[index]) moveKey(index, 0);
+}
+function releaseAll() { for (let index = 0; index < 4; index++) release(index); }
+
+const isTyping = (node) => node.matches?.('textarea, input');
+const letterKey = (event) => KEYS.findIndex(([, letter]) => letter === event.key.toLowerCase());
+addEventListener('keydown', (event) => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target) || letterKey(event) < 0) return;
+  press(letterKey(event), FULL);
+});
+addEventListener('keyup', (event) => { if (!isTyping(event.target) && letterKey(event) >= 0) release(letterKey(event)); });
+addEventListener('blur', releaseAll);
+
+function showTravel(mm, index) {
+  const { key, depth, shown } = keys[index];
+  if (mm === shown) return;
+  keys[index].shown = mm;
+  key.style.setProperty('--d', mm / FULL);
+  depth.textContent = `${mm.toFixed(1)} mm`;
+  key.setAttribute('aria-valuenow', mm.toFixed(1));
+  key.setAttribute('aria-valuetext', depth.textContent);
+}
+
+function showLights(lights) {
+  keys.forEach(({ key }, index) => {
+    const [colour, level] = lights[index] ?? [0, 0];
+    key.style.setProperty('--c', '#' + (colour & 0xFFFFFF).toString(16).padStart(6, '0'));
+    key.style.setProperty('--l', level / 255);
+  });
+}
+
+// ---- What the computer gets ----
+
+// The keys from 1E on, with the characters of a US keyboard. '' is a key without a character.
+const PLAIN = [...'1234567890\n', '', '', '\t', ...' -=[]\\', '', ...";'`,./"];
+const SHIFTED = [...'!@#$%^&*()\n', '', '', '\t', ...' _+{}|', '', ...':"~<>?'];
+const KEY_NAMES = {
+  0x28: 'Enter', 0x29: 'Esc', 0x2A: 'Backspace', 0x2B: 'Tab', 0x2C: 'Space', 0x39: 'Caps Lock', 0x46: 'Print Screen', 0x47: 'Scroll Lock',
+  0x48: 'Pause', 0x49: 'Insert', 0x4A: 'Home', 0x4B: 'Page Up', 0x4C: 'Delete', 0x4D: 'End', 0x4E: 'Page Down', 0x4F: 'Right', 0x50: 'Left',
+  0x51: 'Down', 0x52: 'Up', 0x65: 'Menu',
+};
+const MEDIA_NAMES = {
+  0xE9: 'Volume up', 0xEA: 'Volume down', 0xE2: 'Mute', 0xCD: 'Play', 0xB5: 'Next', 0xB6: 'Previous', 0x6F: 'Brightness up', 0x70: 'Brightness down',
+};
+const MODIFIERS = ['Ctrl', 'Shift', 'Alt', 'Win', 'Ctrl', 'Shift', 'AltGr', 'Win'];
+const BUTTONS = ['Left click', 'Right click', 'Middle click'];
+
+let downKeys = [], downModifiers = 0, downMedia = 0, downButtons = 0;
+let pointer = { x: 40, y: 40 };
+let newest = null;  // the first item of the list: { label, count, item, x, y }
+
+const character = (key, shift) => (key >= 0x04 && key <= 0x1D ? String.fromCharCode((shift ? 61 : 93) + key) : (shift ? SHIFTED : PLAIN)[key - 0x1E] ?? '');
+const keyName = (key) => KEY_NAMES[key] ?? (key >= 0x3A && key <= 0x45 ? `F${key - 0x39}` : key >= 0x68 && key <= 0x73 ? `F${key - 0x5B}` : character(key, false).toUpperCase() || `Key ${key}`);
+
+// Adds an item to the list. The same one again only counts on. `down`: a key that is still down.
+function addSent(label, down) {
+  if (newest?.label === label) newest.count++;
+  else {
+    newest = { label, count: 1, item: element('li') };
+    $('sent').prepend(newest.item);
+    while ($('sent').childElementCount > 24) $('sent').lastChild.remove();
+  }
+  newest.item.replaceChildren(label, ...(newest.count > 1 ? [element('small', { textContent: `×${newest.count}` })] : []));
+  newest.item.classList.toggle('down', Boolean(down));
+  newest.item.dataset.down = down ?? '';
+}
+function sentUp(down) { for (const item of $('sent').querySelectorAll(`[data-down="${down}"]`)) { item.classList.remove('down'); item.dataset.down = ''; } }
+
+function addMovement(label, x, y, arrows) {
+  if (newest?.label !== label) {
+    addSent(label);
+    newest.x = newest.y = 0;
+  }
+  newest.x += x;
+  newest.y += y;
+  const part = (value, [back, forward]) => (value ? ` ${value < 0 ? back : forward} ${Math.abs(value)}` : '');
+  newest.item.replaceChildren(label, element('small', { textContent: part(newest.x, '←→') + part(newest.y, '↑↓') }));
+}
+
+function type(text) {
+  const typed = $('typed');
+  typed.textContent = text === '\b' ? typed.textContent.slice(0, -1) : (typed.textContent + text).slice(-4000);
+  $('screen').scrollTop = $('screen').scrollHeight;
+}
+
+function showSent({ modifiers, keys: now, media, buttons, right, down, scroll }) {
+  if (now) {
+    const names = MODIFIERS.filter((name, bit) => modifiers >> bit & 1);
+    const shift = Boolean(modifiers & 0x22), other = Boolean(modifiers & ~0x22);
+    for (const key of downKeys) if (!now.includes(key)) sentUp(`key${key}`);
+    if (downModifiers && !modifiers) sentUp('modifiers');
+    const fresh = now.filter((key) => !downKeys.includes(key));
+    for (const key of fresh) {
+      const text = other ? '' : character(key, shift);
+      if (text) type(text);
+      if (key === 0x2A && !other) type('\b');
+      // The text shows the normal characters. The list has the other keys, and Enter.
+      if (!text || text === '\n' || text === '\t') addSent([...names, keyName(key)].join('+'), `key${key}`);
+    }
+    if (!fresh.length && !now.length && modifiers & ~downModifiers) addSent(names.join('+'), 'modifiers');
+    downKeys = now;
+    downModifiers = modifiers;
+  }
+  if (media !== undefined) {
+    if (downMedia) sentUp('media');
+    if (media) addSent(MEDIA_NAMES[media] ?? `Media key ${media}`, 'media');
+    downMedia = media;
+  }
+  if (buttons !== undefined) {
+    const mark = $('pointer');
+    mark.removeAttribute('hidden');
+    if (right || down) {
+      pointer.x = Math.min($('screen').clientWidth - 12, Math.max(0, pointer.x + right));
+      pointer.y = Math.min($('screen').clientHeight - 14, Math.max(0, pointer.y + down));
+      addMovement('Mouse', right, down);
+    }
+    mark.style.transform = `translate(${pointer.x}px, ${pointer.y + $('screen').scrollTop}px)`;
+    if (scroll) addMovement('Scroll', 0, scroll);
+    BUTTONS.forEach((name, bit) => {
+      if (buttons & ~downButtons & 1 << bit) addSent(name, `button${bit}`);
+      if (downButtons & ~buttons & 1 << bit) sentUp(`button${bit}`);
+    });
+    mark.classList.toggle('click', buttons > 0);
+    downButtons = buttons;
+  }
+}
+
+$('clear').onclick = () => {
+  $('typed').textContent = '';
+  $('sent').replaceChildren();
+  $('pointer').setAttribute('hidden', '');
+  newest = null;
+};
+
+showFile(false);
+startSimulator();
+startCompiler();
+</script>
+</body>
+</html>

@@ -17,6 +17,17 @@ The compiler is LLVM 23.1.5 (Clang, `ld.lld` and `wasm-ld`) as one WebAssembly p
 | `clang.patch` | Small changes in four files that Clang and its linker need. |
 | `f4_libc.c` | The few C library functions that the firmware uses. |
 | `build_firmware.js` | Builds the firmware with the browser compiler, in Node: `f4.bin`, `f4.elf` and `f4.map`. |
+| `test_examples.js` | Compiles the examples of the page, for the simulator and for the F4's chip, and tries most of them. |
+
+## The page
+
+`src/f4studio/index.html` has the editor, the compiler and the simulator. Its parts are text blocks in that file:
+
+- `f4.h`: the functions that a program can use.
+- `f4_runtime.c` and `libc.c`: the code behind these functions, compiled together with each program. The page needs only eight functions from outside, `f4_host_...`. The simulator has them. The firmware needs the same eight to run a program on the F4.
+- The examples, and the workers of the compiler and the simulator.
+
+Programs run in the simulator only: the page cannot send them to the F4 yet. Test the examples with `node test_examples.js`.
 
 ## Build the firmware
 
