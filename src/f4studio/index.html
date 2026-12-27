@@ -138,7 +138,7 @@
   .try { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: auto; }
 
   /* The keypad, in millimetres. --d: how deep a key is, 0 to 1. --c and --l: the colour and the level of its light. */
-  .try > h2 { margin-bottom: -4px; }
+  .try > header { flex: none; display: flex; align-items: center; gap: 6px; margin-bottom: -4px; font-size: 13px; }
   .f4 { flex: none; display: block; width: 100%; height: clamp(256px, 47vh - 99px, 420px); user-select: none; -webkit-user-select: none; }
   .f4 text { font-family: system-ui, "Segoe UI", sans-serif; }
   .key { --d: 0; --c: #000; --l: 0; cursor: pointer; touch-action: none; outline: none; }
@@ -381,11 +381,10 @@
   </section>
 
   <section class="try" aria-labelledby="try-title">
-    <h2 id="try-title">Simulator</h2>
+    <header><h2 id="try-title">Simulator</h2><span id="status" class="status busy" role="status">Loading the compiler…</span></header>
     <div class="bar">
       <button id="run" class="button main" title="Compile and run in the simulator (Ctrl+Enter)" disabled><svg class="go"><use href="#i-run"/></svg>Run</button>
       <button id="stop" class="button" title="Stop the program" disabled><svg class="halt"><use href="#i-stop"/></svg>Stop</button>
-      <span id="status" class="status busy" role="status">Loading the compiler…</span>
     </div>
 
     <!-- The keypad from above, in millimetres, after pictures of the real one. The script adds the four keys. -->
